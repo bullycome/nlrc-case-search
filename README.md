@@ -4,11 +4,11 @@
 
 작성자: 편민수 노무사
 
-## 노동관계법령 검색 (laws.html)
+## 노동관계법령 검색
 
-사건 검색기와 별도 페이지입니다. 국가법령정보센터(https://www.law.go.kr)의 현행 노동관계법령 29개(법률·시행령·시행규칙 85건)를 조문 단위로 담았습니다. 법령 원문은 공개 자료라 암호화하지 않습니다.
+사례 검색기 왼쪽 탭(마우스를 올리면 펼쳐짐)에서 「노동위원회 사례검색기」와 「노동관계법령」을 오갑니다. 같은 비밀번호로 열리며, `laws.html` 주소는 `index.html#law`로 넘어갑니다. 국가법령정보센터(https://www.law.go.kr)의 현행 노동관계법령 29개(법률·시행령·시행규칙 85건)를 조문 단위로 담았습니다. 법령 데이터 파일은 공개 법령 원문이라 암호화하지 않았습니다.
 
-- 페이지: `docs/laws.html`, `docs/laws.js`, `docs/laws.css`
+- 화면: `docs/laws.js`, `docs/laws.css` (index.html에서 불러옴)
 - 데이터: `docs/laws/index.json`(목록), `docs/laws/<법령ID>.json`(조문·부칙·별표 목록)
 - 수록 법령 목록: `tools/laws/law-list.json`
 - 갱신: `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-laws.mjs docs/laws`
