@@ -1,0 +1,50 @@
+/* 노동관계법령 화면 */
+.lw-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lw-top input[type=search]{flex:1 1 420px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fafbfd}
+.lw-top input[type=search]:focus{outline:2px solid #b5d9bd;background:#fff}
+.lw-top label{font-size:13px;white-space:nowrap;cursor:pointer}
+.lw-hint{font-size:12px;color:var(--muted);margin-top:8px}
+.lw-hint b{color:var(--brand)}
+.lw-body{display:flex;gap:14px;align-items:flex-start}
+.lw-side{flex:0 0 300px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:10px}
+.lw-side h4{margin:12px 0 4px;font-size:12px;color:var(--muted);font-weight:700}
+.lw-side h4:first-child{margin-top:2px}
+.lw-fam{padding:6px 6px 7px;border-radius:8px;cursor:pointer}
+.lw-fam:hover{background:#f3f7f2}
+.lw-fam .nm{font-size:13px;line-height:1.45}
+.lw-fam.on{background:var(--accbg)}
+.lw-fam.on .nm{font-weight:800;color:var(--brand)}
+.lw-fam .ks{display:flex;gap:4px;margin-top:4px}
+.lw-k{font-size:11.5px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:#fff;cursor:pointer;color:var(--ink)}
+.lw-k.on{background:var(--brand2);border-color:var(--brand2);color:#fff;font-weight:700}
+.lw-main{flex:1;min-width:0}
+.lw-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.lw-title{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
+.lw-title h2{margin:0;font-size:20px;font-weight:800}
+.lw-title .hd{color:var(--muted);font-size:13px}
+.lw-meta{font-size:12.5px;color:var(--muted);margin-top:6px}
+.lw-meta a,.lw-art .tools a,.lw-res a{color:var(--acc)}
+.lw-toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lw-toc button{padding:4px 10px;font-size:12px;border-radius:999px}
+.lw-art{border-top:1px dotted var(--dot);padding:12px 2px 12px}
+.lw-art:first-of-type{border-top:0}
+.lw-art.hit{background:#fffbe6;border-radius:8px;padding-left:10px;padding-right:10px}
+.lw-art .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.lw-art .h b{font-size:15px}
+.lw-art .tools{margin-left:auto;display:flex;gap:10px;font-size:12px}
+.lw-art .tools button{padding:2px 9px;font-size:12px;border-radius:999px}
+.lw-art .tx{white-space:pre-wrap;font-size:14px;line-height:1.85;margin-top:4px}
+.lw-art .tx .ann{color:var(--muted);font-size:12.5px}
+.lw-ch{margin:16px 0 4px;padding:6px 10px;background:#eef3ec;border-radius:8px;font-weight:800;font-size:13.5px;color:#1f2a1f}
+.lw-res{border-top:1px dotted var(--dot);padding:10px 2px;cursor:pointer}
+.lw-res:hover{background:#f6f9f5}
+.lw-res .t{font-weight:800;font-size:14px}
+.lw-res .t .ln{color:var(--brand)}
+.lw-res .s{font-size:13px;color:#3a4357;margin-top:3px;white-space:pre-wrap}
+.lw-more{margin-top:10px}
+.lw-add details{margin-top:8px}
+.lw-add summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.lw-add .ad{border-top:1px dotted var(--dot);padding:8px 0}
+.lw-add .ad .tx{white-space:pre-wrap;font-size:13px;line-height:1.75}
+.lw-empty{color:var(--muted);padding:20px 4px}
+@media (max-width:900px){.lw-body{flex-direction:column}.lw-side{position:static;flex:none;width:100%;max-height:260px}}
