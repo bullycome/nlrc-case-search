@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노동위원회 사례 검색기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Nanum Gothic","NanumGothic","나눔고딕","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:#fff;color:var(--ink);padding:16px 28px 14px;border-bottom:4px solid var(--brand);box-shadow:0 2px 0 var(--brand2) inset;display:flex;align-items:center;gap:18px}
+header .logo{height:41px;width:auto;display:block}
+header .ttl{border-left:1px solid var(--line);padding-left:18px}
+header h1{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+header .sub{color:var(--muted);font-size:12.5px}
+.wrap{padding:18px 28px 28px;max-width:1900px;margin:0 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar+.bar{margin-top:10px}
+.bar input[type=search]{flex:1 1 360px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;background:#fafbfd}
+.bar input[type=search]:focus{outline:2px solid #b5d9bd;background:#fff}
+select,input[type=date]{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px}
+button{padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+button:hover{background:#f5f7fb}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+button.primary:hover{background:#08561f}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px;align-items:center}
+.tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:13.5px;transition:background .15s}
+.tab:hover{background:#f2f5fa}
+.tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tab.sm{font-size:13px;padding:6px 14px;font-weight:400}
+.tab.sm.on{background:var(--brand2);border-color:var(--brand2);font-weight:700}
+.tab .n{opacity:.65;margin-left:5px;font-weight:400;font-size:12px}
+.lbl{color:var(--muted);font-size:12px;margin-right:6px;min-width:52px}
+.stats{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0 10px;font-size:12.5px;color:var(--muted)}
+.stats .st{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+.stats .st b{color:var(--ink);font-weight:800;margin-left:2px}
+.stats .st.r b{color:var(--red)}
+.stats .st.g b{color:var(--green)}
+.qhint{font-size:12px;color:var(--brand);margin-top:8px;min-height:0}
+.qhint:empty{display:none}
+.blu{color:#1450c8;font-weight:700}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:auto;max-height:calc(100vh - 330px);min-height:320px;box-shadow:0 1px 2px rgba(20,30,60,.04)}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1800px}
+th,td{padding:10px 12px;vertical-align:top;text-align:left;border-bottom:1px dotted var(--dot);border-right:1px dotted var(--dot)}
+th:last-child,td:last-child{border-right:0}
+th{position:sticky;top:0;background:#eef3ec;z-index:2;cursor:pointer;white-space:nowrap;font-size:13px;font-weight:800;text-align:center;vertical-align:middle;color:#1f2a1f;border-bottom:1px solid #c9d3c4}
+th:hover{background:#e2ebdf}
+th.ck,td.ck{width:38px;text-align:center;padding:10px 6px;cursor:default}
+td.ck input,th.ck input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
+tr.sel td{background:#f1f8f2 !important}
+th .ar{color:var(--muted);font-size:11px;margin-left:4px;font-weight:400}
+tbody tr:nth-child(even) td{background:#fbfcfa}
+tbody tr:hover td{background:#f3f7f2}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;margin:1px 3px 1px 0;background:#eef1f6;white-space:nowrap}
+.res-red{background:var(--redbg);color:var(--red);font-weight:800}
+.res-green{background:var(--greenbg);color:var(--green);font-weight:800}
+.res-u{background:var(--warnbg);color:var(--warn)}
+.cat{background:var(--navy);color:#fff}
+.muted{color:var(--muted);font-size:12px}
+.ex{max-width:360px}
+.ex details summary{cursor:pointer;color:var(--acc);font-size:12px;margin-top:4px}
+.ex .full{white-space:pre-wrap;font-size:12.5px;background:#f8f9fc;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px;max-height:340px;overflow:auto}
+.sum{min-width:520px;max-width:640px;font-size:12.5px;line-height:1.65}
+mark{background:#ffcf99;padding:0;border-radius:2px}
+.key{background:#fff1a0;padding:1px 0}
+.pairbar{display:none;background:var(--navy);color:#fff;border-radius:10px;padding:9px 14px;margin:6px 0 12px;font-size:13px}
+.pairbar button{margin-left:8px}
+.subbox{display:flex;flex-wrap:wrap;gap:6px 16px;background:#f8fafd;border:1px dashed var(--dot);border-radius:10px;padding:10px 14px;margin:4px 0 10px}
+.subbox label{font-size:13px;cursor:pointer;white-space:nowrap}
+.subbox .n{color:var(--muted);font-size:12px;margin-left:3px}
+.lk{display:inline-block;margin-top:5px;padding:2px 9px;border:1px solid var(--acc);color:var(--acc);border-radius:999px;font-size:11.5px;cursor:pointer;background:#fff}
+.lk:hover{background:var(--accbg)}
+.edit{border-bottom:1px dashed #98a2b3;cursor:text}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:12px 0}
+.pager button{padding:6px 11px}
+details.note{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;margin:14px 0 0;font-size:13px;color:#3a4357}
+details.note summary{cursor:pointer;font-weight:700;color:var(--navy)}
+details.note[open] summary{margin-bottom:8px}
+.modal{position:fixed;inset:0;background:rgba(15,22,40,.5);display:none;align-items:center;justify-content:center;z-index:50}
+.modal.show{display:flex}
+.modal .box{background:#fff;border-radius:16px;max-width:760px;width:92%;padding:22px 26px;max-height:88vh;overflow:auto}
+.modal h3{margin-top:0}
+.modal ol li{margin-bottom:8px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0}
+.opt summary{cursor:pointer}
+.busy{opacity:.6;pointer-events:none}
+.bm{display:inline-block;padding:7px 14px;background:var(--navy);color:#fff;border-radius:8px;text-decoration:none;font-weight:700;cursor:grab}
+textarea{width:100%;height:110px;font:12px monospace}
+.src{font-size:11px;color:var(--muted)}
+a.lnk{color:var(--acc);cursor:pointer;text-decoration:underline;font-size:12px}
+#upd{font-size:12.5px;color:#3a4357}
+#loading{display:none;position:fixed;inset:0;background:rgba(244,246,243,.94);align-items:center;justify-content:center;z-index:99;font-size:16px;color:var(--navy)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
+.opbox{display:flex;gap:16px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.opbox .opl{flex:0 0 190px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.opbox .opl button.primary{padding:12px 14px;font-size:14px;border-radius:10px}
+.opbox .opl .cnt{font-size:12.5px;color:var(--muted)}
+.opbox .opl .cnt b{color:var(--brand);font-size:15px}
+.opbox .opl .lnkbtn{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:12px;text-align:left}
+.opbox .opr{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+.opbox textarea{height:230px;font:12.5px/1.8 "Nanum Myeongjo","NanumMyeongjo","나눔명조","Batang",serif;border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical;background:#fcfdfb;color:var(--ink)}
+.opbox .opt2{display:flex;justify-content:flex-end}
+#lock{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#f4f6f3 0%,#e4efe6 100%);display:flex;align-items:center;justify-content:center}
+#lock .lb{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:14px;padding:30px 34px;width:360px;max-width:92%;text-align:center;box-shadow:0 10px 30px rgba(7,99,36,.10)}
+#lock .lb img{height:41px;margin-bottom:14px}
+#lock h2{margin:0 0 6px;font-size:18px}
+#lock p{margin:0 0 16px;color:var(--muted);font-size:13px}
+#lock input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;margin-bottom:10px;text-align:center;letter-spacing:2px}
+#lock button{width:100%;padding:11px}
+#pwErr{color:var(--red);font-size:12.5px;min-height:18px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lb"><img src="data:image/png;base64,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" alt="홍익노무법인"><h2>노동위원회 사례 검색기</h2><p>홍익노무법인 내부 자료입니다. 비밀번호를 입력해 주세요.</p><form id="lockForm" autocomplete="off"><input type="password" id="pw" placeholder="비밀번호"><button class="primary" type="submit" id="pwBtn">열기</button></form><div id="pwErr"></div></div></div>
+<div id="loading">판정 데이터를 여는 중입니다 (수십 초 걸릴 수 있습니다)</div>
+<header>
+  <img class="logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKMAAAApBAMAAACraYQNAAAAMFBMVEX//////v////3+///+/v79//729+/h6d7J0Mi01GWqvYR4t2CMnowamUcpXzojHyCv79JfAAAI/ElEQVR42q2WfXBU1RnGf/feE4JAyN0kQMtXbjYBqqjZhPBRDOEEYkMrLSlWdPwqWgeddtpBRgTaqYIjEkQo6vARHdu02lbxCx1aQQmckAW1ErJ8jMrHLpvQKgSy2URQYs7e2z92l6T6b+/Mzpy9532fc+57nvc5D/zfH2Oq/Na7no1OdFh+Z8SraTIS2W2u05oztLUkHHeifTFS+boT9P+PHU8ORZv/W5C9dm6ufeS8EWjzAvFmy5dzZkarF473yycYxDMMCw0gtAwGkcrwpAKsxByAiDGwL+Pr7eczQtUjGPnZqEutPcaX13jtg04Ml2cHplGjUbfCjrqG68ooVRFXRCoiecfnfSoiwgUBx6ORHFpq+20z0CaM8TacUzlHavYWxKKVbdcVRuMX+yKEAqERCnaDlkqqqjNoEkIjit8PnpoyuaeVWM6VhJCITV7gwLFnsosbv1xwomXv8A8375ZWQxowkQVeIKgTdhxfp3zzkhOkqqcZYl0OomVk1VL45N/etmmBNGRuxY6O09kQzY+Fxn9kJ9ymS3j85JYxqfnzNgCrVMvZOY2xVSvRmpaAx6PJBXOq22tbS2Lz3ZZpV1iQOL1G0gnXbHtH3WRjPTF3GEapkfXNc1T5KIEAxMgAxooUpMMbbdktduDkiOJDpSnIeM4sJzmc8ceFuvzlMdmZ6H4nzrl6YBkE4MdoQD/tLclfvPAYgAj5y86tciLOnAfy6/KSHP3EjO5JsVV9zj+zZpwp+Bscuiu5B8oVl5cLu2OZYalMD+bOBWTbsxmL75kJIGoYPM+N+D8fV2qWrk8CuRXxFf6XcnAv3G0XsdCZwVgniQZkFSuA8qZizIQEmARd2EdmGHEPADPqbtx1/9o3fy4cs/RHqfYI+Xu3FPp8uRPWf+Twi9YQIooAjUB6SgIo4zAQ6skw6eyEMiylEALAtA3ztIhtLonFOsJNyZOkO3pboH3YsOnxKf73uKtkGI84yT7RqMKAkuR7Xq9LggDa45nhcXR8NAPsVDOFjIcL8+8Y4Z29NSffl4Q0/G2XyNuvquyeoW584oIpbuBjAMOHlWhGqj7Ci1pAI0LR6+zf8JpEgHCYDXecv/YHnpFbkG443Vm/cPx4eOGoXb94EW3JIg2NAfQMvLkuHWZby1Il/tPTMSOxETSIOMDF7Qv7USQ7y8eO9gXOidfeyHa31jixn7aN60/H1zuCWmiQdmcnoEGLratsPkiii1bAO7jyfyhstysAcdtt3Hds8pjuruwAcHwt1VdvxK1enY47dl+O4Ukl6y6Xq6t3vPtIsiTG4O2g5+7sj3hpfvn29HjcmLh/j+FN3fTXFy9Aiz/bV/zBV+nJtvyhp4YDh7qrNLYTgs4uB2ED/5qUivEMAMZGIums7q/SWnEhcNQAvlDVzcCkjigcw8gBKOjS8uA730+dm4jjHXhsGiR+uKKS6vtn22A6xhSelPDOH7qyWn2pAgdssxeP4uaGXYD3ablUAswYYHdVqVElBFM8mHALpu9BwPeKIYt27nsa3KBXscEBfjV7boGIAHiF1rHETIVBMxqkQssgGozkirvladCIussgInZh4/2BKFbh7AA3/f12cE4w46TjRlRl4QQZ27fgTEWYs58lkormQc9AFAglg1q2eIeAQlDzQAbLdzaB+M68ePXN+Dnecfxk4sjEWmshWu//rlcUr1z265XKDLi9h0cbl795C6KlQqp5bhnQidAKoWToYgLEF4uSQR1tGdKe8KQRAKOgdLCx+YVDGZJO/+n8WZHDBXGoS8O5pBtICZWqpYbMXoAuO0V1YOqukZOOvriiJACu/fr3mFMd96H9Q42jnhFoc2BF2Ud5FzA8AJX66XQtwU5vP8l3ACt/MxzuNEvB7Lav3nCv7SO2qdtzE6bRZXqdl7xT9gXwUtduZ1K0spqTnJfBc2sB0FIxOJx81gQKJ4ZXmvbvw+G3cnNqcszltQ9C2jdUzp8vsJAgBRKoTAmoACkRSJESVMkVyJWZ68LhcPjdhnB4u1XqGDaSMjARCEomUWRPFgIkUl5JlqKfXZACKakSfZAnnxBFGJm1DeHwPwoysHInleX6kBlIKCiRecwurUxrWtJxJBfoK50kebWZ6ReJd+deW+DNqFPQ6w2x8seevjCms+ywFApyW6yOQGNLC1KCpFyCpSiHIEHKk58sUJSjRf+tB9dseW7TA3NssKzAuJaSj5e2zDoWKBr10r2DDjz0rNybKQvt9Q9VtT23yOcpVp/dMme8L/GFvX5a4Ct7rSUn4e2rPvDLj0fW95346NLrCRWaDiSyDk89dfNqSsu3LnFm1vunaZ1bunepuJbHpblH+KXZvk16Q8zKAqF4XBJ0mnYNGlDhDuexiofy+j7ctGkiTmUARChGJdPXScGQ2xthwJ1vxz2GyN51Ra8+RrFzcom95Hdv3fRKQcPi0Turnn9cr7GGTH/1uJq+TZpoTDuN2dU8tNnpaIhEoh5STKvac47g3TIjBgPeiwTc8RWZZ5ZGm/fILIpq4kP2rutpUbNqomU075E3uhWZ8TYa2glWgJm0FV/fMs57rvW3zp3cumbR3Si3Q2mJ9mOVSvRsoMBoHHtQKghGM26ox0W4GDcIWzmu+NlLRiOjIIoOCMxkQz7fff2I+55YrSJOPOZ0Ak/pqvfRs9Q1bUF6Dyx06bJE/gYW36s8uaORi3KFhTzZqJer3Krd0jGKZJTZA9BFGmNGPcCm/zxsA7itNl3Drmd5ba1AX9YMmTWl9oYblz9Zb+7Ytk9paf5l9MzjB8VWRdAd475/57SBCvXo/mXDihNCoC/ry09ZiXsAyqqSLtjwXXWVfeJlBoX9e8c9OqbO8jd/6Jz6oOxA/mebKmNf7ug9sqWyIfLncaGc0FrZcr4ue7/OC7Ufyn7xxFjdvqHizau2FNrGxLe/5dUvlWoQ5aCk2J1qGI3pP5UegmwyNDJphZNSJ9BY14Wkwshc9S3IsxulEhpEuQKpJFE7hNBCp3TSSkhlJUgJXdIspeakAvyGUyBySx3DyinEn2vlleY5on8zI0ynpgCstEk2LMgDG0MikUm5kiBSnvS/66i/flj80vgAAAAASUVORK5CYII=" alt="홍익노무법인">
+  <div class="ttl"><h1>노동위원회 사례 검색기</h1>
+  <div class="sub" id="asof"></div></div>
+</header>
+<div class="wrap">
+  <div class="panel">
+  <div class="bar">
+    <input type="search" id="q" placeholder="검색: 사건번호, 위원회, 판정사항·판정요지 본문 (띄어 쓴 단어는 모두 포함된 사건만 표시)">
+    <select id="fComm"><option value="">위원회 전체</option></select>
+    <select id="fWin"><option value="">판정결과 전체</option></select>
+    <select id="fDisc"><option value="">처분 전체</option></select>
+    <select id="fNat"><option value="">회사성격 전체</option></select>
+    <input type="date" id="fFrom" title="판정일 시작"><input type="date" id="fTo" title="판정일 끝">
+    <button id="reset">필터 초기화</button>
+  </div>
+  <div class="qhint" id="qhint"></div>
+  </div>
+  <div class="opbox">
+    <div class="opl"><button class="primary" id="genOp">의견서 문장 만들기</button><div class="cnt">체크한 사건 <b id="selN">0</b>건</div><button class="lnkbtn" id="clearSel">체크 모두 해제</button></div>
+    <div class="opr"><textarea id="opText" placeholder="표 왼쪽 체크박스로 인용할 사건을 고른 뒤 [의견서 문장 만들기]를 누르면 의견서에 넣을 문단이 이곳에 만들어집니다. 만들어진 문단은 여기서 바로 고칠 수 있습니다."></textarea>
+    <div class="opt2"><button id="copyOp">문단 복사</button></div></div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="subwrap" style="display:none"><span class="lbl">세부 사유 (여러 개 체크하면 체크한 사유를 모두 가진 사건만 표시)</span><div class="subbox" id="chips"></div></div>
+  <div id="hwrap" style="display:none"><span class="lbl">괴롭힘 유형</span><div class="subbox" id="hchips"></div></div>
+  <div class="pairbar" id="pairbar"></div>
+  <div class="stats" id="stats"></div>
+  <div class="tablewrap"><table id="tbl"><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="pager" id="pager"></div>
+  <details class="note"><summary>분류 기준 (눌러서 펼치기)</summary>
+  · <b>대상</b>: 노동위원회 홈페이지 「주요사례 &gt; 판정·결정요지」에 게시된 2014. 1. 1. 이후 판정·결정입니다(부당해고 등 구제신청, 부당노동행위, 차별시정, 교섭창구 단일화, 교섭단위 결정, 공정대표 의무위반). 판정요지가 게시되지 않은 사건은 넣지 않았습니다.<br>
+  · <b>거대분류</b>: 개별 노동분쟁(부당해고·징계·인사발령 등 구제신청), 집단 노동분쟁(부당노동행위, 공정대표의무 위반, 교섭창구 단일화·교섭단위 결정은 '기타'), 차별(기간제·단시간·파견 근로자 차별시정)로 나눕니다. 부당해고와 부당노동행위를 함께 신청한 사건은 개별 노동분쟁에 둡니다. 차별 사건은 원문에 파견, 단시간, 기간제(계약직 포함) 순서로 먼저 나오는 고용형태로 대분류를 정하고, 고용형태가 나오지 않는 남녀고용평등법상 성차별·직장 내 성희롱 시정 사건은 차별의 '기타'에 둡니다.<br>
+  · <b>대분류(개별 노동분쟁)</b>: 판정사항에 징계 관련 표현(징계, 정직, 감봉, 견책, 해임, 파면, 강등)이 있으면 징계, 대기발령·전보·직책해제(보직해임, 직위해제 포함)가 있으면 인사발령, 사직·권고사직·합의해지가 있으면 합의퇴직, 그 밖의 해고·면직은 통상해고로 나눕니다. 기간만료·갱신거절, 정년 후 재고용, 고용승계, 채용내정 취소, 본채용 거부, 구제이익·당사자적격·제척기간 같은 요건 판단만 있는 사건(해고의 정당성까지 판단한 사건은 제외)은 '기타'로 따로 둡니다.<br>
+  · <b>세부 사유</b>: 판정요지 가운데 징계사유·해고사유가 적힌 문장의 낱말로 정합니다(예: 무단결근 → 근태, 법인카드 사적 사용 → 횡령, 멱살 → 폭행). 한 사건에 여러 사유가 붙을 수 있고, 체크박스를 여러 개 고르면 고른 사유를 모두 가진 사건만 남습니다. 괴롭힘·성희롱은 근로자가 행위자로 징계받은 경우만 표시합니다.<br>
+  · <b>전보 세분</b>: 판정사항과 판정요지 앞부분의 낱말로 나눕니다. 직무·업무 내용·직종 변경과 전직은 '직무 변경', 휴직 뒤 복직하면서 한 전보는 '휴직후 복직 시', 근무지·지점·지역·출퇴근 거리가 나오면 '장소 이동', 부서·소속·팀 변경이 나오면 '부서 이동'입니다. 한 사건에 둘 이상 붙을 수 있고, 어느 낱말도 없으면 '전보(기타)'로 둡니다.<br>
+  · <b>판정결과</b>: 인정(전부인정·일부인정)은 근로자 측 승소라 빨간색, 기각·각하는 사용자 측 승소라 초록색으로 표시합니다. 재심의 '초심유지·초심취소'는 연결된 초심 사건의 결과를 보고 정합니다(초심유지면 초심 결과 그대로, 초심취소면 반대 결과). 초심 사건이 이 DB에 없으면 판정사항의 '부당'(인정)·'정당'(기각) 문언으로 정합니다.<br>
+  · <b>주요 내용</b>: 판정요지에서 사유가 적힌 문장을 1~2개 옮겼습니다. 판단의 근거가 되는 부분은 문장 첫머리부터 '~한 점 등을 고려하면', '~하므로'까지 통째로 노란색으로 칠했습니다. 괴롭힘·성희롱 사건의 구체적 발언과 행위, 원하청 교섭 사건의 사용자성·교섭 의제는 파란 글자로 표시합니다. 검색어는 주황색입니다.<br>
+  · <b>검색</b>: 띄어 쓴 낱말마다 유사어를 함께 찾습니다(예: 횡령 → 배임·공금·법인카드, 노란봉투법 → 원청·하청·사용자성). '인정된', '기각', '중노위', '2025년', '최근' 같은 말은 판정결과·위원회·연도 조건으로 바꾸고, 결과는 판정사항에 검색어가 들어 있는 사건부터 보여 줍니다(관련도순). 열 제목을 누르면 그 기준으로 다시 정렬됩니다.<br>
+  · <b>원하청 교섭(노란봉투법)</b>: 부당노동행위와 집단 기타 사건 가운데 원청·원사업주·도급인·하청·수급인이라는 말과 교섭·사용자성이라는 말이 함께 나오는 사건입니다.<br>
+  · <b>초심·재심 연결</b>: 재심 사건에는 [초심 사건 보기], 초심 사건에는 [재심 사건 보기] 버튼이 있습니다. 누르면 두 사건만 표에 띄웁니다. 초심 사건이 이 DB에 없으면 [초심 원문]으로 노동위원회 화면을 엽니다.<br>
+  · <b>회사성격</b>: 노동위원회는 당사자를 ○○○로 익명 공개합니다. 원문에 공단·지방자치단체·공무직 같은 표현(공공) 또는 주식회사·병원 같은 표현(민간)이 있을 때만 '(추정)'으로 적고, 셀을 눌러 고칠 수 있습니다.<br>
+  · <b>의견서 문장</b>: 한 문장에 한 사건만 씁니다. 주요 내용 전체를 판정요지 원문에서 옮기되 '가.'·'①' 같은 항목 기호와 '○○ 여부' 소제목만 떼어 내고, 사건마다 결론(예: 견책의 징계가 정당하다고 판정)을 붙입니다. 인정 사건과 기각·각하 사건은 문단을 나누고, 문단 끝에 판정결과·징계사유·판정사항 문언을 바탕으로 한 경향 문장을 붙입니다. 경향 문장은 미리 마련한 문안에서 골라 쓰는 방식이므로 사용 전에 검토해 주십시오.<br>
+  · 모든 분류는 원문 낱말에 따른 자동 분류라 틀릴 수 있습니다. 자문이나 인용 전에는 [원문 보기]로 노동위원회 원문을 확인하시기 바랍니다.</details>
+</div>
+<footer id="foot"></footer>
+
+<script id="classifier">
+function classifyIndividual(x){
+  var s=(x.sahang||'').replace(/\s+/g,' '), y=(x.yoji||''), nm=x.caseNm||'';
+  var t=s+'\n'+y;
+  var sents=t.split(/(?<=[다음함됨임])\.\s*|\n/).map(function(v){return v.replace(/\s+/g,' ').trim()}).filter(function(v){return v.length>4&&!(/^[가-하①-⑳0-9]+[.)]\s*/.test(v)&&v.length<45)&&!/(여부|존부|존재여부)\)?$/.test(v)});
+  function has(re,txt){return re.test(txt==null?t:txt)}
+  // 집단적 분쟁만 있는 사건 제외 (부당노동행위 단독)
+  var individual=!(/부당노동행위/.test(nm)&&!/해고|징계|전보|정직|감봉|견책|대기발령|부당\s*(인사|휴직|처분)|해임|파면|강등|직위|사직|면직|휴직|배치/.test(nm+' '+s));
+  // 대분류
+  var cat='기타';
+  var reDisc=/징계|정직|감봉|견책|해임|파면|강등|비위|징벌/;
+  var reHr=/대기\s*발령|전보|전직|배치\s*전환|전환\s*배치|근무지\s*변경|인사\s*(발령|명령)|직책\s*해제|보직\s*해임|보직\s*해제|직위\s*해제|직무\s*배제|배차\s*변경|휴직\s*명령|직무\s*변경|업무\s*변경/;
+  var reQuit=/사직|권고사직|합의\s*해지|합의퇴직|명예퇴직|퇴직\s*합의/;
+  var reOrd=/통상\s*해고|일반\s*해고|해고|면직|당연퇴직|근로관계를?\s*종료|복직\s*거부|복직을\s*거부|폐업|사업\s*(종료|폐지|폐쇄)/;
+  var reEtcS=/갱신|기간\s*만료|계약\s*만료|정년|재고용|전환\s*기대권|고용\s*승계|채용\s*내정|채용\s*취소|본채용|시용|수습/;
+  var reEtcW=/제척\s*기간|사용자\s*적격|당사자\s*적격|근로자성|근로기준법상\s*근로자|근로자가\s*아니|상시\s*근로자|5명\s*이상|구제\s*이익|각하|신청\s*기간/;
+  if(reDisc.test(s)) cat='징계';
+  else if(reHr.test(s)) cat='인사발령';
+  else if(reQuit.test(s)) cat='합의퇴직';
+  else if(reEtcS.test(s)&&!/휴직\s*(기간|후|만료)/.test(s)) cat='기타';
+  else if(reEtcW.test(s)&&!/(부당|정당)한?\s*해고|해고(는|가|의)?\s*(부당|정당)|해고에\s*해당/.test(s)) cat='기타';
+  else if(reOrd.test(s)) cat=reDisc.test(y.slice(0,600))?'징계':'통상해고';
+  else if(reDisc.test(y.slice(0,400))) cat='징계';
+  else if(reHr.test(y.slice(0,400))) cat='인사발령';
+  else if(reQuit.test(y.slice(0,400))) cat='합의퇴직';
+  // 소분류
+  var sub=[];
+  var victim=/근로자(가|는|의)?\s*(직장\s*내\s*)?(괴롭힘|성희롱)(을|에 대한)?\s*(신고|진정|호소|제보|피해)|(괴롭힘|성희롱)\s*신고에\s*대한\s*(보복|불리한)|(괴롭힘|성희롱)\s*신고를\s*이유로|상대로\s*(직장\s*내\s*)?괴롭힘을\s*신고|괴롭힘\s*행위자와의\s*분리|괴롭힘으로\s*인정된\s*점/;
+  if(cat==='징계'){
+    var g=sents.filter(function(v){return /징계\s*사유|비위|사유[로가는]|위반|해고\s*사유/.test(v)&&!victim.test(v)}).join(' ')||t;
+    var M=[['근무태도',/근무\s*태도|불성실|지시\s*(불이행|불응|위반|거부)|지시에\s*따르지|지시를\s*(거부|따르지|이행하지|무시)|명령\s*(불복|불이행|위반)|근무지\s*이탈|태만|복무\s*(규정|질서)\s*위반|성실\s*의무|직무\s*유기|품위\s*유지|민원|불친절|운행\s*질서|난폭\s*운전|안전\s*(수칙|규정)|업무\s*방해|허위\s*(보고|사실)|근무\s*중\s*음주|음주\s*사실/],
+      ['근태(결근 등)',/무단\s*결근|결근|지각|조퇴|근태|무단\s*이탈|출근\s*하지/],
+      ['업무능력',/업무\s*능력|업무\s*미숙|실적\s*(부진|미달)|근무\s*성적|업무\s*처리\s*(미흡|부적정)|업무상\s*(과실|실수)|역량\s*부족|교통\s*사고|관리\s*소홀|인수\s*인계\s*미/],
+      ['횡령',/횡령|배임|유용|착복|공금|부당\s*(수령|청구|수급)|부정\s*(수급|사용|청구|신청|수령|발권)|허위\s*청구|법인카드|부당하게.{0,12}(할인|발권|지급|수령)|수당\s*부정/],
+      ['금품수수',/금품|향응|뇌물|리베이트|청탁|금전\s*수수|수수하/],
+      ['정보보안',/정보\s*유출|영업\s*비밀|개인\s*정보|보안\s*(규정|위반)|자료\s*(유출|반출)|무단\s*반출|기밀/],
+      ['폭행',/폭행|폭력|멱살|상해|밀치|때리/],
+      ['폭언',/폭언|욕설|고성|모욕|협박|막말|위협적/],
+      ['하극상',/하극상|항명|위계\s*질서|상급자에\s*대한|상사에\s*대한|상급자를\s*(비난|무시|조롱)|상급자에게\s*(반말|폭언|욕설)|대표(이사)?에\s*대한\s*(비하|조롱|모욕|비방)|대표(이사)?를\s*(비하|조롱|모욕|비방)/],
+      ['겸직/경업',/겸직|겸업|경업|이중\s*취업|영리\s*(업무|행위)|경쟁\s*업체|대외\s*활동|외부\s*활동|사전\s*승인\s*없이/],
+      ['형사범죄',/형사|기소|유죄|벌금형|징역|구속|음주\s*운전|도로교통법|범죄|성범죄|절도|사기죄/],
+      ['괴롭힘',/괴롭힘/],
+      ['성희롱',/성희롱|성추행|성폭력|성적\s*(언동|굴욕|수치)/]];
+    M.forEach(function(p){if(p[1].test(g))sub.push(p[0])});
+    if(!sub.length){var g2=sents.filter(function(v){return !victim.test(v)}).join(' ');M.forEach(function(p){if(p[1].test(g2))sub.push(p[0])})}
+    if(sub.indexOf('괴롭힘')>=0&&!sents.some(function(v){return /괴롭힘/.test(v)&&!victim.test(v)}))sub.splice(sub.indexOf('괴롭힘'),1);
+    if(sub.indexOf('성희롱')>=0&&!sents.some(function(v){return /성희롱|성추행/.test(v)&&!victim.test(v)}))sub.splice(sub.indexOf('성희롱'),1);
+    if(!sub.length)sub=['기타'];
+  }else if(cat==='통상해고'){
+    [['결근 등',/무단\s*결근|결근|연락\s*두절|출근\s*하지|근로\s*제공\s*(거부|하지)/],['휴직후 미복직',/휴직|미복직|복직\s*(하지|거부|불응)/],['저성과',/저성과|성과|근무\s*성적|업무\s*능력|역량|평가\s*결과|PIP|성과\s*향상/],['신체적 사유',/신체|장해|장애|부상|질병|건강|산재|요양|근로\s*제공\s*불능/],['정신질환',/정신|우울|공황|조현|양극성|정신\s*질환|심리/],['회사폐업',/폐업|폐지|사업\s*(종료|폐지)|해산|청산|경영상|정리\s*해고|사업장\s*폐쇄/]]
+      .forEach(function(p){if(p[1].test(t))sub.push(p[0])});
+    if(!sub.length&&/해고(가|는)?\s*(존재|존부|있었|없|않)|해고의\s*존(재|부)|해고\s*통보|구두\s*해고|그만\s*나오/.test(t))sub=['해고 존부'];
+    if(!sub.length)sub=['기타'];
+  }else if(cat==='인사발령'){
+    [['대기발령',/대기\s*발령|자택\s*대기/],['전보',/전보|전직|배치\s*전환|전환\s*배치|근무지\s*변경|인사\s*(발령|명령)|전근|배차\s*변경|직무\s*변경|업무\s*변경/],['직책해제',/직책\s*해제|보직\s*해임|보직\s*해제|직위\s*해제|직무\s*배제|보직\s*박탈/]]
+      .forEach(function(p){if(p[1].test(s)||(!sub.length&&p[1].test(y.slice(0,500))))sub.push(p[0])});
+    var ti=sub.indexOf('전보');
+    if(ti>=0){var tt=s+'\n'+y.slice(0,1500),tk=[];
+      [['전보(직무 변경)',/직무\s*(변경|전환|재배치)|업무\s*(변경|전환)|직종\s*(변경|전환)|직군\s*(변경|전환)|전직|배차\s*변경|담당\s*업무를?\s*(변경|조정)|직무를\s*변경|운전\s*업무에서|업무\s*내용이?\s*(변경|기존과|달라|바뀌)|업무가?\s*(바뀌|달라)|직무가?\s*(바뀌|달라)|업무를?\s*부여|계원\s*업무|현장\s*업무로|사무\s*업무|직렬/],
+       ['전보(휴직후 복직 시)',/휴직.{0,60}복직|복직\s*(시|후|하면서|과정|발령|명령|일|당시)|복직과\s*동시|복직\s*(전보|배치)/],
+       ['전보(장소 이동)',/근무\s*(지|장소|처)\s*(를|을|의|가|이)?\s*(변경|이동)|근무지|전근|지점|지사|지역|원거리|출퇴근|통근|거주지|사업장\s*(이동|변경)|타\s*사업장|발령지|전보지|원격지|공장으로|현장으로|센터로|영업소|주거비|숙소|이사\s*(를|비)/],
+       ['전보(부서 이동)',/부서|소속\s*(을|이)?\s*(변경|이동)|팀으로|팀\s*(이동|변경)|본부로|실로\s*(전보|발령)|과로\s*(전보|발령)|전환\s*배치|배치\s*전환|병동|중환자실|팀에서|조직\s*개편/]]
+      .forEach(function(p){if(p[1].test(tt))tk.push(p[0])});
+      if(!tk.length)tk=['전보(기타)'];
+      sub.splice.apply(sub,[ti,1].concat(tk))}
+    if(!sub.length)sub=['기타'];
+  }else if(cat==='합의퇴직'){
+    sub=[/권고\s*사직|사직\s*(을\s*)?권고|사직을\s*권유|퇴직\s*권유|사직\s*권유/.test(t)?'권고사직':'사직'];
+  }else{
+    var e=[];[['기간만료·갱신거절',/갱신|기간\s*만료|계약\s*만료|전환\s*기대권|무기\s*계약|정규직\s*전환/],['정년·재고용',/정년|재고용|촉탁/],['고용승계',/고용\s*승계/],['채용내정·채용취소',/채용\s*내정|채용\s*취소/],['본채용 거부',/본채용|시용|수습/],['요건(구제이익·당사자적격 등)',/구제\s*이익|각하|당사자\s*적격|사용자\s*적격|근로자성|근로기준법상\s*근로자|근로자가\s*아니|근로자에\s*해당하지|상시\s*근로자|제척\s*기간|신청\s*기간/]].forEach(function(p){if(p[1].test(s))e.push(p[0])});
+    if(!e.length)[['기간만료·갱신거절',/갱신|기간\s*만료|계약\s*만료/],['본채용 거부',/본채용|시용|수습/],['요건(구제이익·당사자적격 등)',/구제\s*이익|각하|당사자\s*적격|근로자성/]].forEach(function(p){if(p[1].test(y.slice(0,500)))e.push(p[0])});
+    sub=e.length?e:['기타'];
+  }
+  // 판정결과 (인정/기각/각하). 재심의 초심유지·초심취소는 앱에서 초심 결과와 맞춰 확정
+  var res=null, rc=x.result||'';
+  if(rc==='전부인정') res='인정'; else if(rc==='일부인정') res='인정(일부)'; else if(rc==='기각') res='기각'; else if(rc==='각하') res='각하';
+  var guess='확인불가';
+  var neg=/부당(하다|함|한|해고|징계|정직|전보|하므로|에\s*해당|하여|하고|하다고|노동행위)/, pos=/정당(하다|함|한|하므로|성이\s*인정|하다고)/;
+  if(/각하/.test(s)) guess='각하';
+  else if(neg.test(s)&&!pos.test(s)) guess='인정';
+  else if(pos.test(s)&&!neg.test(s)) guess='기각';
+  else if(neg.test(s)&&pos.test(s)) guess=s.lastIndexOf('부당')>s.lastIndexOf('정당')?'인정':'기각';
+  else if(/존재하지\s*않|적정하|적법하|하자가\s*없|하자도\s*없|이익이\s*없/.test(s)&&!/과도|과하|인정되지\s*않|부존재/.test(s)) guess='기각';
+  else if(/과도|과하|인정되지\s*않|부존재|위법|하자가\s*있|존재한다/.test(s)) guess='인정';
+  var win=res||guess;
+  // 처분 종류
+  var dmap=[['해고',/징계\s*해고|해고/],['해임',/해임/],['파면',/파면/],['강등',/강등/],['정직',/정직/],['감봉',/감봉/],['견책',/견책/],['경고',/경고/],['직위해제',/직위\s*해제/],['대기발령',/대기\s*발령/],['전보',/전보|전직|인사\s*발령/],['직책해제',/직책\s*해제|보직\s*해임|보직\s*해제/],['권고사직',/권고\s*사직/],['계약갱신 거절',/갱신\s*거절|갱신거절/],['본채용 거부',/본채용/]];
+  var pick=function(txt){return dmap.filter(function(p){return p[1].test(txt)}).map(function(p){return p[0]})};
+  var disc=pick(s); if(!disc.length) disc=pick(y.slice(0,800));
+  if(disc.indexOf('해임')>=0||disc.indexOf('파면')>=0) disc=disc.filter(function(d){return d!=='해고'});
+  if(cat==='합의퇴직') disc=sub.slice();
+  if(!disc.length) disc=['기타'];
+  // 괴롭힘 유형 (괴롭힘이 징계 사유인 경우)
+  var htypes=[];
+  if(sub.indexOf('괴롭힘')>=0){
+    var hs=sents.filter(function(v){return /괴롭힘/.test(v)&&!victim.test(v)}).join(' ')+' '+s;
+    [['폭언',/폭언|고성|소리를\s*지르|막말|위협적|협박|위압/],['욕설',/욕설|욕을/],['험담',/험담|비방|뒷담|명예\s*훼손|비하|모욕|폄하|조롱|외모/],['폭행',/폭행|멱살|밀치|때리|폭력|신체\s*접촉/],['강요',/강요|강제로|강압/],['성희롱',/성희롱|성추행|성적/],['따돌림',/따돌|왕따|무시|소외|배척/],['업무배제',/업무\s*배제|업무에서\s*배제|업무를\s*(주지|부여하지)/],['사적 용무지시',/사적\s*(용무|심부름|지시)|개인적인?\s*(심부름|용무)/]]
+      .forEach(function(p){if(p[1].test(hs))htypes.push(p[0])});
+    if(!htypes.length)htypes=['기타'];
+  }
+  // 회사성격 (원문 표현이 있을 때만)
+  var nat='확인불가';
+  if(/공단|공사가|공사는|공사의|공공기관|지방자치단체|지자체|시청|군청|구청|도청|교육청|교육감|공무직|국립|시립|도립|구립|군립|지방공기업|출연기관|출자기관|공기업|준정부기관|공립|구청장|군수/.test(t)) nat='공공(추정)';
+  else if(/주식회사|㈜|\(주\)|유한회사|회사는|회사가|회사의|법률사무소|법무법인|병원|의원|학원|매장|호텔/.test(t)) nat='민간(추정)';
+  // 요약: 사유가 드러나는 문장 우선
+  var keyRe=cat==='징계'?/징계\s*사유|비위|위반/:cat==='통상해고'?/해고\s*사유|해고|면직/:cat==='인사발령'?/업무상\s*필요성|발령|전보|대기/:cat==='합의퇴직'?/사직|의사표시/:/./;
+  var cand=sents.filter(function(v){return v!==s&&keyRe.test(v)});if(!cand.length)cand=sents.filter(function(v){return v!==s});
+  var summ=cand.slice(0,2).join('. ');if(!summ)summ=s;if(cand.length&&summ.length<cand[0].length+3)summ=cand[0];
+  if(summ.length>360) summ=summ.slice(0,360)+'…';
+  return {ok:individual,cat:cat,sub:sub,res:res,guess:guess,win:win,disc:disc,htypes:htypes,nature:nat,summary:summ};
+}
+
+function nlrcClassify(x){
+  var g=x.g||'BH', nm=x.caseNm||'';
+  if(g==='BH'&&!/^(부당노동행위|차별시정|교섭요구공고|교섭대표결정|교섭단위분리|공정대표)$/.test(nm)){
+    var c=classifyIndividual(x);
+    if(c.ok){c.top='개별 노동분쟁';return c}
+    g='UL';
+  }
+  if(/^부당노동행위$/.test(nm))g='UL';else if(/^차별시정$/.test(nm))g='DR';else if(/^공정대표$/.test(nm))g='GJ';else if(/^(교섭요구공고|교섭대표결정|교섭단위분리)$/.test(nm))g='RP';
+  var s=(x.sahang||'').replace(/\s+/g,' '), y=x.yoji||'', t=s+'\n'+y;
+  var sents=t.split(/(?<=[다음함됨임])\.\s*|\n/).map(function(v){return v.replace(/\s+/g,' ').trim()}).filter(function(v){return v.length>4&&!(/^[가-하①-⑳0-9]+[.)]\s*/.test(v)&&v.length<45)&&!/(여부|존부)\)?$/.test(v)});
+  var top,cat,sub=[];
+  function tag(list,txt){list.forEach(function(p){if(p[1].test(txt))sub.push(p[0])})}
+  if(g==='DR'){
+    top='차별';
+    cat=/파견/.test(t)?'파견':/단시간/.test(t)?'단시간':/기간제|계약직|기간의\s*정함이\s*있는|촉탁/.test(t)?'기간제':'차별 기타';
+    tag([['임금·기본급',/임금|기본급|호봉|시급|월급/],['상여·성과급',/상여|성과급|성과상여|인센티브|격려금/],['수당',/수당/],['복리후생',/복리후생|복지|식대|교통비|명절|선물|휴가비|건강검진|포인트/],['근로시간·휴가',/근로시간|휴가|휴일|연차/],['성차별·직장 내 성희롱',/성희롱|성차별|남녀|성별|동일\s*가치\s*노동|임신|출산/],['요건(비교대상·제척기간 등)',/비교\s*대상\s*근로자(가|는|를)?\s*(없|존재하지|인정되지|있다고\s*보기\s*어렵)|제척\s*기간|신청인\s*적격|구제\s*이익|각하/]],t);
+    if(!sub.length)sub=['기타'];
+  }else if(g==='GJ'){
+    top='집단 노동분쟁';cat='공정대표의무';
+    tag([['근로시간 면제·조합활동 지원',/근로시간\s*면제|타임\s*오프|조합\s*사무실|게시판|조합\s*활동|전임자/],['정보 제공·의견 수렴',/정보\s*제공|의견\s*수렴|설명|통보|공유/],['임금·근로조건',/임금|성과급|근로조건|수당|승진|인사/],['요건(제척기간·당사자 등)',/제척\s*기간|당사자\s*적격|신청인\s*적격|각하|구제\s*이익/]],t);
+    if(!sub.length)sub=['기타'];
+  }else if(g==='RP'||g==='SP'){
+    top='집단 노동분쟁';cat='집단 기타';
+    var RPL=[['교섭요구 사실 공고',/공고/],['교섭요구 노동조합 확정',/확정/],['교섭대표노조 결정',/교섭\s*대표|과반수|공동\s*교섭/],['교섭단위 분리·통합',/교섭\s*단위|분리|통합/]];tag(RPL,nm);if(!sub.length)tag(RPL,s);
+    if(!sub.length)sub=['기타'];
+  }else{
+    top='집단 노동분쟁';cat='부당노동행위';
+    tag([['불이익 취급',/불이익\s*취급|불이익한\s*취급|불이익을\s*주/],['지배·개입',/지배\s*[·ㆍ]?\s*개입|지배개입/],['단체교섭 거부·해태',/교섭\s*(거부|해태)|단체\s*교섭.{0,8}(거부|해태|응하지)/],['반조합계약(황견계약)',/반조합|황견|비열\s*계약/],['원청 사용자성',/원청|사용자성|실질적.{0,10}지배/]],t);
+    if(!sub.length)sub=['기타'];
+  }
+  var rc=x.result||'',res=null;
+  if(rc==='전부인정'||rc==='인정'||rc==='전부시정') res='인정'; else if(rc==='일부인정'||rc==='일부시정') res='인정(일부)'; else if(rc==='기각') res='기각'; else if(rc==='각하') res='각하';
+  var guess='확인불가';
+  if(/각하/.test(s))guess='각하';
+  else if(/해당하지\s*(아니|않)|인정되지\s*않|볼\s*수\s*없|어렵|기각|정당하/.test(s)&&!/에\s*해당한다|인정된다|의무가\s*있/.test(s))guess='기각';
+  else if(/에\s*해당한다|에\s*해당하고|인정된다|인정되고|의무가\s*있|분리.{0,8}(결정|인정)|차별적\s*처우에\s*해당|부당노동행위에\s*해당/.test(s))guess='인정';
+  var cand=sents.filter(function(v){return v!==s});var summ=cand.slice(0,2).join('. ')||s;if(summ.length>360)summ=summ.slice(0,360)+'…';
+  var nat='확인불가';
+  if(/공단|공사가|공사는|공사의|공공기관|지방자치단체|지자체|시청|군청|구청|도청|교육청|공무직|국립|시립|도립|공기업|준정부기관/.test(t)) nat='공공(추정)';
+  else if(/주식회사|㈜|\(주\)|유한회사|회사는|회사가|회사의|병원|의원/.test(t)) nat='민간(추정)';
+  var disc=[top==='차별'?'차별시정':cat==='공정대표의무'?'공정대표의무 위반':cat==='부당노동행위'?'부당노동행위':(sub[0]||'기타')];
+  return {ok:true,top:top,cat:cat,sub:sub,res:res,guess:guess,win:res||guess,disc:disc,htypes:[],nature:nat,summary:summ};
+}
+
+async function nlrcCollect(post, st, FROM, known){
+  FROM=FROM||'2014-01-01';known=known||{};var TO=new Date().toISOString().slice(0,10);var PLAN=[['BH',['신청']],['DR',['신청','시정','결정']],['GJ',['신청','시정','결정']],['RP',['신청','시정','결정']],['SP',['신청','시정','결정']]];
+  function parse(h){return new DOMParser().parseFromString(h,'text/html')}
+  function txt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+  async function retry(fn){for(var i=0;i<4;i++){try{return await fn()}catch(e){if(i===3)throw e;await new Promise(function(r){setTimeout(r,500*(i+1))})}}}
+  async function listPage(G,Q,pg){
+    var h=await post('/nlrc/mainCase/judgment/search/list.do',{currentPage:pg,searchGubn:'',pQuery:Q,key_end_fdate:FROM,key_end_tdate:TO,key_comm_code:'','searchGubn[]':G,inputChk:Q,pQuery_tmp:Q,even_gubn:''});
+    var d=parse(h);
+    var items=[].slice.call(d.querySelectorAll('[data-event="click-detail"]')).map(function(a){
+      var li=a.closest('li')||a.parentElement.parentElement;var sp=a.querySelectorAll('span');var m=(li.textContent||'').replace(/\s+/g,' ').match(/(\d{4}-\d{2}-\d{2})\s*\|\s*([^|]+?)\s*\|/);var k=a.dataset;
+      return {g:G,comm:txt(a.querySelector('strong')),caseNo:txt(sp[0]),caseNm:txt(sp[1]),date:m&&m[1],result:m&&m[2].trim(),k:{k1:k.k1,k2:k.k2,k3:k.k3,k4:k.k4,k5:k.k5,k6:k.k6,k7:k.k7,k8:k.k8||''}}});
+    var tot=((d.body.textContent||'').match(/총\s*([\d,]+)\s*건/)||[])[1];
+    if(pg===1&&G==='BH'&&!tot&&!items.length) throw new Error('노동위원회 응답을 해석하지 못했습니다(사이트 구조 변경 또는 접속 차단).');
+    return {items:items,total:tot?+tot.replace(/,/g,''):0}}
+  async function detail(x){
+    var k=x.k,sub='06';
+    var h=await post('/nlrc/mainCase/judgment/search/detail.do',{type:'brjuPoin',subType:sub,even_gubn:k.k3,comm_code:k.k1,even_numb:k.k2,resu_yeno:k.k4,midd_rscd:k.k5,r_merge_yesno:k.k6,r_rep_merge_yesno:k.k7,r_link_even_numb:k.k8,detail_gubn:''});
+    var d=parse(h);var gi=function(id){var el=d.getElementById(id);return el?el.value:''};if(gi('medi_numb'))x.cho={o:gi('begi_orga'),n:gi('medi_numb'),g:gi('even_gubn'),m:k.k5};d.querySelectorAll('script,style').forEach(function(s){s.remove()});
+    var r=(d.body.innerText||d.body.textContent||'').replace(/\s*\n\s*/g,'\n');
+    var a=r.search(/\n(판정|결정)사항\n/),b0=a>=0?r.slice(a+1).search(/\n(판정|결정)요지\n/):-1,b=b0>=0?a+1+b0:-1,c=r.lastIndexOf('\n닫기');
+    x.sahang=a>=0?r.slice(a+6,b>0?b:undefined).trim():'';x.yoji=b>0?r.slice(b+6,c>b?c:undefined).trim():'';}
+  var seen={},all=[];
+  for(var pi=0;pi<PLAN.length;pi++){for(var qi=0;qi<PLAN[pi][1].length;qi++){var G=PLAN[pi][0],Q=PLAN[pi][1][qi];
+    st(G+' 목록 조회 중');var first=await retry(function(){return listPage(G,Q,1)});var pages=Math.max(1,Math.ceil(first.total/10));var got=first.items.slice();
+    for(var p=2;p<=pages;p+=8){var batch=[];for(var q=p;q<p+8&&q<=pages;q++)batch.push(q);
+      var rs=await Promise.all(batch.map(function(n){return retry(function(){return listPage(G,Q,n)}).catch(function(){return null})}));
+      rs.forEach(function(r){if(r)got=got.concat(r.items)});st(G+' 목록 '+Math.min(p+7,pages)+'/'+pages+'쪽');}
+    got.forEach(function(x){var k=x.k.k1+'|'+x.k.k2;if(!seen[k]){seen[k]=1;all.push(x)}});}}
+  var need=all.filter(function(x){return !known[x.k.k1+'|'+x.k.k2]});
+  for(var i=0;i<need.length;i+=8){await Promise.all(need.slice(i,i+8).map(function(x){return retry(function(){return detail(x)}).catch(function(){})}));st('판정요지 '+Math.min(i+8,need.length)+'/'+need.length+'건 (신규)');}
+  var main=[];
+  return {type:'nlrc-dispute-data',fetchedAt:new Date().toISOString(),from:FROM,yoji:need.filter(function(x){return x.sahang||x.yoji}),main:main,listed:all.length};
+}
+
+</script>
+<script>
+var EMBED_ENC=null;var DATA_P=fetch("data.txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("data "+r.status);return r.text()});DATA_P.catch(function(){});var EMBED_SALT="c7hl/INroip8Lzq064OMHg==";var KEY=null;
+var TOPS={'개별 노동분쟁':['징계','통상해고','합의퇴직','인사발령','기타'],'집단 노동분쟁':['부당노동행위','공정대표의무','집단 기타'],'차별':['기간제','단시간','파견','차별 기타']};
+var TOPN=Object.keys(TOPS);var CATS=[].concat.apply([],TOPN.map(function(k){return TOPS[k]}));
+function catLabel(c){return c==='집단 기타'||c==='차별 기타'?'기타':c}
+var SUBS={'징계':['근무태도','근태(결근 등)','업무능력','횡령','금품수수','정보보안','폭행','폭언','하극상','겸직/경업','형사범죄','괴롭힘','성희롱','기타'],'통상해고':['결근 등','휴직후 미복직','저성과','신체적 사유','정신질환','회사폐업','해고 존부','기타'],'합의퇴직':['권고사직','사직'],'인사발령':['대기발령','전보(직무 변경)','전보(휴직후 복직 시)','전보(장소 이동)','전보(부서 이동)','전보(기타)','직책해제','기타'],'기타':['기간만료·갱신거절','정년·재고용','고용승계','채용내정·채용취소','본채용 거부','요건(구제이익·당사자적격 등)','기타'],'부당노동행위':['원하청 교섭(노란봉투법)','불이익 취급','지배·개입','단체교섭 거부·해태','반조합계약(황견계약)','원청 사용자성','기타'],'공정대표의무':['근로시간 면제·조합활동 지원','정보 제공·의견 수렴','임금·근로조건','요건(제척기간·당사자 등)','기타'],'집단 기타':['원하청 교섭(노란봉투법)','교섭요구 사실 공고','교섭요구 노동조합 확정','교섭대표노조 결정','교섭단위 분리·통합','기타']};
+['기간제','단시간','파견','차별 기타'].forEach(function(c){SUBS[c]=['임금·기본급','상여·성과급','수당','복리후생','근로시간·휴가','성차별·직장 내 성희롱','요건(비교대상·제척기간 등)','기타']});
+var HTYPES=['폭언','욕설','험담','폭행','강요','성희롱','따돌림','업무배제','사적 용무지시','기타'];
+var store={fetchedAt:'1970-01-01T00:00:00Z',yoji:[],main:[],overrides:{},cfg:{}};
+var ROWS=[],BYKEY={},sortKey='date',sortDir=-1,page=1,PER=50,topSel='',catSel='',subSel={},hSel={},pair=null;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function $(id){return document.getElementById(id)}
+async function gunzipB64(b64){var bin=atob(b64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);var s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
+async function gzipB64(text){var s=new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));var buf=new Uint8Array(await new Response(s).arrayBuffer());var out='',CH=0x8000;for(var i=0;i<buf.length;i+=CH)out+=String.fromCharCode.apply(null,buf.subarray(i,i+CH));return btoa(out)}
+function b64b(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function bb64(u){var out='',CH=0x8000;for(var i=0;i<u.length;i+=CH)out+=String.fromCharCode.apply(null,u.subarray(i,i+CH));return btoa(out)}
+async function deriveKey(pw){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64b(EMBED_SALT),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function decText(b64,key){var u=b64b(b64);var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12));var s=new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
+async function encText(text,key){var s=new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));var gz=new Uint8Array(await new Response(s).arrayBuffer());var iv=crypto.getRandomValues(new Uint8Array(12));var ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,gz));var out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return bb64(out)}
+function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('nlrc-dispute-db',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+async function idbGet(k){try{var db=await idb();return await new Promise(function(res){var q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){res(null)}})}catch(e){return null}}
+async function idbSet(k,v){try{var db=await idb();await new Promise(function(res){var tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=res;tx.onerror=res})}catch(e){}}
+function keyOf(x){return x.k?x.k.k1+'|'+x.k.k2:'main|'+x.sn}
+function toRow(x,isMain){
+  var key=isMain?'main|'+x.sn:keyOf(x);var o=store.overrides[key]||{};
+  var src=isMain?{sahang:x['판정사항']||x.title,yoji:x['판정요지']||'',result:'',caseNm:x.cat||'',g:'BH'}:x;
+  var c=x._c;if(!c){c=x._c=nlrcClassify(src);if(c.ok&&(c.cat==='부당노동행위'||c.cat==='집단 기타')){var tx=(src.sahang||'')+' '+(src.yoji||'');if(/원청|원사업주|도급인|하청|수급인|협력업체|사내\s*하도급/.test(tx)&&/교섭|사용자성|사용자\s*지위|사용자에\s*해당/.test(tx)){c.sub=['원하청 교섭(노란봉투법)'].concat(c.sub.filter(function(s){return s!=='기타'}));c.won=1}}}if(!c.ok)return null;
+  var r={key:key,src:'판정·결정요지',date:x.date||'',isMain:isMain,comm:isMain?'노동위원회(주요판정사례)':(x.comm||''),caseNo:isMain?('주요판정사례 '+(x.no||'')+'번'):(x.caseNo||''),result:isMain?(x.cat||''):(x.result||''),
+    nature:o.nature||c.nature,res:c.res,guess:c.guess,win:c.win,top:c.top,cat:c.cat,sub:c.sub,htypes:c.htypes,disc:c.disc,summary:c.summary,sahang:src.sahang||'',yoji:src.yoji||'',k:x.k,sn:x.sn,cho:x.cho||null,up:[],down:null,blue:c.won?'won':(c.sub.indexOf('괴롭힘')>=0||c.sub.indexOf('성희롱')>=0||c.sub.indexOf('성차별·직장 내 성희롱')>=0||(c.htypes&&c.htypes.length))?'har':''};
+  return r}
+// 초심·재심 연결과 재심 결과 확정
+function caseKey(comm,no){var m=String(no||'').match(/(\d{4})\D*?(\d+)$/);return m?comm+'|'+m[1]+'|'+(+m[2]):''}
+function linkCases(){
+  var idx={};ROWS.forEach(function(r){if(r.k&&!/재심/.test(r.caseNm||'')){var ck=caseKey(r.k.k1,r.caseNo);if(ck)(idx[ck]=idx[ck]||[]).push(r)}});
+  ROWS.forEach(function(r){if(!r.cho||!r.cho.n)return;var m=r.cho.n.match(/^(\w+?)_(\d{4})[A-Z]+(\d+)$/);if(!m)return;var c=(idx[m[1]+'|'+m[2]+'|'+(+m[3])]||[]).filter(function(x){return x!==r});
+    var pick=c.filter(function(x){return /부해|부노/.test(x.caseNo)})[0]||c[0];r.choNo=m[2]+' '+m[3];if(pick){r.down=pick.key;pick.up.push(r.key)}});
+  ROWS.forEach(function(r){if(r.res){r.win=r.res;return}var d=r.down?BYKEY[r.down]:null;var base=d?(d.res||d.guess):null;
+    if(r.result==='초심유지'&&base)r.win=base;
+    else if(r.result==='초심취소'&&base)r.win=/^인정/.test(base)?(r.guess==='각하'?'각하':'기각'):'인정';
+    else if(r.result==='초심일부취소')r.win='인정(일부)';
+    else r.win=r.guess||'확인불가';
+    if(!d&&/^초심/.test(r.result))r.winNote='판정사항 문언 기준';});
+}
+function build(){ROWS=[];BYKEY={};store.yoji.forEach(function(x){var r=toRow(x,false);if(r){r.caseNm=x.caseNm||'';ROWS.push(r)}});ROWS.forEach(function(r){BYKEY[r.key]=r});linkCases();
+  ROWS.forEach(function(r){r.hay=nz(r.date+' '+r.caseNo+' '+r.comm+' '+r.nature+' '+r.win+' '+r.top+' '+r.cat+' '+r.sub.join(' ')+' '+r.disc.join(' ')+' '+r.sahang+' '+r.yoji+' '+r.result);r.sah2=nz(r.sahang+' '+r.summary);r.tag2=nz(r.cat+' '+r.sub.join(' ')+' '+r.disc.join(' '))})}
+var COLS=[['_ck',''],['date','판정일'],['caseNo','사건번호'],['nature','회사성격'],['comm','위원회'],['win','판정결과'],['top','분류'],['summary','주요 내용 (원문 발췌, 노란색은 판단 근거)'],['disc','처분 종류'],['sahang','판정문 원문 발췌']];
+function val(r,k){var v=r[k];return Array.isArray(v)?v.join(','):(v||'')}
+function gv(id){return $(id).value}
+var Q=[],QON=false;
+function baseFilter(r,skipCat){
+  if(pair)return pair.indexOf(r.key)>=0;
+  var fc=gv('fComm'),fw=gv('fWin'),fd=gv('fDisc'),fn=gv('fNat'),f1=gv('fFrom'),f2=gv('fTo');
+  if(fc&&r.comm!==fc)return false;if(fw&&r.win.indexOf(fw)!==0)return false;if(fd&&r.disc.indexOf(fd)<0)return false;if(fn&&r.nature!==fn)return false;
+  if(f1&&r.date<f1)return false;if(f2&&r.date>f2)return false;
+  if(QON&&!qMatch(r))return false;
+  if(skipCat!=='all'&&topSel&&r.top!==topSel)return false;
+  if(!skipCat&&catSel&&r.cat!==catSel)return false;
+  return true}
+function filtered(){
+  QI=parseQuery($('q').value);QON=!!$('q').value.trim();Q=[].concat.apply([],QI.groups).slice(0,40);
+  var ss=Object.keys(subSel).filter(function(k){return subSel[k]}),hs=Object.keys(hSel).filter(function(k){return hSel[k]});
+  return ROWS.filter(function(r){if(!baseFilter(r))return false;if(pair)return true;if(ss.length&&!ss.every(function(t){return r.sub.indexOf(t)>=0}))return false;if(hs.length&&!hs.every(function(t){return r.htypes.indexOf(t)>=0}))return false;return true})
+    .map(function(r){if(sortKey==='_rel')r._s=relScore(r);return r}).sort(function(a,b){if(sortKey==='_rel')return (b._s-a._s)||(a.date<b.date?1:-1);var x=val(a,sortKey),y=val(b,sortKey);return x<y?-sortDir:x>y?sortDir:(a.date<b.date?1:-1)})}
+function hl(s,q){s=esc(s);q.forEach(function(w){if(!w)return;var re=new RegExp(esc(w).split('').map(function(ch){return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('\\s*'),'gi');s=s.replace(re,function(m){return '<mark>'+m+'</mark>'})});return s}
+// 판단 근거 강조
+// 판단 근거(노란색)와 주요 발언·안건(파란색) 표시
+var SENTRE=/(?<=[가-힣])(?:다|음|함|됨|임)(?:\.|(?=\s+(?:[가-하]\.|[①-⑳]|\d+\.|\(\d+\)|[-○□▶])|\s*$))/g;
+function sentSpans(raw){var out=[],st=0,m;SENTRE.lastIndex=0;while((m=SENTRE.exec(raw))){out.push([st,m.index+m[0].length]);st=m.index+m[0].length}if(st<raw.length)out.push([st,raw.length]);return out}
+var LEADRE=/^\s*(?:(?:[가-하]\.|[①-⑳]|\d+\.|\(\d+\)|[-○□▶<])\s*(?:[^.,\n]{2,40}?(?:여부|존부|인지)\s*>?\s+)?)?/;
+var TRIGA=/(?:점|사정|바|사실|경위)(?:\s*등)?\s*(?:을|를|에|이|들을|들에|들)?\s*(?:모두\s*|종합적으로\s*|함께\s*|아울러\s*)?(?:고려|종합|비추어|감안|살펴|보태어|더하여|참작)[가-힣]*/g;
+var TRIGB=/(?:하므로|이므로|으므로|였으므로|었으므로|았으므로|되므로|기\s*때문에|인바|한바|는바)/;
+function yellowRanges(raw){var out=[];sentSpans(raw).forEach(function(sp){var s=raw.slice(sp[0],sp[1]);var off=(LEADRE.exec(s)||[''])[0].length;var last=null,m;TRIGA.lastIndex=0;while((m=TRIGA.exec(s)))last=m;
+  if(last&&last.index>off){out.push([sp[0]+off,sp[0]+last.index+last[0].length]);return}
+  var b=TRIGB.exec(s);if(b&&b.index>off+4){out.push([sp[0]+off,sp[0]+b.index+b[0].length]);return}
+  var pts=s.match(/점\s*,/g);if(pts&&pts.length>=2){var e=s.lastIndexOf('점');out.push([sp[0]+off,sp[0]+e+1])}});return out}
+var BLUE_HAR=[/[“"‘「『][^”"’」』\n]{2,160}[”"’」』]/g,/'[^'\n]{2,120}'/g,/[^.,\n]{0,18}?(?:라고\s*(?:말|발언|폭언|소리|욕)|욕설|폭언|고성|소리를\s*지르|멱살|밀치|밀쳐|때리|때려|뺨|신체\s*접촉|껴안|만지|만져|입맞춤|성적\s*(?:발언|농담|언동|표현)|외모\s*(?:평가|비하)|음담패설|따돌|업무에서\s*배제|사적\s*(?:심부름|용무)|협박|위협)[^.,\n]{0,14}/g];
+var BLUE_WON=[/원청(?:\s*사업주)?|하청(?:\s*노동조합|\s*근로자|\s*업체)?|원사업주|수급인|도급인|사내\s*하도급|협력업체|사용자성|사용자\s*지위|실질적(?:이고\s*구체적(?:으로)?)?\s*(?:지배|결정)[^.,\n]{0,24}|교섭\s*(?:의제|상대방|요구\s*사실(?:의)?\s*공고)|산업\s*안전|안전\s*보건|단체교섭\s*(?:의무|거부|요구)/g];
+function blueRanges(raw,mode){var out=[];var L=mode==='har'?BLUE_HAR:mode==='won'?BLUE_WON:[];L.forEach(function(re){re.lastIndex=0;var m;while((m=re.exec(raw))){if(m[0].length)out.push([m.index,m.index+m[0].length]);else re.lastIndex++}});return out}
+function keyMark(raw,q,r){
+  raw=String(raw||'');var Y=yellowRanges(raw),B=blueRanges(raw,r&&r.blue);
+  var cuts={0:1};cuts[raw.length]=1;Y.concat(B).forEach(function(x){cuts[x[0]]=1;cuts[x[1]]=1});
+  var pts=Object.keys(cuts).map(Number).sort(function(a,b){return a-b});
+  function inR(L,a){for(var i=0;i<L.length;i++)if(L[i][0]<=a&&a<L[i][1])return true;return false}
+  var out='';for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1];if(b<=a)continue;var seg=hl(raw.slice(a,b),q);var cl=(inR(Y,a)?'key':'')+(inR(B,a)?' blu':'');out+=cl?'<span class="'+cl.trim()+'">'+seg+'</span>':seg}return out}
+// 의도 검색: 동의어 확장, 판정결과·위원회·연도 해석, 관련도 정렬
+var SYN={'괴롭힘':['직장내괴롭힘','괴롭힘','제76조의2'],'성희롱':['성희롱','성추행','성적언동','성적굴욕','성폭력'],'횡령':['횡령','배임','공금','유용','착복','법인카드','부정사용'],'배임':['횡령','배임'],'금품':['금품','향응','뇌물','리베이트','청탁'],'음주운전':['음주운전','도로교통법'],'폭행':['폭행','폭력','멱살','상해'],'폭언':['폭언','욕설','고성','막말','모욕'],'욕설':['욕설','폭언'],'저성과':['저성과','근무성적','업무능력','성과향상','pip','역량'],'성과':['저성과','근무성적','업무능력','성과'],'정리해고':['경영상이유','정리해고','경영상해고','긴박한경영상'],'경영상':['경영상이유','정리해고','긴박한경영상'],'갱신':['갱신기대권','갱신거절','기간만료','계약만료'],'기대권':['갱신기대권','재고용기대권','기대권'],'정년':['정년','재고용','촉탁'],'수습':['시용','수습','본채용'],'시용':['시용','수습','본채용'],'전보':['전보','전직','배치전환','인사발령','인사명령','근무지'],'전직':['전보','전직','배치전환'],'대기발령':['대기발령','직위해제'],'직위해제':['직위해제','대기발령'],'권고사직':['권고사직','사직권유','사직을권유','퇴직권유'],'사직':['사직','사직서','합의해지'],'서면통지':['서면통지','서면으로통지','제27조'],'근로자성':['근로자성','근로기준법상근로자','종속적인관계'],'원청':['원청','원사업주','도급인','하청','수급인','사용자성','실질적'],'하청':['원청','원사업주','도급인','하청','수급인','사용자성'],'노란봉투법':['원청','하청','원사업주','도급인','사용자성','실질적이고구체적'],'노란봉투':['원청','하청','원사업주','도급인','사용자성'],'교섭거부':['교섭거부','교섭해태','교섭에응하지','단체교섭'],'불이익':['불이익취급','불이익한취급'],'지배개입':['지배·개입','지배개입'],'차별':['차별적처우','차별','비교대상근로자'],'양정':['양정','과중','과도','재량권'],'징계양정':['양정','과중','과도','재량권'],'육아휴직':['육아휴직','출산휴가','육아기'],'산재':['산재','업무상재해','요양'],'겸직':['겸직','겸업','경업','이중취업'],'정보유출':['정보유출','영업비밀','개인정보','자료유출'],'무단결근':['무단결근','결근','근태'],'결근':['무단결근','결근','근태'],'5인':['상시근로자','5명이상','5인이상'],'구제이익':['구제이익','구제신청의이익'],'괴롭힘신고':['괴롭힘신고','신고를이유로','보복']};
+var STOP={'사례':1,'사건':1,'판례':1,'판정':1,'관련':1,'관한':1,'대한':1,'경우':1,'찾아':1,'찾아줘':1,'보여줘':1,'알려줘':1,'있는':1,'것':1,'등':1,'및':1,'중':1,'에서':1,'이유로':1,'인한':1,'의한':1,'따른':1,'했을':1,'한':1,'된':1,'받은':1,'때':1,'좀':1};
+var WINW={'인정':'인정','인정된':'인정','인정받은':'인정','부당한':'인정','부당하다고':'인정','이긴':'인정','승소':'인정','근로자승':'인정','기각':'기각','기각된':'기각','정당한':'기각','정당하다고':'기각','패소':'기각','사용자승':'기각','각하':'각하','각하된':'각하'};
+var COMMW={'중노위':'중앙노동위원회','중앙':'중앙노동위원회','서울':'서울지방노동위원회','서울지노위':'서울지방노동위원회','경기':'경기지방노동위원회','경기지노위':'경기지방노동위원회','부산':'부산지방노동위원회','인천':'인천지방노동위원회','대구':'대구지방노동위원회','경남':'경남지방노동위원회','경북':'경북지방노동위원회','충남':'충남지방노동위원회','충북':'충북지방노동위원회','전남':'전남지방노동위원회','전북':'전북지방노동위원회','강원':'강원지방노동위원회','울산':'울산지방노동위원회','제주':'제주지방노동위원회'};
+function nz(s){return String(s||'').toLowerCase().replace(/\s+/g,'')}
+function stripJosa(t){return t.length>2?t.replace(/(으로|에서|에게|이라는|라는|이고|이며|을|를|이|가|은|는|에|의|로|과|와|도)$/,''):t}
+var QI={groups:[],win:'',comm:'',year:'',recent:false};
+function parseQuery(q){var I={groups:[],win:'',comm:'',year:'',recent:false,label:[]};
+  String(q||'').trim().split(/\s+/).filter(Boolean).forEach(function(t0){var t=t0.toLowerCase();
+    if(WINW[t]){I.win=WINW[t];return}if(COMMW[t]){I.comm=COMMW[t];return}
+    var y=t.match(/^(20\d\d)년?(?:도)?$/);if(y){I.year=y[1];return}if(t==='최근'){I.recent=true;return}
+    t=stripJosa(t);if(STOP[t]||STOP[t0])return;var tn=nz(t);if(!tn)return;
+    var g=[tn];Object.keys(SYN).forEach(function(k){if(tn===nz(k)||(tn.length>=2&&tn.indexOf(nz(k))>=0)||(nz(k).indexOf(tn)>=0&&tn.length>=2))SYN[k].forEach(function(s){s=nz(s);if(g.indexOf(s)<0)g.push(s)})});
+    I.groups.push(g)});return I}
+function relScore(r){var sc=0;QI.groups.forEach(function(g){var best=0;g.forEach(function(t,i){var w=i===0?1:0.8;if(r.sah2.indexOf(t)>=0)best=Math.max(best,3*w);else if(r.hay.indexOf(t)>=0)best=Math.max(best,1*w);if(r.tag2.indexOf(t)>=0)best=Math.max(best,best+2)});sc+=best});return sc}
+function qMatch(r){if(QI.win&&r.win.indexOf(QI.win)!==0)return false;if(QI.comm&&r.comm!==QI.comm)return false;if(QI.year&&r.date.slice(0,4)!==QI.year)return false;
+  if(QI.recent){var d=new Date();d.setFullYear(d.getFullYear()-2);if(r.date<d.toISOString().slice(0,10))return false}
+  return QI.groups.every(function(g){return g.some(function(t){return r.hay.indexOf(t)>=0})})}
+function qLabel(){if(!$('q').value.trim()){$('qhint').textContent='';return}var p=[];QI.groups.forEach(function(g){p.push(g.length>1?g[0]+'(+'+(g.length-1)+'개 유사어)':g[0])});if(QI.win)p.push('판정결과 '+QI.win);if(QI.comm)p.push(QI.comm);if(QI.year)p.push(QI.year+'년');if(QI.recent)p.push('최근 2년');
+  $('qhint').textContent='검색 해석: '+(p.join(' · ')||'조건 없음')+(sortKey==='_rel'?' · 관련도순 정렬':'')}
+function winCls(w){return /^인정/.test(w)?'res-red':/^(기각|각하)/.test(w)?'res-green':'res-u'}
+function render(){
+  var list=filtered(),q=Q;
+  var pages=Math.max(1,Math.ceil(list.length/PER));if(page>pages)page=pages;var slice=list.slice((page-1)*PER,page*PER);
+  var allOn=slice.length&&slice.every(function(r){return SEL[r.key]});
+  var th='';COLS.forEach(function(c){if(c[0]==='_ck'){th+='<th class="ck" title="이 쪽 사건 모두 체크"><input type="checkbox" id="ckAll"'+(allOn?' checked':'')+'></th>';return}th+='<th data-k="'+c[0]+'">'+c[1]+'<span class="ar">'+(sortKey===c[0]?(sortDir>0?'▲':'▼'):'↕')+'</span></th>'});$('thead').innerHTML=th;
+  $('tbody').innerHTML=slice.map(function(r){
+    var links='';
+    if(r.cho&&r.cho.n){links+=r.down?'<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(r.down)+'">초심 사건 보기 ('+esc(BYKEY[r.down].caseNo)+')</span></div>':'';links+='<div><span class="lk" data-cho="'+esc(r.key)+'">초심 원문 ↗</span></div>'}
+    if(r.up.length)links+=r.up.map(function(u){return '<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(u)+'">재심 사건 보기 ('+esc(BYKEY[u].caseNo)+')</span></div>'}).join('');
+    return '<tr'+(SEL[r.key]?' class="sel"':'')+'><td class="ck"><input type="checkbox" data-ck="'+esc(r.key)+'"'+(SEL[r.key]?' checked':'')+'></td><td style="white-space:nowrap">'+esc(r.date)+(r.isMain?'<div class="src">게시일</div>':'')+'</td>'+
+    '<td style="white-space:nowrap">'+hl(r.caseNo,q)+'<div class="src">'+esc(r.src)+'</div>'+links+'</td>'+
+    '<td><span class="edit" data-edit="nature" data-key="'+esc(r.key)+'" title="눌러서 수정">'+esc(r.nature)+'</span></td>'+
+    '<td style="white-space:nowrap">'+esc(r.comm)+'</td>'+
+    '<td style="white-space:nowrap"><span class="tag '+winCls(r.win)+'">'+esc(r.win)+'</span>'+(r.result&&r.result!==r.win?'<div class="src">사건결과: '+esc(r.result)+'</div>':'')+(r.winNote?'<div class="src">'+esc(r.winNote)+'</div>':'')+'</td>'+
+    '<td><div class="src" style="margin-bottom:2px">'+esc(r.top)+'</div><span class="tag cat">'+esc(catLabel(r.cat))+'</span><div class="src">'+esc(r.sub.join(', '))+(r.htypes.length?' / 괴롭힘 유형: '+esc(r.htypes.join(', ')):'')+'</div></td>'+
+    '<td class="sum">'+keyMark(r.summary,q,r)+'</td>'+
+    '<td>'+r.disc.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</td>'+
+    '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
+  var p='<span class="muted">'+list.length.toLocaleString()+'건 중 '+(list.length?((page-1)*PER+1).toLocaleString()+'–'+Math.min(page*PER,list.length).toLocaleString():0)+'</span> <button data-pg="1">≪</button><button data-pg="'+(page-1)+'">‹</button> <span>'+page+' / '+pages+'</span> <button data-pg="'+(page+1)+'">›</button><button data-pg="'+pages+'">≫</button> <select id="per">'+[25,50,100,200].map(function(n){return '<option'+(n===PER?' selected':'')+'>'+n+'</option>'}).join('')+'</select>건씩';
+  $('pager').innerHTML=p;stats(list);renderFacets();updSel();window.__pageKeys=slice.map(function(r){return r.key});
+  var pb=$('pairbar');if(pair){pb.style.display='block';pb.innerHTML='초심·재심 연결 사건만 보는 중입니다 <button id="pairOff">전체 목록으로 돌아가기</button>'}else pb.style.display='none';
+}
+function stats(list){
+  var c={인정:0,기각:0,각하:0};list.forEach(function(r){var k=r.win.replace('(일부)','');if(c[k]!=null)c[k]++});
+  $('stats').innerHTML='<span class="st">표시 <b>'+list.length.toLocaleString()+'</b>건</span><span class="st r">인정 <b>'+c.인정.toLocaleString()+'</b></span><span class="st g">기각 <b>'+c.기각.toLocaleString()+'</b></span><span class="st g">각하 <b>'+c.각하.toLocaleString()+'</b></span>';
+  qLabel()}
+function renderFacets(){
+  var all=ROWS.filter(function(r){return baseFilter(r,'all')});var tc={};all.forEach(function(r){tc[r.top]=(tc[r.top]||0)+1});
+  var h='<div class="tabs"><span class="lbl" style="align-self:center">거대분류</span><span class="tab'+(topSel===''?' on':'')+'" data-top="">전체<span class="n">'+all.length.toLocaleString()+'</span></span>'+TOPN.map(function(t){return '<span class="tab'+(topSel===t?' on':'')+'" data-top="'+t+'">'+t+'<span class="n">'+(tc[t]||0).toLocaleString()+'</span></span>'}).join('')+'</div>';
+  if(topSel){var base=ROWS.filter(function(r){return baseFilter(r,true)});var cc={};base.forEach(function(r){cc[r.cat]=(cc[r.cat]||0)+1});
+    h+='<div class="tabs"><span class="lbl" style="align-self:center">대분류</span><span class="tab sm'+(catSel===''?' on':'')+'" data-cat="">'+esc(topSel)+' 전체<span class="n">'+base.length.toLocaleString()+'</span></span>'+TOPS[topSel].map(function(c){return '<span class="tab sm'+(catSel===c?' on':'')+'" data-cat="'+c+'">'+esc(catLabel(c))+'<span class="n">'+(cc[c]||0).toLocaleString()+'</span></span>'}).join('')+'</div>'}
+  $('tabs').innerHTML=h;
+  if(!catSel||pair){$('subwrap').style.display='none';$('hwrap').style.display='none';return}
+  var inCat=ROWS.filter(function(r){return baseFilter(r,true)&&r.cat===catSel});var ss=Object.keys(subSel).filter(function(k){return subSel[k]});
+  var cur=inCat.filter(function(r){return ss.every(function(t){return r.sub.indexOf(t)>=0})});var sc={};cur.forEach(function(r){r.sub.forEach(function(s){sc[s]=(sc[s]||0)+1})});
+  $('subwrap').style.display='block';
+  $('chips').innerHTML=SUBS[catSel].filter(function(s){return sc[s]||subSel[s]}).map(function(s){return '<label><input type="checkbox" data-sub="'+esc(s)+'"'+(subSel[s]?' checked':'')+'> '+esc(s)+'<span class="n">'+(sc[s]||0).toLocaleString()+'</span></label>'}).join('');
+  var showH=catSel==='징계'&&subSel['괴롭힘'];$('hwrap').style.display=showH?'block':'none';
+  if(showH){var hs=Object.keys(hSel).filter(function(k){return hSel[k]});var hcur=cur.filter(function(r){return hs.every(function(t){return r.htypes.indexOf(t)>=0})});var hc={};hcur.forEach(function(r){r.htypes.forEach(function(x){hc[x]=(hc[x]||0)+1})});$('hchips').innerHTML=HTYPES.filter(function(x){return hc[x]||hSel[x]}).map(function(x){return '<label><input type="checkbox" data-h="'+x+'"'+(hSel[x]?' checked':'')+'> '+x+'<span class="n">'+(hc[x]||0)+'</span></label>'}).join('')}
+}
+function fillSelects(){
+  function opts(id,vals,label){var el=$(id),cur=el.value;el.innerHTML='<option value="">'+label+'</option>'+vals.map(function(v){return '<option'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'}).join('')}
+  var comms={},discs={},nats={};ROWS.forEach(function(r){comms[r.comm]=1;r.disc.forEach(function(d){discs[d]=1});nats[r.nature]=1});
+  var order=['중앙노동위원회','서울지방노동위원회','경기지방노동위원회','부산지방노동위원회','인천지방노동위원회'];
+  opts('fComm',Object.keys(comms).sort(function(a,b){var i=order.indexOf(a),j=order.indexOf(b);return (i<0?99:i)-(j<0?99:j)||a.localeCompare(b)}),'위원회 전체');
+  opts('fWin',['인정','기각','각하','확인불가'],'판정결과 전체');
+  opts('fDisc',['해고','해임','파면','강등','정직','감봉','견책','경고','직위해제','대기발령','전보','직책해제','권고사직','사직','계약갱신 거절','본채용 거부','기타'].filter(function(d){return discs[d]}),'처분 전체');
+  opts('fNat',Object.keys(nats).sort(),'회사성격 전체');
+  var asof='출처: 노동위원회 홈페이지, 작성자 : 편민수 노무사, 데이터 시점 : '+new Date(store.fetchedAt).toLocaleDateString('ko-KR')+' 사건 '+ROWS.length.toLocaleString()+'건';$('asof').textContent=asof;$('foot').textContent=asof;
+}
+function refreshAll(){build();fillSelects();render()}
+var tmr;$('q').addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(function(){var on=!!$('q').value.trim();if(on&&(sortKey==='date'&&sortDir===-1))sortKey='_rel';if(!on&&sortKey==='_rel'){sortKey='date';sortDir=-1}page=1;render()},250)});
+['fComm','fWin','fDisc','fNat','fFrom','fTo'].forEach(function(id){$(id).addEventListener('input',function(){page=1;render()})});
+document.addEventListener('change',function(e){var t=e.target;
+  if(t.id==='per'){PER=+t.value;page=1;render();return}
+  if(t.id==='ckAll'){(window.__pageKeys||[]).forEach(function(k){if(t.checked)SEL[k]=1;else delete SEL[k]});render();return}
+  if(t.dataset&&t.dataset.ck!=null){if(t.checked)SEL[t.dataset.ck]=1;else delete SEL[t.dataset.ck];var tr=t.closest('tr');if(tr)tr.classList.toggle('sel',t.checked);updSel();var ca=$('ckAll');if(ca)ca.checked=(window.__pageKeys||[]).every(function(k){return SEL[k]});return}
+  if(t.dataset&&t.dataset.sub!=null){subSel[t.dataset.sub]=t.checked;if(!subSel['괴롭힘'])hSel={};page=1;render();return}
+  if(t.dataset&&t.dataset.h!=null){hSel[t.dataset.h]=t.checked;page=1;render();return}});
+$('reset').onclick=function(){if(sortKey==='_rel'){sortKey='date';sortDir=-1}['q','fComm','fWin','fDisc','fNat','fFrom','fTo'].forEach(function(id){$(id).value=''});topSel='';catSel='';subSel={};hSel={};pair=null;page=1;render()};
+var savedView=null;
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.closest('th.ck')||t.dataset.ck!=null)return;
+  if(t.closest('th')){var k=t.closest('th').dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=(k==='date')?-1:1}render();return}
+  if(t.dataset.pg){page=+t.dataset.pg||1;render();document.querySelector('.tablewrap').scrollTop=0;return}
+  var tb=t.closest('.tab');if(tb){pair=null;if(tb.dataset.top!=null){topSel=tb.dataset.top;catSel=''}else{catSel=tb.dataset.cat}subSel={};hSel={};page=1;render();return}
+  if(t.dataset.pair){if(!pair)savedView={page:page,sortKey:sortKey,sortDir:sortDir};pair=t.dataset.pair.split('|').reduce(function(a,v,i,arr){if(i%2===0)a.push(v+'|'+arr[i+1]);return a},[]);sortKey='date';sortDir=1;page=1;render();document.querySelector('.tablewrap').scrollTop=0;return}
+  if(t.id==='pairOff'){pair=null;if(savedView){page=savedView.page;sortKey=savedView.sortKey;sortDir=savedView.sortDir}render();return}
+  if(t.dataset.cho){openCho(t.dataset.cho);return}
+  if(t.dataset.open){openOriginal(t.dataset.open);return}
+  if(t.dataset.edit){var key=t.dataset.key,f=t.dataset.edit,cur=t.textContent;var v=prompt('회사성격 입력 (예: 공공, 민간)',cur==='확인불가'?'':cur);if(v===null)return;store.overrides[key]=store.overrides[key]||{};store.overrides[key][f]=v||'확인불가';saveStore();refreshAll();return}
+});
+function postForm(action,fields){var q=Object.keys(fields).map(function(n){return encodeURIComponent(n)+'='+encodeURIComponent(fields[n]==null?'':fields[n])}).join('&');var a=document.createElement('a');a.href=action+'?'+q;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function openOriginal(key){var r=BYKEY[key];if(!r)return;
+  if(r.isMain)postForm('https://nlrc.go.kr/nlrc/mainCase/judgment/detail.do',{jgmtSn:r.sn,jgmtDcsnSeCd:'65'});
+  else{var k=r.k;postForm('https://nlrc.go.kr/nlrc/mainCase/judgment/search/detail.do',{type:'brjuPoin',subType:'06',even_gubn:k.k3,comm_code:k.k1,even_numb:k.k2,resu_yeno:k.k4,midd_rscd:k.k5,r_merge_yesno:k.k6,r_rep_merge_yesno:k.k7,r_link_even_numb:k.k8||'',detail_gubn:''})}}
+function openCho(key){var r=BYKEY[key];if(!r||!r.cho)return;postForm('https://nlrc.go.kr/nlrc/mainCase/judgment/search/detail.do',{type:'brjuPoin',subType:'06',even_gubn:r.cho.g||'JS',comm_code:r.cho.o,even_numb:r.cho.n,midd_rscd:r.cho.m||'',detail_gubn:'JR'})}
+function plain(){return {fetchedAt:store.fetchedAt,yoji:store.yoji.map(function(x){var o={g:x.g,comm:x.comm,caseNo:x.caseNo,caseNm:x.caseNm,date:x.date,result:x.result,k:x.k,sahang:x.sahang,yoji:x.yoji};if(x.cho)o.cho=x.cho;return o}),main:[],overrides:store.overrides,cfg:{}}}
+var saveT;function saveStore(){if(!KEY)return;clearTimeout(saveT);saveT=setTimeout(async function(){try{var p=plain();idbSet('store-enc',{f:p.fetchedAt,salt:EMBED_SALT,d:await encText(JSON.stringify(p),KEY)})}catch(e){}},300)}
+async function start(){
+  $('loading').style.display='flex';
+  var s=await idbGet('store-enc');if(s&&s.salt===EMBED_SALT&&s.f>store.fetchedAt){try{var e2=JSON.parse(await decText(s.d,KEY));var ov=store.overrides;store=Object.assign(store,e2);store.overrides=Object.assign({},ov,e2.overrides||{})}catch(err){}}
+  store.main=[];idbSet('store',null);
+  refreshAll();$('loading').style.display='none';
+}
+$('lockForm').onsubmit=async function(ev){ev.preventDefault();var pw=$('pw').value;if(!pw)return;$('pwErr').textContent='확인 중입니다';$('pwBtn').disabled=true;
+  try{if(!EMBED_ENC){$('pwErr').textContent='사건 데이터를 받는 중입니다';try{EMBED_ENC=await DATA_P}catch(e){$('pwErr').textContent='사건 데이터를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요.';return}$('pwErr').textContent='확인 중입니다'}var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';$('pwErr').textContent='';await start()}
+  catch(err){$('pwErr').textContent=(window.crypto&&crypto.subtle)?'비밀번호가 맞지 않습니다.':'이 브라우저에서는 암호를 풀 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.';$('pw').select()}
+  finally{$('pwBtn').disabled=false}};
+setTimeout(function(){try{$('pw').focus()}catch(e){}},50);
+// ===== 체크 선택과 의견서 문장 =====
+var SEL={};
+function selCount(){return Object.keys(SEL).filter(function(k){return SEL[k]&&BYKEY[k]}).length}
+function updSel(){$('selN').textContent=selCount().toLocaleString()}
+function jong(ch){var c=ch.charCodeAt(0)-0xAC00;return c>=0&&c<=11171&&c%28!==0}
+function josa(word,a,b){var ch=String(word||'').replace(/[^가-힣]+$/,'').slice(-1);return ch&&jong(ch)?a:b}
+function cleanHead(q){q=q.replace(/^(?:[가-하]\.|[①-⑳]|\d+\.|\(\d+\)|[-•·○□▶])\s*/,'');q=q.replace(/^[^.,]{2,40}?(?:여부|존부|인지)\s*>?\s*\)?\s+(?=\S)/,'');return q.replace(/^<[^>]{2,60}>\s*/,'')}
+function cleanInner(q){q=q.replace(/([.다음함됨임]\s+)[^.,"]{2,50}?(?:여부|존부)\s+(?=[가-힣])/g,'$1');return q.replace(/(^|\s)(?:[가-하]\.|\(\d+\)|\d+\))\s*(?:[^.,]{2,36}?(?:여부|존부)\s*>?\s+)?/g,'$1').replace(/\s*[①-⑳]\s*/g,' ').replace(/<\s*([^<>]{2,60}?)\s*>\s*/g,'').replace(/\s{2,}/g,' ').trim()}
+// 주요 내용 전체를 판정요지 원문에서 찾아 인용
+function quoteOf(r){
+  var y=String(r.yoji||'').replace(/\s+/g,' ').trim();var s=String(r.summary||'').replace(/…$/,'').trim();
+  var ss=s.split(/(?<=[다음함됨임])\.\s+/).map(function(v){return v.trim()}).filter(Boolean);
+  var q=s;
+  if(ss.length&&y){var p0=cleanHead(ss[0]).slice(0,25);var i=p0?y.indexOf(p0):-1;
+    if(i>=0){var last=ss[ss.length-1];var p1=last.slice(-18);var j=p1?y.indexOf(p1,i):-1;var end=j>=0?j+p1.length:i+s.length;
+      var sp=sentSpans(y),e=end;for(var k=0;k<sp.length;k++){if(sp[k][1]>=end-1){e=sp[k][1];break}}
+      if(e-i<=900)q=y.slice(i,e)}}
+  q=cleanInner(cleanHead(q)).replace(/[.\s]+$/,'');return q}
+function citeOf(r){return r.comm+' '+r.caseNo+', '+String(r.date||'').replace(/-/g,'.')}
+function polOf(r){return /^각하/.test(r.win)?'K':/^인정/.test(r.win)?'W':/^기각/.test(r.win)?'E':'U'}
+// 사건별 결론 문구: {o: 목적부, v: 'say'(…다고 판정) | 'act'(…하였다)}
+function conclOf(r){
+  var p=polOf(r),part=/일부/.test(r.win),d=(r.disc||[]).filter(function(x){return x!=='기타'})[0]||'',cat=r.cat,sub=r.sub||[];
+  if(p==='K')return {o:'구제신청을 각하',v:'act'};
+  if(p==='U')return {o:'신청에 대하여 판단',v:'act'};
+  var X;
+  if(cat==='징계'){var lv=['해고','해임','파면','강등','정직','감봉','견책','경고'].filter(function(x){return r.disc.indexOf(x)>=0})[0];X=lv?(['해고','해임','파면'].indexOf(lv)>=0?lv:lv+'의 징계'):'징계';}
+  else if(cat==='통상해고'){if(sub.indexOf('해고 존부')>=0&&p==='E')return {o:'해고가 존재하지 않는다고',v:'say'};X='해고'}
+  else if(cat==='합의퇴직'){return p==='W'?{o:'근로관계의 종료가 실질적으로 해고에 해당하고 부당하다고',v:'say'}:{o:'근로관계가 근로자의 사직으로 종료되었다고',v:'say'}}
+  else if(cat==='인사발령'){X=sub.some(function(s){return /^전보/.test(s)})?'전보':sub.indexOf('대기발령')>=0?'대기발령':sub.indexOf('직책해제')>=0?'직책해제':'인사명령'}
+  else if(cat==='기타'){if(sub.indexOf('기간만료·갱신거절')>=0){if(p==='E')return {o:'근로관계가 기간만료로 종료되었다고',v:'say'};X='갱신거절'}
+    else if(sub.indexOf('정년·재고용')>=0){if(p==='E')return {o:'근로관계가 정년으로 종료되었다고',v:'say'};X='재고용 거절'}
+    else if(sub.indexOf('본채용 거부')>=0)X='본채용 거부';else if(sub.indexOf('채용내정·채용취소')>=0)X='채용내정 취소';
+    else return p==='W'?{o:'근로자의 구제신청을 인정',v:'act'}:{o:'근로자의 구제신청을 기각',v:'act'}}
+  else if(cat==='부당노동행위')return p==='W'?{o:'부당노동행위에 해당한다고',v:'say'}:{o:'부당노동행위에 해당하지 않는다고',v:'say'};
+  else if(cat==='공정대표의무')return p==='W'?{o:'교섭대표노동조합이 공정대표의무를 위반하였다고',v:'say'}:{o:'공정대표의무 위반에 해당하지 않는다고',v:'say'};
+  else if(cat==='집단 기타'){if(sub.indexOf('원하청 교섭(노란봉투법)')>=0)return p==='W'?{o:'하청 노동조합의 시정신청을 받아들인',v:'actd'}:{o:'하청 노동조합의 시정신청을 기각한',v:'actd'};
+    return p==='W'?{o:'신청을 받아들인',v:'actd'}:{o:'신청을 기각한',v:'actd'}}
+  else return p==='W'?{o:'차별적 처우에 해당한다고',v:'say'}:{o:'차별적 처우에 해당하지 않는다고',v:'say'};
+  var ok=X+josa(X,'이','가');
+  if(p==='W')return part?{o:ok+' 일부 부당하다고',v:'say'}:{o:ok+' 부당하다고',v:'say'};
+  return {o:ok+' 정당하다고',v:'say'}}
+var CONN=['라고 하여','라고 보아','라고 판단하여'],CONN2=['이라고 하여','이라고 보아','이라고 판단하여'];
+var ENDS={say:['판정하였습니다','판정한 바 있습니다','판단하였습니다'],act:['하였습니다','한 바 있습니다','하였습니다'],actd:['바 있습니다','바 있습니다','바 있습니다']};
+function caseSentence(r,i,first,prevComm){
+  var q=quoteOf(r),c=conclOf(r),k=i%3;var conn=(jong(q.replace(/[^가-힣]+$/,'').slice(-1)||'가')?CONN2:CONN)[k];
+  var who=r.comm,op,same=prevComm===who;
+  if(i===0)op=(first==='반면'?'반면 ':'실제로 ')+who+josa(who,'은','는')+' ';
+  else if(i===1)op=same?'또한 같은 위원회도 다른 사건에서 ':'또한 '+who+'도 ';else if(i===2)op=same?'같은 위원회 역시 ':who+' 역시 ';else op=same?'이 밖에 같은 위원회도 ':'이 밖에 '+who+'도 ';
+  var end=ENDS[c.v][k];var tail=c.v==='actd'?c.o+' '+end:c.v==='act'?c.o+end:c.o+' '+end;
+  return op+'"'+q+'"('+citeOf(r)+')'+conn+' '+tail}
+// 징계사유별 경향 문안
+var SUBE={'횡령':'횡령이나 공금 유용을 근로관계의 기초인 신뢰를 훼손하는 중대한 비위행위로 보아 해고 등 중한 징계도 정당하다고 보는','금품수수':'금품수수를 직무의 청렴성을 해치는 중대한 비위행위로 보아 중한 징계의 정당성을 인정하는','폭행':'직장 내 폭행을 직장질서를 해치는 중대한 비위행위로 보아 중한 징계의 정당성을 인정하는','폭언':'동료나 상급자에 대한 폭언을 직장질서 위반으로 보아 징계의 정당성을 인정하는','괴롭힘':'직장 내 괴롭힘 행위자에 대한 징계에서 사용자의 징계재량을 비교적 넓게 인정하는','성희롱':'직장 내 성희롱을 중대한 비위행위로 보아 엄중한 징계의 정당성을 인정하는','근태(결근 등)':'무단결근 등 근태 불량이 반복된 경우 징계의 정당성을 인정하는','정보보안':'영업비밀이나 개인정보의 유출을 중대한 비위행위로 보는','형사범죄':'직무와 관련되거나 사용자의 명예를 훼손하는 범죄행위를 징계사유로 인정하는','하극상':'상급자에 대한 반발이나 지시 거부를 직장질서 위반으로 보는','겸직/경업':'사전 승인 없는 겸직이나 경업을 징계사유로 인정하는','근무태도':'정당한 업무지시의 불이행을 징계사유로 인정하는','업무능력':'업무상 과실이 반복되거나 중대한 경우 징계의 정당성을 인정하는'};
+var SUBW={'횡령':'횡령 등 비위행위가 일부 인정되더라도 그 금액과 경위, 피해 회복 여부에 비추어 해고 등은 과중하다고 보는','폭행':'폭행 사실이 인정되더라도 우발성과 피해 정도에 비추어 해고 등 중한 징계는 과중하다고 보는','폭언':'폭언 사실이 인정되더라도 그 정도와 경위에 비추어 중한 징계는 과중하다고 보는','괴롭힘':'직장 내 괴롭힘의 성립 요건과 구체적 행위의 증명을 엄격하게 따지는','성희롱':'성희롱 사실의 증명 여부와 징계양정의 균형을 함께 따지는','근태(결근 등)':'결근 등 근태 불량의 경위를 살펴 중한 징계는 과중하다고 보는','근무태도':'업무지시 불이행 등 근무태도를 이유로 한 징계에서 양정의 균형을 엄격하게 보는','업무능력':'업무상 과실만을 이유로 한 중한 징계는 과중하다고 보는'};
+function trendOf(list,pol){
+  var n=list.length,cat=list[0].cat;var subs=list[0].sub.filter(function(s){return s!=='기타'&&!/^요건/.test(s)&&list.every(function(r){return r.sub.indexOf(s)>=0})});
+  var T=function(re){return list.filter(function(r){return re.test(r.sahang+' '+String(r.yoji||'').slice(0,600))}).length*2>=n};
+  var subj='노동위원회는 ',ph=null,lead=n>1?'이처럼 ':'이 사안에서 ';
+  if(cat==='징계'&&subs.length){var s0=subs[0],nm=s0.replace(/\(.*\)/,'');var M=pol==='W'?SUBW:SUBE;var okW=pol!=='W'||T(/양정|과중|과도|과하/);
+    if(M[s0]&&okW)return nm+' 사건에서 노동위원회는 '+M[s0]+' '+(n>1?'경향이 있습니다.':'입장을 보이고 있습니다.');lead=nm+' 사건에서 '}
+  if(pol==='K')ph='근로관계가 이미 종료되는 등 구제를 받을 이익이 없거나 신청 요건을 갖추지 못한 경우 본안 판단에 나아가지 않고 신청을 각하하는';
+  else if(cat==='징계')ph=pol==='W'?(T(/양정|과중|과도|과하/)?'징계사유가 인정되더라도 비위행위의 정도에 비추어 징계양정이 과중하면 징계재량권의 일탈·남용으로 보는':T(/절차|소명|징계위원회/)?'징계사유와 별개로 징계절차의 준수 여부를 엄격하게 따지는':'징계사유의 증명을 엄격하게 요구하는'):'징계사유가 인정되고 양정이 사회통념상 현저히 타당성을 잃지 않았다면 징계재량을 존중하는';
+  else if(cat==='통상해고')ph=T(/서면\s*(으로\s*)?통지/)&&pol==='W'?'해고사유와 시기를 서면으로 통지하지 않은 해고를 근로기준법 제27조 위반으로 무효로 보는':T(/경영상|정리\s*해고/)?(pol==='W'?'경영상 이유에 의한 해고의 요건을 엄격하게 심사하는':'긴박한 경영상 필요와 해고 회피 노력이 인정되면 경영상 해고의 정당성을 인정하는'):T(/해고(가|는)?\s*(존재하지|없)|해고의\s*존재/)?'사용자의 해고 의사표시가 객관적으로 확인되는지를 기준으로 해고의 존부를 판단하는':T(/성과|근무\s*성적|평가|역량/)?(pol==='W'?'저성과를 이유로 한 해고에서 평가의 공정성과 개선 기회의 부여를 엄격하게 따지는':'근무성적 부진이 지속되고 개선의 여지가 없으면 해고의 정당성을 인정하는'):(pol==='W'?'사회통념상 근로관계를 계속할 수 없을 정도의 사유를 엄격하게 요구하는':'근로관계를 계속할 수 없을 정도의 사유가 인정되면 해고의 정당성을 인정하는');
+  else if(cat==='합의퇴직')ph=pol==='W'?'사직서 제출의 경위를 살펴 진정한 사직 의사가 없었다면 해고로 보는':'근로자의 자발적인 사직 의사표시가 인정되면 합의에 의한 근로관계 종료로 보는';
+  else if(cat==='인사발령')ph=pol==='W'?'업무상 필요성에 비하여 생활상 불이익이 현저하면 인사권 남용으로 보는':'업무상 필요성이 인정되고 생활상 불이익이 통상 감수할 정도라면 인사재량을 존중하는';
+  else if(cat==='기타')ph=T(/갱신|기대권/)?(pol==='W'?'갱신기대권이 인정되는 근로자에 대한 합리적 이유 없는 갱신거절을 부당해고와 같이 보는':'갱신기대권이 인정되지 않거나 갱신거절에 합리적 이유가 있으면 기간만료에 따른 종료로 보는'):T(/근로자성|근로기준법상\s*근로자/)?'근로자성을 계약의 형식보다 사용종속관계의 실질에 따라 판단하는':T(/정년|재고용/)?'정년 후 재고용 기대권의 인정 여부를 중심으로 판단하는':T(/시용|수습|본채용/)?'본채용 거부에 객관적이고 합리적인 이유가 있는지를 중심으로 판단하는':null;
+  else if(cat==='부당노동행위')ph=list.some(function(r){return r.sub.indexOf('원하청 교섭(노란봉투법)')>=0})?(pol==='W'?'원청이 하청 근로자의 근로조건을 실질적이고 구체적으로 지배·결정할 수 있는 지위에 있다면 교섭에 응할 의무가 있다고 보는':'원청이 하청 근로자의 근로조건을 실질적이고 구체적으로 지배·결정할 수 있는 지위에 있지 않다면 교섭 거부를 부당노동행위로 보지 않는'):(pol==='W'?'처분의 실질적인 이유가 정당한 조합활동에 있다면 부당노동행위로 보는':'처분에 정당한 사유가 있고 부당노동행위 의사를 추단하기 어렵다면 그 성립을 부정하는');
+  else if(cat==='공정대표의무')ph=pol==='W'?'교섭대표노동조합의 차등 처우에 합리적 이유가 없으면 공정대표의무 위반으로 보는':'차등 처우에 합리적 이유가 있으면 공정대표의무 위반을 인정하지 않는';
+  else if(cat==='집단 기타')ph=list.some(function(r){return r.sub.indexOf('원하청 교섭(노란봉투법)')>=0})?'교섭요구 사실 공고 시정 사건에서 원청이 하청 근로자의 근로조건을 실질적이고 구체적으로 지배·결정하는 지위에 있는지, 즉 하청 노동조합의 교섭상대방인지를 교섭 의제별로 판단하는':(pol==='W'?'교섭단위 분리 등의 필요성이 인정되면 신청을 받아들이는':'현격한 근로조건의 차이 등 분리의 필요성이 인정되지 않으면 신청을 받아들이지 않는');
+  else ph=pol==='W'?'비교대상근로자와 견주어 합리적 이유 없는 불리한 처우를 차별적 처우로 보는':'비교대상근로자가 없거나 불리한 처우에 합리적 이유가 있으면 차별적 처우를 인정하지 않는';
+  if(!ph)return '';
+  return lead+subj+ph+' '+(n>1?'경향을 보이고 있습니다.':'입장을 취하였습니다.')}
+function makeOpinion(list){
+  var g={},order=[];list.forEach(function(r){var k=r.cat==='인사발령'?r.cat+'|'+(r.sub.some(function(s){return /^전보/.test(s)})?'전보':r.sub[0]):r.cat;if(!g[k]){g[k]=[];order.push(k)}g[k].push(r)});
+  var paras=[];
+  order.forEach(function(k){var L=g[k];var by={W:[],E:[],K:[],U:[]};L.forEach(function(r){by[polOf(r)].push(r)});var prev=false;
+    ['W','E','K','U'].forEach(function(p){var G=by[p];if(!G.length)return;
+      G.sort(function(a,b){var ca=/^중앙/.test(a.comm)?0:1,cb=/^중앙/.test(b.comm)?0:1;return ca-cb||(a.date<b.date?1:a.date>b.date?-1:0)});
+      var sents=G.map(function(r,i){return caseSentence(r,i,prev&&i===0?'반면':'',i?G[i-1].comm:'')+'.'});var t=p==='U'?'':trendOf(G,p);if(t)sents.push(t);
+      paras.push(sents.join(' ').replace(/\.\./g,'.'));prev=true})});
+  return paras.join('\n\n')}
+$('genOp').onclick=function(){var list=Object.keys(SEL).filter(function(k){return SEL[k]&&BYKEY[k]}).map(function(k){return BYKEY[k]});
+  if(!list.length){alert('표 왼쪽 체크박스로 인용할 사건을 먼저 골라 주세요.');return}
+  $('opText').value=makeOpinion(list);$('opText').scrollTop=0;$('opText').focus()};
+$('copyOp').onclick=function(){var t=$('opText');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}this.textContent='복사했습니다';var b=this;setTimeout(function(){b.textContent='문단 복사'},1500)};
+$('clearSel').onclick=function(){SEL={};render()};
+</script>
+
+</body>
+</html>
