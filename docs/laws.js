@@ -1,4 +1,4 @@
-// 노동관계법령 검색 페이지(laws.html) (데이터: laws/index.json, laws/<id>.json — 국가법령정보센터 현행 법령을 tools/laws/fetch-laws.mjs 로 받은 것)
+// 사례 검색기(index.html)의 왼쪽 탭과 노동관계법령 검색 화면 (데이터: laws/index.json, laws/<id>.json — 국가법령정보센터 현행 법령을 tools/laws/fetch-laws.mjs 로 받은 것)
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -46,8 +46,28 @@
   var SHOWN = 0;
 
   // ---------- 화면 뼈대 ----------
+  var ICON = {
+    case: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11.5" cy="14" r="2.6"/><path d="M13.5 16l2 2"/></svg>',
+    law: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M6 7l-3 6a3 3 0 0 0 6 0z"/><path d="M18 7l-3 6a3 3 0 0 0 6 0z"/></svg>'
+  };
+  var MODES = { case: { label: '노동위원회 사례검색기', h1: '노동위원회 사례 검색기' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
+  var MODE = 'case', H1 = null;
   function build() {
-    var w = $('lawWrap');
+    // 왼쪽 탭(마우스를 올리면 펼쳐짐)
+    var nav = document.createElement('nav');
+    nav.id = 'sideNav';
+    nav.innerHTML = Object.keys(MODES).map(function (m) {
+      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label + '</span></button>';
+    }).join('');
+    document.body.insertBefore(nav, document.body.firstChild);
+    document.body.classList.add('has-sidenav');
+    nav.addEventListener('click', function (e) { var b = e.target.closest('.sn-item'); if (b) setMode(b.dataset.mode, true); });
+    H1 = document.querySelector('header h1');
+
+    var w = document.createElement('div');
+    w.className = 'wrap'; w.id = 'lawWrap';
+    var cw = document.querySelector('body > .wrap');
+    cw.parentNode.insertBefore(w, cw.nextSibling);
     w.innerHTML =
       '<div class="panel"><div class="lw-top">' +
       '<input type="search" id="lwQ" placeholder="법령 검색: 낱말(띄어 쓰면 모두 포함된 조문) 또는 조문 번호(예: 근기법 23조, 노조법 시행령 14조의2)">' +
@@ -65,7 +85,25 @@
     $('lwSide').addEventListener('click', onSide);
     $('lwMain').addEventListener('click', onMain);
     window.addEventListener('hashchange', fromHash);
-    loadIndex().then(function () { if (/^#law=/.test(location.hash)) fromHash(); else showHome(); });
+    window.addEventListener('hashchange', function () { if (/^#law/.test(location.hash) && MODE !== 'law') setMode('law', false); });
+    if (/^#law/.test(location.hash)) { setMode('law', false); fromHash(); }
+  }
+
+  function setMode(m, push) {
+    MODE = m;
+    var law = m === 'law';
+    document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
+    document.querySelector('body > .wrap:not(#lawWrap)').style.display = law ? 'none' : '';
+    $('lawWrap').style.display = law ? 'block' : 'none';
+    var foot = $('foot'); if (foot) foot.style.display = law ? 'none' : '';
+    if (H1) H1.textContent = MODES[m].h1;
+    document.title = MODES[m].h1;
+    if (law) loadIndex().then(function () { if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
+    if (push) {
+      if (law && !/^#law/.test(location.hash)) history.replaceState(null, '', '#law');
+      if (!law && /^#law/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    }
+    window.scrollTo(0, 0);
   }
 
   // ---------- 데이터 ----------
