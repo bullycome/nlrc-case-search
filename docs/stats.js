@@ -175,7 +175,7 @@
     body.appendChild(tb);
     body.appendChild(el('div', {'class':'st-note'},
       '방문자는 같은 브라우저를 기간(하루·이번 주·전체)마다 한 번만 셉니다. 브라우저 기록을 지우거나 다른 기기·브라우저로 오면 새 방문자로 셉니다. '+
-      '현재 접속자는 최근 2~4분 사이 이 페이지를 열어 두고 있던 탭 수입니다(관리자 본인 포함). 날짜는 한국 시간 기준입니다.'));
+      '현재 접속자는 최근 1~2분 사이 이 페이지를 열어 두고 있던 탭 수입니다(관리자 본인 포함, 30초마다 갱신). 날짜는 한국 시간 기준입니다.'));
     var foot = el('div', {'class':'st-foot'});
     var when = el('span', {id:'stWhen'});
     var re = el('button', {type:'button'}, '새로고침');
@@ -190,9 +190,12 @@
   function setText(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; }
 
   function refreshLive(){
-    var s = liveSlot();
-    return Promise.all([get('live-'+s), get('live-'+(s-1))]).then(function(v){
-      setText('stLive', fmt(Math.max(v[0], v[1])));
+    // 열린 탭은 20초마다 확인하므로, 새 칸이 시작되고 30초가 지나면 지금 칸만 봐도 모두 잡힙니다.
+    // 그 전에는 지금 칸이 아직 덜 찼으니 바로 앞 칸을 봅니다.
+    var now = Date.now(), s = liveSlot(now);
+    var fresh = (now/1000 - s*LIVE_SEC) < 30;
+    return get('live-'+(fresh ? s-1 : s)).then(function(v){
+      setText('stLive', fmt(v));
     }, function(){ setText('stLive', '확인 실패'); });
   }
 
