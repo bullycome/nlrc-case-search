@@ -46,4 +46,5 @@
 - 작성지침: `docs/report/guide.md` (Claude 에게 그대로 보내는 지침, 화면의 「작성지침 보기」), 고용노동부 매뉴얼 고정 문구: `docs/report/manual.txt`
 - 근로기준법 조문(제76조의2·제76조의3·제109조제1항·제116조 관련 부분)은 `docs/laws/001872L.json` 현행 조문에서 가져옵니다.
 - 관련 판례, 항목별 판단, 종합의견·후속조치는 공란으로 둡니다.
+- 시험판 잠금: 탭을 열면 관리자 비밀번호를 물습니다(`report.js` 의 `GATE`, `GATE_HASH`). 같은 탭에서는 한 번만 넣으면 됩니다. 풀려면 `GATE = false`.
 - 초안 작성은 사용자가 넣은 Anthropic API 키로 브라우저에서 api.anthropic.com 에 직접 요청합니다(모델 Claude Opus 5.5 기본). 키 없이 쓰려면 「API 키 없이」에서 요청문을 복사해 claude.ai 대화창에 붙여 넣고, 돌려받은 JSON 을 붙여 넣습니다.

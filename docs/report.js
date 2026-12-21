@@ -24,6 +24,9 @@
   var w = document.createElement('div');
   w.className = 'wrap'; w.id = 'reportWrap';
   w.innerHTML =
+    '<div class="lw-card rp-gate" id="rpGate"><b>시험판: 관리자 비밀번호를 넣어야 열립니다</b>' +
+    '<form id="rpGateForm" class="rp-btns"><input type="password" id="rpGatePw" placeholder="관리자 비밀번호" autocomplete="off"><button type="submit" class="primary" id="rpGateBtn">열기</button><span id="rpGateMsg" class="rp-err"></span></form></div>' +
+    '<div id="rpBody" style="display:none">' +
     '<div class="lw-card rp-intro"><b>직장 내 괴롭힘 조사보고서 초안 작성</b>' +
     '<div class="rp-note">자료를 칸별로 올리면 작성지침에 맞춰 표지·목차, 당사자 인적사항·관계, 사건 경위, 신고 항목, 항목별 신고인·피신고인·참고인 진술 요지, 사실관계 조사 의견, 증거 목록, 별첨 문답을 채운 워드 파일을 만듭니다. ' +
     '<b>관련 판례, 판단 근거·내용, 종합의견·후속조치(결론)는 비워 둡니다.</b> 근로기준법 조문은 이 사이트 「노동관계법령」의 현행 조문을, 고용노동부 매뉴얼은 고정 문구를 싣습니다. 자료에서 확인되지 않는 값은 <code>[확인 필요: …]</code>로 표시됩니다.</div>' +
@@ -66,6 +69,7 @@
     '<div id="rpPreview"></div></div>' +
     '<div class="lw-card"><div class="rp-btns"><button type="button" id="rpLoadJson">저장한 작업 자료(JSON) 불러오기</button><input type="file" id="rpJsonIn" accept=".json" hidden></div></div>' +
 
+    '</div>' +
     '<div class="rp-modal" id="rpGuide" style="display:none"><div class="rp-mbox"><div class="rp-mh"><b>작성지침</b><button type="button" id="rpGuideX">닫기</button></div><div id="rpGuideBody" class="rp-md"></div></div></div>';
   function fld(id, label, ph) { return '<label class="rp-f"><span>' + label + '</span><input type="text" id="' + id + '" placeholder="' + esc(ph) + '"></label>'; }
   var foot = document.getElementById('foot');
@@ -421,6 +425,26 @@
   $('rpJsonIn').addEventListener('change', function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
     f.text().then(function (t) { show(normalize(JSON.parse(t))); }).catch(function () { alert('작업 자료(JSON)를 읽지 못했습니다.'); });
+  });
+
+  // ---------- 시험판 잠금 ----------
+  // 화면을 가리는 용도입니다(코드는 공개). 비밀번호는 PBKDF2(SHA-256) 값만 둡니다. 잠금을 풀려면 GATE 를 false 로 바꿉니다.
+  // 비밀번호를 바꾸려면: node -e 'console.log(require("crypto").pbkdf2Sync("새비밀번호","nlrc-report-v1",150000,32,"sha256").toString("hex"))'
+  var GATE = true, GATE_HASH = '700f18be94833defa6ae6e7d80ab3cb8f734ad5ba165c6bcc5ce362f5102c8f3', GATE_KEY = 'nlrc-report-open';
+  function openBody() { $('rpGate').style.display = 'none'; $('rpBody').style.display = ''; }
+  function gateOk() { try { return sessionStorage.getItem(GATE_KEY) === GATE_HASH; } catch (e) { return false; } }
+  if (!GATE || gateOk()) openBody();
+  $('rpGateForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var pw = $('rpGatePw').value; if (!pw) return;
+    var enc = new TextEncoder(); $('rpGateMsg').textContent = '확인 중입니다'; $('rpGateBtn').disabled = true;
+    crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('nlrc-report-v1'), iterations: 150000 }, k, 256);
+    }).then(function (b) {
+      var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      if (h === GATE_HASH) { try { sessionStorage.setItem(GATE_KEY, h); } catch (er) { } $('rpGateMsg').textContent = ''; openBody(); }
+      else $('rpGateMsg').textContent = '비밀번호가 맞지 않습니다';
+    }).catch(function () { $('rpGateMsg').textContent = '확인하지 못했습니다'; }).then(function () { $('rpGateBtn').disabled = false; });
   });
 
   window.NLRC_REPORT = {
