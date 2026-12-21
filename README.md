@@ -6,7 +6,7 @@
 
 ## 노동관계법령 검색
 
-사례 검색기 왼쪽 탭(마우스를 올리면 펼쳐짐)에서 「노동위원회 사례검색기」와 「노동관계법령」을 오갑니다. 같은 비밀번호로 열리며, `laws.html` 주소는 `index.html#law`로 넘어갑니다. 국가법령정보센터(https://www.law.go.kr)의 현행 노동관계법령 29개(법률·시행령·시행규칙 85건)를 조문 단위로 담았습니다. 법령 데이터 파일은 공개 법령 원문이라 암호화하지 않았습니다.
+사례 검색기 왼쪽 탭(마우스를 올리면 펼쳐짐)에서 「노동위원회 사례검색기」와 「노동관계법령」을 오갑니다. 같은 비밀번호로 열리며, `laws.html` 주소는 `index.html#law`로 넘어갑니다. 국가법령정보센터(https://www.law.go.kr)의 현행 노동관계법령 29개와 기본법(민법·형법·형사소송법) 3개(법률·시행령·시행규칙과 산업안전보건기준에 관한 규칙 89건), 고용노동부 소관 현행 훈령·예규를 조문 단위로 담았습니다. 법령 데이터 파일은 공개 법령 원문이라 암호화하지 않았습니다.
 
 - 화면: `docs/laws.js`, `docs/laws.css` (index.html에서 불러옴)
 - 데이터: `docs/laws/index.json`(목록), `docs/laws/<법령ID>.json`(조문·부칙·별표 목록)
@@ -15,6 +15,11 @@
   (공포번호·시행일이 바뀐 법령만 다시 받습니다. 마지막 줄 `REPORT=` 에 바뀐 법령이 나옵니다.)
 - 최근 개정 내용(AS-IS / TO-BE 팝업): `docs/laws/changes.json`. 국가법령정보센터 신구조문대비표에서 공포일 또는 시행일이 1년 안인 개정(시행 예정 포함)을 담습니다.
   갱신: `fetch-laws.mjs` 다음에 `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-changes.mjs docs/laws`
+- 고용노동부 훈령·예규: `docs/laws/admrul.json`(목록), `docs/laws/A<행정규칙ID>.json`(본문). 국가법령정보센터 행정규칙 검색에서 소관부처 고용노동부, 종류 「고용노동부훈령」·「고용노동부예규」인 현행 규칙만 담습니다(국무총리훈령, 소속기관 훈령 제외).
+  갱신: `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-admrules.mjs docs/laws`
+- 연결 조문 링크: 조문 속 「법령명」 제N조, 같은 법 제N조, (시행령·시행규칙에서) 법 제N조·영 제N조, 그냥 제N조(그 법령)를 화면에서 링크로 바꿉니다. 누르면 그 조문이 작은 창으로 뜨고, DB에 없는 법령은 국가법령정보센터 조문 화면으로 엽니다.
+  "대통령령으로", "고용노동부령으로" 같은 위임 문구는 국가법령정보센터가 본문에 걸어 둔 위임조문 링크를 `docs/laws/links.json`에 저장해 하위법령 조문으로 잇습니다.
+  갱신: `fetch-laws.mjs` 다음에 `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-links.mjs docs/laws` (새 연결번호만 묻습니다)
 
 ## 최근 노동이슈
 
