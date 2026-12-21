@@ -3,6 +3,8 @@
 // Node 에서도 쓸 수 있도록 module.exports 로도 내보냅니다(시험용).
 (function (root) {
   'use strict';
+  // '으로/로' 고르기: 받침이 없거나 ㄹ 받침이면 '로'
+  function ro(w) { w = String(w || ''); var c = w.charCodeAt(w.length - 1) - 0xAC00; if (c < 0 || c >= 11172) return w + '(으)로'; var j = c % 28; return w + (j === 0 || j === 8 ? '로' : '으로'); }
 
   var BODY_FONT = '휴먼명조', TABLE_FONT = '맑은 고딕';
   var CIRCLED = (function () {
@@ -157,7 +159,7 @@
     // Ⅱ
     body += H.add(1, 'Ⅱ. 주요 신고 내용 및 법률적 판단 기준', { pageBreakBefore: true });
     body += H.add(2, '1. 직장 내 괴롭힘 관련 법률 및 판단기준');
-    body += bodyP('신고인이 문제로 제기한 각 항목 중 근로기준법상 직장 내 괴롭힘으로 검토 요청한 사항들이 존재하는 바, 본 보고서에서는 아래 근로기준법 조항의 내용과 취지, 고용노동부의 매뉴얼 등의 내용을 토대로 ' + (M.channel ? M.channel + '(으)로 ' : '') + '제기된 내용이 근로기준법상 직장 내 괴롭힘에 해당하는지 여부에 대하여 판단하였음');
+    body += bodyP('신고인이 문제로 제기한 각 항목 중 근로기준법상 직장 내 괴롭힘으로 검토 요청한 사항들이 존재하는 바, 본 보고서에서는 아래 근로기준법 조항의 내용과 취지, 고용노동부의 매뉴얼 등의 내용을 토대로 ' + (M.channel ? ro(M.channel) + ' ' : '') + '제기된 내용이 근로기준법상 직장 내 괴롭힘에 해당하는지 여부에 대하여 판단하였음');
     body += h3('(1) 근로기준법');
     var lawHtml = (FIX.law || []).map(function (a) {
       return a.lines.map(function (l, i) { return tp(l, { b: i === 0 && a.boldFirst, spacing: { before: 20, after: 40, line: 276 } }); }).join('');
@@ -172,7 +174,7 @@
     body += H.add(2, '2. 본 사안 관련 사례');
     body += empty(4);
     body += H.add(2, '3. 세부 내용(조사 대상)');
-    body += bodyP('신고인이 ' + (M.channel ? M.channel + '(으)로 ' : '') + '제출한 신고서의 내용 및 문답, 관련 제출 자료 등을 통해 확인된 내용을 살펴보면, 본 사안에서 조사 대상이 되는 행위는 하기와 같이 정리할 수 있음');
+    body += bodyP('신고인이 ' + (M.channel ? ro(M.channel) + ' ' : '') + '제출한 신고서의 내용 및 문답, 관련 제출 자료 등을 통해 확인된 내용을 살펴보면, 본 사안에서 조사 대상이 되는 행위는 하기와 같이 정리할 수 있음');
     var cats = (R.categories || []).filter(function (c) { return c.items && c.items.length; });
     if (!cats.length) cats = [{ name: '', items: items.map(function (it) { return it.no; }) }];
     var byNo = {}; items.forEach(function (it) { byNo[it.no] = it; });
@@ -366,6 +368,56 @@
     return out;
   }
 
-  var api = { makeDocx: makeDocx, build: build, circ: circ, lawFromJson: lawFromJson };
+  // 같은 내용을 붙여 넣기용 글(한글·워드에 붙여 넣기). 판단·판례·결론 부분은 제목만 둡니다.
+  function plainText(R, FIX) {
+    R = R || {}; FIX = FIX || {};
+    var M = R.meta || {}, C = R.complainant || {}, P = R.respondent || {}, I = R.investigation || {}, items = R.items || [], ev = R.evidence || [];
+    var evMap = {}; ev.forEach(function (e) { evMap[e.no] = e.title; });
+    var o = [], add = function (s) { o.push(s == null ? '' : s); }, blank = function () { o.push(''); };
+    add((M.caseName || '[사건명]') + '에 대한'); add('조사 보고서'); blank(); add(M.reportDate || ''); blank();
+    add('조사 보고서'); add('사건명 : ' + (M.caseName || '')); add('(신고인 : ' + (C.name || '') + ' / 피신고인 : ' + (P.name || '') + ')');
+    add('조사자 : ' + (M.investigators || '')); add('표제의 사건에 대하여 ' + (M.org || '[조사기관]') + '은 다음과 같이 조사보고서를 제출합니다.'); add('- 다  음 -'); blank();
+    add('Ⅰ. 본 사안의 개요'); add('1. 신고인, 피신고인의 인적사항 및 당사자 관계');
+    add('(1) 신고인 (' + (C.name || '') + ')'); add(C.profile); add('(2) 피신고인 (' + (P.name || '') + ')'); add(P.profile);
+    add('2. 사건의 경위'); add('(1) 사건의 접수 경위'); add(R.intake); add('(2) 사실관계 조사 경위'); add('- 조사 대상 : 신고인이 주장하는 하기 행위');
+    items.forEach(function (it) { add(circ(it.no) + ' ' + it.title); });
+    add('- 조사 기간 : ' + (I.period || '')); add('- 조사자 : ' + (I.investigator || '')); add('- 조사대상자 : ' + (I.subjects || ''));
+    add('※ 조사 경과 정리'); add('일시\t조사대상자\t방식\t비고'); (I.log || []).forEach(function (r) { add([r.date, r.person, r.method, r.note].join('\t')); }); blank();
+    add('Ⅱ. 주요 신고 내용 및 법률적 판단 기준'); add('1. 직장 내 괴롭힘 관련 법률 및 판단기준');
+    add('신고인이 문제로 제기한 각 항목 중 근로기준법상 직장 내 괴롭힘으로 검토 요청한 사항들이 존재하는 바, 본 보고서에서는 아래 근로기준법 조항의 내용과 취지, 고용노동부의 매뉴얼 등의 내용을 토대로 ' + (M.channel ? ro(M.channel) + ' ' : '') + '제기된 내용이 근로기준법상 직장 내 괴롭힘에 해당하는지 여부에 대하여 판단하였음');
+    add('(1) 근로기준법'); (FIX.law || []).forEach(function (a) { a.lines.forEach(add); }); if (FIX.lawSource) add(FIX.lawSource);
+    add('(2) 고용노동부 직장 내 괴롭힘 판단 및 예방‧대응 매뉴얼'); (FIX.manual || []).forEach(add);
+    add('2. 본 사안 관련 사례'); blank(); blank();
+    add('3. 세부 내용(조사 대상)');
+    add('신고인이 ' + (M.channel ? ro(M.channel) + ' ' : '') + '제출한 신고서의 내용 및 문답, 관련 제출 자료 등을 통해 확인된 내용을 살펴보면, 본 사안에서 조사 대상이 되는 행위는 하기와 같이 정리할 수 있음');
+    var cats = (R.categories || []).filter(function (c) { return c.items && c.items.length; }), byNo = {};
+    items.forEach(function (it) { byNo[it.no] = it; });
+    if (cats.length) cats.forEach(function (c) { add('[' + c.name + ']'); c.items.forEach(function (n) { if (byNo[n]) add(circ(n) + ' ' + byNo[n].title); }); });
+    else items.forEach(function (it) { add(circ(it.no) + ' ' + it.title); });
+    add('아래에서는 신고인이 주장한 각 항목별로 신고인과 피신고인들의 주장 요지, 참고인의 진술 내용, 제출된 자료 등을 종합하여 직장 내 괴롭힘 여부를 검토하도록 함');
+    ev.forEach(function (e) { add('[입증자료 ' + e.no + ' ' + e.title + ']'); }); blank();
+    add('Ⅲ. 신고내용에 대한 조사 결과 및 검토 의견');
+    items.forEach(function (it) {
+      add(it.no + '. ' + it.title); add('(1) 사실관계 조사내용 및 의견');
+      add('[신고인 진술 요약]'); (it.complainant || []).forEach(add);
+      add('[피신고인 진술 요약]'); (it.respondent || []).forEach(add);
+      add('[참고인 진술 요약]'); (it.witnesses || []).forEach(function (w) { add('[' + w.label + ']'); (w.paras || []).forEach(add); });
+      add('[사실관계 조사 의견]'); (it.factOpinion || []).forEach(add);
+      add('[입증 자료]'); (it.evidence || []).forEach(function (n) { add('<입증자료 ' + n + ' : ' + (evMap[n] || '') + '>'); });
+      add('(2) 직장 내 괴롭힘 여부에 대한 판단'); blank(); blank();
+    });
+    add('Ⅳ. 종합 의견 및 후속조치(안)'); add('1. 종합의견'); blank(); blank(); add('2. 후속조치(안)'); blank(); blank(); add('-끝-'); blank();
+    add('[별첨] 증거 목록'); ev.forEach(function (e) { add('[입증자료 ' + e.no + ' : ' + e.title + ']'); }); blank();
+    add('[별첨] 신고 행위별 조사대상자 주요 진술 내용');
+    var qa = function (list) { (list || []).forEach(function (p) { add('문 : ' + p.q); add('답 : ' + p.a); }); };
+    items.forEach(function (it) {
+      var q = it.qa || {};
+      add(it.no + '. ' + it.title); add('[신고인 주요 진술]'); qa(q.complainant); add('[피신고인 주요 진술]'); qa(q.respondent);
+      add('[참고인 주요 진술]'); (q.witnesses || []).forEach(function (w) { add('[' + w.label + ']'); qa(w.qa); });
+    });
+    return o.join('\n');
+  }
+
+  var api = { makeDocx: makeDocx, build: build, circ: circ, lawFromJson: lawFromJson, plainText: plainText };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NLRC_DOCX = api;
 })(typeof window !== 'undefined' ? window : globalThis);

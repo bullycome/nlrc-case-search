@@ -49,8 +49,11 @@
     }).join('') + '</div></div>' +
 
     '<div class="lw-card"><h3 class="rp-h">3. 초안 만들기</h3>' +
-    '<div class="rp-tabs"><button type="button" class="on" data-m="api">Anthropic API 키로 바로 만들기</button><button type="button" data-m="manual">API 키 없이(Claude 대화창 이용)</button></div>' +
-    '<div id="rpModeApi"><div class="rp-form">' +
+    '<div class="rp-tabs"><button type="button" class="on" data-m="free">무료: 자료에서 자동 정리</button><button type="button" data-m="api">선택: Claude API로 요약(유료)</button><button type="button" data-m="manual">선택: claude.ai 대화창 이용</button></div>' +
+    '<div id="rpModeFree"><div class="rp-note">AI를 쓰지 않고 이 브라우저 안에서만 처리합니다(요금·외부 전송 없음). 문답서의 ‘문 :’/‘답 :’ 문답을 신고 항목별로 나누고, 답변의 말끝을 개조식(~음, ~하였음)으로 바꿔 진술 요약 칸에 넣습니다. ' +
+    '신고서에서 번호(①, 1., 가.)가 붙은 줄을 신고 항목으로, 문답서·인사기록카드의 성명·소속·직위·입사일·조사일시를 인적사항으로 가져옵니다. <b>요약·정리는 하지 않으므로</b> 아래 편집 칸에서 다듬은 뒤 복사하거나 워드로 내려받으세요.</div>' +
+    '<div class="rp-btns"><button type="button" class="primary" id="rpFree">자료에서 초안 정리하기</button></div></div>' +
+    '<div id="rpModeApi" style="display:none"><div class="rp-form">' +
     '<label class="rp-f rp-wide"><span>Anthropic API 키</span><input type="password" id="rpKey" placeholder="sk-ant-…" autocomplete="off"></label>' +
     '<label class="rp-f"><span>모델</span><select id="rpModel"><option value="claude-opus-5-5">Claude Opus 5.5 (권장)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (빠름·저렴)</option></select></label>' +
     '<label class="rp-chk"><input type="checkbox" id="rpKeep"> 이 브라우저에 키 기억</label></div>' +
@@ -63,9 +66,9 @@
     '<div class="rp-btns"><button type="button" class="primary" id="rpUsePaste">붙여 넣은 결과로 만들기</button></div></div>' +
     '<div id="rpLog" class="rp-log" style="display:none"></div></div>' +
 
-    '<div class="lw-card" id="rpOut" style="display:none"><h3 class="rp-h">4. 결과</h3>' +
-    '<div class="rp-btns"><button type="button" class="primary" id="rpDocx">워드 파일(.docx) 내려받기</button><button type="button" id="rpSaveJson">작업 자료(JSON) 저장</button></div>' +
-    '<div class="rp-note">워드에서 열 때 「필드를 업데이트할까요?」라고 물으면 「예」를 누르면 목차 쪽번호가 채워집니다(또는 목차를 누르고 F9). 한글에서는 워드 파일 불러오기로 열 수 있습니다. 내용은 반드시 원자료와 대조해 확인하세요.</div>' +
+    '<div class="lw-card" id="rpOut" style="display:none"><h3 class="rp-h">4. 고치고 복사하기</h3>' +
+    '<div class="rp-note">칸마다 바로 고칠 수 있고, 「복사」로 그 칸 글을, 「보고서 전체 글 복사」로 표지부터 별첨까지 전체 글을 복사합니다(한글에 붙여 넣기). 워드 파일은 이 브라우저에서 만들어지며 요금이 들지 않습니다. 워드에서 「필드를 업데이트할까요?」에 「예」를 누르면 목차 쪽번호가 채워집니다. 내용은 반드시 원자료와 대조해 확인하세요.</div>' +
+    '<div class="rp-btns"><button type="button" class="primary" id="rpCopyAll">보고서 전체 글 복사</button><button type="button" class="primary" id="rpDocx">워드 파일(.docx) 내려받기</button><button type="button" id="rpSaveJson">작업 자료(JSON) 저장</button><span id="rpAllMsg" class="rp-sub"></span></div>' +
     '<div id="rpPreview"></div></div>' +
     '<div class="lw-card"><div class="rp-btns"><button type="button" id="rpLoadJson">저장한 작업 자료(JSON) 불러오기</button><input type="file" id="rpJsonIn" accept=".json" hidden></div></div>' +
 
@@ -112,6 +115,7 @@
     var mb = t.closest('.rp-tabs button');
     if (mb) {
       w.querySelectorAll('.rp-tabs button').forEach(function (b) { b.classList.toggle('on', b === mb); });
+      $('rpModeFree').style.display = mb.dataset.m === 'free' ? '' : 'none';
       $('rpModeApi').style.display = mb.dataset.m === 'api' ? '' : 'none';
       $('rpModeManual').style.display = mb.dataset.m === 'manual' ? '' : 'none';
     }
@@ -342,6 +346,18 @@
     }).then(function () { BUSY = false; $('rpRun').disabled = false; });
   });
 
+  $('rpFree').addEventListener('click', function () {
+    var files = ready(); if (!files) return;
+    var tf = files.filter(function (f) { return f.data.kind === 'text'; }).map(function (f) { return { no: f.no, box: f.box, role: f.role, name: f.name, text: f.data.text }; });
+    var skipped = files.filter(function (f) { return f.data.kind !== 'text'; });
+    $('rpLog').innerHTML = '';
+    var R = normalize(window.NLRC_RULES.draft(tf, metaInput()));
+    if (skipped.length) R.checks.unshift('PDF·그림 자료는 글자를 읽지 못해 목록에만 넣었습니다: ' + skipped.map(function (f) { return f.name; }).join(', '));
+    skipped.forEach(function (f) { R.evidence.push({ no: R.evidence.length + 1, title: f.name.replace(/\.[^.]+$/, '') }); });
+    log('정리 완료: 신고 항목 ' + R.items.length + '개, 참고인 ' + (R.witnesses || []).length + '명, 입증자료 ' + R.evidence.length + '건', 'rp-ok');
+    loadFixed().catch(function () { }).then(function () { show(R); });
+  });
+
   function merge(meta, ov, itemParts) {
     var by = {}; itemParts.forEach(function (x) { if (x) by[x.no] = x; });
     return normalize({
@@ -352,11 +368,7 @@
     });
   }
   function normalize(R) {
-    R.meta = R.meta || {}; R.items = (R.items || []).map(function (it) {
-      it.complainant = it.complainant || []; it.respondent = it.respondent || []; it.witnesses = it.witnesses || []; it.factOpinion = it.factOpinion || []; it.evidence = it.evidence || [];
-      it.qa = it.qa || {}; it.qa.complainant = it.qa.complainant || []; it.qa.respondent = it.qa.respondent || []; it.qa.witnesses = it.qa.witnesses || [];
-      return it;
-    });
+    R.meta = R.meta || {}; R.items = (R.items || []).map(normalizeItem);
     R.evidence = R.evidence || []; R.categories = R.categories || []; R.checks = R.checks || [];
     R.complainant = R.complainant || {}; R.respondent = R.respondent || {}; R.investigation = R.investigation || {};
     return R;
@@ -390,26 +402,103 @@
     loadFixed().then(function () { show(merge(meta, Object.assign({ items: [] }, ov), ov.items || [])); }).catch(function (e) { alert(e.message); });
   });
 
-  // ---------- 결과 ----------
+  // ---------- 결과: 고치고 복사하기 ----------
+  // 칸 글 ↔ 자료: 문단 목록은 한 줄에 한 문단, 참고인은 [참고인1(이름)] 줄 아래 문단, 문답은 '문 :'/'답 :' 줄.
+  var IO = {
+    line: { out: function (v) { return v || ''; }, in: function (t) { return t; } },
+    paras: { out: function (v) { return (v || []).join('\n'); }, in: function (t) { return t.split('\n').map(function (x) { return x.trim(); }).filter(Boolean); } },
+    nums: { out: function (v) { return (v || []).join(', '); }, in: function (t) { return (t.match(/\d+/g) || []).map(Number); } },
+    wit: {
+      out: function (v) { return (v || []).map(function (x) { return '[' + x.label + ']\n' + (x.paras || []).join('\n'); }).join('\n'); },
+      in: function (t) { var out = [], cur = null; t.split('\n').forEach(function (l) { var m = /^\s*\[(.+)\]\s*$/.exec(l); if (m) { cur = { label: m[1], paras: [] }; out.push(cur); } else if (l.trim()) { if (!cur) { cur = { label: '참고인', paras: [] }; out.push(cur); } cur.paras.push(l.trim()); } }); return out; }
+    },
+    qa: {
+      out: function (v) { return (v || []).map(function (p) { return '문 : ' + p.q + '\n답 : ' + p.a; }).join('\n'); },
+      in: function (t) { return window.NLRC_RULES.parseQA(t); }
+    },
+    wqa: {
+      out: function (v) { return (v || []).map(function (x) { return '[' + x.label + ']\n' + IO.qa.out(x.qa); }).join('\n'); },
+      in: function (t) { var out = []; t.split(/\n(?=\s*\[[^\]]+\]\s*\n)/).forEach(function (blk) { var m = /^\s*\[([^\]]+)\]\s*\n?([\s\S]*)$/.exec(blk); if (m) out.push({ label: m[1], qa: window.NLRC_RULES.parseQA(m[2]) }); }); return out; }
+    },
+    log: {
+      out: function (v) { return (v || []).map(function (r) { return [r.date, r.person, r.method, r.note].join(' | '); }).join('\n'); },
+      in: function (t) { return t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { var c = l.split('|').map(function (x) { return x.trim(); }); return { date: c[0] || '', person: c[1] || '', method: c[2] || '', note: c[3] || '' }; }); }
+    },
+    ev: {
+      out: function (v) { return (v || []).map(function (e) { return e.no + '. ' + e.title; }).join('\n'); },
+      in: function (t) { var n = 0; return t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { n++; var m = /^\s*(\d+)\s*[.)]\s*(.*)$/.exec(l); return m ? { no: +m[1], title: m[2] } : { no: n, title: l.trim() }; }); }
+    },
+    cats: {
+      out: function (v) { return (v || []).map(function (c) { return c.name + ': ' + (c.items || []).join(', '); }).join('\n'); },
+      in: function (t) { return t.split('\n').filter(function (l) { return l.indexOf(':') > 0; }).map(function (l) { var i = l.lastIndexOf(':'); return { name: l.slice(0, i).trim(), items: (l.slice(i + 1).match(/\d+/g) || []).map(Number) }; }); }
+    }
+  };
+  function getP(o, path) { return path.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); }
+  function setP(o, path, v) { var ks = path.split('.'), last = ks.pop(); var t = ks.reduce(function (a, k) { return a[k]; }, o); t[last] = v; }
+  function box(label, path, type, rows, extra) {
+    var v = IO[type].out(getP(RESULT, path));
+    var input = type === 'line' || type === 'nums' ? '<input type="text" data-p="' + path + '" data-t="' + type + '" value="' + esc(v) + '">' :
+      '<textarea data-p="' + path + '" data-t="' + type + '" rows="' + (rows || Math.min(14, Math.max(3, v.split('\n').length + 1))) + '">' + esc(v) + '</textarea>';
+    return '<div class="rp-ed"><div class="rp-edh"><b>' + label + '</b>' + (extra || '') + '<button type="button" class="rp-cp" data-cp="' + path + '">복사</button></div>' + input + '</div>';
+  }
   function show(R) {
     RESULT = R; $('rpOut').style.display = 'block';
-    var h = '<div class="rp-pv">';
-    if (R.checks && R.checks.length) h += '<div class="rp-chk-list"><b>확인 필요 사항</b><ul>' + R.checks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
-    h += '<p><b>사건명</b> ' + esc(R.meta.caseName) + ' · <b>신고인</b> ' + esc(R.complainant.name) + ' · <b>피신고인</b> ' + esc(R.respondent.name) + ' · <b>참고인</b> ' + esc((R.witnesses || []).map(function (x) { return x.label; }).join(', ')) + '</p>';
-    h += '<h4>Ⅰ-1. 인적사항 및 당사자 관계</h4><p>' + esc(R.complainant.profile) + '</p><p>' + esc(R.respondent.profile) + '</p>';
-    h += '<h4>Ⅰ-2. 접수 경위</h4><p>' + esc(R.intake) + '</p>';
-    h += '<h4>신고 항목 ' + R.items.length + '개</h4>';
-    R.items.forEach(function (it) {
-      h += '<details><summary>' + DOCX.circ(it.no) + ' ' + esc(it.title) + '</summary>' +
-        sec('신고인 진술 요약', it.complainant) + sec('피신고인 진술 요약', it.respondent) +
-        it.witnesses.map(function (x) { return sec(x.label, x.paras); }).join('') + sec('사실관계 조사 의견', it.factOpinion) +
-        '<div class="rp-ev">입증자료: ' + esc(it.evidence.join(', ') || '없음') + ' · 별첨 문답 ' + (it.qa.complainant.length + it.qa.respondent.length + it.qa.witnesses.reduce(function (s, x) { return s + (x.qa || []).length; }, 0)) + '건</div></details>';
+    var h = '';
+    if (R.checks && R.checks.length) h += '<div class="rp-chk-list"><b>확인할 점</b><ul>' + R.checks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    h += '<h4 class="rp-eh">표지·머리말</h4><div class="rp-grid">' + box('사건명', 'meta.caseName', 'line') + box('보고일', 'meta.reportDate', 'line') + box('조사기관', 'meta.org', 'line') + box('조사자(머리말)', 'meta.investigators', 'line') + '</div>';
+    h += '<h4 class="rp-eh">Ⅰ-1. 신고인, 피신고인의 인적사항 및 당사자 관계</h4><div class="rp-grid">' + box('신고인 성명', 'complainant.name', 'line') + box('피신고인 성명', 'respondent.name', 'line') + '</div>' +
+      box('(1) 신고인', 'complainant.profile', 'line', 3).replace('<input', '<textarea rows="3"').replace(/ value="([^"]*)">/, '>$1</textarea>') +
+      box('(2) 피신고인', 'respondent.profile', 'line', 3).replace('<input', '<textarea rows="3"').replace(/ value="([^"]*)">/, '>$1</textarea>');
+    h += '<h4 class="rp-eh">Ⅰ-2. 사건의 경위</h4>' + box('(1) 사건의 접수 경위', 'intake', 'line').replace('<input', '<textarea rows="3"').replace(/ value="([^"]*)">/, '>$1</textarea>') +
+      '<div class="rp-grid">' + box('조사 기간', 'investigation.period', 'line') + box('조사자', 'investigation.investigator', 'line') + box('조사대상자', 'investigation.subjects', 'line') + '</div>' +
+      box('조사 경과(일시 | 조사대상자 | 방식 | 비고)', 'investigation.log', 'log');
+    h += '<h4 class="rp-eh">신고 항목·유형·입증자료</h4>' +
+      '<div class="rp-ed"><div class="rp-edh"><b>신고 항목(한 줄에 하나, 순서대로 ①②③…)</b><button type="button" id="rpApplyItems">항목 목록 반영</button><button type="button" class="rp-cp" data-cp="__titles">복사</button></div><textarea id="rpTitles" rows="' + Math.min(14, R.items.length + 2) + '">' + esc(R.items.map(function (it) { return it.title; }).join('\n')) + '</textarea></div>' +
+      box('Ⅱ-3. 유형 분류(유형명: 항목번호, …) — 비우면 분류 없이 나열', 'categories', 'cats', 4) +
+      box('입증자료 목록(번호. 이름)', 'evidence', 'ev');
+    h += '<h4 class="rp-eh">Ⅲ. 항목별 사실관계 조사내용 및 의견</h4><div class="rp-note">(2) 직장 내 괴롭힘 여부에 대한 판단, 관련 판례, Ⅳ. 종합 의견 및 후속조치(안)은 공란으로 나갑니다.</div>';
+    R.items.forEach(function (it, i) {
+      var P = 'items.' + i + '.';
+      h += '<details class="rp-item"' + (i === 0 ? ' open' : '') + '><summary>' + DOCX.circ(it.no) + ' ' + esc(it.title) + ' <span class="rp-sub">문답 ' + (it.qa.complainant.length + it.qa.respondent.length + it.qa.witnesses.reduce(function (s, x) { return s + (x.qa || []).length; }, 0)) + '건 배정</span></summary>' +
+        box('신고인 진술 요약', P + 'complainant', 'paras') + box('피신고인 진술 요약', P + 'respondent', 'paras') +
+        box('참고인 진술 요약([참고인N(이름)] 줄 아래에 문단)', P + 'witnesses', 'wit') + box('사실관계 조사 의견', P + 'factOpinion', 'paras') +
+        box('입증 자료 번호', P + 'evidence', 'nums') +
+        '<details class="rp-qa"><summary>별첨: 주요 진술(문답 원문)</summary>' + box('신고인', P + 'qa.complainant', 'qa') + box('피신고인', P + 'qa.respondent', 'qa') + box('참고인([참고인N(이름)] 줄 아래 문답)', P + 'qa.witnesses', 'wqa') + '</details></details>';
     });
-    h += '<h4>입증자료 ' + R.evidence.length + '건</h4><ol class="rp-evl">' + R.evidence.map(function (e) { return '<li value="' + e.no + '">' + esc(e.title) + '</li>'; }).join('') + '</ol></div>';
     $('rpPreview').innerHTML = h;
     $('rpOut').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    function sec(t, list) { return '<div class="rp-sec"><b>' + esc(t) + '</b>' + (list || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>'; }
   }
+  $('rpPreview').addEventListener('input', function (e) {
+    var t = e.target; if (!t.dataset.p) return;
+    setP(RESULT, t.dataset.p, IO[t.dataset.t].in(t.value));
+  });
+  function copyText(txt, btn, label) {
+    var done = function () { if (btn) { var o = label || btn.textContent; btn.textContent = '복사했습니다'; setTimeout(function () { btn.textContent = o; }, 1500); } };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); }); else { fallbackCopy(txt); done(); }
+  }
+  $('rpPreview').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'rpApplyItems') {
+      var titles = $('rpTitles').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      RESULT.items = titles.map(function (t, i) {
+        var old = RESULT.items[i] || {};
+        return normalizeItem(Object.assign({}, old, { no: i + 1, title: t }));
+      });
+      var y = window.scrollY; show(RESULT); window.scrollTo(0, y); return;
+    }
+    if (b.dataset.cp === '__titles') { copyText(RESULT.items.map(function (it) { return DOCX.circ(it.no) + ' ' + it.title; }).join('\n'), b, '복사'); return; }
+    if (b.dataset.cp) { var el = b.closest('.rp-ed').querySelector('textarea,input'); copyText(el.value, b, '복사'); }
+  });
+  function normalizeItem(it) {
+    it.complainant = it.complainant || []; it.respondent = it.respondent || []; it.witnesses = it.witnesses || []; it.factOpinion = it.factOpinion || []; it.evidence = it.evidence || [];
+    it.qa = it.qa || {}; it.qa.complainant = it.qa.complainant || []; it.qa.respondent = it.qa.respondent || []; it.qa.witnesses = it.qa.witnesses || [];
+    return it;
+  }
+  $('rpCopyAll').addEventListener('click', function () {
+    if (!RESULT) return; var b = this;
+    loadFixed().then(function () { var t = DOCX.plainText(RESULT, LAW); copyText(t, b, '보고서 전체 글 복사'); $('rpAllMsg').textContent = t.length.toLocaleString() + '자'; })
+      .catch(function (e) { alert(e.message); });
+  });
   function download(name, data, type) {
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
