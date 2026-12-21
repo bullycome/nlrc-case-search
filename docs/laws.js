@@ -49,12 +49,16 @@
   var ICON = {
     case: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11.5" cy="14" r="2.6"/><path d="M13.5 16l2 2"/></svg>',
     law: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M6 7l-3 6a3 3 0 0 0 6 0z"/><path d="M18 7l-3 6a3 3 0 0 0 6 0z"/></svg>',
-    issue: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M19 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h7"/><path d="M8 13h7"/><path d="M8 17h4"/></svg>'
+    issue: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M19 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h7"/><path d="M8 13h7"/><path d="M8 17h4"/></svg>',
+    report: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/><path d="M9 9h2"/></svg>'
   };
   var MODES = { case: { label: '노동위원회 사례검색기', h1: '노동위원회 사례 검색기' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
   // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
   if (ISS) MODES.issue = { label: '최근 노동이슈', h1: '최근 노동이슈' };
+  // 네 번째 탭 「괴롭힘 조사보고서 작성」은 report.js 가 화면을 만들고 window.NLRC_REPORT 로 알려 줍니다.
+  var REP = window.NLRC_REPORT || null;
+  if (REP) MODES.report = { label: '괴롭힘 조사보고서 작성', h1: '직장 내 괴롭힘 조사보고서 작성' };
   var MODE = 'case', H1 = null, STATUS = null;
   // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -71,6 +75,7 @@
     var v = '';
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
+    else if (MODE === 'report') v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     el.innerHTML = v ? '<span class="k">최종 확인 시점</span> <b>' + esc(fmtTs(v)) + '</b>' : '';
   }
@@ -117,19 +122,22 @@
     window.addEventListener('hashchange', function () {
       if (/^#law/.test(location.hash) && MODE !== 'law') setMode('law', false);
       if (ISS && /^#issue/.test(location.hash) && MODE !== 'issue') setMode('issue', false);
+      if (REP && /^#report/.test(location.hash) && MODE !== 'report') setMode('report', false);
     });
     if (ISS) ISS.onCheckedAt(drawAsof);
     if (/^#law/.test(location.hash)) { setMode('law', false); fromHash(); }
     else if (ISS && /^#issue/.test(location.hash)) setMode('issue', false);
+    else if (REP && /^#report/.test(location.hash)) setMode('report', false);
   }
 
   function setMode(m, push) {
     MODE = m;
-    var law = m === 'law', iss = m === 'issue';
+    var law = m === 'law', iss = m === 'issue', rep = m === 'report';
     document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
-    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap)').style.display = m === 'case' ? '' : 'none';
+    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#reportWrap)').style.display = m === 'case' ? '' : 'none';
     $('lawWrap').style.display = law ? 'block' : 'none';
     if (ISS) ISS.show(iss);
+    if (REP) REP.show(rep);
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
     document.title = MODES[m].h1;
@@ -138,7 +146,8 @@
     if (push) {
       if (law && !/^#law/.test(location.hash)) history.replaceState(null, '', '#law');
       else if (iss && !/^#issue/.test(location.hash)) history.replaceState(null, '', '#issue');
-      else if (m === 'case' && /^#(law|issue)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (rep && !/^#report/.test(location.hash)) history.replaceState(null, '', '#report');
+      else if (m === 'case' && /^#(law|issue|report)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }
