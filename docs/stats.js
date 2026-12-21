@@ -70,7 +70,7 @@
   '.st-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;line-height:1;padding:4px 8px;color:var(--muted,#6f706c);cursor:pointer}'+
   '.st-box input{width:100%;padding:10px 12px;border:1px solid var(--line,#e2e6df);border-radius:10px;font:inherit;font-size:15px;margin-bottom:10px;text-align:center;letter-spacing:2px}'+
   '.st-err{color:var(--red,#c62828);font-size:12.5px;min-height:18px}'+
-  '.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}'+
+  '.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px}'+
   '.st-tile{border:1px solid var(--line,#e2e6df);border-radius:10px;padding:10px 12px}'+
   '.st-tile .k{font-size:12px;color:var(--muted,#6f706c)}'+
   '.st-tile .v{font-size:24px;font-weight:800;line-height:1.3}'+
@@ -83,9 +83,20 @@
   '.st-box .st-days td:first-child,.st-box .st-days th:first-child{text-align:left}'+
   '.st-note{font-size:11.5px;color:var(--muted,#6f706c);line-height:1.55}'+
   '.st-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted,#6f706c)}'+
+  '.st-box.wide{max-width:900px}'+
+  '.st-box{max-height:calc(100vh - 32px);overflow:auto}'+
+  '.st-detail{border-top:1px solid var(--line,#e2e6df);margin-top:14px;padding-top:12px}'+
+  '.st-detail h4{margin:0 0 8px;font-size:15px;font-weight:800}'+
+  '.st-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}'+
+  '.st-tabs .st-tb{padding:5px 12px;border-radius:999px;font-size:12.5px}'+
+  '.st-tabs .st-tb.on{background:var(--brand,#076324);border-color:var(--brand,#076324);color:#fff;font-weight:700}'+
+  '.st-tabs select{margin-left:auto;padding:5px 8px;font-size:12.5px}'+
+  '.st-pane{max-height:46vh;overflow:auto;border:1px solid var(--line,#e2e6df);border-radius:10px;padding:2px 8px;margin-bottom:6px}'+
+  '.st-box .st-wide td,.st-box .st-wide th{text-align:left;white-space:normal}'+
+  '.st-box .st-wide th{position:sticky;top:0;background:#fff}'+
   '@media (max-width:900px){#stAdminBtn{bottom:70px}}';
 
-  var modal, body, timer = null, unlocked = false;
+  var modal, box, body, timer = null, unlocked = false, adminPw = '';
 
   function el(tag, attrs, text){
     var e = document.createElement(tag);
@@ -100,7 +111,7 @@
     var btn = el('button', {id:'stAdminBtn', type:'button', title:'관리자'}, '관리자');
     btn.addEventListener('click', open);
     modal = el('div', {'class':'st-modal', role:'dialog', 'aria-modal':'true', 'aria-label':'관리자'});
-    var box = el('div', {'class':'st-box'});
+    box = el('div', {'class':'st-box'});
     var x = el('button', {'class':'st-x', type:'button', 'aria-label':'닫기'}, '×');
     x.addEventListener('click', close);
     body = el('div');
@@ -132,7 +143,7 @@
       ok.disabled = true;
       check(inp.value).then(function(good){
         ok.disabled = false;
-        if(good){ unlocked = true; showStats(); }
+        if(good){ unlocked = true; adminPw = inp.value; showStats(); }
         else { err.textContent = '비밀번호가 맞지 않습니다.'; inp.select(); }
       }, function(){
         ok.disabled = false; err.textContent = '이 브라우저에서는 확인할 수 없습니다(https 주소에서 열어 주세요).';
@@ -182,6 +193,9 @@
     re.addEventListener('click', refresh);
     foot.appendChild(when); foot.appendChild(re);
     body.appendChild(foot);
+    var U = window.NLRC_USAGE, detail = null;
+    if(U){ box.classList.add('wide'); detail = U.mount(body, adminPw); }
+    re.addEventListener('click', function(){ if(detail) detail.reload(); });
     refresh();
     if(timer) clearInterval(timer);
     timer = setInterval(refreshLive, 30000);

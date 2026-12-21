@@ -1,0 +1,264 @@
+/* 이용 기록: 누가·언제·얼마나 접속했는지, 무엇을 검색했는지
+ *
+ * 기록은 노무사님 구글 계정의 비공개 구글 시트(Apps Script 웹 앱)에 쌓습니다.
+ * 저장소 코드와 설정 방법: tools/usage-log/ (Code.gs, README.md)
+ * LOG_URL이 비어 있으면 아무것도 보내지 않습니다.
+ *
+ * 보내는 것: 브라우저별 익명 방문자 번호, 이름(잠금 화면에서 적은 경우), 기기 종류(PC·모바일, 운영체제, 브라우저),
+ *           접속 시작·마지막 확인 시각, 이용한 탭, 검색어, 필터 선택, 열어 본 법령.
+ * 보내지 않는 것: IP 주소, 사건 데이터 비밀번호, 화면 내용.
+ */
+(function(){
+  'use strict';
+  // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
+  var LOG_URL = '';
+  // ▼ 잠금 화면 이름 입력칸: 'optional'(선택), 'required'(필수), 'off'(없음)
+  var NAME_MODE = 'off';
+
+  var PING_MS = 60000, FLUSH_MS = 15000;
+  var VID_KEY = 'nlrcVid', NAME_KEY = 'nlrcName';
+
+  function rand(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(b){ return ('0'+b.toString(16)).slice(-2); }).join('').toUpperCase(); }
+  function ls(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+
+  var vid = ls(VID_KEY); if(!vid || !/^[0-9A-F]{6}$/.test(vid)){ vid = rand(3); ls(VID_KEY, vid); }
+  var sid = rand(8);
+  var name = (ls(NAME_KEY) || '').slice(0, 30);
+  var row = 0, started = false, unlocked = false, queue = [], tab = '';
+
+  function device(){
+    var u = navigator.userAgent, os = 'PC', br = '기타';
+    if(/iPad|Tablet/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) os = '태블릿';
+    else if(/Android/i.test(u)) os = /Mobile/i.test(u) ? '안드로이드 폰' : '안드로이드 태블릿';
+    else if(/iPhone/i.test(u)) os = '아이폰';
+    else if(/Windows/i.test(u)) os = 'Windows PC';
+    else if(/Macintosh/i.test(u)) os = 'Mac';
+    if(/Whale/i.test(u)) br = '웨일'; else if(/SamsungBrowser/i.test(u)) br = '삼성 인터넷';
+    else if(/Edg\//.test(u)) br = '엣지'; else if(/KAKAOTALK/i.test(u)) br = '카카오톡';
+    else if(/Firefox|FxiOS/.test(u)) br = '파이어폭스'; else if(/Chrome|CriOS/.test(u)) br = '크롬';
+    else if(/Safari/.test(u)) br = '사파리';
+    return os + ' · ' + br;
+  }
+  var dev = device();
+
+  function curTab(){
+    var on = document.querySelector('#sideNav .sn-item.on');
+    var t = on ? (on.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if(t) return t.slice(0, 20);
+    var h = location.hash;
+    return /^#law/.test(h) ? '노동관계법령' : /^#issue/.test(h) ? '최근 노동이슈' : '노동위원회 사례검색기';
+  }
+
+  /* ---------- 보내기 ---------- */
+  function payload(t){ var p = { t:t, sid:sid, vid:vid, name:name, dev:dev, tab:tab, unlocked:unlocked, row:row, ev:queue.splice(0, 50) }; return JSON.stringify(p); }
+  function post(t){
+    if(!LOG_URL) return Promise.resolve(null);
+    // text/plain이면 브라우저가 사전 확인(preflight) 없이 바로 보냅니다(Apps Script 웹 앱이 받는 방식).
+    return fetch(LOG_URL, { method:'POST', body:payload(t), headers:{ 'Content-Type':'text/plain;charset=utf-8' }, redirect:'follow' })
+      .then(function(r){ return r.json(); }).catch(function(){ return null; });
+  }
+  function startLog(){
+    if(started || !LOG_URL) return; started = true;
+    tab = curTab();
+    post('start').then(function(j){ if(j && j.row) row = j.row; });
+    setInterval(function(){ tab = curTab(); post('ping'); }, PING_MS);
+    setInterval(function(){ if(queue.length && row) post('ping'); }, FLUSH_MS);
+    window.addEventListener('pagehide', function(){
+      if(navigator.sendBeacon) navigator.sendBeacon(LOG_URL, new Blob([payload('end')], { type:'text/plain;charset=utf-8' }));
+    });
+  }
+
+  function log(k, v){
+    if(!LOG_URL) return;
+    v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 200);
+    queue.push({ at:new Date().toISOString(), k:k, v:v, tab:curTab() });
+    if(queue.length > 200) queue.splice(0, queue.length - 200);
+  }
+
+  /* ---------- 이용 내역 수집 ---------- */
+  var SEARCH = { q:'검색-사례', lwQ:'검색-법령' };
+  var lastTerm = {}, timers = {};
+  function noteSearch(id, now){
+    var el = document.getElementById(id); if(!el) return;
+    var v = (el.value || '').replace(/\s+/g, ' ').trim();
+    if(v.length < 2) return;
+    var last = lastTerm[id];
+    if(last && last.v === v) return;
+    // 이어서 타이핑한 것(앞 검색어를 늘린 것)이면 아직 보내지 않은 앞 기록을 바꿉니다.
+    if(last && Date.now() - last.t < 30000 && (v.indexOf(last.v) === 0 || last.v.indexOf(v) === 0)){
+      for(var i = queue.length - 1; i >= 0; i--){ if(queue[i] === last.ev){ queue.splice(i, 1); break; } }
+    }
+    log(SEARCH[id], v);
+    lastTerm[id] = { v:v, t:Date.now(), ev:queue[queue.length - 1] };
+  }
+  document.addEventListener('input', function(e){
+    var id = e.target && e.target.id; if(!SEARCH[id]) return;
+    clearTimeout(timers[id]); timers[id] = setTimeout(function(){ noteSearch(id); }, 2000);
+  }, true);
+  document.addEventListener('keydown', function(e){
+    var id = e.target && e.target.id; if(!SEARCH[id] || e.key !== 'Enter') return;
+    clearTimeout(timers[id]); noteSearch(id);
+  }, true);
+
+  document.addEventListener('change', function(e){
+    var t = e.target; if(!t || t.tagName !== 'SELECT' || !unlocked) return;
+    var o = t.options[t.selectedIndex]; if(!o) return;
+    var lab = t.getAttribute('aria-label') || t.title || t.id;
+    log('필터', lab + ': ' + (o.textContent || o.value));
+  }, true);
+
+  document.addEventListener('click', function(e){
+    if(!unlocked) return;
+    var nav = e.target.closest && e.target.closest('#sideNav .sn-item');
+    if(nav){ setTimeout(function(){ var t = curTab(); if(t !== tab){ tab = t; log('탭', t); } }, 50); return; }
+    var b = e.target.closest && e.target.closest('button, .tab');
+    if(!b) return;
+    if(b.id === 'genOp') log('기능', '의견서 문장 만들기');
+    else if(b.id === 'copyOp') log('기능', '의견서 문장 복사');
+    else if(b.classList.contains('tab') && b.closest('#tabs, #chips, #hchips')) log('분류', (b.firstChild && b.firstChild.textContent || b.textContent).trim());
+  }, true);
+
+  var LAWS = null;
+  function lawName(id){
+    if(!LAWS) LAWS = fetch('laws/index.json').then(function(r){ return r.json(); }).then(function(j){
+      var m = {}; (j.laws || []).forEach(function(x){ m[x.id] = x.name; }); return m;
+    }).catch(function(){ LAWS = null; return {}; });
+    return LAWS.then(function(m){ return m[id] || id; });
+  }
+  var lastHash = '';
+  function watchHash(){
+    var h = location.hash;
+    if(h === lastHash) return; lastHash = h;
+    if(!unlocked) return;
+    var m = /^#law=([0-9A-Z]+)(?:&a=(\d+)-(\d+))?/.exec(h);
+    if(m){
+      var art = m[2] ? ' 제' + m[2] + '조' + (m[3] !== '0' ? '의' + m[3] : '') : '';
+      lawName(m[1]).then(function(n){ log('법령 열람', n + art); });
+    }
+  }
+  setInterval(watchHash, 2000);
+
+  /* ---------- 잠금 화면: 이름 입력칸 ---------- */
+  function addNameField(){
+    var form = document.getElementById('lockForm'), pw = document.getElementById('pw');
+    if(!form || !pw || NAME_MODE === 'off' || !LOG_URL) return;
+    var inp = document.createElement('input');
+    inp.id = 'stName'; inp.type = 'text'; inp.maxLength = 30; inp.autocomplete = 'name';
+    inp.placeholder = NAME_MODE === 'required' ? '이름' : '이름 (선택)';
+    inp.value = name;
+    inp.style.letterSpacing = '0';
+    pw.parentNode.insertBefore(inp, pw);
+    var note = document.createElement('div');
+    note.style.cssText = 'font-size:11.5px;color:var(--muted,#6f706c);margin-top:10px;line-height:1.5';
+    note.textContent = '이름(적은 경우)과 접속 시각, 이용 시간, 검색어 등 이용 기록이 관리자에게 저장됩니다.';
+    form.appendChild(note);
+    // 기존 잠금 해제 처리보다 먼저 이름을 저장합니다.
+    document.addEventListener('submit', function(e){
+      if(e.target !== form) return;
+      var v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 30);
+      if(NAME_MODE === 'required' && !v){
+        e.preventDefault(); e.stopImmediatePropagation();
+        var err = document.getElementById('pwErr'); if(err) err.textContent = '이름을 적어 주세요.';
+        inp.focus(); return;
+      }
+      if(v !== name){ name = v; ls(NAME_KEY, v); }
+    }, true);
+  }
+
+  function watchUnlock(){
+    var lock = document.getElementById('lock');
+    var check = function(){
+      var open = !lock || lock.style.display === 'none' || getComputedStyle(lock).display === 'none';
+      if(open && !unlocked){
+        unlocked = true; tab = curTab(); lastHash = '';
+        log('잠금 해제', tab);
+        if(row) post('ping');
+      }
+      return open;
+    };
+    if(!check()){ var t = setInterval(function(){ if(check()) clearInterval(t); }, 1000); }
+  }
+
+  /* ---------- 관리자 화면(상세) ---------- */
+  function el(tag, attrs, text){
+    var e = document.createElement(tag);
+    if(attrs) for(var k in attrs) e.setAttribute(k, attrs[k]);
+    if(text != null) e.textContent = text;
+    return e;
+  }
+  function hm(iso){ return iso ? iso.slice(5, 16).replace('-', '.').replace('T', ' ') : ''; }
+  function dur(m){ m = Number(m) || 0; if(m < 1) return '1분 미만'; var h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + '시간 ' + r + '분' : r + '분'; }
+  function who(x){ return x.name || ('방문자 ' + (x.vid || '')); }
+  function table(head, rows){
+    var t = el('table', { 'class':'st-days st-wide' }), th = el('thead'), tr = el('tr');
+    head.forEach(function(h){ tr.appendChild(el('th', null, h)); }); th.appendChild(tr); t.appendChild(th);
+    var tb = el('tbody');
+    if(!rows.length){ var r = el('tr'), c = el('td', { colspan:String(head.length) }, '기록이 없습니다.'); r.appendChild(c); tb.appendChild(r); }
+    rows.forEach(function(cells){ var r = el('tr'); cells.forEach(function(c){ r.appendChild(el('td', null, c == null ? '' : String(c))); }); tb.appendChild(r); });
+    t.appendChild(tb); return t;
+  }
+
+  function adminFetch(pw, days){
+    return fetch(LOG_URL, { method:'POST', body:JSON.stringify({ t:'admin', pw:pw, days:days }), headers:{ 'Content-Type':'text/plain;charset=utf-8' }, redirect:'follow' })
+      .then(function(r){ return r.json(); });
+  }
+
+  function mount(box, pw){
+    var wrap = el('div', { 'class':'st-detail' });
+    if(!LOG_URL){
+      wrap.appendChild(el('div', { 'class':'st-note' }, '누가 접속했는지와 검색어 기록은 아직 설정 전입니다(구글 시트 연결 필요).'));
+      box.appendChild(wrap); return;
+    }
+    var bar = el('div', { 'class':'st-tabs' });
+    var views = [['live','지금 접속 중'], ['sess','접속 기록'], ['people','사람별'], ['terms','검색어 순위'], ['recent','이용 내역']];
+    var pane = el('div', { 'class':'st-pane' });
+    var sel = el('select', { 'aria-label':'기간' });
+    [[1,'최근 1일'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일'],[365,'최근 1년']].forEach(function(o){ var op = el('option', { value:String(o[0]) }, o[1]); if(o[0] === 30) op.selected = true; sel.appendChild(op); });
+    var cur = 'live', data = null;
+    views.forEach(function(v){
+      var b = el('button', { type:'button', 'class':'st-tb' + (v[0] === cur ? ' on' : ''), 'data-v':v[0] }, v[1]);
+      b.addEventListener('click', function(){ cur = v[0]; bar.querySelectorAll('.st-tb').forEach(function(x){ x.classList.toggle('on', x === b); }); draw(); });
+      bar.appendChild(b);
+    });
+    bar.appendChild(sel);
+    wrap.appendChild(el('h4', null, '누가·무엇을 이용했나'));
+    wrap.appendChild(bar); wrap.appendChild(pane);
+    box.appendChild(wrap);
+
+    function draw(){
+      pane.textContent = '';
+      if(!data){ pane.appendChild(el('div', { 'class':'st-note' }, '불러오는 중입니다…')); return; }
+      if(!data.ok){ pane.appendChild(el('div', { 'class':'st-err' }, data.error === 'auth' ? '구글 시트 쪽 관리자 비밀번호(Code.gs의 ADMIN_PASSWORD)가 이 비밀번호와 다릅니다.' : ('기록을 불러오지 못했습니다: ' + (data.error || '')))); return; }
+      if(cur === 'live'){
+        pane.appendChild(table(['누구', '기기', '접속 시작', '접속 시간', '보는 탭'],
+          data.live.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), x.dev, hm(x.start), dur(x.mins), x.tab]; })));
+        pane.appendChild(el('div', { 'class':'st-note' }, '최근 3분 안에 신호가 온 탭입니다. 한 사람이 탭을 여러 개 열면 여러 줄로 보입니다.'));
+      } else if(cur === 'sess'){
+        pane.appendChild(table(['누구', '접속 시작', '이용 시간', '기기', '이용한 탭'],
+          data.sessions.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), hm(x.start), dur(x.mins), x.dev, x.tabs]; })));
+      } else if(cur === 'people'){
+        pane.appendChild(table(['누구', '접속 횟수', '이용 시간 합계', '마지막 접속'],
+          data.people.map(function(x){ return [x.who, x.visits, dur(x.mins), hm(x.last)]; })));
+        pane.appendChild(el('div', { 'class':'st-note' }, '이름을 적지 않은 사람은 브라우저별 익명 번호로 묶입니다. 같은 사람도 기기·브라우저가 다르면 따로 보입니다.'));
+      } else if(cur === 'terms'){
+        pane.appendChild(table(['검색어', '어디서', '횟수', '찾은 사람'],
+          data.terms.map(function(x){ return [x.term, x.kind.replace('검색-', ''), x.n, x.people]; })));
+      } else {
+        pane.appendChild(table(['시각', '누구', '종류', '내용'],
+          data.recent.map(function(x){ return [hm(x.at), who(x), x.k, x.v]; })));
+      }
+    }
+    function load(){
+      data = null; draw();
+      adminFetch(pw, Number(sel.value)).then(function(j){ data = j || { ok:false }; draw(); }, function(e){ data = { ok:false, error:'연결 실패' }; draw(); });
+    }
+    sel.addEventListener('change', load);
+    load();
+    return { reload:load };
+  }
+
+  window.NLRC_USAGE = { mount:mount, enabled:!!LOG_URL };
+
+  function init(){ addNameField(); watchUnlock(); startLog(); }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
