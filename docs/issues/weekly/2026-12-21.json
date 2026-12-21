@@ -1,0 +1,218 @@
+{
+ "date": "2026-12-21",
+ "from": "2026-12-14T10:09:14+09:00",
+ "to": "2026-12-21T10:09:14+09:00",
+ "checkedAt": "2026-12-21T10:09:14+09:00",
+ "criteria": "2026. 12. 14.~12. 21. 수집한 노동 기사(구글 뉴스 검색 16개 검색어·매일노동뉴스 RSS, 1,124건)에서 같은 주제를 다룬 기사 수·언론사 수와, 고용노동부 보도자료 조회수(12. 21. 10:09 확인)를 함께 보고 노동관계 실무와 관련이 큰 5건을 골랐습니다. 언론사별 기사 조회수는 공개되지 않아 쓰지 않았습니다.",
+ "items": [
+  {
+   "rank": 1,
+   "title": "정년연장 논의 본격화: 당정 '상생고용추진단' 구성",
+   "summary": "노동부 장관은 정년연장 직접 대상자를 연 11만 명으로 추산하며 청년 채용이 줄지 않도록 지원하겠다고 했고, 12. 20. 당정은 경제부총리를 단장으로 하는 '상생고용추진단'을 꾸려 정년연장 영향을 종합 점검하기로 했다. 경제6단체는 입법 중단을 촉구했다.",
+   "why": "이 기간 제목에 정년연장·상생고용이 들어간 기사 115건(언론사 54곳)으로 수집 기사 가운데 가장 많았다. 고용노동부는 관련 기사(서울경제)에 설명자료를 냈다.",
+   "outlets": 3,
+   "moel": [
+    {
+     "title": "(설명) 서울경제, \"노동장관도 정년 연장 부작용 인정…대책은 나랏돈 땜질인가\" 기사 관련",
+     "date": "2026-12-17",
+     "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20431",
+     "views": 1037,
+     "viewsAt": "2026-12-21T10:09:14+09:00"
+    }
+   ],
+   "articles": [
+    {
+     "title": "[속보] 당정 \"정년연장 종합점검…청년·고령층 상생 방안 마련\"",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBDRVRVWDRyemNGNmhZVDUxVUdRSlNuam56Q3RuQkxxR3BUY0RCZDBlemgzMzg5OUMzX1BrZUc1NHgySHc4VW1rb25zRmt6SFdVbnFCbGJka3NBRlHSAWBBVV95cUxPRnVDQzUwZGYyNWVmazZFcTRCdDNPZnk0MGh3TEEyTHpEaDFXSHh0Qm0xYmxxb0dlYWhLZXRmdElZXzRxV284SUxfX2xhUWk1RmpLOXZTUHBIQVVVeHRuUnM?oc=5",
+     "pubDate": "2026-12-20T19:06:01+09:00"
+    },
+    {
+     "title": "노동장관 “정년연장 대상 연 11만명…모든 청년에 영향은 아냐”",
+     "press": "동아일보",
+     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBtT0x4Qk0tVzktZG1WQm1QNmFENHVDMDlpa0g2QkNkLTZkN3RzN1QxeVF4ZERnOFh4Z2N5bmI2OVNnZjNwam5QN0Y1NmthMGVqS2t1SjFEQ0oySlRDQzgyRDNlN1JFbFlLaHdzQkV3S2JMb19XemfSAWZBVV95cUxPTTBmb2tSQmNJcjQ4VlBJLW93VlRxUU5YSDRiOEhtUDRBZy1MeVlNeEJlTHpLMHNhcW9FQVVkcHFaMkxNbElNVlkyaEZYSG04cXpTeEUyc0hZdWQ4OUk2ZkY0eEtveFE?oc=5",
+     "pubDate": "2026-12-16T10:34:53+09:00"
+    },
+    {
+     "title": "경총 손경식 \"정년연장 앞서 고령·청년 동시고용 여건 마련을\"",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1SVWlSRWNLaWFTdFpCbXh6RHJoVGpzU21KM1RReVB6Mms5NE1fdGQ3UjRXSlRkbFpxZlRXV09TY2VuX2xyLWZzV2NYNUdRc3pfbHBqbWNwaC1KUjdDWmdOetIBYEFVX3lxTE1SVWlSRWNLaWFTdFpCbXh6RHJoVGpzU21KM1RReVB6Mms5NE1fdGQ3UjRXSlRkbFpxZlRXV09TY2VuX2xyLWZzV2NYNUdRc3pfbHBqbWNwaC1KUjdDWmdOeg?oc=5",
+     "pubDate": "2026-12-17T10:01:10+09:00"
+    },
+    {
+     "title": "경제6단체, 정년연장 입법 중단 촉구…\"청년 일자리 빼앗을 것\"",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE4zMVNrdHBVOUg2WE9KdEwwS21IOXNkVk9LSHNHTE4zSWI1N2JTcFNMN2xFSDJpNGprTmwzS2ZTdmQ0ajUwZHYyTm14b2ZCMm95OHowTGloTms1cVXSAWBBVV95cUxQNEphQW92YlA3SExkV2lxakZnYTlUTGRlUWxUNXd6QW5HSGhDcU9xREV0OU9WQjB3UFF3eV8zaUNyQ2FYaUE2VnRZRDVwQkVGcm5VR21YMkNwSEpwekVsLVQ?oc=5",
+     "pubDate": "2026-12-14T14:40:00+09:00"
+    },
+    {
+     "title": "정년연장 첫 수혜 대상 11만명, 10년 뒤엔 60만명 넘긴다",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5Vb3ZTN2NsX25YRmxvQk16TTFmWnVuNS1WTlZSUkw1QlNPbDNGYXZrcG5wZmxSTWluc3VWanNWVkIwaW4tT21tc21SZ1dvRVh2eWhWWTFmRWk4U3c?oc=5",
+     "pubDate": "2026-12-20T05:43:10+09:00"
+    },
+    {
+     "title": "민주당 “정년연장 입법 연내 처리 어렵다”",
+     "press": "매일노동뉴스",
+     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBndkZBZ2FpSGs2cl9UYW9qU18wTERNRHRZWW1CeXBMbHRCakxfak1EWjNoTmJqNEdXcGx6WWx6NHctaXVyUnVZclY4QTZjcF9ha2RZM015SDJ6TmNLRDEyb3BTeF9ZY0k4VkFqZXoyeHM?oc=5",
+     "pubDate": "2026-12-16T06:30:03+09:00"
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "title": "산재 사망사고와 특별감독: 평택 물류창고, HD현대중공업",
+   "summary": "12. 17. 평택 물류창고 선반 붕괴로 2명이 숨져 노동부가 전면 작업중지와 특별감독에 들어갔다. 노동부는 5개월간 5명이 숨진 HD현대중공업 울산·군산조선소 특별감독 결과 798건 위반을 적발해 493건을 사법처리하고 305건에 과태료 약 5억원을 부과한다고 발표했다.",
+   "why": "이 기간 제목에 사망·중대재해·특별감독이 들어간 기사 104건(언론사 72곳). HD현대중공업 특별감독 결과 보도자료 조회 5,703회, 평택 사고 보도자료 조회 3,357회(12. 21. 10:09 확인).",
+   "outlets": 3,
+   "moel": [
+    {
+     "title": "HD현대중공업 특별감독 등 결과 발표",
+     "date": "2026-12-14",
+     "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20403",
+     "views": 5703,
+     "viewsAt": "2026-12-21T10:09:14+09:00"
+    },
+    {
+     "title": "(참고) 노동부장관, 평택 물류창고 선반 무너짐 사고 관련 사고수습·대응 철저 지시",
+     "date": "2026-12-18",
+     "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20443",
+     "views": 3357,
+     "viewsAt": "2026-12-21T10:09:14+09:00"
+    }
+   ],
+   "articles": [
+    {
+     "title": "노동부, 2명 숨진 평택 물류창고 선반붕괴사고 사업장 특별감독",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8xa0UwR0w1MnB6SzlEcG1Ecno2UjJ2T2dCWnh3ck1UdTNHUlVuYVZ4TUk5dmdKWlV5UnN6NWZFanZNZTJNSW0tc0V5cGpwdmlBNzFkdGFZSWMzbkHSAWBBVV95cUxPc0lUeWhUamxlQTlpTS1xZV9zN3hSSDBVVk42Nm9yTjJTVlFmR2JwZVJWQWEtQTlJTmNKRThRYkdRQXZxNzNYUkNZS09EdzNOOGxGcHhsTFZURDlFQTFjcEk?oc=5",
+     "pubDate": "2026-12-18T15:04:38+09:00"
+    },
+    {
+     "title": "노동부, 2명 숨진 평택 물류창고 사고 특별감독…전면 작업중지 명령",
+     "press": "KBS 뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5BM0RTRVQtZ2k5bGpDaGI4UlJKRUdQSkdrUTB5UHBHV0xpNUJDdktOMEVmUWJhV1JoekVWV2tKYU5BcDk4YTBBU25PaV9iQVNuTktvN0puM3ZPdlU?oc=5",
+     "pubDate": "2026-12-18T14:49:00+09:00"
+    },
+    {
+     "title": "경기 양주 공사장서 60대 노동자 추락사…중대재해법 위반 여부 수사",
+     "press": "KBS 뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5VQUZvNjIzY1lWT3lBV2NsdkZPSktIU3BtRlR2ODNBVUJ5RU8zbktPVlZZQUNrMkpZUEV6dXNpWEJDeVZVTzkxeVFWTVlqM2VhZElVWGprWGM5dEU?oc=5",
+     "pubDate": "2026-12-19T20:39:00+09:00"
+    },
+    {
+     "title": "'중대재해 제로' 태영건설, 3주 새 2명 사망…안전관리 도마",
+     "press": "뉴스1",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBvX0pDMFZCVjNMSGhkU1Mzd1hfN2J5bUpuVWxwUGpYWjhIWGJuNW1hMDdLeV9vSENrcnlSUHZ3SDdsSXJwNkkzZ01KNmJUMFBEcWN6MFBFVFFLU1k?oc=5",
+     "pubDate": "2026-12-17T05:30:00+09:00"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "title": "고용보험: 60세 이상 실업급여 수급 3분의 1, 경험요율 할증 법안 법사위 통과",
+   "summary": "60세 이상 실업급여 수급자가 19만 5,277명으로 전체의 33.4%라는 통계가 보도됐다. 단기 고용이 잦은 기업의 고용보험료를 최대 40% 할증하는 법안은 국회 법제사법위원회를 통과했다.",
+   "why": "이 기간 제목에 60세 이상(고령) 실업급여가 들어간 기사 37건(언론사 34곳), 고용보험료 할증 기사 6건(언론사 6곳).",
+   "outlets": 2,
+   "moel": [],
+   "articles": [
+    {
+     "title": "실업급여 수급자 3명 중 1명이 60세 이상…17년 새 7배 육박",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFA4OGpPVEpUcHBqWmNFR1RxRW8zdm56SVJxVXAwTC1IcEFDMnFUb0JKZnR1Q3BUTmNMRDJ5YzI0ZXhaNGZ1LXdSYUl2UGtMcFNHZWMwYWNrN0NfMHc?oc=5",
+     "pubDate": "2026-12-20T05:43:13+09:00"
+    },
+    {
+     "title": "단기 고용 잦은 기업에 고용보험료 최대 40% 할증…법사위 통과",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA5SE1OSXVRYnA1ZTRrLXg2a3RyX3hUQ19ZQXJvQ2lpVWUtejl5SUVnWmdGd0k5ZkFvVjlZREpjWXk0UXRxdmVwUlVjdkViQTctOEY4ZTVRQVdLVkRrWmFqStIBYEFVX3lxTFA5SE1OSXVRYnA1ZTRrLXg2a3RyX3hUQ19ZQXJvQ2lpVWUtejl5SUVnWmdGd0k5ZkFvVjlZREpjWXk0UXRxdmVwUlVjdkViQTctOEY4ZTVRQVdLVkRrWmFqSg?oc=5",
+     "pubDate": "2026-12-19T10:23:50+09:00"
+    },
+    {
+     "title": "실업급여 많이 쓴 사업장, 보험료 최대 40% 할증",
+     "press": "이데일리",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZHpNUzA5YnJKcHFLOFJPN1p4NG1laXV2eGpVNVJhMzAybDBqdXN3TjIzSXpqTXdqeHZybHRzUEtTdE0yaHFSdWhscElWZF9YVHZuWjkxMF9tdjRvaWlRT3ZWYlNJcVNwTERiUFZveFFTR0ZxM3ZtWFNacmNIcTNTWQ?oc=5",
+     "pubDate": "2026-12-19T11:00:16+09:00"
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "title": "11월 고용동향: 취업자 9.4만 명 증가, 청년 고용보험 가입자 51개월째 감소",
+   "summary": "11월 취업자는 전년보다 9.4만 명 늘었고 15~64세 고용률은 70.5%였으나, 청년(15~29세) 고용률은 43.2%로 1.1%p 내렸다. 고용행정 통계로는 고용보험 가입자가 27만 8천 명 늘었지만 청년층 가입자는 51개월 연속 줄었다는 보도가 이어졌다.",
+   "why": "11월 고용동향 참고자료 조회 3,927회, 고용행정 통계 보도자료 조회 3,056회(12. 21. 10:09 확인). 청년 고용보험 가입자 51개월 감소 기사 20건(언론사 18곳).",
+   "outlets": 3,
+   "moel": [
+    {
+     "title": "(참고) ’26.11월 취업자수는 9.4만명 증가 청년 쉬었음 10개월 연속 감소, 다만 고용률은 지속 감소",
+     "date": "2026-12-16",
+     "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20426",
+     "views": 3927,
+     "viewsAt": "2026-12-21T10:09:14+09:00"
+    },
+    {
+     "title": "2026년 11월 고용행정 통계로 본 노동시장 동향",
+     "date": "2026-12-14",
+     "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20401",
+     "views": 3056,
+     "viewsAt": "2026-12-21T10:09:14+09:00"
+    }
+   ],
+   "articles": [
+    {
+     "title": "청년 고용보험 가입자 51개월 연속 감소…경력직 선호·AI 영향",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFA2aDBUMF91VnpOTEgyMXpDS0RhcHgyTjFLRWJHVGpwaG1qQXd3LW9zWUxyUGlkRVN4R2RDUDd5YUxOejlHbHVxVEt4X2xVeEdkc3RjSVBkVzJONm_SAWBBVV95cUxPMGx1d3dwYXRXR0ZVbGZTemdmTTVMTnhtMFViQ0ZIdkswV1dYS0ZGQURiS0tJcmw3ZHFZb0pRaVR3RXhTUjdaOGZGWDJCdWJ6X2Nqck0weFh3NjNmbHJGb0M?oc=5",
+     "pubDate": "2026-12-14T12:00:03+09:00"
+    },
+    {
+     "title": "29살 이하 청년 고용보험 가입 51달째 감소…노동부 “AI 확산 영향”",
+     "press": "한겨레",
+     "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1VWmFIdjBYeFpRMFU2cTFtTkxtU1RYcVRCdWJyeTJVTDBVOU55bmxOVmJWeXhVVU93T1UwTlV5QmMxRHIwZEZMSFlxSldxWEEyMXJWc3p0SlZ2WHZUUFE3OVFjMmQ?oc=5",
+     "pubDate": "2026-12-14T16:36:00+09:00"
+    },
+    {
+     "title": "고용보험 가입자, 청년만 51개월째↓…\"AI 확산에 채용 줄어\"",
+     "press": "뉴시스",
+     "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5FZjZfNzRVSVZqMF9XTENSai1vTUw1Ukg1TEszMFZ5ZmtJSWJQdmNBSFUyQm4wdmlLRXl5cmVVVERNSXJlZkhweDdLSDlTaGF2eFdmT3RrQ2RBYkREbGtPRtIBeEFVX3lxTFAwdGwwTzBuNjZKUG1iMTZxQy1DNHVqcm5aTTd1cVYwaXpQU0tZVFRQQUxGRGNFN3M0WEo4YUZmb1J4WjNNRmVPdHpMcURLYklkT21DN0Q4ZXBDaTN6RS16RC1zN3pTVUdXS1AySUo3ZExNMVYxeDEyTQ?oc=5",
+     "pubDate": "2026-12-14T12:00:00+09:00"
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "title": "한국은행·기업은행 노조, 지방 이전 반대",
+   "summary": "한국은행 노조는 지방 이전에 반대해 거리 집회를 열고 파업 찬반 총투표를 추진하며 정부·여당에 공개 토론을 요구했다. 기업은행 노조는 21일 예정한 파업 결의대회를 취소했다.",
+   "why": "이 기간 제목에 한국은행·기업은행 노조와 이전·파업이 함께 들어간 기사 29건(언론사 22곳).",
+   "outlets": 2,
+   "moel": [],
+   "articles": [
+    {
+     "title": "한은 지방 이전 갈등 격화…노조, 민주당 지도부에 면담요청(종합)",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9teFg3VzNDVHdqeVptb0Z1YkFLSktfSWxteThMUC1IaG8yZGVSYTZJYXZnSWEwNnJoMDg4Qy1GN2Y1MmcyR1hNWnpmVHpQUzk0cXlrQXUtY2lDdDTSAWBBVV95cUxORjBzeVNXa1JEdE1lTkZETFJoUFR5NmtlYklSRWRFMlo3c0RwZWY1LUtNMlFFcjYxQUpjLWRZYkZSM3pvdEtuQURYVXl5R0dVaV82MW4tTGZpV0R0MVJOMmE?oc=5",
+     "pubDate": "2026-12-17T12:45:40+09:00"
+    },
+    {
+     "title": "한은 노조 “지방이전 발표땐 정부와 전면전”…파업 찬반투표 진행",
+     "press": "동아일보",
+     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB4MnIwZzZ0S2dnOFVLOE85UTRsRW4yaGc4Qm5KbFQxRnczUmNKVkJBV0JsMC10SXZZeGh6UTRHNU9FOGtud1hFekFJVTZBdmJ0MmtqVWRjOEhGRVlMRHR0Q21kNVA5ZU1wc0R5WGwtcG45QU9pMEHSAWZBVV95cUxPckg3Q2RoY2ZOT0RDd1RVVlFXZ2VrY09aQlZhVUxGUDJwZlRlV0p4NERyaVM3TVFLcEFoX1VVZVRlNkxDaU9FaGVoYjhkd1JNUXhacUxGUjAzNUo4SV9FaDltT3RCSlE?oc=5",
+     "pubDate": "2026-12-17T11:25:00+09:00"
+    },
+    {
+     "title": "한은 노조, 정부·여당에 \"지방 이전 공개 토론 촉구\"",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80LTl3QkF0MTJ1NlJ6V2E3MU9NVDYwX0UzeGJpNlRhTndHYS11R2xIR3BqMWozend2djJyX2Nka3FWTFFfZHlVTE1oRGgwdjBzd0o2SndnZXRjTm_SAWBBVV95cUxQMFpCNzA4aUR1R3p5TFBZVG9yMjc0Y0xBY3lYRUtPbXNFMTYzQVlaM21lc0xTSmdBUjYyWURoWXNITUtaWVZfNEZkN0ZyWWxSZG5rcjNzbGdvQW1zSmRDMUM?oc=5",
+     "pubDate": "2026-12-19T16:28:44+09:00"
+    },
+    {
+     "title": "'지방 이전 반대' 기업은행 노조, 내일 파업 결의대회 취소",
+     "press": "연합뉴스",
+     "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBLVnJlTVV5S0ptNlJVcS0zRnZ4bWRfOUFCeHJqR1J5VGFxUWxjdERvZDJEeU5Rb1NQVE9MVTA0TFpZZnJTc01KZlZjWWE2a1Y2b24xZ0NoY2k3dEHSAWBBVV95cUxOdjlGSUkteHppUG1nMjFWZktFQzBZWTJyenpFeF9OVDFlcE5jcGZHeVJhVXhzbGZHdnVhSWNUS3h1X0FZSUZZSnBWRV9yMi1rLXFZNUFMT1RqcjNkaFRTMUE?oc=5",
+     "pubDate": "2026-12-20T12:21:25+09:00"
+    }
+   ]
+  }
+ ],
+ "failed": []
+}

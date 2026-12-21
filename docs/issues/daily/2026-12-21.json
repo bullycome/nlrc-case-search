@@ -1,0 +1,910 @@
+{
+ "date": "2026-12-21",
+ "from": "2026-12-18T00:00:00+09:00",
+ "to": "2026-12-21T10:05:01+09:00",
+ "checkedAt": "2026-12-21T10:05:01+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "크리스마스엔 한국잡월드…가족과 함께하는 특별한 연휴",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20447",
+    "views": 88,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "홍보협력팀 조범선(044-202-8436)",
+    "summary": "한국잡월드가 크리스마스 당일(12. 25.) 마술 공연과 선물 480개 증정 등 시즌 프로그램을 운영한다."
+   },
+   {
+    "title": "(참고) 「(약칭)초광역특구법 관련 원포인트 사회적 대화」 제15차 실무협의체 개최",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20446",
+    "views": 1992,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "노동정책총괄과 이규영(044-202-7752)",
+    "summary": "12. 18. 노사와 관계부처가 참여한 초광역특구법 관련 원포인트 사회적 대화 제15차 실무협의체에서 초광역특구의 노동시간·건강권, 기간제 근로자 등 고용형태 의제를 논의했다. 제16차 회의는 12. 23.(수) 열린다."
+   },
+   {
+    "title": "건설근로자공제회, 2026년 2학기 건설노동자 대학생 장학금 수여식 개최",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20445",
+    "views": 1217,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "복지사업부 안예솔(02-519-2094)",
+    "summary": "건설근로자공제회가 2026년 2학기 건설노동자 본인·자녀 장학생 150명에게 장학금을 수여했다. 이번 학기부터 한국장학재단 기탁 방식 대신 공제회가 직접 지급한다."
+   },
+   {
+    "title": "한국잡월드·대한적십자사, 혈액 관리 분야 직업 체험실 개관식 개최",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20444",
+    "views": 1090,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "홍보협력팀 조범선(031-696-8436)",
+    "summary": "한국잡월드가 대한적십자사 혈액관리본부와 함께 청소년 직업체험실 '혈액관리본부'를 VR 장비 등으로 새로 단장해 12. 18. 개관했다."
+   },
+   {
+    "title": "(참고) 노동부장관, 평택 물류창고 선반 무너짐 사고 관련 사고수습·대응 철저 지시",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20443",
+    "views": 3346,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "중대산업재해수사과 이호준(044-202-8952)",
+    "summary": "12. 17. 평택 물류창고에서 지게차가 선반과 충돌해 선반·적재물이 무너져 2명이 사망했다. 노동부는 전면작업중지를 명령했고, 2명 이상이 동시에 사망한 사고라 특별감독을 실시한다."
+   },
+   {
+    "title": "한국고용노동교육원 ‘고용노동교육 2.0 시대, 노동법의 역할’ 토론회 개최",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20442",
+    "views": 1352,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "연구개발실 신수정(031-760-7715)",
+    "summary": "한국고용노동교육원이 한국노동법학회와 12. 18. '고용노동교육 2.0 시대, 노동법의 역할' 토론회를 열어 공무원·특수형태근로종사자 노동교육의 현황과 과제를 발표했다."
+   },
+   {
+    "title": "현장이 함께 만들고 국민께 성과로 답하는 고용노동행정 AX를 이어가겠습니다.",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20441",
+    "views": 2005,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "지능정보화기획팀 최진식(044-202-7174)",
+    "summary": "고용노동부가 12. 18. 'AX SUMMIT 2026'을 열어 AI 업무혁신 특별성과 22건을 포상하고 민·관 유공자 10명을 표창했다. AI 판례검색시스템 'MOELaw' 등 사례가 발표됐다."
+   },
+   {
+    "title": "함께 만드는 ‘상생일터’ 고용허가제 우수사례 시상식 개최",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20439",
+    "views": 1604,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "외국인력기획부 이연지(052-714-8544)",
+    "summary": "고용노동부와 한국산업인력공단이 2026년 고용허가제 우수사례 공모전 시상식을 열어 사업장 11개사와 외국인노동자 11명을 시상했다."
+   },
+   {
+    "title": "청년이 원하는 일경험 민·관이 함께 늘려간다",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20438",
+    "views": 3761,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "청년취업지원과 윤다솔(044-202-7458)",
+    "summary": "제2차 청년 일경험 민관협의회를 열었다. 2027년 청년 일경험 예산은 2,533억원(457억원 증액)으로 4.2만 명을 지원하고, 최대 6개월 장기 인턴형(경력형성형)과 취업취약 청년 3천 명 대상 'ESG맞춤지원형'을 신설한다."
+   },
+   {
+    "title": "장애인 고용의무 불이행 사업체 267개소 명단 공표",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20437",
+    "views": 2637,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "장애인고용과 서유리(044-202-7498)",
+    "summary": "장애인 고용이 저조한 기관·기업 267개소(전년 319개소)의 명단을 12. 18. 공표했다(장애인고용촉진법 제27조제7항·제29조제3항). 이행지도 기간 중 509개소가 장애인 3,793명을 새로 채용했다."
+   }
+  ],
+  "explain": [
+   {
+    "title": "(설명) 뉴스토마토, \"‘시험장 탐지기’ 언제 들어오나\" 기사 관련",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20440",
+    "views": 946,
+    "viewsAt": "2026-12-21T10:05:01+09:00",
+    "contact": "직업능력평가과 박만수(044-202-7293)",
+    "summary": "뉴스토마토 12. 18.자 「‘시험장 탐지기’ 언제 들어오나」 기사에 대한 설명자료다. 설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   }
+  ],
+  "notice": [
+   {
+    "title": "[공고] 2027년 대·중소기업 안전보건 상생협력사업 공고",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201005",
+    "dept": "산재예방지원과",
+    "views": 83,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 원격훈련기관 평가 이의신청 결과 공고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200996",
+    "dept": "인적자원개발과",
+    "views": 1122,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 직업능력개발훈련 집체 심사평가 이의신청 결과 공고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200995",
+    "dept": "인적자원개발과",
+    "views": 1238,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[공고] (가칭)K-노동복지회의소 네이밍 공모 수상작 및 참가상 명단 알림",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200994",
+    "dept": "노동회의소 출범 준비 TF",
+    "views": 1584,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[공고] 2026년 기업 맞춤형 국가기간산업직종 훈련과정 이의 신청 결과 공고(2026-638)",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200992",
+    "dept": "인적자원개발과",
+    "views": 1032,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[공고] 2026년 장애인 고용의무 불이행 기관·기업 명단공표",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200918",
+    "dept": "장애인고용과",
+    "views": 1487,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   }
+  ],
+  "lawmaking": [
+   {
+    "title": "[입법] 고용노동부와 그 소속기관 직제 시행규칙 일부개정령(안) 입법예고",
+    "date": "2026-12-20",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200999",
+    "dept": "혁신행정담당관",
+    "views": 964,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「특수형태근로종사자에 대한 산재보험료 및 보험급여 산정의 기초가 되는 보수액 및 평균임금」 고시폐지안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200956",
+    "dept": "산재보상정책과",
+    "views": 1456,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「최고·최저 보상기준 금액」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200955",
+    "dept": "산재보상정책과",
+    "views": 1915,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「진폐고시임금」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200954",
+    "dept": "산재보상정책과",
+    "views": 1092,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「진단수당」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200953",
+    "dept": "산재보상정책과",
+    "views": 1006,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「중·소기업 사업주에 대한 산재보험료 및 보험급여 산정의 기초가 되는 보수액 및 평균임금」고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200952",
+    "dept": "산재보상정책과",
+    "views": 1365,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「전체 근로자의 임금 평균액의 증감률 및 소비자물가변동률」고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200951",
+    "dept": "산재보상정책과",
+    "views": 1573,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「장례비 최고·최저 금액」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200950",
+    "dept": "산재보상정책과",
+    "views": 1103,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「소득확인이 어려운 직종의 노무제공자에 대한 산재보험료 및 보험급여 산정의 기초가 되는 월 보수액 및 평균보수 등」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200949",
+    "dept": "산재보상정책과",
+    "views": 1480,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「산업재해보상보험 요양급여 산정기준」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200948",
+    "dept": "산재보상정책과",
+    "views": 1496,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「무급가족종사자에 대한 산재보험료 및 보험급여 산정의 기초가 되는 보수액 및 평균임금」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200947",
+    "dept": "산재보상정책과",
+    "views": 849,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「뇌혈관 질병 또는 심장 질병 및 근골격계 질병의 업무상 질병 인정 여부 결정에 필요한 사항」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200946",
+    "dept": "산재보상정책과",
+    "views": 1421,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「노무제공자의 보수액에서 제외하는 필요경비」고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200940",
+    "dept": "산재보상정책과",
+    "views": 601,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「노무제공자 최저 휴업급여 보장액」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200939",
+    "dept": "산재보상정책과",
+    "views": 905,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「노무제공자 직종별 산재보험료율」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200938",
+    "dept": "산재보상정책과",
+    "views": 1300,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「2027년도 사업종류별 산재보험료율」 고시안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200937",
+    "dept": "산재보상정책과",
+    "views": 3458,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 장애인 고용부담금의 부담기초액 고시 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200932",
+    "dept": "장애인고용과",
+    "views": 813,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 보험사무대행지원금 지급기준 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200900",
+    "dept": "고용보험기획과",
+    "views": 687,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 2027년도 건설업 월평균보수 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200895",
+    "dept": "고용보험기획과",
+    "views": 878,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 고용산재정보통신망 이용에 관한 고시 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200891",
+    "dept": "고용보험기획과",
+    "views": 747,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「노무제공자의 출산전후급여등의 지급기간 중 소득허용금액에 관한 고시」 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200888",
+    "dept": "고용문화개선정책과",
+    "views": 597,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「예술인의 출산전후급여등의 지급기간 중 소득허용금액에 관한 고시」 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200887",
+    "dept": "고용문화개선정책과",
+    "views": 281,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「노무제공자 출산전후급여등 상한액 및 하한액 고시」 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200885",
+    "dept": "고용문화개선정책과",
+    "views": 650,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 벌목업의 노무비율 고시 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200884",
+    "dept": "고용보험기획과",
+    "views": 415,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「예술인 출산전후급여등 상한액 및 하한액 고시」 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200883",
+    "dept": "고용문화개선정책과",
+    "views": 620,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「출산전후휴가 급여등 상한액 고시」 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200882",
+    "dept": "고용문화개선정책과",
+    "views": 3100,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 건설공사의 노무비율 고시",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200880",
+    "dept": "고용보험기획과",
+    "views": 916,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 예술인 및 노무제공자에 대한 고용보험료 상한액 고시 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200874",
+    "dept": "고용보험기획과",
+    "views": 557,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 근로자의 기준보수 고시 개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200868",
+    "dept": "고용보험기획과",
+    "views": 1192,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   },
+   {
+    "title": "[행정] 「중소기업퇴직연금기금제도 지원 등에 관한 고시」 일부개정안 행정예고",
+    "date": "2026-12-18",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261200842",
+    "dept": "퇴직연금복지과",
+    "views": 927,
+    "viewsAt": "2026-12-21T10:05:01+09:00"
+   }
+  ],
+  "revision": [],
+  "instruction": []
+ },
+ "news": {
+  "scanned": 786,
+  "topics": [
+   {
+    "title": "당정, 정년연장 대비 '상생고용추진단' 구성",
+    "summary": "12. 20. 고위당정에서 정년연장의 영향을 종합 점검하고 청년·고령층 상생 고용 지원책을 마련하기로 했고, 경제부총리를 단장으로 하는 '상생고용추진단'을 꾸린다고 보도됐다.",
+    "outlets": 9,
+    "articles": [
+     {
+      "title": "[속보] 당정 \"정년연장 종합점검…청년·고령층 상생 방안 마련\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBDRVRVWDRyemNGNmhZVDUxVUdRSlNuam56Q3RuQkxxR3BUY0RCZDBlemgzMzg5OUMzX1BrZUc1NHgySHc4VW1rb25zRmt6SFdVbnFCbGJka3NBRlHSAWBBVV95cUxPRnVDQzUwZGYyNWVmazZFcTRCdDNPZnk0MGh3TEEyTHpEaDFXSHh0Qm0xYmxxb0dlYWhLZXRmdElZXzRxV284SUxfX2xhUWk1RmpLOXZTUHBIQVVVeHRuUnM?oc=5",
+      "pubDate": "2026-12-20T19:06:01+09:00"
+     },
+     {
+      "title": "당정 \"정년연장 상생책 마련…공공기관 이전, 충분히 의견 청취\"(종합)",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBaLW15eDVQX1ZVRGRWTldXTlFDZHhBb3FKQ3NBcF9hMWZBX0NOZUhiOGVWNURlSThCaGQ0dXNiMk5pM0d6ZENQNEhCa0hsbUc0cWtSZ0lMNUQ3SWVaM1kzTdIBYEFVX3lxTFBaLW15eDVQX1ZVRGRWTldXTlFDZHhBb3FKQ3NBcF9hMWZBX0NOZUhiOGVWNURlSThCaGQ0dXNiMk5pM0d6ZENQNEhCa0hsbUc0cWtSZ0lMNUQ3SWVaM1kzTQ?oc=5",
+      "pubDate": "2026-12-20T20:29:59+09:00"
+     },
+     {
+      "title": "경제부총리 단장 '상생고용 추진단' 구성...당정, 정년연장 논의 본격화",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNTjUzUm5mWEg2am5idXRIbTM0V0tZemxXelRoYUFXRnJWanNCSFZ1X2hSQ1Z3M09BdGlsMDlBUnQ3VjMxcFM0Y0RfWE4xUmE3QzFGYzRFQWd0T1ZHQjlEb3VmVVgtTWJKVjZfcGdkR2tTbVNtTE4tellqaGxVbjVnLQ?oc=5",
+      "pubDate": "2026-12-20T19:56:09+09:00"
+     },
+     {
+      "title": "당정, 정년 연장 ‘상생고용추진단’ 꾸린다",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE14cTZ3WWUwMXJYTW1TeTlwano2OFdVaFpjMy0xc1BlSzJOYUxCSi1vX3NuYkc2ay1qeXVMN0NkZURwMmhCS3JBVFJyMDhKVGdFQzZBRXpqSTVZbFBMREFCQnlVY1hxU0NKaXc?oc=5",
+      "pubDate": "2026-12-20T20:05:00+09:00"
+     },
+     {
+      "title": "당정 “청년 목소리 듣고 정년연장” 상생고용추진단 구성",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFB6cFd2RzRGdzZJVXhoOGtRYWoxUDh6WVFHU09jM0VsbXRVZUkwNUxlMF9wUzJOdjZSeGVtazFXMGhBMDVxNmc1c0EtNzZsMl80V0stdnFsZDB3c3VEdjctRFBYWVFpTFFGQUJWcm00dVNYcUpuUmRN0gFmQVVfeXFMTlNlYUlYRjlFZFI2YWFyLUY3Y1RsaUl2WXBVSWFIQ3NoTks0b1U1UTJJQnZtVjN0NDhzYTR2eXVuOGt6Tld3dUc5dXBvOG9EejYwbUdva0JwSHpQYkVCT0tpVUlzajRn?oc=5",
+      "pubDate": "2026-12-21T04:30:00+09:00"
+     },
+     {
+      "title": "당정 \"정년연장 필요성 공감‥'상생고용 추진단' 신설해 추가 논의\"",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE80aHpPNTlORHB4OThZcThlNWFNdG92TDNkVEZBdjVQdVdaRzJQM0NvUzFnZ2hyWk9MSVdGYndJU1ZVSkRUTGlOZkRjdVg4NkZBQjVrVHhGVjdxRlFDa3lma1pTN3hGVkh1UXZWeTJiTklmdUZZTlRGenpR0gF6QVVfeXFMTjhUWC1CcWcyUGNCaXAzbENlWmY1OFE2ZnZxaWtCUHRqRlVOcmtWLUNaNEljRTNrNlVlV1Q4R1FmT2lidjlLVHVmTTRQWVE4emNsWVRhbWxoSnp0bU5za1h3UlVxNmN4aEU0Z1ViQmJXVzdCam9DUFEwQWc?oc=5",
+      "pubDate": "2026-12-20T20:56:26+09:00"
+     },
+     {
+      "title": "당정 “정년연장, 청년·고령층 상생고용 지원책 마련…전월세 안정 대책 강구”",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9nbTN5aWZGSjYwV0Y4SW5WbHUya0dVZ0VVR05RNWhJYnNtTFh5OHgxNzdJT2FCUGttdnBYX3YzclFYa3pLclF4TnU1NGpkQmVzejg3dUNIeUotMWM?oc=5",
+      "pubDate": "2026-12-20T20:12:00+09:00"
+     },
+     {
+      "title": "당정, 정년연장 숨고르기…‘상생고용추진단’ 신설",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9CN2J0WlpNeFZqWHhSMVVob3E4UHhIWUVublFEQ1RBVjA1YlNHejNPM0hsOVU4LWJkWXdUX3liMG5oU2N4SjRZbllJVGFCdVpqUWfSAVNBVV95cUxNdFpWTVNhNFVrRi1lLXN3RWtSVU5tUWJDc1BtY05hdW9tU0swejhsQUFMZkRKU01vdDVaSXdrZEtrUU1mTU9XbVVaVU1qeWIzcmNtdw?oc=5",
+      "pubDate": "2026-12-20T20:45:06+09:00"
+     },
+     {
+      "title": "당정 \"상생고용추진단 통해 지원책 마련\"… 정년연장 청년 고용 위축 대비",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9lcUsteEw3a01GdUQ2WDM0b1V2c2NBWUdFQmxzMXM4TEd0b3FCYU9rTVdWM1g4NGxRWC1LOUlyVTd3UjBBWEZ1d25LNkF2aC1Qd3BzN1RBZjdwNXVKWTNPLVExZE96NktIYUVIV2ZR0gFzQVVfeXFMTWlwMGZjX2VyWl8xdDlMbndVdHR0TVZiMlNmNU5LOWlOb3N4djlBcUxCbmhMUXFQc0ZjdXZxdUtPX2ZGNjhSbTRxUFgteU45MkI5cEpCUWJVZzhYM25IRTMxRjlYUlJTUFJxV191Q3EzRlRtRQ?oc=5",
+      "pubDate": "2026-12-20T19:13:00+09:00"
+     },
+     {
+      "title": "당정 “정년연장 영향 종합점검”…한은 이전엔 “원활 이전 위해 법 개정”",
+      "press": "중앙일보",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1rRXdsVmU1WEZYYnhMLUViQTRxNlFQWkV1dEUxSTU3WVlsUlJvQ3ZVcHg0TTVOcTNiQzZRMzdVQVdTdEpuampuRnRDbndmQUtiR0tVU3N3?oc=5",
+      "pubDate": "2026-12-20T19:47:07+09:00"
+     }
+    ]
+   },
+   {
+    "title": "실업급여 수급자 3명 중 1명은 60세 이상",
+    "summary": "60세 이상 실업급여 수급자가 19만 5,277명으로 전체의 33.4%이고, 17년 새 6.7배로 늘었으며 월 지급액은 3,531억원이라는 통계가 보도됐다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "실업급여 수급자 3명 중 1명이 60세 이상…17년 새 7배 육박",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFA4OGpPVEpUcHBqWmNFR1RxRW8zdm56SVJxVXAwTC1IcEFDMnFUb0JKZnR1Q3BUTmNMRDJ5YzI0ZXhaNGZ1LXdSYUl2UGtMcFNHZWMwYWNrN0NfMHc?oc=5",
+      "pubDate": "2026-12-20T05:43:13+09:00"
+     },
+     {
+      "title": "실업급여 받는 ‘60대 이상’, 17년새 6.7배로…월 3531억원",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1hMS1kTWFKVF8zdl9ORGxlLUhmVGN1a042SWxHT1FwSjNZTFhoQWRzZ0pRYlU3ZC1YOXh6d25pWnpnUmVrSmUzeWpubTNmZE9ReXc5MURTbF9KZ1YwSlkxWlNLRVNHUTVud05PelpSYUtYazkzeHfSAWZBVV95cUxQYVQybGx2cXJHd1ZlazRkMEZtTmxvcEdkQTFyb0ZxTkpRdWhOLTU0aGhaV01OYkdCZ3NRZmFMeVhSUHZpcmZFVkRUWUFuSTJoa211WVNyRkRKeU1Ra0IyMWx3Vm5iN0E?oc=5",
+      "pubDate": "2026-12-20T14:04:00+09:00"
+     },
+     {
+      "title": "60살 이상 실업급여 수급자, 39살 이하 앞질렀다…3명 중 1명꼴",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE85NVN5OEZSbkZJTElhaDdURHNlZ2piRzJfYXc4Z2cyTW5CaDNQcGIzSUt2VlFqaEtQZUpPcTlZdzdjNV9rUHVkbDJPbl8zRGE5MjdITmZGZHJZUWJjUUFPN3d0OHR5bmxxNHhBM053U25rdw?oc=5",
+      "pubDate": "2026-12-20T13:50:00+09:00"
+     },
+     {
+      "title": "실업급여 수급자 3명 중 1명은 60세 이상",
+      "press": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQcVZTZXFibEdHb0YtRS1hRFdjREV5bTltZkkwT3d0LVBJOEI5TGFITFFQUDFadDBfaDhkeExEbnBNRFRXZllubjcxQ3RJSGNXZWx0Sk5SYk9qOEd4RlpDUHgzRlpzalljbVpPeFBZbGl1MDhyUGJIM1Z3RWt0ZElYZjY1U3p1a0dJOHBDQzlB?oc=5",
+      "pubDate": "2026-12-20T11:20:40+09:00"
+     },
+     {
+      "title": "실업급여 받는 3명 중 1명은 '60세 이상'",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBjRm8xTXBXZnMzYkdqQmhzb0xtc2VCVUZhbmoyMVR1Y0dCTXc5aGNfM1phM3pMQUxUQlFxeU5CUmtONUZNZmlSbmxTYko0YUtkemh0YTVWd2RpU3lNcDltR0pJenB0aXh6a1NyR0xn0gFzQVVfeXFMUGdPUGltMTZNY0N3b2xQY2xfb2ZiLWRqbGxpaVJhNFo0QzJ0X0pWN282b3hNelhIRGJkZFhGVHNOQUc4VldOT00xRWhkdFlGdU5lYW9mQUZxcllSTlJvczhxY3lDQ2g2NldWNVZ3QnI5WXhvdw?oc=5",
+      "pubDate": "2026-12-20T14:20:00+09:00"
+     },
+     {
+      "title": "실업급여 수급자 3명 중 1명은 60세 이상…지급액 월 3500억원 넘어",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE84RHhPRF9IMmFZa0wtV2hKMTZrOUxZbExYS2xWYVJfR1hNRVZUYk9sMHplcS1rRDFLWDd6Tkd1Um9hcm56NGZ5b0Qxc0RHR0x0X3lOTVdCU195alFkRHA1UtIBeEFVX3lxTE02R3I1eG40V0NGLUFEUUlIbWZ6QW03d1FNQkdiTlpZRGd0QkY0cFBTeDlsOGRYU1g2dkZDdlNyQ2xvTXV0aDhmYnMyZk5vSGluYkl0cHp5YUZhdDlfaHZicnZJTFJvdVRCOGhwZGRuRHVQX2Q4LWV6bw?oc=5",
+      "pubDate": "2026-12-20T17:35:05+09:00"
+     },
+     {
+      "title": "60세 이상 실업급여 수급자 19만5277명…3명 중 1명 넘었다",
+      "press": "한국사회복지저널",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5aN3IxaXV6a3g1czFPbHVlbGRJS0FWanFRN0xUOTJ4MjkzYWJnRHJOWTlWamcycGFMVWk1cTRNMlRzSVYxNnN6TjNzOGNiRk5tT0t4VVB3Uzk1czdLYnY0ZmdyX19Pc05UVEtFTg?oc=5",
+      "pubDate": "2026-12-20T22:19:28+09:00"
+     },
+     {
+      "title": "실업급여 타는 60세 이상 17년 만에 6.7배…수급자의 33.4%",
+      "press": "제민일보",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9xN2sxSlpPVEtlZXJIbklSeTNCNmwzV1BpTmNiWHA1djc1TVh6Nnkzay1YNDU2WkYzZ1lvbnZSZWpyQVkzT2VsQjQwLUNxVzBudE1DSk41S2pOaHBpSjFIS09QTVhGbW8?oc=5",
+      "pubDate": "2026-12-20T22:45:22+09:00"
+     }
+    ]
+   },
+   {
+    "title": "정년연장 수혜 규모 분석: 첫해 11만 명, 2036년 61만 명",
+    "summary": "정년을 연장하면 첫 수혜 대상이 약 11만 명이고 2036년에는 61만 명으로 늘어난다는 분석이 보도됐다. 청년 의무고용률 상향은 내년에 다시 논의한다는 내용도 함께 실렸다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "정년연장 첫 수혜 대상 11만명, 10년 뒤엔 60만명 넘긴다",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5Vb3ZTN2NsX25YRmxvQk16TTFmWnVuNS1WTlZSUkw1QlNPbDNGYXZrcG5wZmxSTWluc3VWanNWVkIwaW4tT21tc21SZ1dvRVh2eWhWWTFmRWk4U3c?oc=5",
+      "pubDate": "2026-12-20T05:43:10+09:00"
+     },
+     {
+      "title": "2036년엔 61만명이 정년연장 예상…청년 의무고용 상향엔 “공감대 필요”",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE0tWFRtSkVNNHZaa0NJdVdLZHYzVTZzWTNRSW9IRHFMTGg2dmluWXJWa3FzU3YwdnMtcHJrdUFwcGxFSERCNWVjRktMOWhCeWlqSGMtczRSNVNHYkFibXhCbDJpNzA?oc=5",
+      "pubDate": "2026-12-21T01:29:00+09:00"
+     },
+     {
+      "title": "정년 연장되면 10년 뒤 61만명 혜택… 그래도 동년배 취업자 5명 중 1명꼴",
+      "press": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQbXZJczB5WGRSeWNFcC1zOXA2YncxbEM2VFFrSk8yNXNUeU90ZkhiWnAwdkNqTDJGMlNSSDM1Z0Q4dVFNZk51RDdNSjBwTzJfaTR2OHhlZElfeFhIOVRwUmZhbXItWlVoc3dLS3c2alN1MUg1Y2gyRWU2amt2VllaTkZ3?oc=5",
+      "pubDate": "2026-12-20T15:39:33+09:00"
+     },
+     {
+      "title": "정년연장 수혜 대상 10년 뒤 60만명...청년 의무고용률 상향은 내년 재논의",
+      "press": "중앙일보",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBqUmZJWkt1cFNCU19vT2RZZmtzSURjR3M4MnNzVEU5YUVzQ0ZNNFF3QmRxaWwyUGlNeTJlY3F4dTk1Wlg3dWxfX1NVZ2xUUjVLa2ZXRF9n?oc=5",
+      "pubDate": "2026-12-20T15:34:29+09:00"
+     },
+     {
+      "title": "정년 연장 수혜자 첫해 11만 명, 8년 뒤 61만 명… 청년 일자리는",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBtZFJKX3FwQnRsdnROUGN2Y3pkMlFiWS1BbkRHRFhDVUF0M0R5V214U2w1dmdrV2diZFFkQ2ZBYnNpclVGYkZaWFVCZ2U4aGhjOERrV3RhdjlQWUtNc2xuOFNickVoVUFiZGdxMEl30gFzQVVfeXFMTVZuWjNwNnJQcnZFeTN6Vk1PdEgtMXQ3cjh4VkdNdlVQd0pYYjNVejRDUG5McHZjSngtaTExR3Z1VVgwNy1qck4zenFHSTJIaFRnMDFCMDVaeVE1VmNoWGNYNVJvTHdlT3A3N0lhZ00wTjE1OA?oc=5",
+      "pubDate": "2026-12-20T15:16:00+09:00"
+     },
+     {
+      "title": "정년연장 되면 60대 고용… 2036년 61만명 혜택 본다 [경제 레이더]",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1fOV93R2otbldSZGhMTEtiYmY1eFBhMjduaW9kNEJCeFQ5VUZzaFZwT0F6dF9pbUFjekh3N21ETU5uU05rSk1LSXR1VUFGQVdQYlY2dWtaVkk?oc=5",
+      "pubDate": "2026-12-21T05:00:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "한국은행·기업은행 노조, 지방 이전에 반발",
+    "summary": "한국은행 노조는 지방 이전 반대 집회를 열고 정부·여당에 공개 토론을 요구했으며, 이전 명단에 포함되면 총파업 절차에 들어간다고 밝혔다. 기업은행 노조는 21일로 예정했던 파업 결의대회를 취소했다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "한은 노조, 정부·여당에 \"지방 이전 공개 토론 촉구\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE80LTl3QkF0MTJ1NlJ6V2E3MU9NVDYwX0UzeGJpNlRhTndHYS11R2xIR3BqMWozend2djJyX2Nka3FWTFFfZHlVTE1oRGgwdjBzd0o2SndnZXRjTm_SAWBBVV95cUxQMFpCNzA4aUR1R3p5TFBZVG9yMjc0Y0xBY3lYRUtPbXNFMTYzQVlaM21lc0xTSmdBUjYyWURoWXNITUtaWVZfNEZkN0ZyWWxSZG5rcjNzbGdvQW1zSmRDMUM?oc=5",
+      "pubDate": "2026-12-19T16:28:44+09:00"
+     },
+     {
+      "title": "한은 노조, 지방 이전 반대 집회…정부·여당에 ‘공개 토론’ 제안",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBDV0dsMC1uaDF1dDhqSlNkNkVXLVN5OEI1cjc2VjU1a2xicEQtSW9MRUVhTEdKd2Y0OXNxekUtNzI5cTBVM0JFSE1WTU50blV0Nkc4c2EwVTJ4UzVsQkI3Yjl2ZnRqZ2MtVHpoVTBjQm9Edw?oc=5",
+      "pubDate": "2026-12-19T17:26:00+09:00"
+     },
+     {
+      "title": "한은 노조 \"이전 명단 포함 땐 총파업 절차 돌입\"…청와대 행진 예고",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOMXpSSUUyV3lfa0ZzcVIxZXV5SFZwYkpSQk9DSjg4dUZrUllDZHFNMEZ3VnNyOWtLbjgtdTNJRjlkaWJlcVJvNmpTNWk5dEVSem1JdGN3Nk40S3o1WklHWUI5LUh1QW4tOHA4MTNObkRqd2k4ZXdJaXRMeUVHdTBUUA?oc=5",
+      "pubDate": "2026-12-21T09:46:08+09:00"
+     },
+     {
+      "title": "\"한국은행 지방이전 반대한다\" 거리로 나선 한은 노조",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1wRXFQNFY1Y3VLcC04dHhYN0VjNnFxb1gzLW00VGFCOEpiWUo4R2lhaGx0elN4MllwT0tic3N3c1VPZ2VyWm5UdGFoRk9pOVhRV2NzVVZ1UEpQOE9GdFNjd1UyWm5MdHk0Znd3dU8yMDVHb1A1RmRjdtIBeEFVX3lxTE1wRXFQNFY1Y3VLcC04dHhYN0VjNnFxb1gzLW00VGFCOEpiWUo4R2lhaGx0elN4MllwT0tic3N3c1VPZ2VyWm5UdGFoRk9pOVhRV2NzVVZ1UEpQOE9GdFNjd1UyWm5MdHk0Znd3dU8yMDVHb1A1RmRjdg?oc=5",
+      "pubDate": "2026-12-20T16:49:18+09:00"
+     },
+     {
+      "title": "李 “‘나만 빼고’ 이전? 예외는 없다”…한은 노조는 거리 집회",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1USVQ2SnpzdUJQSVYyYmlLMTJ1SGwwV1lGejcwSDlyUXd0elJwT0w5elpSU0NUSEREbHJNZXg2Ti1sZ0wxOUstbFlHWmZ1TTBWcWpqdmJkVnM2dGhVSDhpZndFQU0tRV9TdlU0MUVkMUdfaXR1WWfSAWZBVV95cUxPdjVxaHdISmxzbXRFaWN1dVRMOGROODRockFSbmI0aVJqbFdpQmdUbGlqcUxvWkotT3ZnVFlRcXJteGx1S1NwMTRoTTZYZm04cm5iUlR6TldnMk41MWkyYlBUeHF5NkE?oc=5",
+      "pubDate": "2026-12-20T16:04:00+09:00"
+     },
+     {
+      "title": "'지방 이전 반대' 기업은행 노조, 내일 파업 결의대회 취소",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBLVnJlTVV5S0ptNlJVcS0zRnZ4bWRfOUFCeHJqR1J5VGFxUWxjdERvZDJEeU5Rb1NQVE9MVTA0TFpZZnJTc01KZlZjWWE2a1Y2b24xZ0NoY2k3dEHSAWBBVV95cUxOdjlGSUkteHppUG1nMjFWZktFQzBZWTJyenpFeF9OVDFlcE5jcGZHeVJhVXhzbGZHdnVhSWNUS3h1X0FZSUZZSnBWRV9yMi1rLXFZNUFMT1RqcjNkaFRTMUE?oc=5",
+      "pubDate": "2026-12-20T12:21:25+09:00"
+     },
+     {
+      "title": "기업은행 노조, '지방 이전 반대' 파업 결의대회 취소 … 사측 보류 요청 수용",
+      "press": "뉴데일리 경제",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE45czFkeE8wQkZvUnZHbDBaNDYxUTQtVnRiN0plb1ljbjRfcEdCdnVveC02UjRxVW55dEwyeHRkN0U5ZWctS0tPT0gxay1qNDRwbGE1dTA5Qk56VGJoRVY4Y3dLckFLLXIxWEdHX3UwQjN4OXg2TnBNNU1Nb9IBgAFBVV95cUxQd1dTX0h0b2lzYWNfSzFmY2M0dzdLbWdUWVdoYld1aERoQlZoUVJtdC1wYWR0WVdNSVNLRW9oREtORkdnbGxtR3pfWXd3Vm9ENGQ0RTlteEU3b083SzJuZGRlSXpoblNIVmZ4Ny1NQWp5SmlCekJvdEJMTGlMZTV3Zg?oc=5",
+      "pubDate": "2026-12-20T16:20:01+09:00"
+     },
+     {
+      "title": "한은 지방이전 갈등에 노조 ‘특별교섭’ 추진",
+      "press": "매일노동뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5ocDRlZjkyd0RyaVFydG5KcXhHTVlzLTItM3h0OXhfWHZJd3JiZHNLdDEwaHNEYW82VENmS1A0RGl0a2lKWlhtX25WeWo5azVHQXliT1Z6emRwcjRqYTJaQzJaZGY5UnAtaTdLLWREa04?oc=5",
+      "pubDate": "2026-12-18T06:30:03+09:00"
+     }
+    ]
+   },
+   {
+    "title": "평택 물류창고 선반 붕괴로 노동자 2명 사망, 노동부 특별감독",
+    "summary": "12. 17. 평택 물류창고에서 선반이 무너져 노동자 2명이 숨졌고, 노동부가 전면 작업중지를 명령하고 특별감독에 착수했다. 경찰 수사는 경기남부경찰청으로 이관됐다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "노동부, 2명 숨진 평택 물류창고 선반붕괴사고 사업장 특별감독",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8xa0UwR0w1MnB6SzlEcG1Ecno2UjJ2T2dCWnh3ck1UdTNHUlVuYVZ4TUk5dmdKWlV5UnN6NWZFanZNZTJNSW0tc0V5cGpwdmlBNzFkdGFZSWMzbkHSAWBBVV95cUxPc0lUeWhUamxlQTlpTS1xZV9zN3hSSDBVVk42Nm9yTjJTVlFmR2JwZVJWQWEtQTlJTmNKRThRYkdRQXZxNzNYUkNZS09EdzNOOGxGcHhsTFZURDlFQTFjcEk?oc=5",
+      "pubDate": "2026-12-18T15:04:38+09:00"
+     },
+     {
+      "title": "노동부, 2명 숨진 평택 물류창고 사고 특별감독…전면 작업중지 명령",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5BM0RTRVQtZ2k5bGpDaGI4UlJKRUdQSkdrUTB5UHBHV0xpNUJDdktOMEVmUWJhV1JoekVWV2tKYU5BcDk4YTBBU25PaV9iQVNuTktvN0puM3ZPdlU?oc=5",
+      "pubDate": "2026-12-18T14:49:00+09:00"
+     },
+     {
+      "title": "노동부, '2명 사망' 평택 물류창고 특별감독 착수",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFAzdnpSNkpta09oeEtfQkNCSDRUSFhFME1UR3owOUVlUUxfTEpQYzloUVB1REFOM3p5d0NHZVZzRVJUcmZERkVzc1d6S2c1RzlvSE53cWNSVlRqZ0dHVXRyctIBeEFVX3lxTE1fR2o0VWNCN0NaTUpLb0J0TWxMVE9mRXRya2FDZmxRTlVLQTFXU1cxbXhJeXhsUjgtRVRRcVNqaE8xaHNjcDNlLWZ0cS1qaFJqNlZiV25FMmV1WnlyazBQbWJfVGJfVWJTSlgteFZnMW53TlNsWkNqMQ?oc=5",
+      "pubDate": "2026-12-18T14:43:16+09:00"
+     },
+     {
+      "title": "평택 창고 선반 붕괴로 노동자 2명 사망, 노동부 특별감독",
+      "press": "매일노동뉴스",
+      "url": "https://www.labortoday.co.kr/news/articleView.html?idxno=238335",
+      "pubDate": "2026-12-18T15:08:26+09:00"
+     },
+     {
+      "title": "평택 물류창고 선반 무너져 2명 사망…고용장관 “신속 수습” 지시",
+      "press": "서울신문",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBESDFENkFuYVhtOVhnZG5CRFUwMmFfX2JLVDJTR2ZSNUtzaVVHV3FBQlpYZ1Z5aFR3ODViS0h4ekRlZ0pkRndzMXJzYWtEV3hGekx5YUNxUQ?oc=5",
+      "pubDate": "2026-12-18T16:02:29+09:00"
+     },
+     {
+      "title": "'2명 사망' 평택 창고 선반 붕괴 사고, 경기남부청으로 이관",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFB0c0k4NDZZSmhiY09ITkFtY3lOcXZ1T3JOVlp1TW5JMlJkakVqZjZtWFZrTEZuLUYtZHBrTm45RU0wWVBqQThxV1d1Zjc5THlOZ09KcXFlbzYza3fSAWBBVV95cUxQVnNRdC00QWNxNlVEeDRNM0hKZUNydEdROVp2RW92TVdqeVpBeUViaWZJeFNFOTZXYVNZWjVXNE5FdVRLZl84TVBfWTBveDYtTUhKMUE5Rks1YzVMR3pEOFQ?oc=5",
+      "pubDate": "2026-12-18T13:36:00+09:00"
+     },
+     {
+      "title": "평택 위험물 보관 창고 사고 고립 작업자 2명 모두 숨져... 경찰 수사 본격화",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE51WEwzNFpOWlRnX0ZHT2NNUUVLYmJESmY1bEMzRlE0WF8ydUdSRzlESkhkUmFhcVRuNzRWTDNPcmg3TjdmTHE2S3dfZDhyMzdmWXcyZzgzQzI3MWxmTVhRMlBNX0ZkcGdkNk04T0Zn0gFzQVVfeXFMUFhvUVBqTllnbDRDRjFoUnFwNWFfU2RoT0l1U2RhSFlFcDBqaW9tSjEzYVo4WWg1RS1NWVF4NWtRT1VZZXV3OEREajVZOGMwLThpcUZVNlJibWtIVU9QRGRHaDRuX2VmbFZUcFBtbERHM05oTQ?oc=5",
+      "pubDate": "2026-12-18T14:17:00+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20443"
+    ]
+   },
+   {
+    "title": "단기 고용 잦은 기업 고용보험료 최대 40% 할증, 법사위 통과",
+    "summary": "단기 고용과 해고가 잦아 실업급여 지급이 많은 사업장의 고용보험료를 최대 40% 할증하는 법안이 국회 법제사법위원회를 통과해 본회의 의결만 남았다고 보도됐다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "단기 고용 잦은 기업에 고용보험료 최대 40% 할증…법사위 통과",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA5SE1OSXVRYnA1ZTRrLXg2a3RyX3hUQ19ZQXJvQ2lpVWUtejl5SUVnWmdGd0k5ZkFvVjlZREpjWXk0UXRxdmVwUlVjdkViQTctOEY4ZTVRQVdLVkRrWmFqStIBYEFVX3lxTFA5SE1OSXVRYnA1ZTRrLXg2a3RyX3hUQ19ZQXJvQ2lpVWUtejl5SUVnWmdGd0k5ZkFvVjlZREpjWXk0UXRxdmVwUlVjdkViQTctOEY4ZTVRQVdLVkRrWmFqSg?oc=5",
+      "pubDate": "2026-12-19T10:23:50+09:00"
+     },
+     {
+      "title": "실업급여 많이 쓴 사업장, 보험료 최대 40% 할증",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZHpNUzA5YnJKcHFLOFJPN1p4NG1laXV2eGpVNVJhMzAybDBqdXN3TjIzSXpqTXdqeHZybHRzUEtTdE0yaHFSdWhscElWZF9YVHZuWjkxMF9tdjRvaWlRT3ZWYlNJcVNwTERiUFZveFFTR0ZxM3ZtWFNacmNIcTNTWQ?oc=5",
+      "pubDate": "2026-12-19T11:00:16+09:00"
+     },
+     {
+      "title": "단기 고용 반복 기업에 고용보험료 최대 40% 할증…법사위 통과",
+      "press": "서울경제TV",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9lTnVld0JySzBxSWthRnFsbUdxemFvb3o1cWhieEcxaUpiMURLM19KODFSNjJCWHQ4dlhfMGtqc0ZhT056ZDJFdDV3Q2VqcVBMNThVT1NrRlFKd3pXRTY3dHM1NW8?oc=5",
+      "pubDate": "2026-12-19T10:51:21+09:00"
+     },
+     {
+      "title": "단기 고용 잦은 기업 보험료 40% 할증…법사위 통과",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBoWDFUT25jV2w4d1hSejFFcmM5UEYwcmg2UmJCRTJmdDJOcV9XOGVJNlR3cEVKaEUtY2FpSGxrSHAwN1V2c09pRUJFWQ?oc=5",
+      "pubDate": "2026-12-19T10:40:43+09:00"
+     },
+     {
+      "title": "단기 고용·해고 잦은 기업에 고용보험료 최대 40% 할증",
+      "press": "www.dt.co.kr",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5XLThVdjZTU0ExU2lxQzJQUllhLTQ3MDVBNkNDTzZaQjFpZDdMV3hxUTg5Ujlyekk4MXdrZ3Y4ZlVKVE1zaGFVNWNaWmZjdw?oc=5",
+      "pubDate": "2026-12-19T10:36:04+09:00"
+     },
+     {
+      "title": "단기 고용 잦은 기업 고용보험료 최대 40% 할증…본회의만 남아",
+      "press": "Dosya Haber",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBpNUEwWF9KN0l0eW9LMkZuMlU0WnNQcWxVUGRNaERzaWJBYWFJcnZhUmMxb0taa21FNkxDVEdJc0tHT0lfV25UY1ZKWUhyZDB1OU9aelZUUkJpWXBkOElrXzNzVmk?oc=5",
+      "pubDate": "2026-12-20T03:02:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "K리그2 파주 프런티어 두 달째 임금체불, 단장 사임",
+    "summary": "선수단 임금을 두 달째 지급하지 못한 파주 프런티어 FC의 황보관 단장이 사임했고, 한국프로축구연맹이 체불 임금 전액 융자를 추진한다. 파주시의회는 내년 보조금 48억 7천만원을 전액 삭감했다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "'임금 체불' 파주 프런티어 황보관 단장 사임…존립 위기",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9ITk5hYnZ5UC1Nc1h2dTBCOVJOd2FTSWlIR20tdWRJS1dtaVlYQUNTQWNsdHhGaVNkYWlNT1lfaURqOVhwX056TndiLV93cm9JUGF5aWFLS1FNMk5rTU0zVdIBYEFVX3lxTE9ITk5hYnZ5UC1Nc1h2dTBCOVJOd2FTSWlIR20tdWRJS1dtaVlYQUNTQWNsdHhGaVNkYWlNT1lfaURqOVhwX056TndiLV93cm9JUGF5aWFLS1FNMk5rTU0zVQ?oc=5",
+      "pubDate": "2026-12-18T14:35:28+09:00"
+     },
+     {
+      "title": "프로축구연맹, 파주 선수단 보호 조치…체불 임금 전액 융자",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9LNVZzU28tUUJRdDk0elU1bDA3R1p6NTd0RFhQd1YtMGhVUHg4eEg1S284ckF2aUlhMW1idnV4elZpLW9wREY2ZVpiVnNpWlVsNzdRcQ?oc=5",
+      "pubDate": "2026-12-18T17:53:41+09:00"
+     },
+     {
+      "title": "'두달째 임금 체불' 파주 사태→프로축구연맹, 일단 선수부터 살린다 \"구단 요청시 체불 금액 전액 융자 계획\"...클럽자격심의회 등 후속 조치도 예고",
+      "press": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOQml2V1l5bkRxYjJwNEFCMXkzMkwtMS1tMVRiSWdkLUNreEJEOGpQR1ZXN3N3VlMtSmdFWVBpQkVNN1IwSzRlcUtzbWJMUlV3VmlkOU85TDFHcmVEZzdhZzRlekV6VXBVUnpYRlFsaXZlT2VZV2w0d2w0MV85TEc3blhKNA?oc=5",
+      "pubDate": "2026-12-18T19:04:00+09:00"
+     },
+     {
+      "title": "선수단 임금도 못 줬다…파주FC 황보관 단장 사임",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9wWXF1Vk5SaU8yb3k0OWhYUGVtOGNTYVExMGI2RTl3ZkR5M25iU2hIVXhTVDg3Qy1UOXM4UEpNNjRyS0VjdHZtT296c3BHMUtYdVQzRndKNmQ1SU1PZWtNM1JvOVhpbjltNUHSAW9BVV95cUxNMXlMeEZZQkhYbGV1S1k4b3hkYW9VNGZmdC14dTJmQ0FsZVU1M1RhMExqSTloUW02cGxkUXZnQll6WTFXOG56SzY1OGhKbzEwMWVfUEUyM0hDMUZkQVVxUTNHbi1QNmNVTXBaaFZKZFE?oc=5",
+      "pubDate": "2026-12-18T20:57:04+09:00"
+     },
+     {
+      "title": "‘2개월째 임금 체불’ K리그2 파주 황보관 단장 사임",
+      "press": "서울신문",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1oWGlkMnFxeFQ3ODdUYU1sbEJYSXBKS2kyVzlBMjBnTlVJNGVDOFFYMXNHZXB1S1NnWjlJYnV4YXhybDVMaElzRkJQVzdmemN1cWNoYUVuMTM4WWtPMWIyREpIeVJIa2JjRlNSSDRIR2dMMWN0YkE?oc=5",
+      "pubDate": "2026-12-18T12:59:47+09:00"
+     },
+     {
+      "title": "프로축구연맹, 파주 선수단 체불 임금 전액 융자…시의회는 내년 보조금 48억7천만 원 삭감",
+      "press": "위키트리",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9GVkl0dFNEWWJnRkhxR0RCUm5vOF80S1dta0tPaGZHU2c3X2puUnFWc2VtaEhNdkRtSWRNQ0gzcGs5YTBRejAwYXltcnIxZ0drSlh5b2lB?oc=5",
+      "pubDate": "2026-12-19T07:05:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "양주 공사현장 60대 노동자 추락사, 중대재해처벌법 조사",
+    "summary": "경기 양주 일성건설 공사현장에서 60대 노동자가 추락해 숨졌고, 중대재해처벌법 위반 여부 조사가 시작됐다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "양주 공사 현장 60대 노동자 추락사…중대재해법 위반 여부 조사",
+      "press": "중앙일보",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1PYnRDQktmbVowY1NIZklXSjFoai14UkRVOFpSQ3Y3OW5FODJualdOMFpNcVZTX2pGS3JhODNhc1NQWWh3bndDSXhCZVlzbHc5Zkoxa0xB?oc=5",
+      "pubDate": "2026-12-19T21:17:17+09:00"
+     },
+     {
+      "title": "경기 양주 공사장서 60대 노동자 추락사…중대재해법 위반 여부 수사",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5VQUZvNjIzY1lWT3lBV2NsdkZPSktIU3BtRlR2ODNBVUJ5RU8zbktPVlZZQUNrMkpZUEV6dXNpWEJDeVZVTzkxeVFWTVlqM2VhZElVWGprWGM5dEU?oc=5",
+      "pubDate": "2026-12-19T20:39:00+09:00"
+     },
+     {
+      "title": "경기 양주 건설공사 현장서 60대 노동자 추락사…중대재해법 조사",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5fNUVTT0FzaWpJa2FNaE8zOEMyWVNaMzAwbk8zQjM3TmJGbXJiSjhiSDBmWVVFaWhCRGhHUXh2M1Zfb05SMUVfekVyNnJKWFl5UFhHSWx3a1FtOE1RQ3FGSNIBeEFVX3lxTE5JNXE2aEZIOUxWN1E4UWZMUVp0elYtaTI5QlNGeGhQdnB4TnpKdTFwNDEyRktXUnpiVXBDUW91NnhOOGlFQnluTjBHcFlBVjVZM0ZfVFRSaTdRdVdxSDB2aEI2Uk1hYVpWVFdxbUlnVVR3dnd6NzN1Rg?oc=5",
+      "pubDate": "2026-12-19T19:52:03+09:00"
+     },
+     {
+      "title": "일성건설 양주 공사현장서 65세 노동자 추락사…중대재해법 수사",
+      "press": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5HOEtCSnZpck9XVmRqNTg4X1JtWTU2TkNJbURaR3hDZjlBMkZ0LXRSLVhiNE5OV2J4QXE1M0VCZEVlZnJOTXpzbVVrR3B0M09LQ2owTmNn?oc=5",
+      "pubDate": "2026-12-19T19:03:49+09:00"
+     },
+     {
+      "title": "경기 양주 일성건설 현장서 60대 목수 지하 2층으로 추락사…중대재해법 조사 착수",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1ZUGg1aEJ1aXlKTF9XdlJ3MEVGYjROSUlHTkxfc1dNSmJ3cUpkQUdtZ2k4emhVZXZJSF9KeV9icW40WXVScWF2NlIxWWZzenNVQ0o3SG5XYkpUZw?oc=5",
+      "pubDate": "2026-12-19T21:44:03+09:00"
+     }
+    ]
+   },
+   {
+    "title": "초광역특구법 노동특례 논의",
+    "summary": "국무총리가 초광역특구법을 상생 원칙 아래 속도 내 논의하겠다고 밝혔고, 노동부 장관은 초광역특구 기간제 4년 허용 문제를 노사정 사회적 대화에서 다루겠다고 했다. 민주노총은 법안 폐기를 요구하는 성명을 냈다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "韓총리 \"초광역특구법, 상생의 원칙 아래 논의 속도 내겠다\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1aaU5uck5zTDBLSWtiUUwzOFlTcWVWbkNKcDFmUzNTX2xUSGVtQ2R3RzNibFB1SHRPclA2cjgtcHR4ZW4wVk1GYV9hY29PdmV5STJ4ZWp5TEhFelHSAWBBVV95cUxPYzlPamZsakhsLVZMUVZSVDFCR0R6ZDhEVFkzdm5TRWZNZnJ1TUZVMzN3d3ZGT1lNODRFdE54TlVnblhWREphQVFWT01nX0pRYThpQ0RqUHZxWnR6MWxkVVI?oc=5",
+      "pubDate": "2026-12-20T17:19:04+09:00"
+     },
+     {
+      "title": "한 총리 “초광역특구법 상생 원칙 아래 논의 속도낼 것”",
+      "press": "강원도민일보",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1SMTRLTUl0eTI0RWdRaWltQ2tSdG1kclNwNld0MmJGb1RJZGV5d1Uzc0hfLVBKcDNickxOQXJDejNyRnEwWHRaU2llLV9JOU9GUWF0c0xPd08wWDdTVkduYktGNHVXc0RE?oc=5",
+      "pubDate": "2026-12-20T17:27:51+09:00"
+     },
+     {
+      "title": "김민석 “정년연장·초광역특구법 노동특례, 대승적 협의 과정 중요”",
+      "press": "메트로신문",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9xZnlMOU9iSmRBTFVmUzE2QkNUUll4Q3BKdmt6YjBSS2xxR18ySWJpMm9sN1BwaDl4Sy1aMkFyM2ZGWGV6OHFxVnlYU3hmZ3o1bEh6blZRN3NMcmNfUE5YNg?oc=5",
+      "pubDate": "2026-12-20T16:30:57+09:00"
+     },
+     {
+      "title": "김영훈 장관 “초광역특구 기간제 4년 허용, 노사정 사회적 대화서 다룰 것”",
+      "press": "서플 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1CZHNOdkl5TjdFSDFLQi1FQzlyNDBxRGxLTnQzNUpkT2FNcUhIZGR3TDg0V0dPamhDUEpsdXNLQjQ4cjM5b1lhTVNiUnpVSTRSZU1PN0g1ZnlOWEc0?oc=5",
+      "pubDate": "2026-12-19T15:10:02+09:00"
+     },
+     {
+      "title": "[성명] 노동자에겐 희생을, 재벌에겐 특혜 주는 초광역특구법 폐기하라",
+      "press": "민주노총",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE5JQXZmV0RxSlJIOUZwdkpoZFpIQjljR0JVWnlsbUFPRjNvdmFyRmh4V0x4WGlJYzFfZVB5QVhpMFNOaHVBbDNvaGo2U18?oc=5",
+      "pubDate": "2026-12-21T09:56:22+09:00"
+     },
+     {
+      "title": "[초광역특구법·정년연장 갈등에] 이번엔 지방이전까지 노정관계 ‘지뢰밭’",
+      "press": "매일노동뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9HOTRfN3VadXR6RmxDSHZuOGJyU1oxdUZiaElBYXFDMWhoUlJVZ2wxWGtQWXFBUXBhaTY0TWc4X25fOGQyRXJzbFJqN0ZDdkV2WGt0eXdfbDJMVFMzYmR2V2g4cDhFeFZ4YmQ3c0tsdl8?oc=5",
+      "pubDate": "2026-12-21T06:30:03+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20446"
+    ]
+   },
+   {
+    "title": "개정 노조법 시행 후 원·하청 교섭 현장",
+    "summary": "중앙노동위원회가 개정 노조법 시행 9개월 현황을 점검했고, 삼양화성의 원·하청 4자 교섭과 한화오션 원·하청 교섭이 평행선을 달린다는 보도가 나왔다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "중노위, 개정 노조법 시행 9개월 현황 점검",
+      "press": "매일노동뉴스",
+      "url": "https://www.labortoday.co.kr/news/articleView.html?idxno=238321",
+      "pubDate": "2026-12-18T06:30:04+09:00"
+     },
+     {
+      "title": "\"진짜 사장 나와라\" 전에 먼저 앉았다…삼양화성의 원·하청 4자 테이블[르포]",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNZUw0SkVRM2g0YU8wenI4SFJKN3U2TnkxYkRxNkhsb3VITDNTaHBCdzBiOGcwdEN3S3FZajVKb2VJLTA4NTluQWhDMnRkMDNjeW80NnBXODlVX0Y1UUs0R1g4aGZnVmNaX2pMSEVZS1lRQVluUU11Y2EzYUxHQlE4Sg?oc=5",
+      "pubDate": "2026-12-21T05:00:32+09:00"
+     },
+     {
+      "title": "한화오션 원·하청 교섭 또 평행선…하청노동자 고공농성 해 넘기나",
+      "press": "해사신문",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBqRGRCdG85V3FuVm8zX2NyY25tNHBicldrQVlEajNrcVo0dEhNMUFqem1FRW5xTjRGVHdhSnhPRjA1TkFTUExuZDF4X3JKbG1xMTNyZ0RyMjR3QjhmWHU0SGRxaTJ6MV9ydWlB?oc=5",
+      "pubDate": "2026-12-19T09:31:00+09:00"
+     },
+     {
+      "title": "개정 노조법 시행 7개월…원·하청 교섭 '무엇을 어디까지' 쟁점으로",
+      "press": ":: 위즈경제 ::",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBkYXFRaFhxSG9FUWRtcTJaTllsNlRCYmlaVzZUOXk4ak9qc01LQVBuMTlrYmpRX1ZEUWRmMFRkLWJ2QkVObU1mY3g3c1AtSFVCMm43cw?oc=5",
+      "pubDate": "2026-12-18T17:00:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "법원 판결: 토스 보험설계사 교섭, 육아휴직 대체근로자 계약종료",
+    "summary": "법원이 토스가 보험설계사(노조)와 교섭해야 한다고 판단했고, 육아휴직자 복직을 이유로 대체근로자의 계약을 끝낸 것은 부당해고라고 판단했다는 기사가 실렸다(매일노동뉴스).",
+    "outlets": 1,
+    "articles": [
+     {
+      "title": "법원 “토스, 보험설계사와 교섭해야”",
+      "press": "매일노동뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5DUnpDalJJQU9hdlVGSEtHZ09CUC1tUWpOa1BNQ3JwX2l5elRzVEVFcy1ZWnFWMTFWZ3p0dGxvc0p2OEw4dTdONy11ay1uZVdtNk9OWFJJckcxTHFYOXZpSElWdnMybWVuejdaOG5LWjU?oc=5",
+      "pubDate": "2026-12-21T06:30:04+09:00"
+     },
+     {
+      "title": "육아휴직자 복직 이유 대체근로자 계약종료? 법원 “부당해고”",
+      "press": "매일노동뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE0tVjllcm91NkhZUzFOSnpaRDZtQzlmbVYza0phWTdIbEJQU2ktVnpIQnBXZ1VFTGp3cHJEWVdJMzd5emRYenhZX2oyQXA3aVVlQndlakJpdkNGNk1EZUN1cWF2TzFSM0c3S0x1OGRyUW0?oc=5",
+      "pubDate": "2026-12-21T06:30:04+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
