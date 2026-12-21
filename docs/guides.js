@@ -25,7 +25,7 @@
   }
   function say(t, ok) { var m = $('gdMsg'); if (m) { m.textContent = t; m.className = 'gd-msg' + (ok ? ' ok' : ''); } }
   function get(u, kind) {
-    return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('자료를 불러오지 못했습니다(' + r.status + ').'); return r[kind](); });
+    return fetch(u, { cache: 'no-cache' }).catch(function () { throw new Error('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }).then(function (r) { if (!r.ok) throw new Error('자료를 불러오지 못했습니다(' + r.status + ').'); return r[kind](); });
   }
   function open(pw) {
     if (!pw) return say('비밀번호를 넣어 주세요.');
