@@ -27,7 +27,8 @@
 
 - 화면: `docs/issues.js`, `docs/issues.css` (index.html에서 laws.js보다 먼저 불러옴)
 - 데이터: `docs/issues/index.json`(날짜 목록·확인 시각), `docs/issues/daily/<날짜>.json`, `docs/issues/weekly/<날짜>.json`
-- 출처: 고용노동부 누리집 게시판 6곳(보도자료, 설명자료, 공지사항, 입법·행정예고, 최근 제·개정 법령, 훈령·예규·고시)과 노동 뉴스 목록(구글 뉴스 RSS 검색, 매일노동뉴스 RSS). 기사는 제목·언론사·링크와 한두 줄 요약만 싣습니다.
+- 금일 노동이슈 화면 순서: 뉴스 하이라이트 → 정책자료 → 입법·행정예고 → 제·개정 법령·훈령·예규·고시 → 보도자료·설명자료 → 공지사항
+- 출처: 고용노동부 누리집 게시판 7곳(보도자료, 설명자료, 정책자료, 공지사항, 입법·행정예고, 최근 제·개정 법령, 훈령·예규·고시)과 노동 뉴스 목록(구글 뉴스 RSS 검색, 매일노동뉴스 RSS). 기사는 제목·언론사·링크와 한두 줄 요약만 싣습니다.
 - 도구: `tools/issues/issues.mjs`
   - 일간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs collect docs /tmp/cand.json` → 요약 초안 작성 → `node tools/issues/issues.mjs save-daily docs /tmp/cand.json /tmp/draft.json`
   - 주간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs weekly docs /tmp/wcand.json` → 초안 작성 → `node tools/issues/issues.mjs save-weekly docs /tmp/wcand.json /tmp/wdraft.json`
