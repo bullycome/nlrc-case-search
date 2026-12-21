@@ -1,0 +1,519 @@
+{
+ "date": "2026-12-22",
+ "from": "2026-12-21T10:05:01+09:00",
+ "to": "2026-12-22T01:49:32+09:00",
+ "checkedAt": "2026-12-22T01:49:32+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "(참고)고용복지+센터, 사람과 산업을 잇고일자리 기회를 넓힌다",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20452",
+    "views": 165,
+    "viewsAt": "2026-12-22T01:49:32+09:00",
+    "contact": "고용서비스정책과 조은비(044-202-7329)",
+    "summary": "12. 21. 권창준 차관 주재로 고용센터 소장회의를 열었다. 구직자용 '나만의 AI 고용센터' 도입과 고용센터 기업지원전담팀 구성 등을 논의했고, 지역·산업 특화 고용센터 7개소의 특화서비스로 11월 말까지 9,062명이 취업했다."
+   },
+   {
+    "title": "대한민국 숙련기술의 자부심 2026년 하반기 이달의 기능한국인 발표",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20449",
+    "views": 311,
+    "viewsAt": "2026-12-22T01:49:32+09:00",
+    "contact": "직업능력평가과 양지현(044-202-7291)",
+    "summary": "고용노동부와 한국산업인력공단이 중소·중견기업 대표 숙련기술인 6명을 2026년 7~12월 '이달의 기능한국인'으로 선정하고 12. 21. 증서를 수여했다."
+   },
+   {
+    "title": "공공부문 비정규직 집중감독 결과 발표",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20448",
+    "views": 1150,
+    "viewsAt": "2026-12-22T01:49:32+09:00",
+    "contact": "공공노사관계과 윤명원(044-202-7981), 정상성(044-202-7649)",
+    "summary": "공공부문 200개소 비정규직 근로조건 집중감독(8. 18.~10. 30.)에서 162개소의 노동관계법 위반을 적발해 459건 시정지시, 5건 과태료, 3건 사법처리했다. 24개 기관에서 1월 2일부터 계약하는 등 '364일 계약' 345건을 확인해 개선을 지도했다."
+   }
+  ],
+  "explain": [
+   {
+    "title": "(설명) 매일노동뉴스, “이주노동자 임금체불 보호막의 허와 실” 기사 관련",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20451",
+    "views": 47,
+    "viewsAt": "2026-12-22T01:49:32+09:00",
+    "contact": "외국인력담당관 김진아(044-202-7152)",
+    "summary": "매일노동뉴스 12. 21.자 「이주노동자 임금체불 보호막의 허와 실」 기사에 대한 설명자료다. 설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   },
+   {
+    "title": "(설명) 조선일보(온라인), \"팔꿈치 관절염, 어깨 힘줄 염증까지···산재 추정 질환 확대\" 기사 관련",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20450",
+    "views": 158,
+    "viewsAt": "2026-12-22T01:49:32+09:00",
+    "contact": "산재보상정책과 신지원(044-202-8846)",
+    "summary": "조선일보(온라인) 12. 21.자 「팔꿈치 관절염, 어깨 힘줄 염증까지···산재 추정 질환 확대」 기사에 대한 설명자료다. 설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   }
+  ],
+  "notice": [
+   {
+    "title": "[공고] 「국민 평생 직업능력 개발법」 위반사실의 공표",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201045",
+    "dept": "인적자원개발과",
+    "views": 416,
+    "viewsAt": "2026-12-22T01:49:32+09:00"
+   },
+   {
+    "title": "[기타] 2026년도 공공기관 종합청렴도 평가 결과 공개",
+    "date": "2026-12-21",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201024",
+    "dept": "감사담당관",
+    "views": 458,
+    "viewsAt": "2026-12-22T01:49:32+09:00"
+   }
+  ],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": []
+ },
+ "news": {
+  "scanned": 407,
+  "topics": [
+   {
+    "title": "홈플러스 12월 급여도 미지급, 체불 4개월분 육박",
+    "summary": "홈플러스가 12월 급여일에도 임금을 지급하지 못해 밀린 임금이 4개월분에 가까워졌고, 노조는 정부 대책과 간이대지급금 지급을 요구했다.",
+    "outlets": 9,
+    "articles": [
+     {
+      "title": "홈플러스 또 월급날 빈손…노조 \"정부가 책임있게 나서야\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1CWElHMHdKMmt2cHNfeEp0VjBhYWtJUUJzYWFtb2dWcnBPbUFLMnJfaFVCM2REZnV0bjlhbmRMdFJFM2FWUmxDdDdWYnNFeDdDWEJSSzRsMkRjZVhGQ293TtIBYEFVX3lxTE1CWElHMHdKMmt2cHNfeEp0VjBhYWtJUUJzYWFtb2dWcnBPbUFLMnJfaFVCM2REZnV0bjlhbmRMdFJFM2FWUmxDdDdWYnNFeDdDWEJSSzRsMkRjZVhGQ293Tg?oc=5",
+      "pubDate": "2026-12-21T14:52:43+09:00"
+     },
+     {
+      "title": "홈플러스, 12월 월급도 밀려…노조 \"매일 10명씩 퇴사\"",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9MYXJNZUhoVFd0aGNVWTUtZXhBaTA2bjRMOUtsUGY4N3NqRThyemtLTHpJV1cwUzU1Q0NCNE96MnJiXzlfZ3d5SHNnTzVFNE14ZnF1LURneXFkWk5mY29xRNIBeEFVX3lxTFBURkpMUG1ydXVqajJiVVU4N1ZmYXdCcVpPR0syOFFjdF9XTkRDTkhFdk9GNnFNRnZ1b1hQR2FKLWxleHNaRTktckJrenJyMzd1YnI3cElPcWliQVo5QWZiTE1NRFVqcnhYeVlMWklYcU1fOUhHem1xOQ?oc=5",
+      "pubDate": "2026-12-21T15:28:18+09:00"
+     },
+     {
+      "title": "홈플러스, 12월 급여도 지급 지연…노조 \"체불 임금 4개월분 육박\"",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9aMXBhcjlDWlQzU2dHbFZiNXc3QzQ2MjdjSlZma3N2bjQ1MlVnby1wWThSYXhmaUxTYnRoYXA5cjVpZTA1Yy1QSEY0bnVYQzZaZDB2ZHRDeTFHX1o0S3JN?oc=5",
+      "pubDate": "2026-12-21T14:39:52+09:00"
+     },
+     {
+      "title": "“이번 달 월급도 못받았습니다”…홈플러스 직원들, 임금 체불 4개월째",
+      "press": "매일경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBDOU95N1pNLUM2bEtNSTFWYlI3ZnlvVk9yNjZ0ZDNrMWhYQmZoV3hLalpPbGpLdGYzWkFRMTFCTmRxTjJ5YUJtTUhYTWlpeVhpUjdJZHd3?oc=5",
+      "pubDate": "2026-12-21T15:31:14+09:00"
+     },
+     {
+      "title": "\"월급날에도 빚 걱정\"…홈플러스 직원들의 '절박한 호소'",
+      "press": "한국경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5lclluY1VkV0NHc2pwb3AtUG00QnNjTndEazdzeUFQeXk5NUtmSnhFQ0U5UVBOMjJkZG9KWUpVZHg4Tm9iY1Y0QUVlV01yNkhEbjJlSnRHNC1DZw?oc=5",
+      "pubDate": "2026-12-21T15:10:38+09:00"
+     },
+     {
+      "title": "\"월급 또 밀렸다\"…홈플러스, 임금 체불 4개월째",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5wak41amlSSmtpZ21mdkFMcm1TZmFBWC1RbWFvWGE2YXBJLXpYVExudlpNc0lYaE5FZmxpTnhPamYzN3dhZkdkS2FvVEFKc1ZWeEU1NlcyRVJGZC1LNmpHT3JQNWxzb1U?oc=5",
+      "pubDate": "2026-12-21T17:49:44+09:00"
+     },
+     {
+      "title": "홈플러스, 12월 급여도 밀렸다…노조, 정부 지원 촉구",
+      "press": "시사저널",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE01dkg0QjNFQ0lwLWlHOHNVWlkzRWZhME1NaUxHQ2dWQ294di1OVjhCbVV5bXpwb1l1THNWQk83dkZ2VU16aGtJR0lRaXhJckFRWUFKckY0cTFCSHhUb2oyM3NnYVd2enp4V2JQd3Z6RdIBc0FVX3lxTE9lT0dkejN2NkpkY0xiOGVTWFZpcDdjOHN2WTFNbGRWRm1kbnh3bHVUV1NxWGY4dWRHZkZmOTlnWXQtRE5OMVNscVNRWG5pS0ZiSW5nWVFJdENSaFV0OXRQTWhTWk81SmxYSTQwZk55dzh4aHM?oc=5",
+      "pubDate": "2026-12-21T15:56:59+09:00"
+     },
+     {
+      "title": "홈플러스 노조, \"12월 월급도 못 받아…정부 '간이대지급금' 풀어야\"",
+      "press": "MTN 머니투데이방송",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBPRkY2VDg0MHZFVnRFcWNLZGE1ejJXaTRGeGtlYTFIWUJQM2k2RkowLXgxb0l4RjNwbkdVR3pMX1BwZVo5THVjaDU3SEM2WXd4b05TTk9PY0w2LURScU5J?oc=5",
+      "pubDate": "2026-12-21T16:13:50+09:00"
+     },
+     {
+      "title": "홈플러스 노조 “체불 임금 4개월분 육박…하루 10명씩 떠나”",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE8wZ3ZMNVBDZTlHbGNLVEZSb0hsdFNMWXktdnhKa1hta0RTQXdzMjFhbFpfOWJJMXN4dzJPZVBiWklPYjNRdDZEYUEyQkNmZw?oc=5",
+      "pubDate": "2026-12-21T16:27:46+09:00"
+     }
+    ]
+   },
+   {
+    "title": "공공부문 200곳 중 162곳 노동법 위반, '364일 계약' 345건",
+    "summary": "고용노동부 공공부문 비정규직 집중감독 결과 감독 대상 200곳 중 162곳에서 노동관계법 위반이 확인됐고, 퇴직금을 주지 않으려는 '364일 계약'이 345건 적발됐다는 보도가 이어졌다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "공공부문 200곳중 162곳 비정규직 처우 위법…364일 계약 꼼수도",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5LSFp3SWFFQWJ1ZzVOODJtejA5SG84VkNWbVZ3aXVBVFdyNWlFUEcxdkhPUGJlZnlFM2tnMnV1djZwdWFJUTU4eFpZcGxiZFhYZGlDRmFiNTl5aDTSAWBBVV95cUxPeEc3QnZRcl9pSFVqaDFmMWZGeXY5azBKTk03QmFyanB5LWZVWUtYT2gyX1l0c0dzTW00ZUFWWWRsYldFa0NURlJ4eEdFdHFvY1B4Zy1VanBhV196WEdWbno?oc=5",
+      "pubDate": "2026-12-21T13:24:43+09:00"
+     },
+     {
+      "title": "공공부문 200곳 중 162곳 노동법 위반…비정규직 퇴직금도 떼먹었다",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1fUjAtbGZCM1hYVFpobDlUdlo2NkVCMnhlbkFGM191ajZJYjdRZ1VLdDJnUmdRbzhiY0RzTkw1dTRhSlNrWVg1bHJZRnZJZUlQdWF4dE1YSERBdW9saXRDM21NNA?oc=5",
+      "pubDate": "2026-12-21T12:00:00+09:00"
+     },
+     {
+      "title": "364일 계약·수당 차별…공공부문 10곳 중 8곳 노동법 위반",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB3WTNHd0wwb0xqNFYyQ2Z0Y0pFeHBCUFlLZndIdXN6VEM3dlBsM05WNmtsRFBwRVpNMmo0aWFjOVVHV1ZiQnpnaVRpTFJ5T2tuX3V0YmxYTk5nbEhxUFpaMtIBeEFVX3lxTFAxMl9nbkFuVTRtRDgySFhIUEw3czY5b19XbFNFVDNIdVk5bFRIS0ctVHBuR3VqeS1EY2xQTHJhdHYycS1jYnduaDcyU2R1Rm13NG1Na3VpWUpzY0NwdDR0U2tmRkZnM1cxcEZtSGFncHoxanRzSnljOA?oc=5",
+      "pubDate": "2026-12-21T12:00:00+09:00"
+     },
+     {
+      "title": "퇴직금 안 주려고 ‘364일 꼼수계약’까지···공공부문 10곳 중 8곳서 노동법 위반 적발",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE82ZUwzNU9zb2RVNGx2UldSTUdmTEdwZUhvM1dMYUNvc3lsZ1NncUtTaHlIMzBfTlRwQ1F1djk4M0diMGxQMXphUVlKNlpKVjF5bkNyZG5fblEyZ9IBX0FVX3lxTFBzemFsVmZ6dkNRWVhoWERYeDVfenlUUXdLVS1pSS1WX1c4YXZBRlVqSmxoV2x0NGhNR0FIaUNoUi1KdDJpUWdlRjFKSFdEckw4a1VxeHNTUjhUV0NnNFU4?oc=5",
+      "pubDate": "2026-12-21T12:58:00+09:00"
+     },
+     {
+      "title": "퇴직금 안 주려고 ‘364일’짜리 근로계약…‘모범’ 못 된 공공부문의 노동법 위반",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5IZ0lqU19Yc3RZcHZzVG5DMUhzT3NLLUhMcGVhc2NrYTI4U0I1dlItdkp3MERrSklEUWFHQXZsaXVuODBSdGxRSDVJLU9Wbm9ubkNwTFpGN2dvUkQzVHhPRElQUjM?oc=5",
+      "pubDate": "2026-12-21T19:33:00+09:00"
+     },
+     {
+      "title": "공공부문 10곳 중 8곳 노동법 위반",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1EdnN2dzFLWkJPcVl4bU55aG85OUJ1WjZGVmNrZy0zaUhLbm5YeGhYNUFQYjBFemp1OWRXZUx6dmI4RnZuYmd4SGJLbDZjaE1IcUllTDY2OHVaRWROVzVCTUlISEpUandaZTdN?oc=5",
+      "pubDate": "2026-12-21T19:20:00+09:00"
+     },
+     {
+      "title": "공공기관 10곳 중 8곳 노동법 위반…‘364일 쪼개기 계약’도",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE96VmJCRk1UcXFmdTM5XzB1enhnVUh0RXZ5RTRhaVdjT0xtYW1ZR0lGcXFyN2VscGxjUGVXckRmaV9BR21ZaVIwaGg1WDd4OFhLUEHSAVNBVV95cUxOZjlQNUdXNzNjS0ZPMWJySTV1MlZNbmQydTFLMnM0cmFPYm54OXFsU0dDNUF4UEJLZEZsM3hqeWhjUGtSWlZNUm84ZWItcjdSeml1VQ?oc=5",
+      "pubDate": "2026-12-21T18:14:19+09:00"
+     },
+     {
+      "title": "노동부, 공공 81% 노동관계법 위반···내년부터 감독 확대",
+      "press": "참여와혁신",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1zZE9BeVhGWHdBaE1ZRzQzb2tmeE9xWW5HM25DNUNUbVhqVnAyVVdhXzlwbDZCN3E2Ym5Gel9ub2NNcVE5RXo0WUE2Y1RrbUxvcWZIQVhoRnR4NTNNamRLU0hGc1ZGS0tNb0xXcWNR?oc=5",
+      "pubDate": "2026-12-21T18:47:50+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20448"
+    ]
+   },
+   {
+    "title": "DL이앤씨 노조, 주 75시간 근무 등으로 경영진 고발·대통령실 탄원",
+    "summary": "전국건설기업노조 DL이앤씨 측이 야간 12시간·7일 연속 근무로 주 75시간 넘게 일했다며 경영진을 노동청에 고발하고, 사내 갑질 진상규명을 촉구하는 탄원서를 대통령실에 냈다.",
+    "outlets": 9,
+    "articles": [
+     {
+      "title": "DL이앤씨 노조, 청와대에 사내갑질 개입 촉구 탄원서 제출",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1oYTRGeTdZQUxWakNMUUc2NDROZHZFMlhzWnVMZTZ2OXEwTEpUVURPeDdmSW9kV0R1Ui1qUUtSQUNvOFQxNGRUeEh3enNocmJYUlVHRGtIdDhQZG_SAWBBVV95cUxQNmVoT1YtS2N1Q3BpQzRMSnlvanhkN21MMV96alpGWWpqc1lvNVlMUEFyeThTdEZCV290YzJ6cGt5dlRNV2Z0U0U2eVVnVGVnc05xZFU0S1ktSmUzSjlKYVA?oc=5",
+      "pubDate": "2026-12-21T11:33:37+09:00"
+     },
+     {
+      "title": "[단독]DL이앤씨 노조 “밤샘 근무로 주 75시간 일하고 수당·휴가도 없어”…근로기준법 위반 고발",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5DX0pjcE5wWVk2QjZCOE9zNHg2UUVNVm82cVpDTWNDZDdmSjg3Z1NKWDlvNWc5ZW9zVEpMSXhNNnZGMjhCSnVCV0lub1Uyc3VNYjcxWmVzbHZJUdIBX0FVX3lxTFBXTWs2anNlUlJZNk0xaUU3b3JWY08tOTltd1kwWW9HSmxDMGpzNVhXaWVGeWEza0pEUkRnT2U2WnZnc3JyOXU1TklqYVJhc3I2SXpzdVM1cXMtVzNfTTkw?oc=5",
+      "pubDate": "2026-12-21T14:00:00+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, 대통령실에 탄원서…‘갑질’ 제보 46건 제출",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNOTBtamRUY0FlRUZLd3NyUW1TSjJJci1hc095S2Z1aW5aXzJpbGlaSWFVYi1xTElCWHpOa3djczdNOWE4QVpJNjhwVWYzN25VVzB2WXA3VGlKUXRPNzR0dTE5dmNhTFdMc0JseWxydEdEal9fQ0hwb2Q3Y0lNTTZ3Ng?oc=5",
+      "pubDate": "2026-12-21T13:24:40+09:00"
+     },
+     {
+      "title": "전국건설기업노동조합, DL이앤씨 철저 조사 촉구 탄원서 접수",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1tbVA4RXBlWjdramg3akJFLUJvX09RbkZHVFhKdkl4UmRDUWpsUFppczgxTHNPMTBBUUpnNWg5c05QclY1a3FNeU5GYU5uWkZfN1J1VXAyTndBb2R5QVRNc3QxYmtGQVQ2SFJPVzJ3R3NZY3N1ajVXbNIBeEFVX3lxTE1tbVA4RXBlWjdramg3akJFLUJvX09RbkZHVFhKdkl4UmRDUWpsUFppczgxTHNPMTBBUUpnNWg5c05QclY1a3FNeU5GYU5uWkZfN1J1VXAyTndBb2R5QVRNc3QxYmtGQVQ2SFJPVzJ3R3NZY3N1ajVXbA?oc=5",
+      "pubDate": "2026-12-21T10:16:15+09:00"
+     },
+     {
+      "title": "“주 75시간 넘게 근무”...DL이앤씨 노조, 경영진 고발",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE1vcEpJanF2ZFFjaE15ZFJRM25SVmxteEJESUlCQWRkcDJXYXFseFJhcklqVEdpc09oNVBiRHIwZHdMUUlFZzdqa3NBWEwtS3ROVjVmWkF2b09GUElRVGc?oc=5",
+      "pubDate": "2026-12-21T23:16:00+09:00"
+     },
+     {
+      "title": "DL이앤씨노조, 청와대에 DL ‘사내 갑질’ 개입 촉구 탄원서 제출",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1KTV9wcFZYSExWZXBTZzZ4Qy1WbUdxTDhOaWQ4OEZ2RkVaNF93N2NNZW9iR0lmX0F1anJWTGVJYnBpa2I3MmxjYURpVkN2WFNrV2Npa1FNZk5lLUE?oc=5",
+      "pubDate": "2026-12-21T16:11:00+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, 대통령실 탄원·노동청 고발…\"사내 갑질 진상규명 촉구\"",
+      "press": "아시아경제",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1VYUdVSFB2cldpWVBZdFdZWmtIcTY3ckJVRUtKMWVhQ0tsWklrQkgtd0ZKdHN3OW1wZUY5YjUySzRER3hoTy15V09JXzhkSm5OM3Bfc1NpWTh2Wkx2eG5UeA?oc=5",
+      "pubDate": "2026-12-21T18:26:17+09:00"
+     },
+     {
+      "title": "\"주 75시간 넘게 근무\"…DL이앤씨 노조, 노동청 고발",
+      "press": "더팩트",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE83MWJtREl0aEFxUlhrUXJEbUh1N1JQYU9PbFZPYVdEai1KaG9pbkFnemFadHozWjExNUV6bklsNENhbDJWYmNfajIzUHV1blV0Zm9tUTBQZGhLQdIBVEFVX3lxTE5YQVYwaEs1eERhdVFscEtkZ1BKRHk3V0tFQTZkTVJQeDF3bktsRUNXTGpzeWxIMkxBNHE0Uk5xNktFTHhNYm1Qb2FkY0g3Wk42N2FXbg?oc=5",
+      "pubDate": "2026-12-21T17:05:01+09:00"
+     },
+     {
+      "title": "건설기업노조, DL이앤씨 노동청 고발…\"야간 12시간·7일 연속 근무\"",
+      "press": "KB Think",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9fUlNqRndDVm15T0ZWWTlON2Y0eVFhUGNzbm9qOTZWTkxnWUY4ZlJ3R0ZmTjE0Z05rM3NfRUE3TWp5QWhBM05DdEJjU0ZyX2dqY09na1FCY19qU2JpTXVEcnJTY3pYMUpMVFhqWVkzTnhldw?oc=5",
+      "pubDate": "2026-12-21T18:10:29+09:00"
+     }
+    ]
+   },
+   {
+    "title": "기업 74% \"내년 노사관계 더 불안\", 최대 쟁점은 정년연장·성과급",
+    "summary": "기업 4곳 중 3곳이 내년 노사관계가 더 불안할 것이라고 답했고, 내년 임단협 최대 쟁점으로 정년연장과 경영성과금이 꼽혔다는 조사 결과가 보도됐다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "기업 4곳 중 3곳 \"내년 노사관계 더 불안\"…최근 10년간 최고",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBIak1LcXF3S3hpd0VQcE8xQTNjZ2JnQUJVZDR3Mk5VNHdfSWdWUkNYWG9SV2R4a3pNQUlTNEJEZFdRMUZLT2JzeVFtU3BPVWU4dF9iQlg5SUNMa0RHYXo3NNIBYEFVX3lxTFBIak1LcXF3S3hpd0VQcE8xQTNjZ2JnQUJVZDR3Mk5VNHdfSWdWUkNYWG9SV2R4a3pNQUlTNEJEZFdRMUZLT2JzeVFtU3BPVWU4dF9iQlg5SUNMa0RHYXo3NA?oc=5",
+      "pubDate": "2026-12-21T12:00:19+09:00"
+     },
+     {
+      "title": "기업 74% “내년 노사관계 더 불안”…최대쟁점은 정년 연장·경영성과금",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE94N2RLN3F4TnNfcXRWb2I2bXBlZFVtVEhsM0Q2RkpOYnE4UWZIWkRSR2ZjQ0NtUnJuNlV3R01PRjlGXzNGcGRKUS1hR3EzSFoyNzdMR0g4d0dUVnZJQ0FON2dVM1VQYzBVdzJzbFdqclhKVnhaLVHSAWZBVV95cUxQZTNxSFpkTWxHblR4aFJJTDBOWHBqNmU3TlFOM3FkOWQtQTZSa1lfdktHWGdhOVpYUUZFLXUzbHlQMUNPOFBmMzh1MkEzLUU1TkNNWWlOQnFnYkJyRWlhRjZPblJXZ2c?oc=5",
+      "pubDate": "2026-12-21T13:46:00+09:00"
+     },
+     {
+      "title": "\"내년 노사관계 더 걱정된다\"…기업 불안감 10년내 최고",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQcUE1TnZkVWR6QUxUYTZNekhBUHlpdUI4ZmVYMmNFMHlGY1Z0Rk9nMUtCSURvQi1nSXlkOWtxLWxlNm5RVE5zOTY5U3A0Y2RyUm9yYl9hZjBZZmJvVjlPRXlPZThoWWhHWUt1dVB0VFNIeVh6OWZnRmo3N29CRXV6QQ?oc=5",
+      "pubDate": "2026-12-21T12:00:06+09:00"
+     },
+     {
+      "title": "기업 10곳 중 7곳 \"내년 노사관계 불안\"…친노동 입법·하청 투쟁 우려",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9xREp0ekNNSUd5YnpvYXYxSDB1UlM0WVBRaXBVQmc1NVdEMWxvMWpsRjJPTVJWeHMyb1VyZHRaa3FMOXM4TUk4Ni0zem5DUTV0bllBR1luMVB4U2o0dVNIV9IBeEFVX3lxTFBMektENVp0Q1VPWUpDNjIzQlFfQi1fb3VZNC11NlNfN2psWVo4TDZLWnl1YVlRLWp4Qms2YXF2TE1JV1VwTDJ1RjNQblV1NFItbE1LeDZPM3d5NE9CZVloS21SVW5iY2pwNEhKaGt6Ry0xS0RjT2F0aA?oc=5",
+      "pubDate": "2026-12-21T12:00:00+09:00"
+     },
+     {
+      "title": "\"노조에 우호적\" 기업들 '비상'…정년연장·성과급 폭탄 우려",
+      "press": "한국경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBidGY2MU1RbkxBSmZadEFOYkNtMzNaOURmTEk2b1ZWN3BFdGpGQ005NXNBT3U5VS0wRHR3M3RkX0JCNjZ2TzZpQXBoTFl6Q3EwN252UHlfSVhEdw?oc=5",
+      "pubDate": "2026-12-21T12:00:02+09:00"
+     },
+     {
+      "title": "기업들 “내년 임단협 최대 쟁점은 정년연장-경영성과금”",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBybmRjSW41YVJkSlVSbDlTWTdZQVk4dldpV3JzaU9RdlM1Z0c1dWp3TlpWakpIVEpyZlJNZ1cyMzlmeXRDWkxXVXE1c1M4NDAtaXFPOTBhY3hmT1kwRnlpWTE0bEdCQ3F0dkgtaGVjMVNoNjAwTUHSAWZBVV95cUxNSHpQWFdJa21vRHZBdWlVaVVZdWVfamQyT0dCQ1h2QjNwanNueTY2bGowdENxUUdzXzl4T1ZoZXpMM1NoRmVNZzYtQmliY185VXJ4WFJna0dzdU5QRjN0Y1J4N0pLX0E?oc=5",
+      "pubDate": "2026-12-22T00:30:00+09:00"
+     },
+     {
+      "title": "“정년 늘리면 청년 누가 뽑나”...노사관계 불안감 10년 새 최고",
+      "press": "매일경제",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE1GX1FrYVo0V05PR3l1VXZMbUlJcVhEUE5rN3ZHM3ZBc0RxNWRCOEtwWGRIRHJyTEVHNDE0dmI2MS1BUnh0VWc?oc=5",
+      "pubDate": "2026-12-21T16:52:20+09:00"
+     }
+    ]
+   },
+   {
+    "title": "한국노총, 65세 정년연장 연내 입법 촉구",
+    "summary": "한국노총이 민주당에 65세 정년연장을 당론으로 확정하고 연내 입법할 것을 요구하며, 정년연장을 청년 일자리와 연계해서는 안 된다고 밝혔다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "한국노총 \"민주당, 65세 정년연장 당론 확정하고 연내 입법하라\"",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBSSmwtREFtVlRYOFhXUDIyYThTcWJaZDVjRE1teFBLZ3Y4OVkwY0xrZTJjQm5OSURPZTNkZTFoQjFNanFIRkJ0T0JXbE45ZjNmRUhzN3A0bFMyM0UwT2hBanJuZw?oc=5",
+      "pubDate": "2026-12-21T14:46:44+09:00"
+     },
+     {
+      "title": "한국노총 “민주당, 65세 정년연장 당론으로 확정하고 연내 입법해야”",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5jZ1FEUzJVMnExSktmV1NRNVhkekpwODluSXgxX2ZYbWNCcHVNWEJSRUU0UEpid2FyZWFzcEtCUEpHNnl0d2VDME01WWoyLWhjaVhlc1QtRHRVSmc?oc=5",
+      "pubDate": "2026-12-21T14:44:00+09:00"
+     },
+     {
+      "title": "한국노총 “정년연장, 청년 일자리와 연계 안 돼”…與에 당론 채택 촉구",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5LZ3dGOVJmMkxzSXBWVDV3WUxNRUVlQ2NvLTQ4ZEJBVVlmUVUwRGtLV2ZraXFuWGRzcU1nR1RtcG5ESGtPUE5zOFZ5RTRUNzh3REFuSmIzUVFIa1BUNzFITdIBeEFVX3lxTE01N2ZTbnlWa2Y3RTN3U2w5MjEzV291cGE1aVB4NEJJZklZa2N3UWxMbE5vX3ZaZ2tRbkdtNnloMHdJc3lyTmZpRjdFNmViTThlbHpoMUs5UHg2WEQtQ2VScWp3eEFZd2QwcEZhUEw4NmpiSkp4VVRDQg?oc=5",
+      "pubDate": "2026-12-21T14:11:29+09:00"
+     },
+     {
+      "title": "한국노총 \"청년 일자리 핑계로 정년 연장 미뤄선 안 돼\"…연내 입법 촉구",
+      "press": "뉴스핌",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1WakJMV2dsLUtVZ1FSZFZkb1cyYVA2ZDl4NENLN01ubHd4NDU0STJpbEhmeTUwY1VMQ2lOOWdkSGRBbkg1VEhRZzhWX0laRHNCWExFRjMtSHhFT3hw?oc=5",
+      "pubDate": "2026-12-21T16:24:00+09:00"
+     },
+     {
+      "title": "[포토] 한국노총, 민주당사 앞 ‘정년 연장 연내 입법’ 촉구",
+      "press": "참여와혁신",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE90eDBiVU1mdVFnOGRxS09pVlpaWjdTc1VLbFN5eXNoNURNNnNuNXRxTVYtNk1LZUVQTThMU19ONHFRcEp3MXFDZmN1NHotaklMUkhpLThHQXpGYVRGc01PY0dpVGkxTFhUQzRBNXdn?oc=5",
+      "pubDate": "2026-12-21T16:59:21+09:00"
+     },
+     {
+      "title": "한국노총 “정년 연장 약속 안 지키면 더 이상 기다림 없다”",
+      "press": "참여와혁신",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE84bDhfMWJkQjMtXzhLb0hxY3dhX3Q3bXNKNlV2a0ZraXp1N21JUlZBd1hsVG93QjUwMjBBUzlHUWMtSzQ0YWwzSHBtLUdjajM1aG1mY1pNNVFscjEtbXZLLWNubW5fb3Y1eWRZS3pn?oc=5",
+      "pubDate": "2026-12-22T00:13:46+09:00"
+     }
+    ]
+   },
+   {
+    "title": "한국은행 노조, 이익금 출연·지방 이전에 반발",
+    "summary": "한국은행 노조가 이익금 출연과 지방 이전 움직임이 독립성을 훼손한다며 반발했고, 총파업을 언급했다고 보도됐다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "이익금 출연에 지방 이전 움직임까지…한은 노조 반발 확산",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5FdWQtOHA4Zm9ULU9rSHZ4bmFWdkpscDYxT0pIN2RLV0lRWlVGY2t0YmR5UlVCQ0I2ajl3T3ZyMUpFai1HS292REg2VUFjZGduOG5OaDNDRDhLOVE?oc=5",
+      "pubDate": "2026-12-21T14:32:00+09:00"
+     },
+     {
+      "title": "\"과거 군사독재 시절에나 있을 법한 정책\"…정부 방안에 한은 노조 '발칵' [지금이뉴스]",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE45MExYS2xfVFZlMjBYN0xLaUw3VGFhaFFESGVkRlJtVTB3OW1jTnVNdmhSc1RkZmtSQkhVQ3BwQ28wUFNEbU5sZU00U0g4by1La052YzZaZ3pSQVZ1Rnl2WnhsRDZjQktUS3dYWGxidmMtdUNnWVE?oc=5",
+      "pubDate": "2026-12-21T12:20:00+09:00"
+     },
+     {
+      "title": "한은 지방 이전 갈등 격화…당정 압박에 노조 총파업 언급",
+      "press": "쿠키뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5OTXBscWNFR0xqVHgxQU85ZVV6MkpwWkNjV2Nlc0R5MWp6QXAwU1hoZHgwRXotV0pJZWx5aFVhMnpjZmlmSmFuZkN4OWRGWU1iRG1ld0FhNWtaellLbThHbFJscw?oc=5",
+      "pubDate": "2026-12-21T18:59:30+09:00"
+     },
+     {
+      "title": "한은 노조 \"이익금 출연·지방 이전은 독립성 훼손\"",
+      "press": "데일리굿뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBtMjFhNG91a2p4TnpiOGlrbHF3eFRfRTZ1bmwzNXBFRjdhZzBVX18zenZfWkp6c1RObm1qZHVrMklmVjgyYWh3MHZucnpFOHZJYUJjNjBkSmVnaFBhS1h2c3d1M1d2QkJDUXJSbQ?oc=5",
+      "pubDate": "2026-12-21T17:38:20+09:00"
+     },
+     {
+      "title": "한은 \"정치적 보복\"…당정 \"독립성 별개 문제\"",
+      "press": "OBS경인TV",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5lQThFWk13b0t0VlpUZzJ2RHlBM1ROemszNkRyVDlDVXJuXzVCV0pWUEYtNnZYdGJSWGZseUhBeG1ucTkwZ3JNT1JwejRVei11YmloSFc4c2dFZWR3S3EyV3BuR2h5U0pINEJHQ2ZB?oc=5",
+      "pubDate": "2026-12-21T20:26:41+09:00"
+     }
+    ]
+   },
+   {
+    "title": "현대건설 부산 에코델타시티 현장 교량 전도, 중대재해로 뒤늦게 판정",
+    "summary": "현대건설 부산 에코델타시티 3단계 현장의 교량 전도 사고(부상자 2명)가 중대재해로 뒤늦게 판정돼 공시됐다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "현대건설 에코델타시티 현장 교량 전도, 중대재해로 뒤늦게 판정",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE44UkFQLXlKXzhRdElSTVdHUm00T1VxM1NMUHNiTWlSOUJmbC0tWFpPem9sTnAwNERjcl9zcGlvcTR3UVhhdXVRLVRpYWJSbWtYRkF3RzVURVFsMjh2THEzdtIBeEFVX3lxTE1Eam81RmtydzNheWZtWWVYOUtTdUZHNExYN3RaVmstRHhNN3dRbWRhY2pEdmhpaDlsUldiV0YwUmRCZXl0T0hNR25HRVV1S081N29wV3Y0ak91ZVJzb1FOYXpJcGxEeXNBTGNTc0pKeFJHcG9NUU9XRw?oc=5",
+      "pubDate": "2026-12-21T17:59:40+09:00"
+     },
+     {
+      "title": "현대건설 부산 에코델타시티 교량 붕괴, 중대재해로 뒤늦게 판정",
+      "press": "세계비즈",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTFBXRlkzWXh3WGFZenlTd1RnU1lKUkxNMWwzU3ZJWkFuV1N1MTd5eGN3NlVfc2UzZE04enY0S3ROOHBkaTltc3RISFFXdGpUaDZCMlk0VkM2Ul8yZVhI?oc=5",
+      "pubDate": "2026-12-21T18:39:34+09:00"
+     },
+     {
+      "title": "현대건설, 부산 에코델타시티 3단계 현장서 중대재해 발생…부상자 2명",
+      "press": "디지털투데이",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1yR3FiRzB1TGNRaFFOakx1UTVTdmwtUGREdjg5V0JQSTNYYlcyUXZKdElMYUtHc0JWYXdWZ3BnWE9rMXozdHFBVFR5bUJLbEpTNG5ZclViaEtOWGsybE1NQlRlbE9UclB4SC1LRmtpR0NJdDM5djZwbXlVaw?oc=5",
+      "pubDate": "2026-12-21T18:11:06+09:00"
+     },
+     {
+      "title": "현대건설, 부상 사고 중대재해 공시…\"요양기간 재승인 따른 것\"",
+      "press": "한국농어촌방송",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9pcmp2Q1FJZHBXVzhPVUFGXzBMOVVPR2V6MG82S1BWd3ZLZkw3UV9oWXlkbjdibGpIVTBjUFRPSkt0SDUtcC1raDA1WTNfM0hLRjFJY1IzT1dGLU1GQmRvTFBXeG5Ldw?oc=5",
+      "pubDate": "2026-12-21T17:50:51+09:00"
+     },
+     {
+      "title": "현대건설, 부산 공사 현장 중대재해 발생…부상자 2명·사망자 0명",
+      "press": "파이낸스투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1fejU1UEhQeEtVRWZGNVhNNzJtNjlwTEJRTkpGZDZYaXhTSExnM3F0QllUVHFYd2pBVWdJMG5raF91WFpGdUszUEZQRDA1SFJjbGJZanFuQnM0cmhiTHctRHQwaFdoZW4zZ1JRVg?oc=5",
+      "pubDate": "2026-12-21T17:44:56+09:00"
+     }
+    ]
+   },
+   {
+    "title": "양대노총, 국회 '초광역특구 특위' 가동에 반발",
+    "summary": "양대노총이 국회 초광역특구 특위 가동에 반발해 입법 중단을 요구했고, 초광역특구 노동특례 논의는 진전이 없다는 보도가 나왔다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "양대노총 국회 '초광역특구 특위' 가동에 반발…\"입법 중단하라\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE55Q0lqTHQxYVNaOVJZRXhHRDdFZzhPQnp4OExXSkZsc0o0Y3BlTVdLV1dJa1VzbU5uMnF5eFItcVpKM2U1T1BwUXdrNEdZeEZqTnExdmJVci1paHfSAWBBVV95cUxOR3VCYXI0TVBKaDlYUEJ2YUl2cS1nb3hTdDB1NmFLNzlfa0xic2RnNXJqODJMMnpxZk05UFJmRm1jQ042Z0tJMlY2VllBSEZ2djFIZ0ROUS1UVDFGSEgtS1M?oc=5",
+      "pubDate": "2026-12-21T16:11:31+09:00"
+     },
+     {
+      "title": "정년연장 '범정부 추진단'까지 꾸렸는데…초광역특구 노동특례는 '제자리'",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE54cnFUd1VLYlVRZFVqel8yRHpCU1RlWXZ6ekFIZHMwN0d6XzJWZm8xazczOWctQ2FBUmEyMmxWYkFnMFFOeTg3RmFvdzJkTWlGNG0xdzdQLTd2cDIxcms4a3JEUjF0MUZMajBIc9IBckFVX3lxTFBYai1DQ1hTVGd1RDlEdEU2TWJjTGVmdE52alVuRUhrR1lkQm1pMVRranpwaUJaYzU3RElyUFBoUHJRd21zN1RNQ3VULWM1NjkxYUlpRWVmbi1Qb3hsdWs2eXhhaldUU1hHQk9GMHpGWDJzQQ?oc=5",
+      "pubDate": "2026-12-21T16:53:27+09:00"
+     },
+     {
+      "title": "특구법 묶고 정년연장 재촉...노동계 엇갈린 시계",
+      "press": "공공뉴스",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBEazMxRUE4WkdtdFRwVE1HOTVxck9ZaW5LRFhRS2NXR21kUzBzWDJmZHkzMGh3N0FUUzVMLWRzcnlUN0xaaURhaU9YTk1ub3g4di1HbG00Y0ZHMHRvVEpPdDkwMDA3dWF4QU130gFuQVVfeXFMUEt5Y3hjbjVQUkJfb2tVa0doNW1NQy1PblpiWDVEQ2l1Q1RiaHFheDNGWjBySzhkZnhvbktWQ3IxQjdzdGpkZmstS3o4b2ZJNW9yT21KZ3NodDMxRkpXN1RJMGZ1cjhsOTBqbDJFY2c?oc=5",
+      "pubDate": "2026-12-21T19:30:27+09:00"
+     }
+    ]
+   },
+   {
+    "title": "충남 노사민정, 2030년까지 산재 사망 50% 감축 선언",
+    "summary": "충청남도 노사민정이 2030년까지 산재 사망자를 절반으로 줄이겠다는 공동선언을 채택했다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "충남, 산재 사망 절반으로 줄인다…노사민정 맞손",
+      "press": "한국경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9yYXI4Y2NQWGp4YlgtQTg5am9rTGQxc05ydjg0MlRad1BSMmhwdzFVSzZFRHZQZEY5UVlBRUt5bW5Wd0tDdTRsYS0yUXdDYzRpbU5nU1VZNFJRZw?oc=5",
+      "pubDate": "2026-12-21T20:28:11+09:00"
+     },
+     {
+      "title": "충남도 노사민정, 2030년까지 산재 사망 절반 줄인다",
+      "press": "아주경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBTRXpsSWFtem5lUEVHN1Y4bEw4bnU0dEhBU1Zndjgya1J3UFIxUFcyMHNpTW5qODNzMy1mVG1ZeDV6STZlamM5RmZBRGZHOENHemF1NExqeUVJZ9IBWEFVX3lxTE8tZFo1eGdGY3lNbWNxOU5HN0x0ZUxidjdYaVAyNldUSHRxSThRQlExRGpzcmhESlNJZ2FiNWJWaUZkV082djlaaEN0OEdQWDlLYzUxd1BFeGc?oc=5",
+      "pubDate": "2026-12-21T19:20:27+09:00"
+     },
+     {
+      "title": "충남도, 2030년까지 산재 사망 절반 감축",
+      "press": "대전일보",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1ZM1Bra3hOc0VVSmRwMmZVNkV4dWI0RnpZSXRieHplV1B3TjRRbG1BUkNjUGlYc1RlZ2U0Z0hHcWZMS1RWSE5iUk1keVU4VUVVam83djhBMjZXLWkzRjVXNDB5eU9rakR5bURRSHI2TdIBc0FVX3lxTE5Gd2NiWmItVWxRdzI5SG1RMHFIVkRmNVNqaFA0bm9Nb3JZVTB1aGNjMnNPeFlMX01LdnpjZ0RId3k5SVJYS2dINE1uREVHQlBOZHljQ3lmM29Zel9kdzcxdG9iUUhXTTU0VGZTN2N3Z0kyVFk?oc=5",
+      "pubDate": "2026-12-21T18:43:00+09:00"
+     },
+     {
+      "title": "충남 노사민정, 2030년까지 산재 사망 50% 감축",
+      "press": "전국매일신문",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFB1bXJReFpTTDZnMlZUZUhXOW9kNHhaQTVocXlnQ1RtNG1YMDdBemJCVUhFelg5cVFSNjFjVWZYZVR3ZG50amRTVjhKQW9jWFlEakZoZXd2V24wdEVCNUhKS0cwWGVSTWllT1NQaGFB?oc=5",
+      "pubDate": "2026-12-21T18:10:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "배달노조, 아파트 갑질 논란에 '주문 거부권' 보장 요구",
+    "summary": "배달노조가 이른바 '천룡인 아파트' 갈등과 관련해 불이익 없는 주문 거부권을 보장하라고 요구했다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "배달노조, 아파트 갑질 논란에 \"주문 거부권 보장해야\"",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5UNHZMSzRuM09HcVQ0TWF4V3BTVm9xM2pteUYzVWkyWmJwSnM5bkZUVS1BSURIX193YXFwXzlIRTVscnZmTzlRUURYeFhTV21UYVVZWW9PTE9xWXMxdDRlN0s3WUh4cTg?oc=5",
+      "pubDate": "2026-12-21T18:55:00+09:00"
+     },
+     {
+      "title": "‘천룡인 아파트’ 갈등에 배달노조 “불이익 없는 주문 거부권 보장하라”",
+      "press": "경기일보",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE14Wi0tVUlfaGRsWHpicTdVS1VZTjU0TndpaHY1Q1Y3NUNOSDYtRUFZN3dUZHBEb2pjVG1BbUdMdHp4dHlfZy03SmRoaWlZVVA0cHZHUk0tcFlFRGc?oc=5",
+      "pubDate": "2026-12-21T16:59:24+09:00"
+     },
+     {
+      "title": "배달노조 '부당한 배달 요구 거부권 보장해야'",
+      "press": "세이프타임즈",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9KNFZxMGVhVjVfMUF1OVppdzJsWjZuSmsyUHgxYUpHVjM1LXF0UlVuaEtfb1FDaWUwVkxpMEhzdkR5WHotdElKYWJ2MnlqQVY3RXBCZzFUbk95MFV4eUdvSkk4QmRuM3hGMGl3Q1haY9IBc0FVX3lxTE5obUFqYlZucnVFLTJHa25uNUxUbTRwNmR6YjBsZ3R0ZVVaVlZYMkt0aVNuQjZSVWNBQlZ6Q2JvcWNRYUF5LTk4a1hmUXNzRTBBb2R4V2JSMFBiZ0U2c3M2V19EOXJ0ODJRSG5OcUo4S0NkVXM?oc=5",
+      "pubDate": "2026-12-21T18:34:28+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
