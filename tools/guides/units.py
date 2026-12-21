@@ -1,0 +1,321 @@
+"""쪽별 줄 목록(extract.py 결과) → 검색 단위.
+
+python3 units.py <작업 폴더>   →  <작업 폴더>/units.json
+  - 질의회시집: 회시 끝의 문서번호 표기 「(부서-번호, 날짜)」를 경계로 질의·회시 한 건을 한 단위로 둡니다.
+  - 매뉴얼·지침·설명자료: 소제목(글자 크기·번호 꼴)을 경계로 나누고, 길면 문단 끝에서 자릅니다.
+  - 본문은 고치지 않습니다. 쪽번호·머리말·옆 색인·차례만 뺍니다.
+"""
+import json
+import os
+import re
+import sys
+from collections import Counter
+from statistics import median
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WORK = sys.argv[1]
+MAXLEN, MINLEN = 1900, 160
+
+Q = "['’‘ʼ`´\"]"
+CITE = re.compile(r"[(（<\[{]?\s*(?:행정해석\s*)?([가-힣A-Za-z][^()（）<>\[\]]{1,28}?\s?\d*\s?[-‒–—~]\s?\d{1,5}(?:호)?)\s*[,.:;]?\s*" + Q +
+                  r"{0,2}\s?(\d{2,4})\s?[.\-/년]\s?(\d{1,2})\s?[.\-/월]\s?(\d{1,2})\s?[.일]?\s?[)）>\]}]?\s*[.,]?\s*(?:참[조고])?[)）]?$")
+MARK_Q = re.compile(r'^[\W\dQA]*\s*(질\s?의|질의\s?내용|질의\s?요지)\s*\]?(?:$|\s{1,})')
+MARK_A = re.compile(r'^[^가-힣(「｢]{0,6}(회\s?시|회\s?신|답\s?변|답)\s*(내용)?\s*\]?(?:$|\s{1,})')
+LEADER = re.compile(r'(?:[·․.‥…⋅∙‧]\s?){5,}|(?:[시이지의]{12,})')
+CHAP = re.compile(r'^(?:제\s?\d+\s?[장편부절]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+[.\s]|[IVX]+\.|PART|Part)\s*\S')
+HEAD = re.compile(r'^(?:Q\s?\d*[.\s]|Q\s?\d+$|[가-하]\.\s|제\d+조(?:의\d+)?\s?[(（]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+[.\s]|□|■|【|<\s?(?:사례|참고)|\(\d+[-‐]\d+\)|\d+[-‐]\d+[-‐]\d+$|\d\s-\s\d+$)')
+NUM = re.compile(r'^(?:\d{1,2}(?:[-‐]\d{1,2}){0,2}[.)]?\s+\S|\d{1,2}\.\s?\S)')   # 번호로 시작하는 줄. 법조문의 호와 헷갈려 조건을 더 봅니다.
+ENDS = re.compile(r'(?:다|음|함|임|됨|요|까|\?|지|것|란)[.?)\s]*$')
+BUL = str.maketrans({'\uf09f': '•', '\uf0a7': '▪', '\uf06f': '□', '\uf0b7': '•', '\u200b': '', '\xa0': ' ', '\xad': '', '\ufffd': '', '･': '·', '\ufeff': ''})
+
+
+def clean(t):
+    t = t.translate(BUL)
+    t = re.sub(r'^(?:\d{1,3}\s+)?근로기준법 질의회시집(?:\s+|$)', '', t)                  # 제목 줄에 붙은 머리말
+    t = re.sub(r'[\uE000-\uF8FF\U000F0000-\U0010FFFF\x00-\x08\x0b-\x1f]', '', t)
+    return re.sub(r'[ \t\u3000]{2,}', '  ', t).strip()
+
+
+def load(doc):
+    """→ [{p:쪽, t:글, s:글자 크기 비율(1=본문), b:굵게, h:장 제목, o:문자인식}]"""
+    pages = json.load(open(os.path.join(WORK, 'lines', doc['id'] + '.json'), encoding='utf8'))
+    sizes = [l[4] for p in pages for l in p.get('l', []) for _ in range(len(l[6]) // 10 + 1)]
+    body = median(sizes) if sizes else 1
+    key = lambda t: re.sub(r'[\d\s\W]', '', t)
+    edge = Counter(k for p in pages for k in {key(l[6]) for l in p.get('l', []) if l[1] < .14 or l[3] > .9} if k)
+    ocr_edge = Counter(k for p in pages if 't' in p and len(pages) > 1 for k in {key(t) for t in p['t'][:2] + p['t'][-2:]} if k)
+    out, chap, chap_at = [], '', 0
+    for n, p in enumerate(pages, 1):
+        rows = []
+        if 'l' in p:
+            ls = []
+            for l in p['l']:
+                t = clean(l[6])
+                if not t:
+                    continue
+                if (l[0] > .895 or l[2] < .1) and len(t) <= 14:          # 옆 색인
+                    continue
+                if not cite_of(t) and ((l[1] < .1 or l[3] > .9) and edge[key(l[6])] >= 3 or l[1] < .14 and edge[key(l[6])] >= 8):   # 머리말·꼬리말
+                    m = re.sub(r'\s*\d+$', '', t)
+                    if CHAP.match(m) or re.match(r'^\d+\.\s', m):
+                        chap, chap_at = m, n
+                    continue
+                if (l[1] < .08 or l[3] > .9) and re.fullmatch(r'[-\s|｜]*\d{1,4}[-\s|｜]*', t):
+                    continue
+                ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3]])
+            ls.sort(key=lambda l: (l[0], l[1]))
+            for l in ls:                                                  # 같은 높이의 조각(표의 칸 등)을 한 줄로
+                r = rows[-1] if rows else None
+                if r and abs(l[0] - r[0]) < .007 and l[1] >= r[2] - .02:
+                    r[3] += ('  ' if l[1] - r[2] > .03 else ' ') + l[3]
+                    r[2] = l[2]
+                    r[4] = max(r[4], l[4]) if len(r[3]) < 60 else r[4]
+                elif r and abs(l[0] - r[0]) < .012 and re.fullmatch(r'[\d\-.ⅠⅡⅢⅣⅤQA]{1,6}', r[3]) and l[1] >= r[2] - .02:
+                    r[3] += ' ' + l[3]
+                    r[2] = l[2]
+                    r[4] = max(r[4], l[4])
+                else:
+                    rows.append(l)
+            big = median([r[4] for r in rows]) if len(rows) > 12 else 1    # 쪽마다 본문 크기가 다른 자료가 있어 그 쪽의 본문에 맞춥니다
+            rows = [dict(p=n, t=r[3], s=r[4] / max(1, big), b=r[5]) for r in rows]
+        else:
+            for i, t in enumerate(p['t']):
+                t = clean(t)
+                if not t or not re.search(r'[가-힣A-Za-z\d]', t):
+                    continue
+                if len(pages) > 1 and not cite_of(t) and (i < 2 or i >= len(p['t']) - 2):
+                    if ocr_edge[key(t)] >= 4 or re.fullmatch(r'[\W\d_ㅣ]*\d{1,4}[\W_ㅣ]*', t):
+                        continue
+                    if re.search(r'(?:질의회시집|제.?장\s?총\s?칙|제\s?\d+\s?장).{0,14}[|ㅣ｜]|[|ㅣ｜]\s?\d{1,3}\s?[|ㅣ｜]', t):
+                        continue
+                rows.append(dict(p=n, t=t, s=0, b=0, o=1 if p.get('ocr') else 0))
+        if n - chap_at > 2:                                               # 머리말에 장 제목이 없는 쪽이 이어지면 지웁니다
+            chap = ''
+        text = [r['t'] for r in rows]
+        numbered = sum(1 for t in text if re.search(r'\D\s\d{1,3}$', t))
+        lead = sum(1 for t in text if LEADER.search(t) or re.search(r'\S\s*(?:…+|\t)\s*\d{1,3}$', t) or re.search(r'[….]{2,}\s?\d{1,3}$', t))
+        if 'l' in p or p.get('ocr'):
+            if lead >= 3 and lead / max(1, len(text)) > .2 or n < len(pages) * .1 and len(text) > 5 and numbered / len(text) > .3 or re.match(r'^(차\s*례|목\s*차|Contents|CONTENTS)', text[0] if text else ''):
+                continue                                                  # 차례 쪽
+        for r in rows:
+            if LEADER.search(r['t']) or '\t' in r['t'] and re.search(r'\t\s*\d{1,3}$', r['t']):
+                continue
+            r['h'] = chap
+            out.append(r)
+    return out
+
+
+def cite_of(t):
+    m = CITE.search(t)
+    if not m or len(m.group(1)) > 32:
+        return None
+    y, mo, d = int(m.group(2)), int(m.group(3)), int(m.group(4))
+    if y < 100:
+        y += 1900 if y > 60 else 2000
+    if not (1960 < y < 2027 and 0 < mo < 13 and 0 < d < 32):
+        return None
+    no = re.sub(r'(?<=[가-힣])[가마막]?[&ㅅ]*(?=\s?[-‒–—~])', lambda x: '과' if re.search(r'정책|복지|법제|개선|기준|평등', m.group(1)) and x.group(0) else x.group(0), m.group(1))
+    no = re.sub(r'\s?[-‒–—~]\s?', '-', re.sub(r'\s+', ' ', no)).strip()
+    if re.search(r'법률|제\d+조|대법|판결|고시|시행|기간|개정', no):
+        return None
+    return {'no': no, 'd': f'{y}-{mo:02d}-{d:02d}', 'at': m.start()}
+
+
+def is_title(r):
+    t = r['t']
+    return len(t) < 110 and (r['s'] >= 1.1 or r['b'] and not ENDS.search(t)) and re.search(r'[가-힣]{2}', t)
+
+
+def unit(rows, title='', cites=None, path=''):
+    u = {'p': rows[0]['p'], 't': '\n'.join(r['t'] for r in rows), 'title': re.sub(r'\s+', ' ', title).strip()[:160], 'path': path or rows[0]['h']}
+    if rows[-1]['p'] != u['p']:
+        u['pe'] = rows[-1]['p']
+    if cites:
+        u['c'] = [[c['no'], c['d']] for c in cites]
+    if any(r.get('o') for r in rows):
+        u['o'] = 1
+    return u
+
+
+def first_line(rows):
+    """제목이 없을 때 보일 첫머리."""
+    t = ''
+    for r in rows[:6]:
+        if len(re.findall('[가-힣]', r['t'])) >= 4 and not re.search(r'[ㄱ-ㅎㅏ-ㅣ]', r['t'].replace('ㅇ', '')) and not re.match(r'^\|.*\|$', r['t']):
+            t += ' ' + r['t']
+            if len(t) > 40 or ENDS.search(r['t']):
+                break
+    return re.sub(r'^[\s□■○ㅇ•▪∘∙*\-–‑|]+', '', t)[:90] or rows[0]['t'][:60]
+
+
+def qa_title(rows):
+    """질의 표시 앞에 놓인 제목. 없으면 질의 첫 문장."""
+    head = []
+    for i, r in enumerate(rows[:9]):
+        t = r['t']
+        m = MARK_Q.match(t) or MARK_A.match(t)
+        if m:
+            rest = t[m.end():].strip()
+            if head:
+                break
+            if rest and len(rest) > 5:
+                head = [rest]
+                nx = rows[i + 1] if i + 1 < len(rows) else None
+                if nx and abs(nx['s'] - r['s']) < .02 and r['s'] >= 1.03 and not ENDS.search(rest):
+                    head.append(nx['t'])
+            else:
+                for x in rows[i + 1:i + 4]:
+                    head.append(x['t'])
+                    if ENDS.search(x['t']):
+                        break
+            break
+        if CHAP.match(t) and len(t) < 40:
+            continue
+        if i < 2 and (re.fullmatch(r'[가-힣 ,·]{2,20} \d{1,2}', t) or re.fullmatch(r'[\d\s\-‐.]{1,8}', t) or re.fullmatch(r'(?:2022 )?[가-힣｢｣「」\s]+질의회시집', t)):
+            continue                                                      # 장 표지·번호만 있는 줄
+        if head and (r['s'] < rows[0]['s'] - .02 or len(head[-1]) > 12 and re.search(r'(?:여부|관련|\?|범위|기준|방법)\)?$', head[-1])):
+            break
+        head.append(t)
+    else:
+        head = head[:2]
+    t = ' '.join(head[:4]) or first_line(rows)
+    t = re.sub(r'^(?:2022 )?[가-힣｢｣「」]+(?:법)? 질의회시집\s+', '', t)
+    if rows[0].get('o'):                                                  # 문자인식 자료: 제목 끝과 앞머리의 잡티를 자릅니다
+        m = re.search(r'^.{12,}?(?:여부|는지|은지|인지|한지|\?)(?=[\s.?)]|$)', t)
+        t = re.sub(r'^(?:[^가-힣\s]{1,3}\s|[가-힣]{1,2}[.]?\s(?=노사|근로|협의|회사|정기|사업))+', '', m.group(0) if m else t)
+    t = re.sub(r'^[\W_]*(?:\d{1,3}(?:[-‐]\d{1,3})*[.)]?\s+|\d{1,3}(?:[-‐]\d{1,3})+[.)]?\s*|\d{1,3}\.\s*)', '', t)
+    return re.sub(r'^[\W_]+(?=[가-힣A-Za-z])', '', t) if not re.match(r'^[(「｢\[<“‘\'"]', t) else t
+
+
+def split_long(rows, limit):
+    """긴 단위를 문단 끝에서 나눕니다."""
+    out, cur, n = [], [], 0
+    for r in rows:
+        if n > limit * .6 and (is_head(r) or r['s'] >= 1.1) or n > limit and ENDS.search(cur[-1]['t']) or n > limit * 1.4:
+            out.append(cur)
+            cur, n = [], 0
+        cur.append(r)
+        n += len(r['t'])
+    if cur:
+        if out and n < MINLEN:
+            out[-1] += cur
+        else:
+            out.append(cur)
+    return out
+
+
+def qa_units(rows):
+    out, cur, cites, last_no = [], [], [], 0
+
+    def flush():
+        nonlocal cur, cites
+        body = [r for r in cur if not (CHAP.match(r['t']) and len(r['t']) < 40 and r is cur[0])] or cur
+        if body and sum(len(r['t']) for r in body) > 25:
+            title = qa_title(body)
+            if cites or sum(len(r['t']) for r in body) < 5000:
+                out.append(unit(body, title, cites))
+            else:
+                parts = split_long(body, MAXLEN)
+                out.extend(unit(x, title if i == 0 else sec_title(x) or title, None) for i, x in enumerate(parts))
+        cur, cites = [], []
+
+    answered = closed = False
+    for r in rows:
+        t = r['t']
+        c = cite_of(t)
+        num = re.match(r'^(\d{1,3})\s?\.\s?\S', t)
+        starts = bool(is_title(r) and r['s'] >= 1.1) or bool(r['s'] == 0 and num and int(num.group(1)) in range(last_no + 1, last_no + 5)) \
+            or bool(r['s'] == 0 and re.match(r'^\s?\d{1,2}-\d{1,2}\.', t))
+        if closed and not (c and c['at'] < 3) and not re.search(r'폐기|변경됨|※', t[:60]):
+            flush()
+            answered = closed = False
+        elif starts and answered and not closed:
+            flush()
+            answered = False
+        if r['s'] == 0 and num and int(num.group(1)) in range(last_no + 1, last_no + 5) and (answered or len(cur) < 3):
+            last_no = int(num.group(1))
+        cur.append(r)
+        if MARK_A.match(t) or re.match(r'^☞', t):
+            answered = True
+        if c:
+            own = c['at'] < 3 or len(t) - c['at'] > len(t) * .85
+            if own or t.endswith((')', '>', '.')) and answered and c['at'] > 0 and re.search(r'(?:다|음|함|임|됨|요)\.?\s*[(<]?$', t[:c['at'] + 1]):
+                cites.append(c)
+                closed = own
+    flush()
+    return out
+
+
+def is_head(r):
+    t = r['t']
+    if r['s'] == 0 and 12 < len(t) < 70 and t.endswith(('나요?', '까요?', '니까?')):
+        return True
+    if is_title(r) and r['s'] >= 1.1 or HEAD.match(t) and len(t) < 90:
+        return True
+    if not NUM.match(t) or len(t) > 80 or re.search(r'(?:경우|사람|자|사항|기간|사업|업무|것|금액)\W{0,3}$', t):
+        return False
+    return t.rstrip().endswith('?') or (r['b'] or r['s'] >= 1.04) and not re.search(r'다\.$', t) or r['s'] == 0 and len(t) < 40
+
+
+def is_question(r):
+    return bool(re.match(r'^(?:Q\s?\d*[.\s-]|Q\s?\d+$|\(\d+-\d+\)|질문|\d+[-‐]\d+[-‐]\d+$)', r['t']) or r['s'] == 0 and 12 < len(r['t']) < 70 and r['t'].endswith(('나요?', '까요?', '니까?')) or is_head(r) and r['t'].rstrip().endswith('?'))
+
+
+def sec_title(rows):
+    """소제목. 두세 줄로 나뉜 제목은 이어 붙입니다."""
+    for i, r in enumerate(rows[:3]):
+        if not is_head(r) or re.match(r'^\|.*\|$', r['t']):
+            continue
+        t = r['t']
+        if re.fullmatch(r'\d+(?:\s?[-‐]\s?\d+){1,2}|Q\s?\d+', t):
+            return first_line(rows[i + 1:i + 5])
+        for x in rows[i + 1:i + 3]:
+            if len(t) > 5 and (ENDS.search(t) and len(t) > 12 or not (is_question(r) or len(t) < 6) and not (r['s'] >= 1.1 and abs(x['s'] - r['s']) < .02)):
+                break
+            if CHAP.match(x['t']) or re.match(r'^[-○ㅇ•▪*※□☞]', x['t']):
+                break
+            t += ' ' + x['t']
+        return re.sub(r'^(?:\d+[-‐]\d+[-‐]\d+ )?[□■○•▪\s]+', '', t)
+    return ''
+
+
+def manual_units(rows):
+    secs, cur = [], []
+    for r in rows:
+        size = sum(len(x['t']) for x in cur)
+        if cur and not all(is_head(x) for x in cur) and is_head(r) and (size >= 420 or size >= 60 and is_question(r) or size >= 200 and r['s'] >= 1.25):
+            secs.append(cur)
+            cur = []
+        cur.append(r)
+    if cur:
+        secs.append(cur)
+    out, big = [], ''
+    for s in secs:
+        t, was = sec_title(s), big
+        for i, r in enumerate(s):
+            if (i < 3 and r['s'] >= 1.3 or CHAP.match(r['t'])) and 4 < len(r['t']) < 45 and not re.search(r'[?.다]$|\d$', r['t']):
+                big = re.sub(r'^[□■○•▪\s]+', '', r['t'])
+                was = big if i < 3 else was
+        for i, x in enumerate(split_long(s, MAXLEN)):
+            tt = sec_title(x) or (t if i == 0 else '') or first_line(x)
+            out.append(unit(x, tt, [c for c in map(lambda r: cite_of(r['t']), x) if c and c['at'] < 3], s[0]['h'] or (was if was not in tt else '')))
+    return out
+
+
+def main():
+    meta = json.load(open(os.path.join(HERE, 'docs.json'), encoding='utf8'))
+    res = []
+    for d in meta['docs']:
+        rows = load(d)
+        us = qa_units(rows) if d['kind'] == '질의회시집' else manual_units(rows)
+        us = [u for u in us if len(re.findall('[가-힣]', u['t'])) >= 25]            # 숫자뿐인 표 조각은 뺍니다
+        for i, u in enumerate(us):
+            u['id'] = f"{d['id']}:{i + 1}"
+        res.append({**{k: d[k] for k in ('id', 'title', 'date', 'cat', 'kind', 'by')}, **({'note': d['note']} if d.get('note') else {}), 'units': us})
+        n = [len(u['t']) for u in us]
+        print(f"{d['id']:20} 단위 {len(us):5} 글자 {sum(n):7} 중앙값 {int(median(n)) if n else 0:5} 최대 {max(n or [0]):6} 문서번호 {sum(1 for u in us if u.get('c')):5}")
+    json.dump({'cats': meta['cats'], 'docs': res}, open(os.path.join(WORK, 'units.json'), 'w', encoding='utf8'), ensure_ascii=False)
+
+
+if __name__ == '__main__':
+    main()

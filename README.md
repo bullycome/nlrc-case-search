@@ -34,6 +34,24 @@
   - 주간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs weekly docs /tmp/wcand.json` → 초안 작성 → `node tools/issues/issues.mjs save-weekly docs /tmp/wcand.json /tmp/wdraft.json`
   - 저장할 때 초안의 모든 링크가 수집 결과에 있던 링크인지 검사합니다. 수집되지 않은 기사·자료는 저장되지 않습니다. 초안 형식은 스크립트 주석에 있습니다.
 
+## 노동부 가이드, 지침 등 자료 검색(관리자 비밀번호, 테스트)
+
+왼쪽 네 번째 탭(`index.html#guide`)입니다. 관리자 비밀번호를 넣으면 고용노동부 지침·매뉴얼·질의회시집 등 42종(목록은 `tools/guides/docs.json`)을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문과 출처를 보여 줄 뿐, 답을 새로 쓰지 않습니다.
+
+- 화면: `docs/guides.js`, `docs/guides.css` / 검색 엔진: `docs/guides-search.js` (index.html에서 laws.js보다 먼저 불러옴)
+- 검색 지침: `docs/guides/intent.json`(개념 사전·묻는 유형·주의 표시). 사람이 읽는 글은 `docs/guides/검색지침.md`이며 이 파일에서 자동으로 만들어집니다.
+- 자료: `docs/guides/data.bin`. 저장소가 공개라서 자료 본문은 관리자 비밀번호로 암호화한 것만 올립니다(PBKDF2-SHA256 300,000회, AES-256-GCM). **원문이나 `units.json`은 커밋하지 않습니다.** 비밀번호가 짧으면 파일을 내려받아 맞춰 볼 수 있으므로, 외부에 나가면 안 되는 자료는 넣지 않습니다.
+- 자료 추가·갱신
+  1. `docs.json`에 자료를 적습니다(md5로 원본을 찾으므로 이름이 달라도 같은 파일은 한 번만 들어갑니다).
+  2. `TESSDATA_BEST=<한글 문자인식 자료 폴더> python3 tools/guides/extract.py <원본 폴더…> --out <작업 폴더>` (pymupdf, olefile, tesseract 필요)
+  3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔)
+  4. `node tools/guides/check.mjs <작업 폴더>/units.json` (예시 질문으로 순위 점검)
+  5. `GUIDES_PW=<관리자 비밀번호> node tools/guides/pack.mjs <작업 폴더>/units.json` (지침 검사, 조문 연결, 암호화)
+- 검색 지침만 고쳤을 때는 4, 5를 다시 하고 `index.html`의 `?v=`를 올립니다.
+- 관리자 비밀번호를 바꾸면(아래 「접속자 통계」) 5를 새 비밀번호로 다시 해야 탭이 열립니다.
+- 「자료 날짜 뒤에 개정된 조문」은 5를 돌릴 때의 `docs/laws` 기준입니다. 법령이 바뀐 뒤 5를 다시 돌리면 갱신됩니다.
+- 스캔본 등 문자인식한 자료는 오탈자가 있을 수 있어 전체 보기에 표시합니다.
+
 ## 접속자 통계(관리자)
 
 화면 오른쪽 아래 「관리자」 버튼을 누르고 비밀번호를 넣으면 현재 접속자, 오늘·이번 주(월요일부터)·전체 방문자, 최근 7일 방문자·페이지 열람 수가 나옵니다.
