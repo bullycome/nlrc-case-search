@@ -41,6 +41,9 @@
   var IDX = null, IDXP = null;          // 목록
   var DOCS = {};                         // id → 본문
   var BYNAME = {};                       // 법령명 → id
+  var NNAME = {};                        // 띄어쓰기·가운뎃점을 맞춘 법령명 → id
+  var DLINK = {};                        // 위임 링크 연결번호 → 하위법령 조문 (laws/links.json)
+  var NAMERE = null;                     // 「」 없이 쓴 법령명(행정규칙 본문용)
   var CUR = null;                        // 보고 있는 법령 id
   var LAST = null;                       // 마지막 검색 결과
   var SHOWN = 0;
@@ -146,8 +149,23 @@
   // ---------- 데이터 ----------
   function loadIndex() {
     if (IDXP) return IDXP;
-    IDXP = fetch('laws/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); }).then(function (d) {
-      IDX = d; d.laws.forEach(function (x) { BYNAME[x.name] = x.id; });
+    var opt = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+    IDXP = Promise.all([
+      fetch('laws/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); }),
+      opt('laws/admrul.json'), opt('laws/links.json')
+    ]).then(function (all) {
+      var d = all[0], adm = all[1], lk = all[2];
+      // 고용노동부 훈령·예규(laws/admrul.json, tools/laws/fetch-admrules.mjs)는 목록 맨 뒤에 한 묶음으로 붙입니다.
+      if (adm && adm.laws && adm.laws.length) {
+        d.laws = d.laws.concat(adm.laws);
+        d.groups.push({ group: adm.group || '고용노동부 훈령·예규', adm: true, laws: adm.laws.map(function (x) { return { name: x.name, items: [x.id] }; }) });
+        d.admCheckedAt = adm.checkedAt;
+      }
+      if (lk && lk.links) DLINK = lk.links;
+      IDX = d; d.laws.forEach(function (x) { BYNAME[x.name] = x.id; NNAME[norm(x.name)] = x.id; });
+      var nm = d.laws.filter(function (x) { return x.kind === '법률' || x.kind === '시행령' || x.kind === '시행규칙'; }).map(function (x) { return x.name; })
+        .sort(function (a, b) { return b.length - a.length; }).map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+      NAMERE = nm.length ? new RegExp('(?:' + nm.join('|') + ')(?=\\s*제\\d+조)', 'g') : null;
       drawSide(); return d;
     }).catch(function (e) { IDXP = null; $('lwMain').innerHTML = '<div class="lw-card lw-empty">법령 목록을 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요. (' + esc(e.message) + ')</div>'; throw e; });
     return IDXP;
@@ -156,7 +174,7 @@
   function loadDoc(id) {
     if (DOCS[id]) return DOCS[id];
     var m = meta(id);
-    DOCS[id] = fetch('laws/' + id + '.json?v=' + encodeURIComponent(m.lsiSeq + '-' + m.efYd)).then(function (r) { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); }).then(function (d) {
+    DOCS[id] = fetch('laws/' + id + '.json?v=' + encodeURIComponent((m.lsiSeq || m.admRulSeq) + '-' + m.efYd)).then(function (r) { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); }).then(function (d) {
       d.articles.forEach(function (a) { a.lc = (a.no + ' ' + a.title + '\n' + a.text).toLowerCase(); });
       d.addenda.forEach(function (a) { a.lc = (a.title + '\n' + a.text).toLowerCase(); });
       return d;
@@ -166,18 +184,20 @@
   function loadAll(ids) { return Promise.all(ids.map(loadDoc)); }
 
   // ---------- 왼쪽 목록 ----------
-  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙' };
+  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규' };
   function drawSide() {
     var h = '';
     IDX.groups.forEach(function (g) {
-      h += '<h4>' + esc(g.group) + '</h4>';
-      g.laws.forEach(function (f) {
+      var fams = g.laws.map(function (f) {
         var on = f.items.indexOf(CUR) >= 0;
-        h += '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + '</div><div class="ks">' +
-          f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '">' + KN[m.kind] + '</button>'; }).join('') + '</div></div>';
-      });
+        return '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + '</div><div class="ks">' +
+          f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || KN[m.kind]) + '</button>'; }).join('') + '</div></div>';
+      }).join('');
+      // 훈령·예규는 수가 많아 접어 둡니다(보고 있는 것이 그 안에 있으면 펼침).
+      if (g.adm) h += '<details class="lw-admg"' + (g.laws.some(function (f) { return f.items.indexOf(CUR) >= 0; }) ? ' open' : '') + '><summary><h4>' + esc(g.group) + ' (' + g.laws.length + ')</h4></summary>' + fams + '</details>';
+      else h += '<h4>' + esc(g.group) + '</h4>' + fams;
     });
-    h += '<div class="lw-meta" style="margin-top:12px">출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a> 현행 법령</div>';
+    h += '<div class="lw-meta" style="margin-top:12px">출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a> 현행 법령·행정규칙</div>';
     $('lwSide').innerHTML = h;
   }
   function onSide(e) {
@@ -189,9 +209,10 @@
 
   // ---------- 첫 화면 ----------
   function showHome() {
-    var n = IDX.laws.length, arts = IDX.laws.reduce(function (s, x) { return s + (x.articles || 0); }, 0);
-    var rows = IDX.laws.slice().sort(function (a, b) { return a.efYd < b.efYd ? 1 : -1; }).slice(0, 12);
-    $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙), 조문 ' + arts.toLocaleString() + '개</span></div>' +
+    var isAdm = function (x) { return x.kind === '훈령' || x.kind === '예규'; };
+    var na = IDX.laws.filter(isAdm).length, n = IDX.laws.length - na, arts = IDX.laws.reduce(function (s, x) { return s + (x.articles || 0); }, 0);
+    var rows = IDX.laws.filter(function (x) { return !isAdm(x); }).sort(function (a, b) { return a.efYd < b.efYd ? 1 : -1; }).slice(0, 12);
+    $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙)' + (na ? ', 고용노동부 훈령·예규 ' + na + '개' : '') + ', 조문 ' + arts.toLocaleString() + '개</span></div>' +
       '</div>' +
       '<div class="lw-card"><b>최근 시행된 법령</b>' + rows.map(function (x) {
         return '<div class="lw-res" data-open="' + esc(x.id) + '"><div class="t"><span class="ln">' + esc(x.name) + '</span></div><div class="s">' + esc(x.head) + '</div></div>';
@@ -199,20 +220,96 @@
   }
 
   // ---------- 법령 보기 ----------
-  function fmt(text, terms) {
-    var h = esc(text).replace(/(&lt;(?:개정|신설|전문개정|본조신설|제목개정|종전)[^&]*?&gt;|\[(?:본조신설|전문개정|제목개정|종전|시행일|본조제목개정|조번호변경|본조변경|제\d+조[^\]]*에서 이동)[^\]]*\])/g, '<span class="ann">$1</span>');
+  function fmt(text, terms, d, a) {
+    var h = d ? linked(text, d, a) : esc(text);
+    h = h.replace(/(&lt;(?:개정|신설|전문개정|본조신설|제목개정|종전)[^&]*?&gt;|\[(?:본조신설|전문개정|제목개정|종전|시행일|본조제목개정|조번호변경|본조변경|제\d+조[^\]]*에서 이동)[^\]]*\])/g, '<span class="ann">$1</span>');
     return mark(h, terms);
+  }
+
+  // ---------- 연결 조문 링크 ----------
+  // 1) 위임 링크: "대통령령으로", "고용노동부령으로" 등. 국가법령정보센터가 본문에 걸어 둔 연결(a.links)을
+  //    laws/links.json(tools/laws/fetch-links.mjs)으로 하위법령 조문에 잇습니다.
+  // 2) 조문 인용: 「법령명」 제N조, 같은 법 제N조, (시행령·시행규칙에서) 법 제N조·영 제N조, 그냥 제N조(이 법령).
+  //    "제3조부터 제5조까지", "제2조 및 제4조"처럼 이어 쓴 조문은 앞의 법령을 따라갑니다.
+  //    이 DB에 있는 법령이면 화면 안에서 조문을 띄우고, 없으면 국가법령정보센터 조문 화면으로 엽니다.
+  var ART = '제(\\d+)조(?:의(\\d+))?';
+  var SUBP = '(?:제\\d+항|제\\d+호|[가-하]목|본문|단서|전단|후단|각\\s?호|각\\s?목)*';
+  var CONN = '(?:\\s*(?:,|ㆍ|·|및|또는|부터|까지|와|과|이나|나|에서)\\s*|\\s+)';
+  function baseName(n) { return n.replace(/ 시행(령|규칙)$/, ''); }
+  function lawId(name) { return BYNAME[name] || NNAME[norm(name)] || null; }
+  function refTag(name, no, k, body) {
+    var id = lawId(name);
+    if (id) return '<a class="lw-ref" href="#law=' + esc(id) + '&amp;a=' + esc(k) + '" data-ref="' + esc(id) + '|' + esc(k) + '" title="「' + esc(name) + '」 ' + esc(no) + '">' + body + '</a>';
+    return '<a class="lw-ref ext" href="' + esc(LAWURL + encodeURIComponent(name) + '/' + encodeURIComponent(no)) + '" target="_blank" rel="noopener" title="국가법령정보센터: 「' + esc(name) + '」 ' + esc(no) + '">' + body + '</a>';
+  }
+  function linked(text, d, a) {
+    var isAdm = !!d.admRulSeq, kind = d.kind;
+    var parent = d.parent || (kind === '시행령' || kind === '시행규칙' ? baseName(d.name) : null);
+    // 위임 링크 위치
+    var dl = (a && a.links ? a.links : []).filter(function (l) { return DLINK[l[2]] && DLINK[l[2]].length; });
+    var out = '', pos = 0, last = null; // last: 앞에서 「」로 인용한 법령(같은 법)
+    function plain(seg) {
+      // seg 안의 조문 인용에 링크를 겁니다.
+      var re = new RegExp('「([^」]{2,80})」\\s*' + '|(같은\\s?법(?:\\s?(시행령|시행규칙))?)\\s*' + '|(?:^|(?<=[\\s(（\\[“"「』,ㆍ·]))(이\\s?)?(법|영|규칙)\\s+(?=제\\d+조)' + (NAMERE && isAdm ? '|(' + NAMERE.source + ')\\s*' : '') + '|' + ART, 'g');
+      var r = '', i = 0, m, artRe = new RegExp('^' + ART);
+      while ((m = re.exec(seg))) {
+        var target = null, am, startArt;
+        if (/^제\d+조/.test(m[0])) {                // 그냥 제N조: 이 법령(행정규칙에서는 어느 법령인지 알 수 없어 걸지 않음)
+          if (isAdm) continue;
+          if (/부\s*칙\s*(?:<[^>]*>)?\s*$/.test(seg.slice(Math.max(0, m.index - 20), m.index))) continue;
+          target = d.name; startArt = m.index; am = m[0].match(artRe);
+          r += esc(seg.slice(i, startArt));
+        } else {
+          if (m[1] != null) { target = m[1].trim(); last = target; }
+          else if (m[2] != null) { if (!last) continue; target = m[3] ? baseName(last) + ' ' + m[3] : last; }
+          else if (m[5] != null) {
+            if (m[4]) target = d.name;
+            else if (isAdm) target = null;
+            else if (m[5] === '법') target = parent || d.name;
+            else if (m[5] === '영') target = kind === '시행규칙' ? parent + ' 시행령' : kind === '시행령' ? d.name : null;
+            else target = kind === '시행규칙' ? d.name : null;
+            if (!target) continue;
+          } else if (m[6] != null) { target = m[6]; last = target; }
+          else continue;
+          am = seg.slice(re.lastIndex).match(artRe);
+          if (!am) continue;                        // 법령명 뒤에 바로 조문이 와야 링크를 겁니다.
+          r += esc(seg.slice(i, re.lastIndex));
+          startArt = re.lastIndex;
+        }
+        // 첫 조문과, 이어 쓴 조문들(제3조부터 제5조까지, 제2조제1항 및 제4조 …)
+        var p = startArt, chain = new RegExp('^(' + SUBP + CONN + '(?:' + SUBP + CONN + ')?)' + ART);
+        for (;;) {
+          var no = '제' + am[1] + '조' + (am[2] ? '의' + am[2] : ''), k = am[1] + '-' + (am[2] || '0');
+          r += refTag(target, no, k, esc(am[0]));
+          p += am[0].length;
+          var cm = seg.slice(p).match(chain);
+          if (!cm) break;
+          r += esc(cm[1]); p += cm[1].length;
+          am = [cm[0].slice(cm[1].length), cm[2], cm[3]];
+        }
+        i = p; re.lastIndex = p;
+      }
+      return r + esc(seg.slice(i));
+    }
+    dl.forEach(function (l) {
+      if (l[0] < pos) return;
+      out += plain(text.slice(pos, l[0]));
+      var t = DLINK[l[2]], tt = t.slice(0, 3).map(function (x) { return '「' + x.law + '」 ' + x.no + (x.title ? '(' + x.title + ')' : ''); }).join(', ') + (t.length > 3 ? ' 외 ' + (t.length - 3) + '개 조문' : '');
+      out += '<a class="lw-ref dl" href="#" data-dl="' + esc(l[2]) + '" title="' + esc(tt) + '">' + esc(text.substr(l[0], l[1])) + '</a>';
+      pos = l[0] + l[1];
+    });
+    return out + plain(text.slice(pos));
   }
   function mark(h, terms) {
     if (!terms || !terms.length) return h;
     var re = new RegExp('(' + terms.map(function (t) { return esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
     return h.split(/(<[^>]+>)/).map(function (p) { return p.charAt(0) === '<' ? p : p.replace(re, '<mark>$1</mark>'); }).join('');
   }
-  function artUrl(d, a) { return LAWURL + encodeURIComponent(d.name) + '/' + encodeURIComponent(a.no); }
+  function artUrl(d, a) { return d.admRulSeq ? d.url : LAWURL + encodeURIComponent(d.name) + '/' + encodeURIComponent(a.no); }
   function artHtml(d, a, terms, hit) {
     return '<div class="lw-art' + (hit ? ' hit' : '') + '" id="lwA-' + esc(a.k) + '"><div class="h"><b>' + esc(a.no) + (a.title ? '(' + esc(a.title) + ')' : '') + '</b>' +
       '<span class="tools"><button type="button" data-copy="' + esc(a.k) + '">복사</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
-      '<div class="tx">' + fmt(a.text, terms) + '</div></div>';
+      '<div class="tx">' + fmt(a.text, terms, d, a) + '</div></div>';
   }
   function openLaw(id, artKey, terms) {
     CUR = id; drawSide();
@@ -242,8 +339,68 @@
       if (location.hash !== hs) history.replaceState(null, '', hs);
     }).catch(function (e) { $('lwMain').innerHTML = '<div class="lw-card lw-empty">법령 본문을 받지 못했습니다. (' + esc(e.message) + ')</div>'; });
   }
+  // ---------- 연결 조문 미리보기(작은 창) ----------
+  function refTargets(r) {
+    if (r.dataset.dl) return (DLINK[r.dataset.dl] || []).map(function (x) { return { id: lawId(x.law), name: x.law, k: x.k, no: x.no }; });
+    var p = r.dataset.ref.split('|'), m = meta(p[0]);
+    return [{ id: p[0], name: m ? m.name : '', k: p[1], no: r.title.replace(/^.*」\s*/, '') }];
+  }
+  function closePop() { var p = $('lwPop'); if (p) p.classList.remove('show'); }
+  function showPop(r) {
+    var p = $('lwPop');
+    if (!p) {
+      p = document.createElement('div'); p.id = 'lwPop'; p.className = 'lw-pop'; p.setAttribute('role', 'dialog');
+      document.body.appendChild(p);
+      p.addEventListener('click', function (e) {
+        if (e.target.closest('.x')) { closePop(); return; }
+        var o = e.target.closest('[data-open]');
+        if (o) { closePop(); if (MODE !== 'law') setMode('law', true); $('lwQ').value = ''; openLaw(o.dataset.open, o.dataset.art || null); return; }
+        var rr = e.target.closest('a.lw-ref');
+        if (rr && !rr.classList.contains('ext')) { e.preventDefault(); showPop(rr); }
+      });
+      document.addEventListener('mousedown', function (e) { if (p.classList.contains('show') && !p.contains(e.target) && !e.target.closest('a.lw-ref')) closePop(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
+    }
+    var ts = refTargets(r);
+    if (!p.contains(r)) {
+      var b = r.getBoundingClientRect(), w = Math.min(560, window.innerWidth - 16);
+      p.style.width = w + 'px';
+      p.style.left = Math.max(8, Math.min(b.left, window.innerWidth - w - 8)) + 'px';
+      var below = window.innerHeight - b.bottom;
+      if (below > 260 || below > b.top) { p.style.top = (b.bottom + 6) + 'px'; p.style.bottom = ''; p.style.maxHeight = Math.max(160, below - 16) + 'px'; }
+      else { p.style.top = ''; p.style.bottom = (window.innerHeight - b.top + 6) + 'px'; p.style.maxHeight = Math.max(160, b.top - 16) + 'px'; }
+    }
+    p.innerHTML = '<div class="pt"><b>' + (r.dataset.dl ? '위임된 조문: ' + esc(r.textContent) : '인용 조문') + '</b><button type="button" class="x" aria-label="닫기">×</button></div><div class="pb">불러오는 중입니다.</div>';
+    p.classList.add('show'); p.scrollTop = 0;
+    // 연결된 조문이 많으면(예: 산업안전보건법 제38조 → 안전보건규칙 수백 개 조문) 목록만 보여 주고, 누르면 그 조문을 띄웁니다.
+    if (ts.length > 6) {
+      p.querySelector('.pb').innerHTML = '<div class="pn">연결된 조문 ' + ts.length + '개</div><div class="plist">' + ts.map(function (t) {
+        var x = r.dataset.dl ? DLINK[r.dataset.dl].filter(function (y) { return y.k === t.k && y.law === t.name; })[0] : null;
+        var lab = '「' + esc(t.name) + '」 ' + esc(t.no) + (x && x.title ? '(' + esc(x.title) + ')' : '');
+        return t.id ? '<a class="lw-ref" href="#law=' + esc(t.id) + '&amp;a=' + esc(t.k) + '" data-ref="' + esc(t.id) + '|' + esc(t.k) + '" title="「' + esc(t.name) + '」 ' + esc(t.no) + '">' + lab + '</a>'
+          : '<a class="lw-ref ext" href="' + esc(LAWURL + encodeURIComponent(t.name) + '/' + encodeURIComponent(t.no)) + '" target="_blank" rel="noopener">' + lab + '</a>';
+      }).join('') + '</div><div class="ps">연결 정보: 국가법령정보센터 위임조문 링크</div>';
+      return;
+    }
+    Promise.all(ts.map(function (t) {
+      if (!t.id) return Promise.resolve('<div class="pa"><div class="ph">「' + esc(t.name) + '」 ' + esc(t.no) + '</div><div class="pn">이 DB에 없는 법령입니다. <a href="' + esc(LAWURL + encodeURIComponent(t.name) + '/' + encodeURIComponent(t.no)) + '" target="_blank" rel="noopener">국가법령정보센터에서 보기</a></div></div>');
+      return loadDoc(t.id).then(function (d) {
+        var a = d.articles.filter(function (x) { return x.k === t.k; })[0];
+        if (!a) return '<div class="pa"><div class="ph">「' + esc(d.name) + '」 ' + esc(t.no) + '</div><div class="pn">현행 본문에서 이 조문을 찾지 못했습니다(삭제되었거나 번호가 바뀌었을 수 있습니다). <a href="' + esc(LAWURL + encodeURIComponent(d.name) + '/' + encodeURIComponent(t.no)) + '" target="_blank" rel="noopener">국가법령정보센터에서 보기</a></div></div>';
+        return '<div class="pa"><div class="ph">「' + esc(d.name) + '」 ' + esc(a.no) + (a.title ? '(' + esc(a.title) + ')' : '') +
+          '<span class="tools"><button type="button" data-open="' + esc(d.id) + '" data-art="' + esc(a.k) + '">조문 보기</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
+          '<div class="tx">' + fmt(a.text, null, d, a) + '</div></div>';
+      });
+    })).then(function (hs) {
+      var pb = p.querySelector('.pb'); if (!pb) return;
+      pb.innerHTML = (hs.length ? hs.join('') : '<div class="pn">연결된 조문 정보가 없습니다.</div>') +
+        '<div class="ps">' + (r.dataset.dl ? '연결 정보: 국가법령정보센터 위임조문 링크' : '연결: 조문 인용 문구를 읽어 이은 것(「법령명」·같은 법·법·영 + 제N조)') + '</div>';
+    }).catch(function (e) { var pb = p.querySelector('.pb'); if (pb) pb.textContent = '조문을 받지 못했습니다. (' + e.message + ')'; });
+  }
   function onMain(e) {
     var t = e.target;
+    var rf = t.closest('a.lw-ref');
+    if (rf) { if (!rf.classList.contains('ext')) { e.preventDefault(); showPop(rf); } return; }
     var c = t.closest('[data-copy]');
     if (c) {
       loadDoc(CUR).then(function (d) {
@@ -391,7 +548,7 @@
     }
     // 범위: 보고 있는 법령이 있으면 그 법령(법·령·규칙 묶음), 없으면 전체
     var fam = CUR ? famOf(CUR) : null;
-    var opts = '<option value="">전체 법령</option>' + IDX.groups.map(function (g) {
+    var opts = '<option value="">전체 법령</option>' + IDX.groups.filter(function (g) { return !g.adm; }).map(function (g) {
       return '<optgroup label="' + esc(g.group) + '">' + g.laws.map(function (f) {
         return '<option value="f:' + esc(f.items[0]) + '">' + esc(f.name) + ' (법·령·규칙)</option>' + f.items.map(function (id) { return '<option value="' + esc(id) + '">　' + esc(meta(id).name) + '</option>'; }).join('');
       }).join('') + '</optgroup>';
