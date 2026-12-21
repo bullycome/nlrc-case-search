@@ -53,3 +53,14 @@
 @media (max-width:700px){.rp-f.rp-wide{grid-column:auto}}
 .rp-gate b{font-size:15px}
 .rp-gate input{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;width:220px}
+.rp-eh{margin:18px 0 6px;font-size:15px;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:4px}
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 12px}
+.rp-ed{margin:6px 0 10px}
+.rp-edh{display:flex;gap:8px;align-items:center;margin-bottom:3px;font-size:13px}
+.rp-edh b{flex:1}
+.rp-edh button{padding:3px 10px;font-size:12px}
+.rp-ed textarea,.rp-ed input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:13px/1.75 "Nanum Myeongjo","NanumMyeongjo","나눔명조","Batang",serif;background:#fcfdfb;color:var(--ink);resize:vertical}
+.rp-item{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+.rp-item>summary{cursor:pointer;font-weight:700;font-size:14px}
+.rp-qa{margin-top:6px}
+.rp-qa>summary{cursor:pointer;font-size:13px;color:var(--navy);font-weight:700}
