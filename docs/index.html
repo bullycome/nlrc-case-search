@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="laws.css?v=20261221v">
-<link rel="stylesheet" href="issues.css?v=20261221">
+<link rel="stylesheet" href="issues.css?v=20261222">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
 *{box-sizing:border-box}
@@ -640,7 +640,7 @@ $('genOp').onclick=function(){var list=Object.keys(SEL).filter(function(k){retur
 $('copyOp').onclick=function(){var t=$('opText');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}this.textContent='복사했습니다';var b=this;setTimeout(function(){b.textContent='문단 복사'},1500)};
 $('clearSel').onclick=function(){SEL={};render()};
 </script>
-<script src="issues.js?v=20261221"></script>
+<script src="issues.js?v=20261222"></script>
 <script src="laws.js?v=20261221v"></script>
 <script src="stats.js?v=20261221"></script>
 <script src="updates.js?v=20261221a"></script>
