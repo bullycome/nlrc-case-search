@@ -37,3 +37,14 @@
 - 방문자는 같은 브라우저를 기간마다 한 번만 셉니다(localStorage). 현재 접속자는 열려 있는 탭이 2분 칸마다 보내는 신호 수입니다.
 - 관리자 비밀번호는 코드에 PBKDF2 값으로만 들어 있습니다. 카운터 값은 공개 API로 누구나 읽을 수 있으므로, 비밀번호는 화면을 가리는 용도입니다.
 - 비밀번호를 바꾸려면: `node -e 'console.log(require("crypto").pbkdf2Sync("새비밀번호","nlrc-admin-v1",150000,32,"sha256").toString("hex"))'` 결과를 `stats.js`의 `HASH`에 넣습니다.
+
+## 괴롭힘 조사보고서 작성
+
+왼쪽 네 번째 탭(`index.html#report`)입니다. 신고서·문답서·기타 증거자료·기본정보(인사기록카드 등) 칸에 파일을 올리면 직장 내 괴롭힘 조사보고서 초안을 워드 파일(.docx)로 만듭니다.
+
+- 화면: `docs/report.js`, `docs/report.css`, 파일 읽기 `docs/report-read.js`(.hwp .hwpx .docx .txt; PDF·그림은 원본 전송), 워드 만들기 `docs/report-docx.js`
+- 작성지침: `docs/report/guide.md` (Claude 에게 그대로 보내는 지침, 화면의 「작성지침 보기」), 고용노동부 매뉴얼 고정 문구: `docs/report/manual.txt`
+- 근로기준법 조문(제76조의2·제76조의3·제109조제1항·제116조 관련 부분)은 `docs/laws/001872L.json` 현행 조문에서 가져옵니다.
+- 관련 판례, 항목별 판단, 종합의견·후속조치는 공란으로 둡니다.
+- 시험판 잠금: 탭을 열면 관리자 비밀번호를 물습니다(`report.js` 의 `GATE`, `GATE_HASH`). 같은 탭에서는 한 번만 넣으면 됩니다. 풀려면 `GATE = false`.
+- 초안 작성은 사용자가 넣은 Anthropic API 키로 브라우저에서 api.anthropic.com 에 직접 요청합니다(모델 Claude Opus 5.5 기본). 키 없이 쓰려면 「API 키 없이」에서 요청문을 복사해 claude.ai 대화창에 붙여 넣고, 돌려받은 JSON 을 붙여 넣습니다.
