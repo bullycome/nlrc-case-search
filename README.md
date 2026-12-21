@@ -27,3 +27,13 @@
   - 일간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs collect docs /tmp/cand.json` → 요약 초안 작성 → `node tools/issues/issues.mjs save-daily docs /tmp/cand.json /tmp/draft.json`
   - 주간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs weekly docs /tmp/wcand.json` → 초안 작성 → `node tools/issues/issues.mjs save-weekly docs /tmp/wcand.json /tmp/wdraft.json`
   - 저장할 때 초안의 모든 링크가 수집 결과에 있던 링크인지 검사합니다. 수집되지 않은 기사·자료는 저장되지 않습니다. 초안 형식은 스크립트 주석에 있습니다.
+
+## 접속자 통계(관리자)
+
+화면 오른쪽 아래 「관리자」 버튼을 누르고 비밀번호를 넣으면 현재 접속자, 오늘·이번 주(월요일부터)·전체 방문자, 최근 7일 방문자·페이지 열람 수가 나옵니다.
+
+- 화면·집계: `docs/stats.js` (index.html 맨 끝에서 불러옴)
+- 집계 저장소: 무료 공개 카운터 API Abacus(https://abacus.jasoncameron.dev), 이름공간 `bullycome-nlrc-case-search`. 서버·요금이 없습니다.
+- 방문자는 같은 브라우저를 기간마다 한 번만 셉니다(localStorage). 현재 접속자는 열려 있는 탭이 2분 칸마다 보내는 신호 수입니다.
+- 관리자 비밀번호는 코드에 PBKDF2 값으로만 들어 있습니다. 카운터 값은 공개 API로 누구나 읽을 수 있으므로, 비밀번호는 화면을 가리는 용도입니다.
+- 비밀번호를 바꾸려면: `node -e 'console.log(require("crypto").pbkdf2Sync("새비밀번호","nlrc-admin-v1",150000,32,"sha256").toString("hex"))'` 결과를 `stats.js`의 `HASH`에 넣습니다.
