@@ -10,6 +10,7 @@
 //   2) 본문은 같은 화면이 불러오는 lsInfoR.do 를 받아 조문·부칙·별표 목록으로 나눕니다.
 //   3) 이전에 받은 파일과 lsiSeq·시행일이 같으면 다시 받지 않습니다(--force 로 전부 다시 받기).
 //   4) docs/laws/index.json(목록)과 docs/laws/<법령ID>.json(본문)을 씁니다.
+//   index.json 의 checkedAt(한국시간)이 화면 오른쪽 위 「최종 확인 시점」입니다. 바뀐 법령이 없어도 매번 갱신됩니다.
 //   마지막 줄 REPORT=JSON 에 바뀐 법령 목록이 나옵니다.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -130,9 +131,11 @@ function parse(html, m) {
 
 const prevIndex = (() => { try { return JSON.parse(fs.readFileSync(path.join(outDir, 'index.json'), 'utf8')); } catch { return null; } })();
 const prevById = new Map((prevIndex?.laws || []).map(x => [x.id, x]));
-const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
-const out = { source: '국가법령정보센터(https://www.law.go.kr) 현행 법령', checkedAt: now, groups: [], laws: [] };
-const report = { checkedAt: now, changed: [], unchanged: 0, missing: [], failed: [] };
+const kst = new Date(Date.now() + 9 * 3600e3).toISOString();
+const now = kst.slice(0, 10);                       // 받은 날(법령별)
+const nowTs = kst.slice(0, 19) + '+09:00';          // 최종 확인 시점(한국시간). 화면 오른쪽 위에 표시됩니다.
+const out = { source: '국가법령정보센터(https://www.law.go.kr) 현행 법령', checkedAt: nowTs, groups: [], laws: [] };
+const report = { checkedAt: nowTs, changed: [], unchanged: 0, missing: [], failed: [] };
 
 for (const g of list.groups) {
   const grp = { group: g.group, laws: [] };
@@ -148,7 +151,7 @@ for (const g of list.groups) {
         const prev = prevById.get(id);
         let rec;
         if (!force && prev && prev.lsiSeq === m.lsiSeq && prev.efYd === m.efYd && fs.existsSync(file)) {
-          rec = prev; rec.checkedAt = now; report.unchanged++;
+          rec = prev; rec.checkedAt = nowTs; report.unchanged++;
         } else {
           const p = parse(await body(m), m);
           if (!p.articles.length) throw new Error('조문을 찾지 못함');
@@ -160,7 +163,7 @@ for (const g of list.groups) {
             tables: p.tables.map(t => ({ title: t.title, url: `${BASE}/LSW/lsBylInfoPLinkR.do?bylSeq=${t.bylSeq}&lsiSeq=${m.lsiSeq}&viewerPopYn=Y` }))
           };
           fs.writeFileSync(file, JSON.stringify(data));
-          rec = { id, name: m.name, kind: data.kind, lsiSeq: m.lsiSeq, ancYd: m.ancYd, ancNo: m.ancNo, efYd: m.efYd, head: p.head, url: data.url, fetchedAt: now, checkedAt: now, articles: p.articles.length, bytes: fs.statSync(file).size };
+          rec = { id, name: m.name, kind: data.kind, lsiSeq: m.lsiSeq, ancYd: m.ancYd, ancNo: m.ancNo, efYd: m.efYd, head: p.head, url: data.url, fetchedAt: now, checkedAt: nowTs, articles: p.articles.length, bytes: fs.statSync(file).size };
           report.changed.push({ name: m.name, head: p.head, prev: prev ? prev.head : null, articles: p.articles.length });
           console.error('받음', m.name, p.head, '조문', p.articles.length);
         }

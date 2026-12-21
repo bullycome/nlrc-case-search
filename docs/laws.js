@@ -51,7 +51,24 @@
     law: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M6 7l-3 6a3 3 0 0 0 6 0z"/><path d="M18 7l-3 6a3 3 0 0 0 6 0z"/></svg>'
   };
   var MODES = { case: { label: '노동위원회 사례검색기', h1: '노동위원회 사례 검색기' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
-  var MODE = 'case', H1 = null;
+  var MODE = 'case', H1 = null, STATUS = null;
+  // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
+  // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
+  function fmtTs(v) {
+    if (!v) return '';
+    var d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? null : new Date(v);
+    if (!d || isNaN(d)) return v.replace(/^(\d{4})-(\d{2})-(\d{2}).*/, function (_, y, m, dd) { return y + '. ' + (+m) + '. ' + (+dd) + '.'; });
+    var k = new Date(d.getTime() + 9 * 3600e3), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return k.getUTCFullYear() + '. ' + (k.getUTCMonth() + 1) + '. ' + k.getUTCDate() + '. ' + p(k.getUTCHours()) + ':' + p(k.getUTCMinutes());
+  }
+  function later(a, b) { if (!a) return b; if (!b) return a; return new Date(a) > new Date(b) ? a : b; }
+  function drawAsof() {
+    var el = $('asofTop'); if (!el) return;
+    var v = '';
+    if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
+    else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
+    el.innerHTML = v ? '<span class="k">최종 확인 시점</span> <b>' + esc(fmtTs(v)) + '</b>' : '';
+  }
   function build() {
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
@@ -63,6 +80,11 @@
     document.body.classList.add('has-sidenav');
     nav.addEventListener('click', function (e) { var b = e.target.closest('.sn-item'); if (b) setMode(b.dataset.mode, true); });
     H1 = document.querySelector('header h1');
+    var asof = document.createElement('div'); asof.id = 'asofTop';
+    document.querySelector('header').appendChild(asof);
+    fetch('status.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { STATUS = d; drawAsof(); }).catch(function () { });
+    var foot = $('foot');
+    if (foot && window.MutationObserver) new MutationObserver(drawAsof).observe(foot, { childList: true, characterData: true, subtree: true });
 
     var w = document.createElement('div');
     w.className = 'wrap'; w.id = 'lawWrap';
@@ -98,7 +120,8 @@
     var foot = $('foot'); if (foot) foot.style.display = law ? 'none' : '';
     if (H1) H1.textContent = MODES[m].h1;
     document.title = MODES[m].h1;
-    if (law) loadIndex().then(function () { if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
+    drawAsof();
+    if (law) loadIndex().then(function () { drawAsof(); if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
     if (push) {
       if (law && !/^#law/.test(location.hash)) history.replaceState(null, '', '#law');
       if (!law && /^#law/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
@@ -140,7 +163,7 @@
           f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '">' + KN[m.kind] + '</button>'; }).join('') + '</div></div>';
       });
     });
-    h += '<div class="lw-meta" style="margin-top:12px">출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a> 현행 법령<br>최종 확인일: ' + esc(IDX.checkedAt) + '</div>';
+    h += '<div class="lw-meta" style="margin-top:12px">출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a> 현행 법령</div>';
     $('lwSide').innerHTML = h;
   }
   function onSide(e) {
@@ -155,7 +178,7 @@
     var n = IDX.laws.length, arts = IDX.laws.reduce(function (s, x) { return s + (x.articles || 0); }, 0);
     var rows = IDX.laws.slice().sort(function (a, b) { return a.efYd < b.efYd ? 1 : -1; }).slice(0, 12);
     $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙), 조문 ' + arts.toLocaleString() + '개</span></div>' +
-      '<div class="lw-meta">국가법령정보센터의 현행 법령을 조문 단위로 담았습니다. 최종 확인일 ' + esc(IDX.checkedAt) + '. 인용 전에는 각 조문의 [원문] 링크로 국가법령정보센터 원문을 확인해 주세요.</div></div>' +
+      '</div>' +
       '<div class="lw-card"><b>최근 시행된 법령</b>' + rows.map(function (x) {
         return '<div class="lw-res" data-open="' + esc(x.id) + '"><div class="t"><span class="ln">' + esc(x.name) + '</span></div><div class="s">' + esc(x.head) + '</div></div>';
       }).join('') + '</div>';

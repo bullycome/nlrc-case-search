@@ -8,6 +8,9 @@ body.has-sidenav{padding-left:58px}
 #sideNav .ic{flex:0 0 22px;display:flex}
 #sideNav .lb{opacity:0;transition:opacity .12s ease}
 #sideNav:hover .lb,#sideNav:has(:focus-visible) .lb{opacity:1}
+/* 오른쪽 위 최종 확인 시점 */
+#asofTop{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;text-align:right}
+#asofTop b{color:var(--ink);font-weight:800;margin-left:4px}
 /* 노동관계법령 화면 */
 #lawWrap{display:none}
 .lw-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -58,4 +61,4 @@ body.has-sidenav{padding-left:58px}
 .lw-add .ad{border-top:1px dotted var(--dot);padding:8px 0}
 .lw-add .ad .tx{white-space:pre-wrap;font-size:13px;line-height:1.75}
 .lw-empty{color:var(--muted);padding:20px 4px}
-@media (max-width:900px){body.has-sidenav{padding-left:0;padding-bottom:58px}#sideNav{top:auto;right:0;width:auto;height:58px;flex-direction:row;padding:6px 8px;border-right:0;border-top:1px solid var(--line)}#sideNav:hover,#sideNav:has(:focus-visible){width:auto;box-shadow:none}#sideNav .lb{opacity:1;font-size:13px}#sideNav .sn-item{justify-content:center}.lw-body{flex-direction:column}.lw-side{position:static;flex:none;width:100%;max-height:260px}}
+@media (max-width:900px){header{flex-wrap:wrap}#asofTop{margin-left:0;width:100%;text-align:left}body.has-sidenav{padding-left:0;padding-bottom:58px}#sideNav{top:auto;right:0;width:auto;height:58px;flex-direction:row;padding:6px 8px;border-right:0;border-top:1px solid var(--line)}#sideNav:hover,#sideNav:has(:focus-visible){width:auto;box-shadow:none}#sideNav .lb{opacity:1;font-size:13px}#sideNav .sn-item{justify-content:center}.lw-body{flex-direction:column}.lw-side{position:static;flex:none;width:100%;max-height:260px}}
