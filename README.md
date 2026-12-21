@@ -13,3 +13,5 @@
 - 수록 법령 목록: `tools/laws/law-list.json`
 - 갱신: `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-laws.mjs docs/laws`
   (공포번호·시행일이 바뀐 법령만 다시 받습니다. 마지막 줄 `REPORT=` 에 바뀐 법령이 나옵니다.)
+- 최근 개정 내용(AS-IS / TO-BE 팝업): `docs/laws/changes.json`. 국가법령정보센터 신구조문대비표에서 공포일 또는 시행일이 1년 안인 개정(시행 예정 포함)을 담습니다.
+  갱신: `fetch-laws.mjs` 다음에 `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-changes.mjs docs/laws`

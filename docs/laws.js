@@ -96,6 +96,7 @@
       '<label><input type="radio" name="lwScope" value="all" checked> 전체 법령</label>' +
       '<label><input type="radio" name="lwScope" value="cur"> 보고 있는 법령만</label>' +
       '<label><input type="checkbox" id="lwAdd"> 부칙도 검색</label>' +
+      '<button type="button" class="primary" id="lwChgBtn">최근 개정 내용</button>' +
       '</div><div class="lw-hint" id="lwHint"></div></div>' +
       '<div class="lw-body"><aside class="lw-side" id="lwSide"></aside><section class="lw-main" id="lwMain"><div class="lw-card lw-empty">법령 목록을 불러오는 중입니다.</div></section></div>';
 
@@ -104,6 +105,7 @@
     $('lwQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(t); runQuery(); } });
     w.querySelectorAll('input[name=lwScope]').forEach(function (r) { r.addEventListener('change', runQuery); });
     $('lwAdd').addEventListener('change', runQuery);
+    $('lwChgBtn').addEventListener('click', function () { openChanges(); });
     $('lwSide').addEventListener('click', onSide);
     $('lwMain').addEventListener('click', onMain);
     window.addEventListener('hashchange', fromHash);
@@ -335,6 +337,91 @@
     $('lwHint').innerHTML = '<b>' + L.res.length.toLocaleString() + '</b>개 조문' + ($('lwAdd').checked ? '·부칙' : '') + '에 「' + esc(L.q) + '」의 낱말이 모두 들어 있습니다' + (L.scope === 'cur' && CUR ? ' (' + esc(meta(CUR).name) + ')' : ' (전체 법령)') + '. 조문을 누르면 법령 본문에서 그 조문을 엽니다.';
     $('lwMain').innerHTML = '<div class="lw-card" id="lwResBox">' + (h || '<div class="lw-empty">찾은 조문이 없습니다.</div>') + moreBtn + '</div>';
     window.scrollTo(0, 0);
+  }
+
+
+  // ---------- 최근 개정 내용(AS-IS / TO-BE) ----------
+  // 데이터: laws/changes.json — tools/laws/fetch-changes.mjs 가 국가법령정보센터 신구조문대비표를 받아 만듭니다.
+  // 변경 부분은 \u0001…\u0002(국가법령정보센터의 빨간 글씨), 조문 제목은 \u0003…\u0004 로 저장돼 있습니다.
+  var CHG = null, CHGP = null, CHGS = { months: 3, basis: 'anc', scope: '' };
+  function loadChanges() {
+    if (CHGP) return CHGP;
+    CHGP = fetch('laws/changes.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('changes ' + r.status); return r.json(); })
+      .then(function (d) { CHG = d; return d; }).catch(function (e) { CHGP = null; throw e; });
+    return CHGP;
+  }
+  function chgCell(t) {
+    return esc(t || '').replace(/\u0001/g, '<span class="chg">').replace(/\u0002/g, '</span>').replace(/\u0003/g, '<b>').replace(/\u0004/g, '</b>').replace(/\n/g, '<br>');
+  }
+  function dot(d) { return d ? d.replace(/^(\d{4})-?(\d{2})-?(\d{2})$/, function (_, y, m, dd) { return y + '. ' + (+m) + '. ' + (+dd) + '.'; }) : ''; }
+  function iso(d8) { return d8 && d8.length === 8 ? d8.slice(0, 4) + '-' + d8.slice(4, 6) + '-' + d8.slice(6) : d8 || ''; }
+  function todayKst() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+  function monthsAgo(n) { var d = new Date(Date.now() + 9 * 3600e3); d.setUTCMonth(d.getUTCMonth() - n); return d.toISOString().slice(0, 10); }
+  function openChanges() {
+    if (!$('lwChg')) {
+      var m = document.createElement('div');
+      m.id = 'lwChg'; m.className = 'lw-modal';
+      m.innerHTML = '<div class="lw-mbox" role="dialog" aria-modal="true" aria-label="최근 개정 내용">' +
+        '<div class="lw-mhead"><b>최근 개정 내용</b><span class="lw-msub">AS-IS(개정 전) / TO-BE(개정 후) · 바뀐 부분은 <span class="chg">파란 밑줄</span></span>' +
+        '<span class="lw-mtools"><button type="button" id="lwChgPrint">인쇄</button><button type="button" id="lwChgClose" aria-label="닫기">닫기</button></span></div>' +
+        '<div class="lw-mctl"><span class="lw-seg" id="lwChgPer">' + [[1, '1개월'], [3, '3개월'], [6, '6개월'], [12, '1년']].map(function (x) { return '<button type="button" data-m="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</span>' +
+        '<select id="lwChgBasis"><option value="anc">공포일 기준</option><option value="ef">시행일 기준</option></select>' +
+        '<select id="lwChgScope"></select></div>' +
+        '<div class="lw-mbody" id="lwChgBody"></div></div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) { if (e.target === m) closeChanges(); });
+      $('lwChgClose').addEventListener('click', closeChanges);
+      $('lwChgPrint').addEventListener('click', function () { document.body.classList.add('lw-printing'); window.print(); setTimeout(function () { document.body.classList.remove('lw-printing'); }, 500); });
+      $('lwChgPer').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (b) { CHGS.months = +b.dataset.m; drawChanges(); } });
+      $('lwChgBasis').addEventListener('change', function () { CHGS.basis = this.value; drawChanges(); });
+      $('lwChgScope').addEventListener('change', function () { CHGS.scope = this.value; drawChanges(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('lwChg').classList.contains('show')) closeChanges(); });
+    }
+    // 범위: 보고 있는 법령이 있으면 그 법령(법·령·규칙 묶음), 없으면 전체
+    var fam = CUR ? famOf(CUR) : null;
+    var opts = '<option value="">전체 법령</option>' + IDX.groups.map(function (g) {
+      return '<optgroup label="' + esc(g.group) + '">' + g.laws.map(function (f) {
+        return '<option value="f:' + esc(f.items[0]) + '">' + esc(f.name) + ' (법·령·규칙)</option>' + f.items.map(function (id) { return '<option value="' + esc(id) + '">　' + esc(meta(id).name) + '</option>'; }).join('');
+      }).join('') + '</optgroup>';
+    }).join('');
+    $('lwChgScope').innerHTML = opts;
+    CHGS.scope = fam ? 'f:' + fam.items[0] : '';
+    $('lwChgScope').value = CHGS.scope;
+    $('lwChg').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    $('lwChgBody').innerHTML = '<div class="lw-empty">개정 내용을 불러오는 중입니다.</div>';
+    loadChanges().then(drawChanges).catch(function (e) { $('lwChgBody').innerHTML = '<div class="lw-empty">개정 내용을 받지 못했습니다. (' + esc(e.message) + ')</div>'; });
+  }
+  function closeChanges() { $('lwChg').classList.remove('show'); document.body.style.overflow = ''; }
+  function famOf(id) { var r = null; IDX.groups.forEach(function (g) { g.laws.forEach(function (f) { if (f.items.indexOf(id) >= 0) r = f; }); }); return r; }
+  function drawChanges() {
+    if (!CHG) return;
+    document.querySelectorAll('#lwChgPer button').forEach(function (b) { b.classList.toggle('on', +b.dataset.m === CHGS.months); });
+    var from = monthsAgo(CHGS.months), today = todayKst();
+    var ids = null;
+    if (CHGS.scope.indexOf('f:') === 0) { var f = famOf(CHGS.scope.slice(2)); ids = f ? f.items : []; }
+    else if (CHGS.scope) ids = [CHGS.scope];
+    var list = CHG.items.filter(function (x) {
+      if (ids && ids.indexOf(x.lawId) < 0) return false;
+      var d = CHGS.basis === 'ef' ? x.efDate : iso(x.ancYd);
+      return d && d >= from;
+    });
+    list.sort(function (a, b) { var da = CHGS.basis === 'ef' ? a.efDate : iso(a.ancYd), db = CHGS.basis === 'ef' ? b.efDate : iso(b.ancYd); return da < db ? 1 : da > db ? -1 : 0; });
+    var per = { 1: '1개월', 3: '3개월', 6: '6개월', 12: '1년' }[CHGS.months];
+    var h = '<div class="lw-mnote">' + (CHGS.basis === 'ef' ? '시행일' : '공포일') + '이 ' + dot(from) + ' 이후인 개정 <b>' + list.length + '</b>건' +
+      (CHGS.basis === 'ef' ? ' (시행 예정 포함)' : '') + ' · 최근 ' + per + ' · 출처: 국가법령정보센터 신구조문대비표 · 최종 확인 시점 ' + esc(fmtTs(CHG.checkedAt)) + '</div>';
+    if (!list.length) h += '<div class="lw-empty">이 기간에 개정된 내용이 없습니다.</div>';
+    list.forEach(function (x) {
+      var soon = x.efDate && x.efDate > today;
+      h += '<section class="lw-amd"><div class="lw-amdh"><b>' + esc(x.name) + '</b> <span>' + esc(x.no) + ' · ' + esc(x.kind) + '</span>' +
+        '<span class="lw-dates">공포 ' + esc(dot(iso(x.ancYd))) + ' · 시행 ' + esc(dot(x.efDate)) + (soon ? ' <em class="lw-soon">시행 예정</em>' : '') + '</span>' +
+        '<a href="' + esc(LAWURL + encodeURIComponent(x.name)) + '" target="_blank" rel="noopener">원문</a></div>' +
+        '<table class="lw-cmp"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><thead><tr><th>AS-IS (개정 전)</th><th>TO-BE (개정 후)</th></tr></thead><tbody>' +
+        x.rows.map(function (r) { return '<tr><td>' + chgCell(r[0]) + '</td><td>' + chgCell(r[1]) + '</td></tr>'; }).join('') +
+        '</tbody></table></section>';
+    });
+    $('lwChgBody').innerHTML = h;
+    $('lwChgBody').scrollTop = 0;
   }
 
   // ---------- 주소(#law=ID&a=23-0) ----------
