@@ -84,18 +84,13 @@
     }).join('') + '</ul>';
   }
 
+  var BNAME = { report: '고용노동부 보도자료', explain: '고용노동부 설명자료(언론보도 대응)', policy: '고용노동부 정책자료', lawmaking: '입법·행정예고', revision: '최근 제·개정 법령', instruction: '훈령·예규·고시', notice: '고용노동부 공지사항' };
+  // 순서: 뉴스 → 정책자료 → 입법·행정예고 → 제·개정 법령·훈령·예규·고시 → 보도자료·설명자료 → 공지사항
   function drawDay(d) {
-    var m = d.moel || {}, b = d.boards || {};
+    var m = d.moel || {};
     var h = '<div class="lw-card is-head"><div class="is-h"><b>' + fDay(d.date) + ' 노동이슈</b>' +
       '<span class="is-rng">수집 범위 ' + esc(fTs(d.from)) + ' ~ ' + esc(fTs(d.to)) + '</span></div>' +
-      '<div class="is-note">고용노동부 누리집에 이 기간 새로 올라온 글과, 같은 기간 노동 관련 기사 ' + num((d.news && d.news.scanned) || 0) + '건(구글 뉴스 검색·매일노동뉴스 RSS) 가운데 고른 주요 기사입니다. 요약은 원문(보도자료 본문, 기사 제목)에 적힌 내용만 옮겼고, 제목을 누르면 원문이 열립니다.</div></div>';
-    h += moelBlock('고용노동부 보도자료', m.report, true);
-    h += moelBlock(b.explain || '설명자료(언론보도 대응)', m.explain, true, '언론 기사에 대해 고용노동부가 낸 설명·반박 자료입니다.');
-    var other = ['lawmaking', 'revision', 'instruction', 'notice'].filter(function (k) { return m[k] && m[k].length; });
-    if (other.length) {
-      h += '<section class="lw-card is-sec"><h3>고용노동부 새 자료</h3>' +
-        other.map(function (k) { return compactBlock(b[k] || k, m[k], m[k].length <= 8); }).join('') + '</section>';
-    }
+      '<div class="is-note">같은 기간 노동 관련 기사 ' + num((d.news && d.news.scanned) || 0) + '건(구글 뉴스 검색·매일노동뉴스 RSS) 가운데 고른 주요 기사와, 고용노동부 누리집에 이 기간 새로 올라온 글입니다. 요약은 원문(기사 제목, 보도자료 본문)에 적힌 내용만 옮겼고, 제목을 누르면 원문이 열립니다.</div></div>';
     var tp = (d.news && d.news.topics) || [];
     h += '<section class="lw-card is-sec"><h3>노동 뉴스 하이라이트 <span class="n">' + tp.length + '건</span></h3>' +
       '<div class="is-note">같은 주제를 다룬 기사를 묶어 보도가 많은 주제부터 실었습니다. 요약은 아래 기사 제목에 나온 내용만 옮겼습니다. 언론사별 기사 조회수는 공개되지 않아 쓰지 않습니다.</div>' +
@@ -104,7 +99,15 @@
           '<div class="s">' + esc(t.summary) + '</div>' + articles(t.articles) +
           (t.related && t.related.length ? '<div class="is-rel">관련 고용노동부 자료: ' + t.related.map(function (u) { return link(u, '원문'); }).join(', ') + '</div>' : '') + '</div>';
       }).join('') : '<div class="lw-empty">이 기간에 고른 기사가 없습니다.</div>') + '</section>';
-    if (!(m.report || []).length && !(m.explain || []).length && !other.length) h += '<div class="lw-card lw-empty">이 기간 고용노동부 누리집에 새로 올라온 글이 없습니다.</div>';
+    h += moelBlock(BNAME.policy, m.policy, false);
+    h += moelBlock(BNAME.lawmaking, m.lawmaking, false);
+    var law = ['revision', 'instruction'].filter(function (k) { return m[k] && m[k].length; });
+    if (law.length) h += '<section class="lw-card is-sec"><h3>제·개정 법령, 훈령·예규·고시</h3>' + law.map(function (k) { return compactBlock(BNAME[k], m[k], true); }).join('') + '</section>';
+    h += moelBlock(BNAME.report, m.report, true);
+    h += moelBlock(BNAME.explain, m.explain, true, '언론 기사에 대해 고용노동부가 낸 설명·반박 자료입니다.');
+    if (m.notice && m.notice.length) h += '<section class="lw-card is-sec">' + compactBlock(BNAME.notice, m.notice, m.notice.length <= 8) + '</section>';
+    var any = ['policy', 'lawmaking', 'revision', 'instruction', 'report', 'explain', 'notice'].some(function (k) { return m[k] && m[k].length; });
+    if (!any) h += '<div class="lw-card lw-empty">이 기간 고용노동부 누리집에 새로 올라온 글이 없습니다.</div>';
     h += failedNote(d.failed);
     return h;
   }

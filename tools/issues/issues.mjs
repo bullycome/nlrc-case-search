@@ -22,6 +22,7 @@ const MOEL = 'https://www.moel.go.kr';
 const BOARDS = [
   { key: 'report', name: '보도자료', list: '/news/enews/report/enewsList.do', base: '/news/enews/report/', detail: true },
   { key: 'explain', name: '설명자료(언론보도 대응)', list: '/news/enews/explain/enewsList.do', base: '/news/enews/explain/', detail: true },
+  { key: 'policy', name: '정책자료', list: '/policy/policydata/list.do', base: '/policy/policydata/' },
   { key: 'notice', name: '공지사항', list: '/news/notice/noticeList.do', base: '/news/notice/' },
   { key: 'lawmaking', name: '입법·행정예고', list: '/info/lawinfo/lawmaking/list.do', base: '/info/lawinfo/lawmaking/' },
   { key: 'revision', name: '최근 제·개정 법령', list: '/info/lawinfo/revision/list.do', base: '/info/lawinfo/revision/' },
@@ -45,12 +46,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function get(url) {
   let last;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {  // 고용노동부 누리집은 가끔 접속이 10초 넘게 걸려 넉넉히 다시 시도합니다
     try {
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; nlrc-case-search issues updater)', 'Accept-Language': 'ko-KR,ko;q=0.9' }, signal: AbortSignal.timeout(60000) });
       if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url);
       return await r.text();
-    } catch (e) { last = e; await sleep(800 * (i + 1)); }
+    } catch (e) { last = e; await sleep(2000 * (i + 1)); }
   }
   throw last;
 }
