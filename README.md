@@ -15,3 +15,15 @@
   (공포번호·시행일이 바뀐 법령만 다시 받습니다. 마지막 줄 `REPORT=` 에 바뀐 법령이 나옵니다.)
 - 최근 개정 내용(AS-IS / TO-BE 팝업): `docs/laws/changes.json`. 국가법령정보센터 신구조문대비표에서 공포일 또는 시행일이 1년 안인 개정(시행 예정 포함)을 담습니다.
   갱신: `fetch-laws.mjs` 다음에 `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-changes.mjs docs/laws`
+
+## 최근 노동이슈
+
+왼쪽 세 번째 탭(`index.html#issue`)입니다. 「금일 노동이슈」(매일 02시경)와 「금주 주요 노동이슈」(매주 화요일 20시경) 두 화면이 있습니다.
+
+- 화면: `docs/issues.js`, `docs/issues.css` (index.html에서 laws.js보다 먼저 불러옴)
+- 데이터: `docs/issues/index.json`(날짜 목록·확인 시각), `docs/issues/daily/<날짜>.json`, `docs/issues/weekly/<날짜>.json`
+- 출처: 고용노동부 누리집 게시판 6곳(보도자료, 설명자료, 공지사항, 입법·행정예고, 최근 제·개정 법령, 훈령·예규·고시)과 노동 뉴스 목록(구글 뉴스 RSS 검색, 매일노동뉴스 RSS). 기사는 제목·언론사·링크와 한두 줄 요약만 싣습니다.
+- 도구: `tools/issues/issues.mjs`
+  - 일간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs collect docs /tmp/cand.json` → 요약 초안 작성 → `node tools/issues/issues.mjs save-daily docs /tmp/cand.json /tmp/draft.json`
+  - 주간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs weekly docs /tmp/wcand.json` → 초안 작성 → `node tools/issues/issues.mjs save-weekly docs /tmp/wcand.json /tmp/wdraft.json`
+  - 저장할 때 초안의 모든 링크가 수집 결과에 있던 링크인지 검사합니다. 수집되지 않은 기사·자료는 저장되지 않습니다. 초안 형식은 스크립트 주석에 있습니다.

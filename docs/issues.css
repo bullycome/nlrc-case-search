@@ -1,0 +1,42 @@
+/* 「최근 노동이슈」 화면 (issues.js) */
+#issueWrap{display:none}
+.is-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.is-top select{padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:13px}
+.is-sched{margin-left:auto;font-size:12.5px;color:var(--muted)}
+#isMain{max-width:1100px}
+.is-head .is-h{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.is-head .is-h b{font-size:19px;font-weight:800}
+.is-rng{font-size:12.5px;color:var(--muted)}
+.is-note{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.is-sec h3{margin:0 0 6px;font-size:16px;font-weight:800;color:var(--brand)}
+.is-sec h3 .n,.is-det summary .n{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+.is-list{list-style:none;margin:0;padding:0}
+.is-it{border-top:1px dotted var(--dot);padding:10px 2px}
+.is-it:first-child{border-top:0}
+.is-it .t{font-weight:700;font-size:14.5px;line-height:1.5}
+.is-it .s{font-size:13.5px;color:#2f3a2f;margin-top:4px;line-height:1.7}
+.is-it .m{font-size:12px;color:var(--muted);margin-top:3px}
+.is-compact .is-it{padding:6px 2px}
+.is-compact .is-it .t{font-weight:400;font-size:13.5px}
+.is-sec a,.is-wk a,.is-it a{color:var(--ink);text-decoration:none}
+.is-sec a:hover,.is-wk a:hover{color:var(--acc);text-decoration:underline}
+.is-v{white-space:nowrap}
+.is-det{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.is-det summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:13.5px;padding:4px 0}
+.is-topic{border-top:1px dotted var(--dot);padding:12px 2px}
+.is-topic:first-of-type{border-top:0}
+.is-topic .t b,.is-wb .t b{font-size:15px}
+.is-topic .s,.is-wb .s{font-size:13.5px;margin-top:4px;line-height:1.7;color:#2f3a2f}
+.is-arts{list-style:none;margin:6px 0 0;padding:0}
+.is-arts li{font-size:13px;padding:2px 0 2px 12px;position:relative;line-height:1.55}
+.is-arts li:before{content:'';position:absolute;left:2px;top:.75em;width:4px;height:4px;border-radius:50%;background:var(--dot)}
+.is-arts .pr{color:var(--muted);font-size:12px;white-space:nowrap}
+.is-rel{font-size:12.5px;margin-top:5px;color:var(--muted)}
+.is-rel a{color:var(--acc)!important}
+.is-wk{display:flex;gap:16px;align-items:flex-start}
+.is-rank{flex:0 0 38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center}
+.is-wb{flex:1;min-width:0}
+.is-why{font-size:12.5px;margin-top:6px;color:#3a4357;background:#f6f8f5;border-radius:8px;padding:6px 10px}
+.is-why .k{font-weight:800;color:var(--brand);margin-right:4px}
+.is-wb .is-list{margin-top:6px}
+.is-fail{font-size:12.5px;color:var(--warn);background:var(--warnbg);border-radius:10px;padding:8px 12px;margin-bottom:14px}
