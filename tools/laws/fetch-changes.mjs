@@ -7,6 +7,7 @@
 //   - 법령마다 현행본에서 시작해 「다음 법령」(공포됐지만 아직 시행 전인 개정 포함)을 끝까지 따라가고,
 //     「이전 법령」을 거슬러 올라가며 신구조문대비표를 받습니다. 공포일 또는 시행일이 1년(366일) 안인 개정만 담습니다.
 //   - 국가법령정보센터가 빨간 글씨로 표시한 변경 부분은 \u0001…\u0002, 조문 제목은 \u0003…\u0004 로 감싸 저장합니다.
+//   - 개정마다 국가법령정보센터 「제정·개정이유」 원문도 받아 reason 에 저장합니다(조문별 연결은 화면에서 원문에 적힌 조문 번호로만 합니다).
 //   - 한 번 받은 대비표(법령ID+공포번호)는 다시 받지 않습니다(--force 로 전부 다시 받기).
 //   마지막 줄 REPORT=JSON 에 새로 받은 개정 목록이 나옵니다.
 import fs from 'node:fs';
@@ -53,6 +54,32 @@ async function compare(v) {
     } catch (e) { last = e; }
     await sleep(3000 * (i + 1));
     if (i === 1) await session(v.lsiSeq).catch(() => {});
+  }
+  throw last;
+}
+
+// 제정·개정이유(국가법령정보센터 lsRvsDocInfoR). 그 개정(공포번호)의 이유가 맞는지 확인해 돌려줍니다.
+async function reasonOf(v) {
+  const q = new URLSearchParams({ lsiSeq: v.lsiSeq, chrClsCd: '010202' });
+  let last;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(BASE + '/LSW/lsRvsDocInfoR.do?' + q, { headers: { Referer: BASE + '/LSW/lsInfoP.do?lsiSeq=' + v.lsiSeq, 'X-Requested-With': 'XMLHttpRequest', Cookie: cookie }, signal: AbortSignal.timeout(120000) });
+      if (r.ok) {
+        const doc = new JSDOM(await r.text()).window.document;
+        const no = doc.getElementById('ancNo')?.getAttribute('value') || '';
+        if (no && no !== v.ancNo) return { reason: '', reasonNote: '국가법령정보센터가 다른 개정(제' + no + '호)의 이유를 돌려주어 싣지 않음' };
+        const sbj = [...doc.querySelectorAll('p.sbj02')].find(p => /제정·개정이유/.test(p.textContent));
+        let box = sbj && sbj.nextElementSibling;
+        while (box && !box.classList.contains('pgroup')) box = box.nextElementSibling;
+        if (!box) return { reason: '' };
+        box.querySelectorAll('br').forEach(b => b.replaceWith('\n'));
+        const t = box.textContent.replace(/\u00a0/g, ' ').split('\n').map(x => x.replace(/[ \t\r]+/g, ' ').trim()).filter(Boolean).join('\n');
+        return { reason: t };
+      }
+      last = new Error('HTTP ' + r.status);
+    } catch (e) { last = e; }
+    await sleep(3000 * (i + 1));
   }
   throw last;
 }
@@ -113,11 +140,16 @@ for (const law of index.laws) {
     const seen = new Set();
     const get = async (v) => {
       const key = v.lsId + ':' + v.ancNo;
-      if (!force && cache.has(key)) return cache.get(key);
+      if (!force && cache.has(key)) {
+        const c = cache.get(key);
+        if (c.reason === undefined && recent(c)) { Object.assign(c, await reasonOf(c)); console.error('개정이유', law.name, c.no); await sleep(300); }
+        return c;
+      }
       const p = parse(await compare(v));
       const hi = headInfo(p.newHead);
       const it = { lawId: law.id, name: law.name, lsId: v.lsId, lsiSeq: v.lsiSeq, ancYd: v.ancYd, ancNo: v.ancNo,
         efDate: hi.efDate || '', kind: hi.kind || '', no: hi.no || '', oldHead: p.oldHead, newHead: p.newHead, rows: p.rows, prev: p.prev, next: p.next };
+      if (recent(it) && it.rows.length) Object.assign(it, await reasonOf(v));
       report.added.push(law.name + ' ' + (hi.no || v.ancNo) + ' (' + (hi.ancDate || v.ancYd) + ')');
       console.error('대비표', law.name, p.newHead, '행', p.rows.length);
       await sleep(400);
@@ -125,10 +157,10 @@ for (const law of index.laws) {
     };
     // 앞으로(시행 예정 포함)
     let cur = await get(start), chain = [cur];
-    for (let n = cur.next, k = 0; n && n.ancNo && k < 10; k++) { if (seen.has(n.ancNo)) break; seen.add(n.ancNo); const x = await get(n); chain.push(x); n = x.next; }
+    for (let n = cur.next, k = 0; n && n.ancNo && k < 10; k++) { if (seen.has(n.ancNo)) break; seen.add(n.ancNo); let x; try { x = await get(n); } catch (e) { report.failed.push({ name: law.name + ' (다음 개정 ' + n.ancNo + ')', error: String(e.message || e) }); break; } chain.push(x); n = x.next; }
     // 뒤로(1년 안)
     // 1년 안이 아닌 개정이 두 번 이어지면 멈춥니다(시행일을 늦춘 개정이 사이에 있을 수 있어 한 번은 더 봅니다)
-    for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); const x = await get(p); chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
+    for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); let x; try { x = await get(p); } catch (e) { report.failed.push({ name: law.name + ' (이전 개정 ' + p.ancNo + ')', error: String(e.message || e) }); break; } chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
     for (const x of chain) if (recent(x) && x.rows.length && !items.some(y => y.lsId === x.lsId && y.ancNo === x.ancNo)) { x.lawId = law.id; x.name = law.name; items.push(x); }
   } catch (e) {
     report.failed.push({ name: law.name, error: String(e.message || e) });

@@ -404,6 +404,54 @@
     $('lwChgBody').innerHTML = '<div class="lw-empty">개정 내용을 불러오는 중입니다.</div>';
     loadChanges().then(drawChanges).catch(function (e) { $('lwChgBody').innerHTML = '<div class="lw-empty">개정 내용을 받지 못했습니다. (' + esc(e.message) + ')</div>'; });
   }
+
+  // 제·개정이유를 조문별로 잇기: 이유 원문의 괄호 안에 적힌 조문 번호(예: "(제60조제5항 신설)")로만 연결합니다.
+  // 표의 조문과 맞는 번호가 없거나 타법개정이면 표 전체에 이유 원문을 한 칸으로 붙입니다. 추정해서 나누지 않습니다.
+  function artKeyOf(t) { var m = /\u0003\s*제\s*(\d+)\s*조(?:\s*의\s*(\d+))?/.exec(t || ''); return m ? m[1] + '-' + (m[2] || '0') : null; }
+  function reasonItems(reason) {
+    var lines = String(reason || '').split('\n'), items = [], cur = null;
+    lines.forEach(function (l) {
+      if (/^(\[[^\]]+\]|<법제처 제공>)$/.test(l)) return;
+      if (!cur || /^(?:[가-하]\.|\d+\)|\d+\.|[①-⑳]|[-○●▶◦·]|◇)/.test(l)) { cur = { text: l, keys: [] }; items.push(cur); }
+      else cur.text += '\n' + l;
+    });
+    items.forEach(function (it) {
+      var re = /\(([^()]*?제\s*\d+\s*조[^()]*)\)/g, m;
+      while ((m = re.exec(it.text))) {
+        var inner = m[1].replace(/「[^」]*」\s*(?:제\s*\d+\s*조(?:\s*의\s*\d+)?[^,ㆍ·및]*)?/g, ' ');
+        var rg = /제\s*(\d+)\s*조(?:\s*의\s*(\d+))?(?:[^,ㆍ·및부]*?부터\s*제\s*(\d+)\s*조(?:\s*의\s*(\d+))?\s*까지)?/g, a;
+        while ((a = rg.exec(inner))) {
+          if (a[3]) { for (var n = +a[1]; n <= +a[3] && n - +a[1] < 60; n++) it.keys.push(n + '-0'); if (a[4]) it.keys.push(a[3] + '-' + a[4]); if (a[2]) it.keys.push(a[1] + '-' + a[2]); }
+          else it.keys.push(a[1] + '-' + (a[2] || '0'));
+        }
+      }
+    });
+    return items;
+  }
+  function cmpTable(x) {
+    var rows = x.rows, keys = [], k = null;
+    rows.forEach(function (r) { k = artKeyOf(r[1]) || artKeyOf(r[0]) || k; keys.push(k); });
+    // 타법개정은 다른 법령의 제·개정이유가 실려 조문 번호가 이 법령과 맞지 않으므로 잇지 않습니다.
+    var other = /타법/.test(x.kind || '');
+    var items = other ? [] : reasonItems(x.reason);
+    var mapped = items.some(function (it) { return it.keys.some(function (kk) { return keys.indexOf(kk) >= 0; }); });
+    var src = '<div class="lw-rsrc">출처: 국가법령정보센터 「제정·개정이유」</div>';
+    var h = '';
+    if (mapped) h += '<details class="lw-rall"><summary>제·개정이유 전문 보기</summary><div>' + esc(x.reason).replace(/\n/g, '<br>') + '</div></details>';
+    h += '<table class="lw-cmp"><colgroup><col style="width:38%"><col style="width:38%"><col style="width:24%"></colgroup><thead><tr><th>AS-IS (개정 전)</th><th>TO-BE (개정 후)</th><th>비고 (제·개정이유)</th></tr></thead><tbody>';
+    rows.forEach(function (r, i) {
+      var note = '';
+      if (!mapped) {
+        if (i === 0) note = '<td class="lw-note" rowspan="' + rows.length + '">' + (x.reason ? '<div class="lw-rlab">' + (other ? '타법개정: 이 개정을 일으킨 법령의 제·개정이유' : '조문별로 나누어 밝히지 않은 제·개정이유') + '</div>' + esc(x.reason).replace(/\n/g, '<br>') + src : '<span class="muted">' + esc(x.reasonNote || '국가법령정보센터에 실린 제·개정이유가 없습니다.') + '</span>') + '</td>';
+      } else if (i === 0 || keys[i] !== keys[i - 1]) {
+        var span = 1; while (i + span < rows.length && keys[i + span] === keys[i]) span++;
+        var hit = keys[i] ? items.filter(function (it) { return it.keys.indexOf(keys[i]) >= 0; }) : [];
+        note = '<td class="lw-note" rowspan="' + span + '">' + (hit.length ? hit.map(function (it) { return '<div class="lw-ritem">' + esc(it.text).replace(/\n/g, '<br>') + '</div>'; }).join('') + src : '<span class="muted">이유 원문에 이 조문을 가리킨 내용이 없습니다. 위 「제·개정이유 전문」을 참고하세요.</span>') + '</td>';
+      }
+      h += '<tr><td>' + chgCell(r[0]) + '</td><td>' + chgCell(r[1]) + '</td>' + note + '</tr>';
+    });
+    return h + '</tbody></table>';
+  }
   function closeChanges() { $('lwChg').classList.remove('show'); document.body.style.overflow = ''; }
   function famOf(id) { var r = null; IDX.groups.forEach(function (g) { g.laws.forEach(function (f) { if (f.items.indexOf(id) >= 0) r = f; }); }); return r; }
   function drawChanges() {
@@ -428,9 +476,7 @@
       h += '<section class="lw-amd"><div class="lw-amdh"><b>' + esc(x.name) + '</b> <span>' + esc(x.no) + ' · ' + esc(x.kind) + '</span>' +
         '<span class="lw-dates">공포 ' + esc(dot(iso(x.ancYd))) + ' · 시행 ' + esc(dot(x.efDate)) + (soon ? ' <em class="lw-soon">시행 예정</em>' : '') + '</span>' +
         '<a href="' + esc(LAWURL + encodeURIComponent(x.name)) + '" target="_blank" rel="noopener">원문</a></div>' +
-        '<table class="lw-cmp"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><thead><tr><th>AS-IS (개정 전)</th><th>TO-BE (개정 후)</th></tr></thead><tbody>' +
-        x.rows.map(function (r) { return '<tr><td>' + chgCell(r[0]) + '</td><td>' + chgCell(r[1]) + '</td></tr>'; }).join('') +
-        '</tbody></table></section>';
+        cmpTable(x) + '</section>';
     });
     $('lwChgBody').innerHTML = h;
     $('lwChgBody').scrollTop = 0;
