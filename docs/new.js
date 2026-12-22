@@ -12,6 +12,12 @@
     return t > Date.now() - HOURS * 3600e3;
   }
   function badge(on) { return on ? ' <span class="new-b" title="24시간 안에 올라온 자료">New</span>' : ''; }
+  // 새로 올라온 건수 문구. parts: [[이름, 건수, 단위], …]. 0건인 것은 빼고, 모두 0건이면 빈 글자
+  function count(parts) {
+    var a = parts.filter(function (p) { return p[1] > 0; });
+    if (!a.length) return '';
+    return '<span class="new-c"><span class="new-b">New</span> 24시간 안에 새로 올라온 ' + a.map(function (p) { return p[0] + ' <b>' + p[1].toLocaleString('ko-KR') + '</b>' + p[2]; }).join(', ') + '</span>';
+  }
   // 사례는 status.json 에 묶음(올라온 시각 → 사건 열쇠 목록)으로 적혀 있습니다.
   var ready = fetch('status.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     var a = (d && d.cases && d.cases.added) || {};
@@ -23,6 +29,7 @@
     badge: function (ts) { return badge(is(ts)); },
     any: function (list) { return badge(list.some(is)); },
     isCase: function (key) { return is(CASES[key]); },
+    count: count,
     ready: ready
   };
 })();

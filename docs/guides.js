@@ -56,7 +56,7 @@
       if (a.length || D.docs.length !== BASE.length) {
         D.docs = BASE.concat(a);
         E = window.NLRC_GUIDE_SEARCH.create(D, I);
-        fillKinds(); fillDocs();
+        fillKinds(); fillDocs(); drawNew();
         INFO = ''; $('gdInfo').innerHTML = '';
         if (lastQ) run(false, true); else home();
       }
@@ -86,9 +86,9 @@
       '<select id="gdFrom" aria-label="날짜">' + opt('', '모든 날짜') + opt('2024', '2024년부터') + opt('2020', '2020년부터') + opt('2015', '2015년부터') + '</select>' +
       '<select id="gdDoc" aria-label="자료"></select>' +
       '<span class="sp"><button type="button" id="gdList">수록 자료</button><button type="button" id="gdRule">검색 지침</button></span></div>' +
-      '<div class="gd-get" id="gdGet" style="display:none"></div><div id="gdShare" role="status"></div></div>' +
+      '<div class="gd-get" id="gdGet" style="display:none"></div><div id="gdShare" role="status"></div><div class="new-line" id="gdNew"></div></div>' +
       '<div id="gdInfo"></div><div id="gdOut"></div>';
-    fillKinds(); fillDocs(); shareMsg(SMSG);
+    fillKinds(); fillDocs(); drawNew(); shareMsg(SMSG);
     $('gdGo').addEventListener('click', function () { run(true); });
     $('gdQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(true); } });
     ['gdCat', 'gdKind', 'gdFrom', 'gdDoc'].forEach(function (id) { $(id).addEventListener('change', function () { if (lastQ) run(false); }); });
@@ -198,7 +198,12 @@
 
   // 길어서 나눈 한 판결(같은 g)의 글 전체
   function whole(d, u) { return u.g ? d.units.filter(function (x) { return x.g === u.g; }) : [u]; }
-  function isNew(d) { return NLRC_NEW.badge(d.shared ? d.at : (ADDED[d.id] || [])[0]); }
+  function addedAt(d) { return d.shared ? d.at : (ADDED[d.id] || [])[0]; }
+  function isNew(d) { return NLRC_NEW.badge(addedAt(d)); }
+  function drawNew() {
+    var n = D.docs.filter(function (d) { return NLRC_NEW.is(addedAt(d)); }), s = n.filter(function (d) { return d.shared; }).length;
+    $('gdNew').innerHTML = NLRC_NEW.count([['자료', n.length - s, '종'], ['공유 자료', s, '건']]);
+  }
   function card(r, n) {
     var u = r.x.u, d = r.x.d, L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), c = cite(u);
     var cut = L.slice(b.a, b.z).join('\n');
