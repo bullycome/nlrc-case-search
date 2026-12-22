@@ -116,7 +116,7 @@
   function drawWeek(d) {
     var h = '<div class="lw-card is-head"><div class="is-h"><b>금주 주요 노동이슈</b>' +
       '<span class="is-rng">' + esc(fTs(d.from)) + ' ~ ' + esc(fTs(d.to)) + '</span></div>' +
-      (d.criteria ? '<div class="is-note">선정 기준: ' + esc(d.criteria) + '</div>' : '') + '</div>';
+      '</div>';
     h += (d.items || []).map(function (t) {
       return '<section class="lw-card is-wk"><div class="is-rank">' + t.rank + '</div><div class="is-wb">' +
         '<div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + '</div>' +
