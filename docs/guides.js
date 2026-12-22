@@ -228,7 +228,7 @@
     if (pt > 1) nt.push('긴 판결을 ' + pt + '부분으로 나눈 것 중 ' + u.k + '번째입니다. 「전체 보기」를 누르면 이어서 보입니다.');
     if (r.also) nt.push('같은 회시 수록: ' + r.also.map(function (a) { return esc(a.d.title) + (where(a.d, a.u) ? ' ' + where(a.d, a.u) : ''); }).join(', '));
     if (nt.length) h += '<div class="gd-note">' + nt.join('<br>') + '</div>';
-    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
+    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="src">원문 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
   }
   function more() {
     var a = R.list.slice(SHOWN, SHOWN + PAGE), h = a.map(function (r, i) { return card(r, SHOWN + i); }).join('');
@@ -245,6 +245,7 @@
     if (act === 'more') return more();
     var c = b.closest('.gd-card'), r = R.list[+c.dataset.n], u = r.x.u, d = r.x.d;
     if (act === 'file') return window.NLRC_SHARE.download(b, d.shared);
+    if (act === 'src') return original(r);
     if (act === 'copy') {
       var t = (u.q ? '답변내용\n' : '') + whole(d, u).map(function (x) { return x.t; }).join('\n') + '\n\n[출처] ' + source(d, u);
       navigator.clipboard.writeText(t).then(function () { b.textContent = '복사했습니다'; }, function () { b.textContent = '복사하지 못했습니다'; });
@@ -262,6 +263,67 @@
     tx.classList.toggle('cut', !on);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('.gd-card h3')) e.target.click(); });
+
+  // ---------- 원문 보기: 자료를 처음부터 끝까지 이어 읽는 창. 찾은 대목에서 열고 앞뒤를 더 불러옵니다 ----------
+  var V = null, STEP = 6;
+  function viewer() {
+    var m = $('gdView'); if (m) return m;
+    m = document.createElement('div'); m.id = 'gdView'; m.className = 'gd-view';
+    m.innerHTML = '<div class="bx" role="dialog" aria-modal="true" aria-labelledby="gdvT"><div class="hd"><div class="tt"><b id="gdvT"></b><div id="gdvS"></div></div><button type="button" class="x" data-v="close" aria-label="닫기">×</button></div>' +
+      '<div class="tl"><button type="button" data-v="hit">찾은 대목으로</button><form id="gdvF"><label>파일 <input id="gdvP" type="number" min="1" inputmode="numeric" aria-label="이동할 쪽"> / <span id="gdvN"></span>쪽</label> <button type="submit">이동</button></form><span id="gdvM" role="status"></span></div><div class="bd" id="gdvB" tabindex="0"></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m) return shut();
+      var b = e.target.closest('[data-v]'); if (!b) return;
+      if (b.dataset.v === 'close') return shut();
+      if (b.dataset.v === 'hit') return at(V.hit);
+      var B = $('gdvB'), h = B.scrollHeight, up = b.dataset.v === 'up';
+      if (up) V.a = Math.max(0, V.a - STEP); else V.z = Math.min(V.d.units.length, V.z + STEP);
+      var y = B.scrollTop; paint(); B.scrollTop = up ? y + B.scrollHeight - h : y;      // 읽던 자리를 지킵니다
+    });
+    $('gdvF').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var p = Math.max(1, Math.min(V.last, +$('gdvP').value || 1)), U = V.d.units, i = 0;
+      while (i < U.length - 1 && (U[i].pe || U[i].p) < p) i++;
+      at(i); $('gdvM').textContent = U[i].p > p ? p + '쪽에는 담긴 글이 없어 다음 내용을 보여 줍니다.' : '';
+    });
+    m.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); return shut(); }
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(m.querySelectorAll('button,input,a,[tabindex]'), function (x) { return x.offsetParent; }), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    return m;
+  }
+  function shut() { $('gdView').style.display = 'none'; document.body.style.overflow = ''; if (V.from) V.from.focus(); }
+  function original(r) {
+    var d = r.x.d, m = viewer(), U = d.units;
+    V = { d: d, hit: U.indexOf(r.x.u), from: document.activeElement, last: Math.max.apply(null, U.map(function (u) { return u.pe || u.p || 1; })) };
+    $('gdvT').textContent = d.title;
+    $('gdvS').textContent = [d.shared ? '이용자 공유 자료' : d.by, d.date ? ymd(d.date) + ' 발행' : ''].filter(Boolean).join(' · ');
+    $('gdvF').style.display = paged(d) ? '' : 'none'; $('gdvN').textContent = num(V.last); $('gdvP').max = V.last;
+    m.style.display = 'flex'; document.body.style.overflow = 'hidden';
+    at(V.hit); $('gdvB').focus({ preventScroll: true });
+  }
+  function at(i) {
+    V.a = Math.max(0, i - 1); V.z = Math.min(V.d.units.length, i + STEP); $('gdvM').textContent = '';
+    paint();
+    var B = $('gdvB'), s = B.querySelector('[data-i="' + i + '"]'), k = i === V.hit && s.querySelector('mark'), top = B.getBoundingClientRect().top;
+    B.scrollTop += s.getBoundingClientRect().top - top - 8;
+    if (k && k.getBoundingClientRect().top - top > B.clientHeight * 0.8) B.scrollTop += k.getBoundingClientRect().top - top - 90;      // 찾은 말이 아래쪽에 있으면 그 줄까지
+    $('gdvP').value = V.d.units[i].p || 1;
+  }
+  function paint() {
+    var d = V.d, U = d.units, h = '';
+    if (V.a > 0) h += '<button type="button" class="mo" data-v="up">앞 내용 더 보기</button>';
+    for (var i = V.a; i < V.z; i++) {
+      var u = U[i], head = !u.t.replace(/\s/g, '').indexOf(u.title.replace(/\s/g, '').slice(0, 12)) || u.k > 1 ? '' : '<h4>' + esc(u.title) + '</h4>';
+      h += '<section data-i="' + i + '"' + (i === V.hit ? ' class="hit"' : '') + '><div class="pg">' + (i === V.hit ? '<b>찾은 대목</b> ' : '') + esc(where(d, u)) + '</div>' + head + '<div class="tx">' + (u.q ? '<b class="gd-an">답변내용</b>\n' : '') + (i === V.hit ? mk(u.t) : esc(u.t)) + '</div>' + (u.o ? '<div class="gd-note">스캔본을 문자인식한 글이라 오탈자가 있을 수 있습니다.</div>' : '') + '</section>';
+    }
+    if (V.z < U.length) h += '<button type="button" class="mo" data-v="down">뒤 내용 더 보기</button>';
+    else h += '<div class="end">자료의 끝입니다.' + (d.shared ? (U[0].q ? ' 담당자 이름·연락처와 민원번호는 뺐습니다.' : '') : ' 표지·차례·간지는 뺐고, 그림은 나오지 않으며 표는 글자만 옮겼습니다.') + '</div>';
+    $('gdvB').innerHTML = h;
+  }
 
   // ---------- 수록 자료 · 검색 지침 ----------
   var INFO = '';
