@@ -18,12 +18,14 @@ var NOTIFY = true;
 
 var ROOT_NAME = '자문업무 도우미 업무자료 공유';
 var DIRS = { '대기': '1_확인 대기', '공개': '2_공개', '반려': '3_반려' };
-var HEAD = ['접수번호', '상태', '접수 시각', '처리 시각', '분류', '제목', '설명', '올린 사람', '원래 파일명', '확장자', '크기(바이트)', '파일ID'];
-var C = { id: 0, st: 1, at: 2, done: 3, cat: 4, title: 5, desc: 6, by: 7, orig: 8, ext: 9, size: 10, file: 11 };
+var HEAD = ['접수번호', '상태', '접수 시각', '처리 시각', '분류', '제목', '설명', '올린 사람', '원래 파일명', '확장자', '크기(바이트)', '파일ID', '검색 본문 글자수', '내려받기'];
+var C = { id: 0, st: 1, at: 2, done: 3, cat: 4, title: 5, desc: 6, by: 7, orig: 8, ext: 9, size: 10, file: 11, ix: 12, dl: 13 };
 var CATS = ['서식·양식', '판례·판정례', '행정해석·지침', '실무자료', '기타'];
 var MB = 1024 * 1024;
 var MAX_FILE = 20 * MB;
 // 누구나 올릴 수 있으므로, 장난으로 드라이브가 가득 차지 않게 막는 한도
+// 「자료 검색」에서 찾을 수 있게, 공개한 자료의 본문 글을 이 파일 하나에 모아 둡니다(자료 하나 40만 자, 전체 1,200만 자까지)
+var TEXT_NAME = '검색용 본문(지우지 마세요).json', MAX_TEXT = 400000, MAX_TEXTS = 12000000;
 var LIMIT = { hour: 30, dayBytes: 500 * MB, waitCount: 200, waitBytes: 2048 * MB };
 
 /** 처음 한 번 편집기에서 실행합니다. 폴더와 접수대장을 만들고 권한을 허용받습니다. 다시 실행해도 새로 만들지 않습니다. */
@@ -52,6 +54,7 @@ function doPost(e) {
     switch (r.t) {
       case 'list': return out_(list_());
       case 'get': return out_(get_(r.id, false));
+      case 'texts': return out_(texts_());
       case 'upload': return out_(upload_(r));
       case 'admin': return out_(admin_(r));
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
@@ -67,9 +70,18 @@ function list_() {
   return { ok: true, items: rows_().filter(function (x) { return x[C.st] === '공개'; }).map(view_).reverse() };
 }
 
+// 공개한 자료의 목록과 검색용 본문. 본문은 { 접수번호: [쪽별 글] } 을 gzip 으로 줄여 보냅니다.
+function texts_() {
+  var items = list_().items, all = readTexts_(), pub = {};
+  items.forEach(function (x) { if (all[x.id]) pub[x.id] = all[x.id]; });
+  var z = Utilities.gzip(Utilities.newBlob(JSON.stringify(pub), 'application/json', 't.json'));
+  return { ok: true, items: items, z: Utilities.base64Encode(z.getBytes()) };
+}
+
 function get_(id, admin) {
   var x = find_(id).row;
   if (!admin && x[C.st] !== '공개') fail_('공개된 자료가 아닙니다.');
+  if (!admin && x[C.dl] === '금지') fail_('관리자가 내려받기를 허용하지 않은 자료입니다.');
   var f = null;
   try { f = DriveApp.getFileById(x[C.file]); } catch (e) { }
   if (!f || f.isTrashed()) fail_('파일을 찾을 수 없습니다.');
@@ -132,6 +144,7 @@ function admin_(r) {
     ok: true,
     items: rows_().filter(function (x) { return x[C.st] !== '삭제'; }).map(function (x) {
       var v = view_(x);
+      v.ix = x[C.ix] === '' ? '' : Number(x[C.ix]);
       v.st = x[C.st]; v.at = iso_(x[C.at]); v.orig = String(x[C.orig]);
       v.url = 'https://drive.google.com/file/d/' + x[C.file] + '/view';
       return v;
@@ -150,10 +163,17 @@ function change_(r) {
   var hit = find_(r.id), x = hit.row, sh = sheet_(), f = null;
   if (x[C.st] === '삭제') fail_('이미 삭제한 자료입니다.');
   try { f = DriveApp.getFileById(x[C.file]); } catch (e) { }
+  if (r.act === 'index') {
+    if (x[C.st] !== '공개') fail_('공개된 자료가 아닙니다.');
+    sh.getRange(1, C.ix + 1).setValue(HEAD[C.ix]);     // 이 칸이 없던 때 만든 접수대장
+    sh.getRange(hit.n, C.ix + 1).setValue(putText_(x[C.id], r.pages));
+    return;
+  }
   if (r.act === 'delete') {
+    putText_(x[C.id], null);
     if (f) f.setTrashed(true);
     // 접수번호·시각·크기만 남기고 적힌 내용은 지웁니다.
-    sh.getRange(hit.n, 1, 1, HEAD.length).setValues([[x[C.id], '삭제', x[C.at], new Date(), '', '(삭제됨)', '', '', '', x[C.ext], x[C.size], '']]);
+    sh.getRange(hit.n, 1, 1, HEAD.length).setValues([[x[C.id], '삭제', x[C.at], new Date(), '', '(삭제됨)', '', '', '', x[C.ext], x[C.size], '', '', '']]);
     return;
   }
   var st = { approve: '공개', reject: '반려' }[r.act];
@@ -163,10 +183,48 @@ function change_(r) {
     var title = clean_(r.title, 80); if (!title) fail_('제목을 적어 주세요.');
     f.setName(f.getName().slice(0, 16) + fileName_(title, x[C.ext]));
     sh.getRange(hit.n, C.cat + 1, 1, 4).setValues([[txt_(cat_(r.cat)), txt_(title), txt_(clean_(r.desc, 500)), txt_(clean_(r.by, 30))]]);
-  } else sh.getRange(hit.n, C.st + 1).setValue(st);   // 반려는 파일을 옮기기 전에 먼저 감춤
+    if (typeof r.dl === 'boolean') {
+      sh.getRange(1, C.dl + 1).setValue(HEAD[C.dl]);   // 이 칸이 없던 때 만든 접수대장
+      sh.getRange(hit.n, C.dl + 1).setValue(r.dl ? '허용' : '금지');
+    }
+  } else {                                             // 반려는 파일을 옮기기 전에 먼저 감춤
+    sh.getRange(hit.n, C.st + 1).setValue(st);
+    putText_(x[C.id], null);
+    sh.getRange(hit.n, C.ix + 1).setValue('');
+  }
   f.moveTo(dir_(st));
   sh.getRange(hit.n, C.st + 1).setValue(st);
   sh.getRange(hit.n, C.done + 1).setValue(new Date());
+}
+
+/* ---------- 검색용 본문 ---------- */
+function textFile_() {
+  var id = PropertiesService.getScriptProperties().getProperty('TEXT');
+  if (!id) return null;
+  try { var f = DriveApp.getFileById(id); return f.isTrashed() ? null : f; } catch (e) { return null; }
+}
+function readTexts_() {
+  var f = textFile_();
+  return f ? JSON.parse(f.getBlob().getDataAsString('UTF-8') || '{}') : {};
+}
+// 본문을 넣고(pages 가 null 이면 빼고) 글자 수를 돌려줍니다. 0이면 글이 없는 자료(스캔본·그림 등)
+function putText_(id, pages) {
+  var f = textFile_(), all = readTexts_(), n = 0, left = MAX_TEXT, sum = 0;
+  if (!pages && !all[id]) return 0;
+  delete all[id];
+  if (pages) {
+    var a = (Array.isArray(pages) ? pages : []).slice(0, 2000).map(function (p) { var s = String(p).slice(0, left); left -= s.length; n += s.length; return s; });
+    if (n) all[id] = a;
+  }
+  Object.keys(all).forEach(function (k) { all[k].forEach(function (s) { sum += s.length; }); });
+  if (pages && sum > MAX_TEXTS) fail_('검색용 본문을 더 담을 수 없습니다. 이 자료는 제목과 설명으로만 검색됩니다.');
+  var json = JSON.stringify(all);
+  if (f) f.setContent(json);
+  else {
+    f = dir_('공개').getParents().next().createFile(Utilities.newBlob(json, 'application/json', TEXT_NAME));
+    PropertiesService.getScriptProperties().setProperty('TEXT', f.getId());
+  }
+  return n;
 }
 
 /* ---------- 파일 형식: 확장자와 파일 앞부분이 맞는지 봅니다 ---------- */
@@ -199,7 +257,7 @@ function find_(id) {
   fail_('자료를 찾을 수 없습니다.');
 }
 function view_(x) {
-  return { id: x[C.id], cat: String(x[C.cat]), title: String(x[C.title]), desc: String(x[C.desc]), by: String(x[C.by]), ext: x[C.ext], size: Number(x[C.size]) || 0, date: iso_(x[C.done] || x[C.at]) };
+  return { id: x[C.id], cat: String(x[C.cat]), title: String(x[C.title]), desc: String(x[C.desc]), by: String(x[C.by]), ext: x[C.ext], size: Number(x[C.size]) || 0, dl: x[C.dl] !== '금지', date: iso_(x[C.done] || x[C.at]) };
 }
 function locked_(fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { fn(); SpreadsheetApp.flush(); } finally { l.releaseLock(); } }
 function clean_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, max); }

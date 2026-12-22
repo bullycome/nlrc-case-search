@@ -8,7 +8,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   var ADDED = {};                        // 자료 id → [올라온 시각, 원본 md5] (guides/added.json)
-  var I = null, D = null, E = null, R = null, OFF = {}, SHOWN = 0, lastQ = '';
+  var I = null, D = null, BASE = null, E = null, R = null, OFF = {}, SHOWN = 0, lastQ = '';
 
   var w = document.createElement('div');
   w.className = 'wrap'; w.id = 'guideWrap';
@@ -36,24 +36,59 @@
     }).then(function (p) {
       return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     }).then(function (d) {
-      E = window.NLRC_GUIDE_SEARCH.create(d, I); D = d; BUSY = false;
+      D = d; BASE = d.docs; BUSY = false;
+      E = window.NLRC_GUIDE_SEARCH.create(D, I);
       drawMain();
+      addShared();
     }).catch(function (e) { BUSY = false; say(e.message || '열지 못했습니다.', true); });
   }
+
+  // ---------- 「업무자료 공유」에서 관리자가 공개한 자료(share.js) ----------
+  // 매뉴얼을 먼저 열어 두고 뒤이어 붙입니다. 받지 못해도 매뉴얼 검색은 그대로 됩니다.
+  var SREV = -1, SBUSY = false, SMSG = '';
+  function addShared() {
+    var S = window.NLRC_SHARE;
+    if (!S || !D || SBUSY || SREV === S.rev()) return;
+    var rev = S.rev();
+    SBUSY = true; shareMsg('공유 자료를 불러오는 중입니다.');
+    S.docs().then(function (a) {
+      SREV = rev;
+      if (a.length || D.docs.length !== BASE.length) {
+        D.docs = BASE.concat(a);
+        E = window.NLRC_GUIDE_SEARCH.create(D, I);
+        fillKinds(); fillDocs();
+        INFO = ''; $('gdInfo').innerHTML = '';
+        if (lastQ) run(false, true); else home();
+      }
+      shareMsg('');
+    }).catch(function () { shareMsg('「업무자료 공유」의 자료를 불러오지 못해 검색에서 빠져 있습니다.', true); }).then(function () { SBUSY = false; });
+  }
+  function shareMsg(t, retry) {
+    SMSG = t; var m = $('gdShare'); if (!m) return;
+    m.innerHTML = t ? '<div class="lw-hint">' + esc(t) + (retry ? ' <button type="button" class="gd-chip plain" id="gdShareRetry">다시 불러오기</button>' : '') + '</div>' : '';
+    if (retry) $('gdShareRetry').addEventListener('click', addShared);
+  }
+  function options(id, list) {
+    var s = $(id), v = s.value;
+    s.innerHTML = list.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
+    s.value = v; if (s.selectedIndex < 0) s.value = '';
+  }
+  function fillKinds() { var k = {}; D.docs.forEach(function (d) { k[d.kind] = 1; }); options('gdKind', [['', '모든 종류']].concat(Object.keys(k).map(function (c) { return [c, c]; }))); }
+  function fillDocs() { options('gdDoc', [['', '모든 자료 ' + D.docs.length + '종']].concat(D.docs.map(function (d) { return [d.id, d.title]; }))); }
 
   // ---------- 화면 뼈대 ----------
   var EX = ['1년 계약직이 퇴사하면 연차는 며칠인가요', '하청 근로자가 사망하면 원청 대표가 처벌받나요', '육아휴직 중 퇴직연금 부담금은 어떻게 계산하나요', '안전관리자가 다른 업무를 겸직해도 되나요', '취업규칙을 불리하게 바꿀 때 동의 방법', '원청이 하청 노동조합과 교섭해야 하나요', '식대도 최저임금에 포함되나요'];
   function drawMain() {
     var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; };
-    var kinds = {}; D.docs.forEach(function (d) { kinds[d.kind] = 1; });
     w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="gdQ" placeholder="찾는 내용을 말하듯이 적어 보세요. 예: 1년 계약직이 퇴사하면 연차는 며칠인가요" aria-label="자료 검색"><button type="button" class="primary" id="gdGo">검색</button></div>' +
       '<div class="gd-filters"><select id="gdCat" aria-label="분야">' + opt('', '모든 분야') + D.cats.map(function (c) { return opt(c, c); }).join('') + '</select>' +
-      '<select id="gdKind" aria-label="종류">' + opt('', '모든 종류') + Object.keys(kinds).map(function (c) { return opt(c, c); }).join('') + '</select>' +
+      '<select id="gdKind" aria-label="종류"></select>' +
       '<select id="gdFrom" aria-label="날짜">' + opt('', '모든 날짜') + opt('2024', '2024년부터') + opt('2020', '2020년부터') + opt('2015', '2015년부터') + '</select>' +
-      '<select id="gdDoc" aria-label="자료">' + opt('', '모든 자료 ' + D.docs.length + '종') + D.docs.map(function (d) { return opt(d.id, d.title); }).join('') + '</select>' +
+      '<select id="gdDoc" aria-label="자료"></select>' +
       '<span class="sp"><button type="button" id="gdList">수록 자료</button><button type="button" id="gdRule">검색 지침</button></span></div>' +
-      '<div class="gd-get" id="gdGet" style="display:none"></div></div>' +
+      '<div class="gd-get" id="gdGet" style="display:none"></div><div id="gdShare" role="status"></div></div>' +
       '<div id="gdInfo"></div><div id="gdOut"></div>';
+    fillKinds(); fillDocs(); shareMsg(SMSG);
     $('gdGo').addEventListener('click', function () { run(true); });
     $('gdQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(true); } });
     ['gdCat', 'gdKind', 'gdFrom', 'gdDoc'].forEach(function (id) { $(id).addEventListener('change', function () { if (lastQ) run(false); }); });
@@ -74,17 +109,17 @@
     if (ON) $('gdQ').focus();
   }
   function home() {
-    var n = 0; D.docs.forEach(function (d) { n += d.units.length; });
-    $('gdOut').innerHTML = '<div class="lw-card"><b>자료 ' + D.docs.length + '종, ' + num(n) + '개 항목</b>을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문을 보여 줄 뿐, 답을 새로 쓰지 않습니다.' +
+    var n = 0, s = D.docs.length - BASE.length; BASE.forEach(function (d) { n += d.units.length; });
+    $('gdOut').innerHTML = '<div class="lw-card"><b>자료 ' + BASE.length + '종, ' + num(n) + '개 항목</b>' + (s ? '과 <b>「업무자료 공유」에 공개된 자료 ' + num(s) + '건</b>' : '') + '을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문을 보여 줄 뿐, 답을 새로 쓰지 않습니다.' +
       '<div class="gd-ex">이렇게 물어보세요<br>' + EX.map(function (x) { return '<button type="button" class="gd-chip plain" data-ex="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>';
   }
 
   // ---------- 검색 ----------
-  function run(fresh) {
+  function run(fresh, keep) {
     var q = $('gdQ').value.trim();
     if (!q) { lastQ = ''; $('gdGet').style.display = 'none'; home(); return; }
     if (fresh || q !== lastQ) OFF = {};
-    lastQ = q; $('gdInfo').innerHTML = ''; INFO = '';
+    lastQ = q; var had = keep ? SHOWN : 0; $('gdInfo').innerHTML = ''; INFO = '';
     R = E.search(q, { off: OFF, cat: $('gdCat').value, kind: $('gdKind').value, from: $('gdFrom').value, doc: $('gdDoc').value });
     R.words = E.terms(R.slots);
     R.re = markRe(R.words);
@@ -95,7 +130,7 @@
       return;
     }
     $('gdOut').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px">취지가 가까운 순서로 ' + num(R.total) + '건</div><div id="gdCards"></div><div class="gd-more" id="gdMore"></div>';
-    more();
+    do more(); while (SHOWN < had && SHOWN < R.list.length);
   }
   function lawLink(id, k, withName) {
     var L = D.laws[id], a = L && L.a[k]; if (!a) return '';
@@ -136,15 +171,15 @@
   function paged(d) { return d.units.some(function (u) { return u.p > 1; }); }          // 한글 파일은 쪽을 알 수 없음
   function cite(u) { return u.c && u.c.length ? u.c.map(function (c) { return c[0] + ', ' + ymd(c[1]); }) : []; }
   function where(d, u) { return paged(d) ? '파일 ' + u.p + (u.pe ? '~' + u.pe : '') + '쪽' : ''; }
-  function source(d, u) { return d.by + ', 「' + d.title + '」' + (d.date ? ', ' + ymd(d.date) : '') + (where(d, u) ? ', ' + where(d, u) : '') + (cite(u).length ? ' (' + cite(u).slice(-1)[0] + ')' : ''); }
+  function source(d, u) { if (d.shared) return '이용자 공유 자료, 「' + d.title + '」' + (d.by ? ', 올린 사람 ' + d.by : '') + ', ' + ymd(d.at) + ' 공유' + (where(d, u) ? ', ' + where(d, u) : ''); return d.by + ', 「' + d.title + '」' + (d.date ? ', ' + ymd(d.date) : '') + (where(d, u) ? ', ' + where(d, u) : '') + (cite(u).length ? ' (' + cite(u).slice(-1)[0] + ')' : ''); }
 
-  function isNew(d) { return NLRC_NEW.badge((ADDED[d.id] || [])[0]); }
+  function isNew(d) { return NLRC_NEW.badge(d.shared ? d.at : (ADDED[d.id] || [])[0]); }
   function card(r, n) {
     var u = r.x.u, d = r.x.d, L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), c = cite(u);
     var cut = L.slice(b.a, b.z).join('\n');
     var h = '<div class="gd-card" data-n="' + n + '"><h3 tabindex="0" role="button" aria-expanded="false">' + mk(u.title) + '</h3><div class="gd-src">' +
-      (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + esc(d.title) + isNew(d) + (d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
-      (u.path && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>';
+      (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + esc(d.title) + isNew(d) + (d.by && d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.shared ? ' · ' + ymd(d.at) + ' 공유' : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
+      (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>';
     (u.w || []).forEach(function (i) {
       var k = I.cautions[i], a = [];
       if (k.url) a.push('<a href="' + esc(encodeURI(k.url)) + '" target="_blank" rel="noopener">판례 보기</a>');
@@ -157,9 +192,10 @@
     if (u.v) nt.push('<span class="am">「' + u.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 자료</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');
     if (am.length) nt.push('<span class="am">자료 날짜 뒤에 개정된 조문</span> ' + am.map(function (x) { return lawLink(x[0], x[1], true) + ' ' + ymd(x[2]); }).join(', '));
     if (r.miss.length && r.miss.length < R.slots.length) nt.push('<span class="gd-miss">이 자료에 없는 요소: ' + r.miss.map(function (k) { return esc(R.slots[k].label); }).join(', ') + '</span>');
+    if (d.shared) nt.push('이용자가 올리고 관리자가 공개를 확인한 자료입니다. 출처와 현행 여부는 원문으로 확인하세요.' + (d.dl ? '' : ' 관리자가 원본 내려받기를 제한한 자료입니다.') + (d.body ? '' : ' 본문은 검색되지 않아 제목과 설명만 보여 줍니다.'));
     if (r.also) nt.push('같은 회시 수록: ' + r.also.map(function (a) { return esc(a.d.title) + (where(a.d, a.u) ? ' ' + where(a.d, a.u) : ''); }).join(', '));
     if (nt.length) h += '<div class="gd-note">' + nt.join('<br>') + '</div>';
-    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button></div></div>';
+    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
   }
   function more() {
     var a = R.list.slice(SHOWN, SHOWN + PAGE), h = a.map(function (r, i) { return card(r, SHOWN + i); }).join('');
@@ -175,6 +211,7 @@
     var act = b.dataset.act || 'open';
     if (act === 'more') return more();
     var c = b.closest('.gd-card'), r = R.list[+c.dataset.n], u = r.x.u, d = r.x.d;
+    if (act === 'file') return window.NLRC_SHARE.download(b, d.shared);
     if (act === 'copy') {
       var t = u.t + '\n\n[출처] ' + source(d, u);
       navigator.clipboard.writeText(t).then(function () { b.textContent = '복사했습니다'; }, function () { b.textContent = '복사하지 못했습니다'; });
@@ -201,7 +238,7 @@
     var h = '';
     if (k === 'list') {
       h = '<h3>수록 자료 ' + D.docs.length + '종</h3><div class="gd-tbl"><table><thead><tr><th>분야</th><th>자료(누르면 그 자료에서만 찾기)</th><th>종류</th><th>발행</th><th>낸 곳</th><th>항목</th></tr></thead><tbody>' +
-        D.docs.map(function (d) { return '<tr><td>' + esc(d.cat) + '</td><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + '</td><td>' + (ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        D.docs.map(function (d) { return '<tr><td>' + esc(d.cat) + '</td><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + '</td><td>' + (d.shared ? ymd(d.at) + ' 공유' : ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     } else {
       h = '<h3>검색 지침</h3><ol>' + I.rules.map(function (r) { return '<li><b>' + esc(r[0]) + '.</b> ' + esc(r[1]) + '</li>'; }).join('') + '</ol>' +
         '<h3>개념 사전 ' + I.concepts.length + '개</h3><div class="gd-tbl"><table><thead><tr><th>개념</th><th>질문에 이런 말이 있으면</th><th>자료에서 함께 찾는 말</th></tr></thead><tbody>' +
@@ -212,6 +249,6 @@
   }
 
   window.NLRC_GUIDES = {
-    show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) open(); }
+    show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) { open(); addShared(); } }
   };
 })();
