@@ -222,7 +222,31 @@
   }
   function hm(iso){ return iso ? iso.slice(5, 16).replace('-', '.').replace('T', ' ') : ''; }
   function dur(m){ m = Number(m) || 0; if(m < 1) return '1분 미만'; var h = Math.floor(m / 60), r = Math.round(m % 60); return h ? h + '시간 ' + r + '분' : r + '분'; }
-  function who(x){ return x.name || ('방문자 ' + (x.vid || '')); }
+  // 관리자가 정한 이름표(docs/names.json, 관리자 비밀번호로 암호화). 만드는 법: tools/usage-log/names.mjs
+  var NAMES = {};
+  function loadNames(pw){
+    return fetch('names.json', { cache:'no-store' }).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){
+      var b = function(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); };
+      var enc = new TextEncoder();
+      return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']).then(function(base){
+        return crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', salt:b(j.salt), iterations:j.iter }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+      }).then(function(k){ return crypto.subtle.decrypt({ name:'AES-GCM', iv:b(j.iv) }, k, b(j.data)); })
+        .then(function(buf){ NAMES = JSON.parse(new TextDecoder().decode(buf)) || {}; });
+    }).catch(function(){ NAMES = {}; });
+  }
+  // 시트가 숫자로만 된 번호(예: 026615)를 숫자로 바꿔 앞의 0이 빠지는 것을 되돌림
+  function vidOf(v){ return typeof v === 'number' ? String(v).padStart(6, '0') : String(v || ''); }
+  function who(x){
+    x.vid = vidOf(x.vid);
+    var n = x.vid && NAMES[x.vid];
+    if(n) return n + ' (' + x.vid + ')';
+    return x.name || ('방문자 ' + (x.vid || ''));
+  }
+  function whoLabel(s){   // 서버가 「방문자 72DF48」처럼 묶어 준 이름에 이름표를 붙임
+    var m = /^방문자 ([0-9A-F]{1,6})$/.exec(s || '');
+    if(m && m[1].length < 6){ m[1] = m[1].padStart(6, '0'); s = '방문자 ' + m[1]; }
+    return m && NAMES[m[1]] ? NAMES[m[1]] + ' (' + m[1] + ')' : s;
+  }
   function table(head, rows){
     var t = el('table', { 'class':'st-days st-wide' }), th = el('thead'), tr = el('tr');
     head.forEach(function(h){ tr.appendChild(el('th', null, h)); }); th.appendChild(tr); t.appendChild(th);
@@ -238,6 +262,7 @@
   }
 
   function mount(box, pw){
+    var namesP = loadNames(pw);
     var wrap = el('div', { 'class':'st-detail' });
     if(!LOG_URL){
       wrap.appendChild(el('div', { 'class':'st-note' }, '누가 접속했는지와 검색어 기록은 아직 설정 전입니다(구글 시트 연결 필요).'));
@@ -272,7 +297,7 @@
           data.sessions.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), hm(x.start), dur(x.mins), x.dev, x.tabTime || x.tabs]; })));
       } else if(cur === 'people'){
         pane.appendChild(table(['누구', '기기', '접속 횟수', '접속 시간 합계', '많이 쓴 탭', '마지막 접속'],
-          data.people.map(function(x){ return [x.who, x.dev, x.visits, dur(x.mins), x.topTabs || '', hm(x.last)]; })));
+          data.people.map(function(x){ return [whoLabel(x.who), x.dev, x.visits, dur(x.mins), x.topTabs || '', hm(x.last)]; })));
         pane.appendChild(el('div', { 'class':'st-note' }, '이름을 적지 않은 사람은 브라우저별 익명 번호로 묶입니다. 같은 사람도 기기·브라우저가 다르면 따로 보입니다.'));
       } else if(cur === 'terms'){
         pane.appendChild(table(['검색어', '어디서', '횟수', '찾은 사람'],
@@ -284,7 +309,7 @@
     }
     function load(){
       data = null; draw();
-      adminFetch(pw, Number(sel.value)).then(function(j){ data = j || { ok:false }; draw(); }, function(e){ data = { ok:false, error:'연결 실패' }; draw(); });
+      Promise.all([adminFetch(pw, Number(sel.value)), namesP]).then(function(r){ return r[0]; }).then(function(j){ data = j || { ok:false }; draw(); }, function(e){ data = { ok:false, error:'연결 실패' }; draw(); });
     }
     sel.addEventListener('change', load);
     load();
