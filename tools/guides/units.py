@@ -4,6 +4,7 @@ python3 units.py <작업 폴더>   →  <작업 폴더>/units.json
   - 질의회시집: 회시 끝의 문서번호 표기 「(부서-번호, 날짜)」를 경계로 질의·회시 한 건을 한 단위로 둡니다.
   - 매뉴얼·지침·설명자료: 소제목(글자 크기·번호 꼴)을 경계로 나누고, 길면 문단 끝에서 자릅니다.
   - 분류표: 분류 번호마다 나눕니다.
+  - 판례집: 번호 붙은 소제목과 판결 표시(【대법원 … 판결】, ☞)를 경계로 나누고, 상위 소제목은 경로로, 판결은 법원·선고일·사건번호로 적어 둡니다.
   - 본문은 고치지 않습니다. 쪽번호·머리말·옆 색인·차례만 뺍니다.
 """
 import json
@@ -65,7 +66,7 @@ def load(doc):
                     continue
                 if (l[1] < .08 or l[3] > .9) and re.fullmatch(r'[-\s|｜]*\d{1,4}[-\s|｜]*', t):
                     continue
-                ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3]])
+                ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3], l[4]])
             ls.sort(key=lambda l: (l[0], l[1]))
             if n in range(*doc.get('cols', (0, 0))):                      # 법·시행령 2단 대조표: 왼쪽 단을 다 읽고 오른쪽 단으로
                 ls.sort(key=lambda l: l[1] > .503)
@@ -75,6 +76,7 @@ def load(doc):
                     r[3] += ('  ' if l[1] - r[2] > .03 else ' ') + l[3]
                     r[2] = l[2]
                     r[4] = max(r[4], l[4]) if len(r[3]) < 60 else r[4]
+                    r[7] = max(r[7], l[7])
                 elif r and abs(l[0] - r[0]) < .012 and re.fullmatch(r'[\d\-.ⅠⅡⅢⅣⅤQA]{1,6}', r[3]) and l[1] >= r[2] - .02:
                     r[3] += ' ' + l[3]
                     r[2] = l[2]
@@ -82,7 +84,7 @@ def load(doc):
                 else:
                     rows.append(l)
             big = median([r[4] for r in rows]) if len(rows) > 12 else 1    # 쪽마다 본문 크기가 다른 자료가 있어 그 쪽의 본문에 맞춥니다
-            rows = [dict(p=n, t=r[3], s=r[4] / max(1, big), b=r[5]) for r in rows]
+            rows = [dict(p=n, t=r[3], s=r[4] / max(1, big), b=r[5], z=r[7], x=r[2]) for r in rows]
         else:
             for i, t in enumerate(p['t']):
                 t = clean(t)
@@ -91,11 +93,20 @@ def load(doc):
                 if len(pages) > 1 and not cite_of(t) and (i < 2 or i >= len(p['t']) - 2):
                     if ocr_edge[key(t)] >= 4 or re.fullmatch(r'[\W\d_ㅣ]*\d{1,4}[\W_ㅣ]*', t):
                         continue
-                    if re.search(r'(?:질의회시집|제.?장\s?총\s?칙|제\s?\d+\s?장).{0,14}[|ㅣ｜]|[|ㅣ｜]\s?\d{1,3}\s?[|ㅣ｜]', t):
+                    if re.search(r'(?:질의회시집|제.?장\s?총\s?칙|제\s?\d+\s?장).{0,14}[|ㅣ｜]|[|ㅣ｜]\s?\d{1,3}\s?[|ㅣ｜]|\d*.{0,3}>>>|<<|^(?:부 록|붙임자료) <', t):
                         continue
                 rows.append(dict(p=n, t=t, s=0, b=0, o=1 if p.get('ocr') else 0))
         if n - chap_at > 2:                                               # 머리말에 장 제목이 없는 쪽이 이어지면 지웁니다
             chap = ''
+        if doc.get('chapAt'):                                             # 쪽이 없는 한글 파일: 이 꼴의 줄이 나오면 장이 바뀐 것으로 봅니다(그 앞은 표지·차례)
+            kept = []
+            for r in rows:
+                if re.match(doc['chapAt'], r['t']):
+                    chap, chap_at, part = r['t'], n, part + 1
+                if chap:
+                    kept.append(dict(r, h=chap, k=part))
+            out += kept
+            continue
         text = [r['t'] for r in rows]
         numbered = sum(1 for t in text if re.search(r'\D\s\d{1,3}$', t) and not re.search(r'분의\s\d+$', t))
         lead = sum(1 for t in text if LEADER.search(t) or re.search(r'\S\s*(?:…+|\t)\s*\d{1,3}$', t) or re.search(r'[….]{2,}\s?\d{1,3}$', t))
@@ -312,6 +323,84 @@ def manual_units(rows):
     return out
 
 
+COURT = re.compile(r"((?:대법원|헌법재판소|헌재|[가-힣]{2,4}(?:고등|지방|행정)법원|[가-힣]{2,4}(?:고법|지법|행법))(?:\s?[가-힣]{2,4}(?:지원|재판부))?(?:\s?\([가-힣]{2,4}\))?)\s*(\d{4})\s?\.\s*(\d{1,2})\s?\.\s*(\d{1,2})\s?\.?\s*(?:자\s*)?(?:선고\s*)?(\d{2,4}\s?[가-힣]{1,3}\s?\d+)")
+LEVEL = [re.compile(r'^\d{1,2}\.\s*(?=[^\d\s])'), re.compile(r'^(?:\d{1,2}\.\d{1,2}\.?|[가-하]\.)\s*(?=[^\d\s])'), re.compile(r'^\d{1,2}\)\s*(?=\S)'), re.compile(r'^[가-하]\)\s*(?=\S)')]
+
+
+def court_of(t):
+    m = COURT.search(t)
+    if not m or not (0 < int(m.group(3)) < 13 and 0 < int(m.group(4)) < 32):
+        return None
+    return [re.sub(r'\s+', '', m.group(1)), f'{m.group(2)}-{int(m.group(3)):02d}-{int(m.group(4)):02d}', re.sub(r'\s+', '', m.group(5))]
+
+
+def case_units(rows, size):
+    """판례집. size 이상인 글자로 쓴 번호 줄만 소제목으로 봅니다(판결문 안의 「1.」「가.」는 글자가 작습니다)."""
+    def level(r):
+        if r['z'] < size or len(r['t']) > 90 or re.search(r'선고\s?\d|판결\d*\)', r['t']):
+            return None
+        for k, x in enumerate(LEVEL):
+            if x.match(r['t']) and not re.search(r'(?:다|함|음|임|됨)\.?$', r['t']):
+                return k
+        return None
+
+    marks = [bool(re.match(r'^\s*(?:【|☞)', r['t']) and court_of(r['t'] + (rows[i + 1]['t'] if i + 1 < len(rows) else ''))) or bool(len(r['t']) < 45 and re.search(r'사건\s?(?:\([가-힣]{2,6}\))?$', r['t']) and r['z'] >= size and r['z'] < size + 1.5)
+             for i, r in enumerate(rows)]
+    secs, stack, i = [], [], 0
+    cur = {'path': [], 'title': '', 'rows': [], 'case': 0}
+    while i < len(rows):
+        r = rows[i]
+        if cur['rows'] and r['k'] != cur['rows'][0]['k']:
+            secs.append(cur)
+            stack = []
+            cur = {'path': [], 'title': '', 'rows': [], 'case': 0}
+        k = level(r)
+        if k is not None:
+            t, n = LEVEL[k].sub('', r['t']), 1
+            while i + n < len(rows) and n < 4 and abs(rows[i + n]['z'] - r['z']) < .15 and rows[i + n - 1]['x'] > .82 and level(rows[i + n]) is None and not marks[i + n]:   # 줄 끝까지 찬 소제목은 다음 줄로 이어집니다
+                t += ' ' + rows[i + n]['t']
+                n += 1
+            stack = [x for x in stack if x[0] < k] + [(k, re.sub(r'(?<=[^\d\s])\d{1,4}\)?$', '', t).strip())]
+            if any(not x.get('hd') for x in cur['rows']):
+                secs.append(cur)
+                cur = {'path': [], 'title': '', 'rows': [], 'case': 0}
+            cur.update(path=[x[1] for x in stack[:-1]], title=stack[-1][1])
+            cur['rows'] += [dict(x, hd=1) for x in rows[i:i + n]]
+            i += n
+            continue
+        if marks[i]:
+            if cur['case'] and sum(len(x['t']) for x in cur['rows']) > 500 or sum(len(x['t']) for x in cur['rows']) > 1500:
+                secs.append(cur)
+                cur = {'path': [x[1] for x in stack[:-1]], 'title': stack[-1][1] if stack else '', 'rows': [], 'case': 0}
+            cur['case'] += 1
+        cur['rows'].append(r)
+        i += 1
+    secs.append(cur)
+    out = []
+    for g, s in enumerate(secs, 1):
+        if not s['rows']:
+            continue
+        j, name = None, ''
+        for i, r in enumerate(s['rows']):
+            if re.match(r'^\s*(?:【|☞)', r['t']):
+                j = court_of(r['t'] + ' ' + (s['rows'][i + 1]['t'] if i + 1 < len(s['rows']) else ''))
+                if j:
+                    break
+            elif not name and re.search(r'^.{4,40}사건\s?(?:\([가-힣]{2,6}\))?$', r['t']) and r['z'] >= size and s['case']:
+                name = r['t']
+        parts = split_long(s['rows'], MAXLEN)
+        for k, x in enumerate(parts):
+            up = re.sub(r'^제\s?\d+[장절]\s*', '', (s['path'] or [x[0]['h'].split(' > ')[-1]])[-1])
+            title = ' - '.join(t for t in (up if len(s['title']) < 9 and up != s['title'] else '', s['title'], name) if t) or first_line(x)   # 「개념」「의의」만으로는 무엇인지 알 수 없어 상위 소제목을 붙입니다
+            u = unit(x, title, None, ' > '.join(t for t in [x[0]['h'], *s['path']] if t))
+            if j:
+                u['j'] = j
+            if len(parts) > 1:
+                u['g'], u['k'] = g, k + 1
+            out.append(u)
+    return out
+
+
 def code_units(rows):
     """분류표(한국표준직업분류): 분류 번호를 제목으로, 세분류(4자리)마다 한 단위. 앞의 총설은 매뉴얼처럼, 영문 병기 목록은 길이로만 나눕니다."""
     at = [i for i, r in enumerate(rows) if re.match(r'^[ⅡⅢ]\. 분류항목', r['t'])]
@@ -340,7 +429,7 @@ def main():
     res = []
     for d in meta['docs']:
         rows = load(d)
-        us = {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
+        us = case_units(rows, d['headSize']) if d.get('headSize') else {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
         if d.get('noPath'):
             for u in us:
                 u['path'] = ''

@@ -205,10 +205,35 @@
 
   // ---------- 「자료 검색」 탭에 넘길 자료(guides-search.js 의 자료 꼴) ----------
   var MAXLEN = 1900;
+  // 전화번호·민원번호와 접수 정보에 적힌 이름은 검색 결과에 옮기지 않습니다(원본 파일에는 그대로 있음)
+  function mask(s, names) {
+    s = s.replace(/[12][AB]A-\d{4}-\d{5,8}/g, '생략').replace(/☎|☏/g, '').replace(/0\d{1,2}[-.)\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g, '연락처 생략');
+    (names || []).forEach(function (n) { s = s.split(n).join('○○○'); });
+    return s;
+  }
+  // 국민신문고 인터넷 질의회신: 「답변내용」 아래를 앞에 두고 질의를 뒤에 붙입니다. 신청번호·담당자 같은 접수 정보는 뺍니다.
+  // q 는 질의가 시작하는 줄(그 앞이 답변), r 은 [답변 기관, 답변일]. 꼴이 다르면 null
+  function reply(x, pages) {
+    var L = (pages || []).join('\n').split('\n').map(function (l) { return l.trim(); }), at = -1;
+    var find = function (re, from) { for (var i = from || 0; i < L.length; i++) if (re.test(L[i])) return i; return -1; };
+    L.forEach(function (l, i) { if (/^(?:처리\s*결과\s*)?[(（]?\s*답변\s*내용\s*[)）]?$|^처리\s*결과\s*안내$/.test(l)) at = i; });
+    if (at < 0 || !L.slice(at + 1).join('')) return null;
+    var names = [];
+    L.forEach(function (l, i) { var m = /^(?:담당자|피민원인명)/.test(l) && /^([가-힣]{2,4})(?=\s*(?:[(（]|$))/.exec(L[i + 1] || ''); if (m) names.push(m[1]); });
+    var cut = function (a, re) { var z = find(re, a); return L.slice(a, z < 0 ? L.length : z).join('  ').split(/\s{2,}/).map(function (l) { return mask(l.trim(), names); }).filter(Boolean); };
+    var ans = cut(at + 1, /^(?:만족도|첨부\s*파일|답변일시?$|목록$)/);
+    if (!ans.length) return null;
+    var d = find(/^답변일시?$/), org = find(/^처리기관$/), t = find(/^(?:민원)?제목$/), c = find(/^(?:민원)?내용$/);
+    var day = d >= 0 && (/^\d{4}-\d{2}-\d{2}/.exec(L[d + 1]) || [''])[0], w = org >= 0 ? L[org + 1].replace(/[()（）]/g, ' ').trim().split(/\s+/) : [];
+    var ask = c >= 0 && c < at ? cut(c + 1, /^(?:첨부\s*파일|피민원인명|처리\s*기관|처리\s*결과)/) : [];
+    var out = ans.concat('[질의내용]' + (t >= 0 ? ' ' + mask(L[t + 1], names) : ''), ask, x.desc ? '[올린 사람의 설명] ' + x.desc : [], '분류: ' + x.cat);
+    return [{ p: 1, title: x.title, path: '', t: out.join('\n'), q: ans.length, r: [w.length > 1 ? w[0] + ' ' + w[w.length - 1] : w[0] || '', day || ''] }];
+  }
   function units(x, pages) {
+    var R = reply(x, pages); if (R) return R;
     var head = { p: 1, title: x.title, path: '', t: [x.title, x.desc, '분류: ' + x.cat].filter(Boolean).join('\n') }, out = [head], cur = null;
     (pages || []).forEach(function (pg, i) {
-      pg.split('\n').forEach(function (l) {
+      mask(pg).split('\n').forEach(function (l) {
         for (; l; l = l.slice(MAXLEN)) {                // 줄바꿈 없이 아주 긴 문단
           var s = l.slice(0, MAXLEN);
           if (!cur || cur.t.length + s.length > MAXLEN) { cur = { p: i + 1, title: '', path: x.title, t: '' }; out.push(cur); }

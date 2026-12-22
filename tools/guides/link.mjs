@@ -45,7 +45,7 @@ export function createLinker(docs, I) {
       if (old.size) u.v = [...old];
     }
     const s = sq(u.title + '\n' + u.t);
-    const hit = CA.filter(c => (date || c.only) && date < c.before && !(c.doc === docId) && (!c.only || c.only === docId) && c.r.test(s) && (!c.n || c.n.test(s)));
+    const hit = CA.filter(c => (date || c.only) && date < c.before && !(c.doc === docId) && (!c.only || [].concat(c.only).includes(docId)) && c.r.test(s) && (!c.n || c.n.test(s)));
     if (hit.length) u.w = hit.map(c => c.i);
     return u;
   }
