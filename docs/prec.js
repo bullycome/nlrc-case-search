@@ -92,7 +92,7 @@
       var pass = function (x) { return !(f.court && x.level !== f.court || f.type && x.types.indexOf(f.type) < 0 || f.tag && x.tags.indexOf(f.tag) < 0 || f.from && x.on < f.from); };
       RE = null; SL = []; g.style.display = 'none';
       if (!q) { LIST = ALL.filter(pass).map(function (x) { return { x: x }; }); return show(false, ''); }
-      var k = flat(q), no = /\d{2,}[가-힣]{1,3}\d+/.test(k) || /진정\d+/.test(k) ? ALL.filter(function (x) { return pass(x) && flat(x.no).indexOf(k.replace(/^.*?(\d{2,}[가-힣]{1,3}\d+).*$/, '$1')) >= 0; }) : [];
+      var k = flat(q), no = /\d{2,}[가-힣]{1,3}\d+/.test(k) || /진[정인차기재]\d{3,}/.test(k) ? ALL.filter(function (x) { return pass(x) && flat(x.no).indexOf(k.replace(/^.*?(\d{2,}[가-힣]{1,3}\d+).*$/, '$1')) >= 0; }) : [];
       if (no.length) { LIST = no.map(function (x) { return { x: x }; }); return show(true, ''); }
       var R = E.search(q, {}), P = R.parsed;
       SL = (R.slots || []).filter(function (s) { return !s.weak; });
@@ -127,7 +127,7 @@
       $('out').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px" data-r="n">' + (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (asked && !$('sort').value ? '' : ', 최신순') + (note ? ' · ' + esc(note) : '') + '</div><div data-r="cards"></div><div class="gd-more" data-r="more"></div>';
       more();
     }
-    function cite(x) { return x.no.indexOf('진정') > 0 ? '국가인권위원회 ' + (x.date ? ymd(x.date) + ' ' : '') + x.no + ' 결정' : x.court + ' ' + (x.date ? ymd(x.date) + ' 선고 ' : '') + x.no + ' ' + (x.kind.split(' : ')[0] || '판결'); }
+    function cite(x) { return x.id[0] === 'h' ? '국가인권위원회 ' + (x.date ? ymd(x.date) + ' ' : '') + x.no + ' 결정' : x.court + ' ' + (x.date ? ymd(x.date) + ' 선고 ' : '') + x.no + ' ' + (x.kind.split(' : ')[0] || '판결'); }
     function origin(x) { return x.id[0] === 'l' ? '국가법령정보센터' : x.id[0] === 'c' ? '근로복지공단 산재판례' : '국가인권위원회 결정례'; }
     function card(r, n) {
       var x = r.x;

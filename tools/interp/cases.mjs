@@ -3,7 +3,7 @@
 // 원문 폴더(노무사님 컴퓨터에서 받아 묶은 것을 푼 모양)
 //   law/<판례번호>.html      국가법령정보센터 판례    law_ids.tsv    번호 <탭> 참조법령들(쉼표)
 //   sanjae/<id>.html         근로복지공단 산재판례    sanjae_ids.tsv id <탭> 유형들(쉼표) …
-//   inkwon/<결정번호>.html   국가인권위원회 결정례(진정사건만 씁니다)
+//   inkwon/<결정번호>.html   국가인권위원회 결정례(진정사건인 진정·진인·진차·진기·진재만 씁니다)
 // 묶음: p 노동 판례(산재보험법만 걸린 것 제외), s 산재판례(산재보험법 판례 + 공단 산재판례), h 인권위 진정사례
 // 나오는 것(묶음마다): index.gz(목록·요지), t/<n>.gz(전문 25건씩), w/<n>.gz(본문 두 글자 색인), 그리고 docs/prec/status.json
 // 순서는 한 번 정하면 바꾸지 않고 새 것은 뒤에 붙입니다(전문 파일이 매번 바뀌지 않게). 원문 글은 고치지 않습니다.
@@ -54,14 +54,15 @@ function sanjae(h, id) {
   return { id: 'c' + id, court: m[2], no: m[1], date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: t };
 }
 // ---------- 국가인권위원회 결정례 ----------
-const twice = s => text(text(s).replace(/<br\s*\/?>/gi, '\n'));
+const twice = s => text(text(s)).replace(/&#\d+;/g, m => text(m));
 function inkwon(h, id) {
   const box = h.slice(h.indexOf('class="mainBox view-box"')), title = text((/<h3>([\s\S]*?)<\/h3>/.exec(box) || [])[1] || '');
   const get = k => text((new RegExp('<span class="gray">' + k + ' :</span>([\\s\\S]*?)</p>').exec(box) || [])[1] || '');
   const sec = k => (new RegExp('<p class="title">' + k + '\\s*</p>[\\s\\S]*?<p class="mobtop">([\\s\\S]*?)</p>').exec(box) || [])[1];
   const keep = s => (s || '').replace(/\r/g, '').replace(/\n/g, '<br>');
   const full = (/<textarea[^>]*id="atchInfo"[^>]*>([\s\S]*?)<\/textarea>/.exec(box) || [])[1] || '';
-  const body = twice(full).split('\n').filter(l => !/^\.\.PAGE:\d+$/.test(l.trim()) && !/^-\s*\d+\s*-$/.test(l.trim())).join('\n').replace(/\n\n/g, '\n').trim();
+  const body = twice(full).replace(/\|\|(?=\.\.PAGE:|\s*$)/g, '\n').split('\n')   // || 는 첨부 문서를 나누는 표시
+   .filter(l => !/^\.\.PAGE:\d+$/.test(l.trim()) && !/^-\s*\d+\s*-$/.test(l.trim())).join('\n').replace(/\n\n/g, '\n').trim();
   const order = text(keep(sec('주문 요지'))), why = text(keep(sec('판단 요지')));
   if (!title || !(body || why)) throw new Error('본문 없음 ' + id);
   return { id: 'h' + id, court: '국가인권위원회', no: id, date: ymd(get('의결일자')), kind: '결정', title, sum: why || order, cat: get('분류'), text: [order && '【주문 요지】\n' + order, why && '【판단 요지】\n' + why, body && '【결정례 전문】\n' + body].filter(Boolean).join('\n\n') };
@@ -100,7 +101,7 @@ for (const x of load('sanjae', sanjae)) {
   if (had) continue;            // 국가법령정보센터에 같은 법원·사건번호가 있으면 그것 하나로
   x.types = list(KINDS.get(x.id.slice(1))); x.tags = []; x.src = 'c'; S.push(x); seen.set(caseKey(x.court, x.no), x);
 }
-const H = load('inkwon', (h, id) => /진정/.test(id) ? inkwon(h, id) : null).filter(Boolean);
+const H = load('inkwon', (h, id) => /-(진정|진인|진차|진기|진재)-/.test(id) ? inkwon(h, id) : null).filter(Boolean);
 for (const x of H) { x.tags = []; x.types = x.cat ? [x.cat.split('-')[0]] : []; x.src = 'h'; }
 
 // ---------- 저장 ----------
