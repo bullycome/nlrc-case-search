@@ -165,6 +165,8 @@
     setTimeout(function(){ inp.focus(); }, 30);
   }
 
+  // 관리자 전용 탭(interp.js)도 같은 확인을 씁니다. on(): 이 화면에서 관리자 확인을 마쳤는지
+  window.NLRC_ADMIN = { check: function(pw){ return check(pw); }, on: function(){ return unlocked; } };
   function check(pw){
     var enc = new TextEncoder();
     return crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']).then(function(k){
@@ -217,7 +219,7 @@
   }
 
   /* ---------- 탭별 이용 ---------- */
-  var TABS_FALLBACK = [['case','노동위원회 사례검색기'],['law','노동관계법령'],['issue','최근 노동이슈'],['guide','자료 검색(노동부 매뉴얼 등)'],['interp','유권해석 검색'],['share','업무자료 공유']];
+  var TABS_FALLBACK = [['case','노동위원회 사례검색기'],['law','노동관계법령'],['issue','최근 노동이슈'],['guide','자료 검색(노동부 매뉴얼 등)'],['interp','유권해석 검색 (개발중)'],['share','업무자료 공유']];
   var NO_SEARCH = { issue:1 };
   var tabPeriod = 'd';
   function tabList(){
