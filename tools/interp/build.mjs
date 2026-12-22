@@ -1,5 +1,6 @@
 // fetch.mjs 가 받은 원문을 모아 docs/interp/data.gz 를 만듭니다(현행 조문 연결·개정 표시·주의 표시 포함).
 //   node tools/interp/build.mjs <작업 폴더> [docs 폴더]
+// 내용이 그대로면 data.gz 는 다시 쓰지 않고 docs/interp/status.json 의 확인 시각만 바꿉니다. 마지막 줄 REPORT=JSON 이 결과입니다.
 // 원문 글은 고치지 않습니다. 같은 회시번호·날짜에 글까지 같은 것만 하나로 합칩니다.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,7 +13,8 @@ const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const M = read(path.join(work, 'm.json')), X = read(path.join(work, 'e.json'));
 const I = read(path.join(docs, 'guides/intent.json')), LK = createLinker(docs, I);
 const out = path.join(docs, 'interp/data.gz');
-const was = fs.existsSync(out) ? new Map(JSON.parse(zlib.gunzipSync(fs.readFileSync(out))).items.map(x => [x.s + x.id, x.at || ''])) : null;
+const prev = fs.existsSync(out) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(out))) : null;
+const was = prev && new Map(prev.items.map(x => [x.s + x.id, x.at || '']));
 const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00';
 
 // 분야: 원문에 적힌 출처 책 → 담당부서 → 회시번호의 부서 순서로 정합니다. 어느 것도 아니면 「기타」.
@@ -65,8 +67,10 @@ for (const d of load('e', X.ids)) {
 }
 items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id);
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
+const checkedAt = [M.checkedAt, X.checkedAt].sort()[0], bad = [...M.bad, ...X.bad];
+if (M.ids.length < M.total) bad.push(`목록 ${M.total}건 중 ${M.ids.length}건만 읽음`);
+if (prev && items.length < prev.items.length * 0.98) { console.error(`수록 건수가 ${prev.items.length}건에서 ${items.length}건으로 줄어 저장하지 않습니다. 사이트 오류인지 확인하세요.`); process.exit(1); }
 const D = {
-  checkedAt: [M.checkedAt, X.checkedAt].sort()[0],
   sources: {
     m: { title: '고용노동부 질의회시', by: '고용노동부' },
     e: { title: '법제처 법령해석례', by: '법제처' },
@@ -75,10 +79,14 @@ const D = {
   laws: LK.table([...used]), items
 };
 fs.mkdirSync(path.dirname(out), { recursive: true });
-const z = zlib.gzipSync(JSON.stringify(D), { level: 9 });
-fs.writeFileSync(out, z);
+const json = JSON.stringify(D), z = zlib.gzipSync(json, { level: 9 });
+if (prev) delete prev.checkedAt;
+const changed = !prev || JSON.stringify(prev) !== json;
+if (changed) fs.writeFileSync(out, z);
+fs.writeFileSync(path.join(docs, 'interp/status.json'), JSON.stringify({ checkedAt, count: items.length }) + '\n');
 const tally = f => Object.fromEntries(Object.entries(items.reduce((o, x) => (o[f(x)] = (o[f(x)] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]));
 console.log('수록', items.length, '목록', M.ids.length, '+', X.ids.length, count, `${(z.length / 1e6).toFixed(1)}MB`);
 console.log(tally(x => D.sources[x.s].title)); console.log(tally(x => x.cat));
 console.log('주의 표시', Object.fromEntries(I.cautions.map((c, i) => [c.id, items.filter(x => x.w?.includes(i)).length])), '조문 연결', items.filter(x => x.a).length, '회시 뒤 개정', items.filter(x => x.a?.some(a => a[2])).length);
-console.log('이번에 새로 올라온 것', items.filter(x => x.at === now).length);
+const fresh = items.filter(x => x.at === now), ids = new Set(items.map(x => x.s + x.id));
+console.log('REPORT=' + JSON.stringify({ checkedAt, count: items.length, changed, added: fresh.map(x => [D.sources[x.s].title, x.no, x.date, x.title]), removed: was ? [...was.keys()].filter(k => !ids.has(k)) : [], failed: bad }));

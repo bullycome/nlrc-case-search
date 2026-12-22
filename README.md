@@ -54,14 +54,15 @@
 
 ## 유권해석 검색
 
-왼쪽 탭(`index.html#interp`)입니다. 고용노동부 질의회시와 법제처 법령해석례(노동관계법령)를 한 건씩 원문 그대로 찾습니다.
+왼쪽 탭(`index.html#interp`)입니다. 지금은 관리자 전용이라 「관리자」 버튼과 같은 비밀번호(`stats.js`의 `HASH`)를 넣어야 열립니다. 화면을 가리는 용도이며 자료 파일은 암호화되어 있지 않습니다. 모두에게 열려면 `interp.js`의 `show`에서 `gate()`를 `open()`으로 바꿉니다. 고용노동부 질의회시와 법제처 법령해석례(노동관계법령)를 한 건씩 원문 그대로 찾습니다.
 
 - 화면: `docs/interp.js`, `docs/interp.css`(카드 모양은 `guides.css`). 검색 엔진과 개념 사전은 「자료 검색」의 `guides-search.js`, `guides/intent.json`을 같이 씁니다(둘 다 index.html에서 laws.js보다 먼저 불러옴).
 - 자료: `docs/interp/data.gz`. 공개된 정부 해석이라 법령 자료처럼 암호화하지 않습니다.
 - 출처: 국가법령정보센터 「중앙부처 1차 해석」(고용노동부)과 「법령해석례」(법제처, 이 앱의 노동관계법령을 참조법령으로 둔 것). 노동포털(labor.moel.go.kr) 질의회시와 같은 고용노동부 자료이며, 노동포털은 robots.txt로 자동 수집을 막아 두어 쓰지 않습니다.
 - 갱신
   1. `NODE_USE_ENV_PROXY=1 node tools/interp/fetch.mjs <작업 폴더> docs` (받은 건은 건너뛰므로 끊기면 다시 돌림)
-  2. `node tools/interp/build.mjs <작업 폴더> docs`
+  2. `node tools/interp/build.mjs <작업 폴더> docs` (내용이 바뀐 때만 `data.gz`를 다시 쓰고, 확인 시각은 `docs/interp/status.json`에 적음)
+  - 매주 일요일 새벽 예약 작업이 이 두 단계를 돌립니다. 받은 원문은 프로젝트 공유 폴더에 묶어 두어 새 해석만 받습니다.
 - 조문 연결·개정 표시·주의 표시는 「자료 검색」과 같은 규칙(`tools/guides/link.mjs`, `intent.json`의 cautions)입니다. 법령이 바뀐 뒤 2를 다시 돌리면 갱신됩니다.
 
 ## 업무자료 공유
