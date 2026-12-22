@@ -1,25 +1,28 @@
 // units.json(units.py 결과)에 조문 연결·주의 표시를 붙이고 암호화해 docs/guides/data.bin 으로 만듭니다.
-//   GUIDES_PW=<관리자 비밀번호> node tools/guides/pack.mjs <units.json> [docs 폴더]
+//   GUIDES_PW=<앱 비밀번호> node tools/guides/pack.mjs <units.json> [docs 폴더]
 //   GUIDES_PW 는 환경변수로만 받습니다. 원문 자료는 공개 저장소에 평문으로 올리지 않습니다.
 // 함께 하는 일
 //   - 검색 지침(docs/guides/intent.json)의 낱말이 자료에 실제로 있는지, 적어 둔 조문이 docs/laws 에 있는지 검사
 //   - 사람이 읽는 검색 지침 docs/guides/검색지침.md 생성
-// 파일 꼴: salt(16) + iv(12) + AES-256-GCM(gzip(JSON)). 열쇠는 PBKDF2-SHA256 300,000회.
+// 파일 꼴: iv(12) + AES-256-GCM(gzip(JSON)). 열쇠는 앱 첫 화면의 비밀번호로 만든 것(data.txt 와 같음).
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 
-const ITER = 300000;
 const [src, docs = 'docs'] = process.argv.slice(2);
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
 const pw = process.env.GUIDES_PW;
 if (!src || !pw) { console.error('쓰는 법: GUIDES_PW=… node tools/guides/pack.mjs units.json [docs]'); process.exit(1); }
 
-// 관리자 비밀번호가 맞는지 stats.js 의 값으로 확인
-const st = fs.readFileSync(path.join(docs, 'stats.js'), 'utf8');
-const hash = /HASH\s*=\s*'([0-9a-f]{64})'/.exec(st)[1], salt0 = /SALT\s*=\s*'([^']+)'/.exec(st)[1], it0 = +/ITER\s*=\s*(\d+)/.exec(st)[1];
-if (crypto.pbkdf2Sync(pw, salt0, it0, 32, 'sha256').toString('hex') !== hash) { console.error('관리자 비밀번호가 아닙니다.'); process.exit(1); }
+// 앱 첫 화면과 같은 열쇠(index.html 의 EMBED_SALT, 250,000회). 사건 데이터 data.txt 가 풀리는지로 비밀번호를 확인합니다.
+const salt = /EMBED_SALT="([^"]+)"/.exec(fs.readFileSync(path.join(docs, 'index.html'), 'utf8'))[1];
+const k = crypto.pbkdf2Sync(pw, Buffer.from(salt, 'base64'), 250000, 32, 'sha256');
+try {
+  const u = Buffer.from(fs.readFileSync(path.join(docs, 'data.txt'), 'utf8'), 'base64');
+  const dc = crypto.createDecipheriv('aes-256-gcm', k, u.subarray(0, 12)).setAuthTag(u.subarray(-16));
+  dc.update(u.subarray(12, -16)); dc.final();
+} catch { console.error('앱 비밀번호가 아닙니다.'); process.exit(1); }
 
 const D = read(src), I = read(path.join(docs, 'guides/intent.json'));
 const sq = s => s.toLowerCase().replace(/[\s·ㆍ․･⋅∙‧‘’“”'"｢｣「」『』()（）\[\]<>〈〉《》,.…\-‐‑–—~]/g, '');
@@ -91,7 +94,7 @@ const lawOf = l => { const m = /^(.+) (\d+)(?:의(\d+))?$/.exec(l), id = I.lawAl
 
 // ---------- 사람이 읽는 지침 ----------
 const url = u => encodeURI(u);
-const md = ['# 자료 검색 지침(테스트)', '',
+const md = ['# 자료 검색 지침', '',
   '「노동부 가이드, 지침 등 자료 검색」 탭이 질문의 취지를 읽고 자료를 고르는 규칙입니다. 이 문서는 `docs/guides/intent.json` 에서 만들어지므로, 고칠 때는 그 파일을 고친 뒤 `tools/guides/pack.mjs` 를 다시 돌립니다.', '',
   '## 1. 원칙', '', ...I.rules.map(([h, t], i) => `${i + 1}. **${h}.** ${t}`), '',
   '## 2. 묻는 유형', '', '| 유형 | 질문에 이런 말이 있으면 | 자료에서 함께 보는 말 |', '|---|---|---|', ...I.asks.map(a => `| ${a.label} | ${a.say.join(', ')} | ${a.find.join(', ')} |`), '',
@@ -104,11 +107,10 @@ const md = ['# 자료 검색 지침(테스트)', '',
 fs.writeFileSync(path.join(docs, 'guides/검색지침.md'), md);
 
 // ---------- 암호화 ----------
-const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
-const k = crypto.pbkdf2Sync(pw, salt, ITER, 32, 'sha256');
+const iv = crypto.randomBytes(12);
 const c = crypto.createCipheriv('aes-256-gcm', k, iv);
 const body = zlib.gzipSync(Buffer.from(JSON.stringify(D)), { level: 9 });
-const out = Buffer.concat([salt, iv, c.update(body), c.final(), c.getAuthTag()]);
+const out = Buffer.concat([iv, c.update(body), c.final(), c.getAuthTag()]);
 fs.writeFileSync(path.join(docs, 'guides/data.bin'), out);
 console.log(`단위 ${count.unit}, 조문이 이어진 단위 ${count.ref}, 회시 후 개정된 조문이 있는 단위 ${count.amended}, data.bin ${(out.length / 1e6).toFixed(1)}MB`);
 I.cautions.forEach((x, i) => console.log('  주의', x.id, cau[i]));

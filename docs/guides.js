@@ -1,10 +1,9 @@
-// 네 번째 왼쪽 탭 「노동부 가이드, 지침 등 자료 검색」(테스트). laws.js 보다 먼저 불러야 합니다.
-// 자료(guides/data.bin)는 관리자 비밀번호로 암호화되어 있어, 비밀번호가 맞아야 이 브라우저 안에서만 풀립니다.
-// 비밀번호와 푼 자료는 저장하지 않으므로 새로 고치면 다시 물어봅니다.
-// 검색은 guides-search.js, 규칙은 guides/intent.json, 자료 만들기는 tools/guides (README 참고)
+// 네 번째 왼쪽 탭 「노동부 가이드, 지침 등 자료 검색」. laws.js 보다 먼저 불러야 합니다.
+// 자료(guides/data.bin)는 사건 데이터(data.txt)와 같은 열쇠로 암호화되어 있어, 앱 첫 화면에서 비밀번호를 넣으면 따로 묻지 않고 풀립니다.
+// 탭을 처음 열 때 한 번만 받습니다. 검색은 guides-search.js, 규칙은 guides/intent.json, 자료 만들기는 tools/guides (README 참고)
 (function () {
   'use strict';
-  var ITER = 300000, PAGE = 15;
+  var PAGE = 15;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
@@ -15,35 +14,30 @@
   var foot = $('foot');
   if (foot) foot.parentNode.insertBefore(w, foot); else document.body.appendChild(w);
 
-  // ---------- 잠금 ----------
-  function drawLock() {
-    w.innerHTML = '<div class="lw-card gd-lock"><h2>노동부 가이드, 지침 등 자료 검색 <span class="gd-test">테스트</span></h2>' +
-      '<p>관리자 비밀번호를 넣으면 열립니다.<br>고용노동부 지침·매뉴얼·질의회시집을 한 번에 찾습니다.</p>' +
-      '<form id="gdForm"><input type="password" id="gdPw" placeholder="관리자 비밀번호" autocomplete="off" aria-label="관리자 비밀번호"><button type="submit" class="primary">열기</button></form>' +
-      '<div class="gd-msg" id="gdMsg" role="status"></div></div>';
-    $('gdForm').addEventListener('submit', function (e) { e.preventDefault(); open($('gdPw').value); });
+  // ---------- 자료 열기 ----------
+  var ON = false, BUSY = false, wait = null;
+  function say(t, retry) {
+    w.innerHTML = '<div class="lw-card gd-load" role="status">' + esc(t) + (retry ? '<br><button type="button" class="primary" id="gdRetry">다시 불러오기</button>' : '') + '</div>';
+    if (retry) $('gdRetry').addEventListener('click', open);
   }
-  function say(t, ok) { var m = $('gdMsg'); if (m) { m.textContent = t; m.className = 'gd-msg' + (ok ? ' ok' : ''); } }
   function get(u, kind) {
     return fetch(u, { cache: 'no-cache' }).catch(function () { throw new Error('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }).then(function (r) { if (!r.ok) throw new Error('자료를 불러오지 못했습니다(' + r.status + ').'); return r[kind](); });
   }
-  function open(pw) {
-    if (!pw) return say('비밀번호를 넣어 주세요.');
-    var b = w.querySelector('button'); b.disabled = true;
-    say('여는 중입니다. 몇 초 걸릴 수 있습니다.', true);
+  function open() {
+    if (D || BUSY) return;
+    clearTimeout(wait);
+    if (!window.KEY) { wait = setTimeout(function () { if (ON) open(); }, 300); return; }     // 앱이 아직 잠겨 있으면 풀릴 때까지 기다립니다
+    BUSY = true;
+    say('자료를 여는 중입니다. 몇 초 걸릴 수 있습니다.');
     Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json')]).then(function (x) {
       var buf = new Uint8Array(x[0]); I = x[1];
-      return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function (k) {
-        return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: buf.slice(0, 16), iterations: ITER }, k, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-      }).then(function (k) {
-        return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, k, buf.slice(28)).catch(function () { throw new Error('비밀번호가 맞지 않습니다.'); });
-      });
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, window.KEY, buf.slice(12)).catch(function () { throw new Error('자료를 풀지 못했습니다. 새로고침(F5) 후 다시 열어 주세요.'); });
     }).then(function (p) {
       return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
     }).then(function (d) {
-      D = d; E = window.NLRC_GUIDE_SEARCH.create(D, I);
+      E = window.NLRC_GUIDE_SEARCH.create(d, I); D = d; BUSY = false;
       drawMain();
-    }).catch(function (e) { b.disabled = false; say(e.message || '열지 못했습니다.'); });
+    }).catch(function (e) { BUSY = false; say(e.message || '열지 못했습니다.', true); });
   }
 
   // ---------- 화면 뼈대 ----------
@@ -56,13 +50,12 @@
       '<select id="gdKind" aria-label="종류">' + opt('', '모든 종류') + Object.keys(kinds).map(function (c) { return opt(c, c); }).join('') + '</select>' +
       '<select id="gdFrom" aria-label="날짜">' + opt('', '모든 날짜') + opt('2024', '2024년부터') + opt('2020', '2020년부터') + opt('2015', '2015년부터') + '</select>' +
       '<select id="gdDoc" aria-label="자료">' + opt('', '모든 자료 ' + D.docs.length + '종') + D.docs.map(function (d) { return opt(d.id, d.title); }).join('') + '</select>' +
-      '<span class="sp"><button type="button" id="gdList">수록 자료</button><button type="button" id="gdRule">검색 지침</button><button type="button" id="gdLock">잠그기</button></span></div>' +
+      '<span class="sp"><button type="button" id="gdList">수록 자료</button><button type="button" id="gdRule">검색 지침</button></span></div>' +
       '<div class="gd-get" id="gdGet" style="display:none"></div></div>' +
       '<div id="gdInfo"></div><div id="gdOut"></div>';
     $('gdGo').addEventListener('click', function () { run(true); });
     $('gdQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(true); } });
     ['gdCat', 'gdKind', 'gdFrom', 'gdDoc'].forEach(function (id) { $(id).addEventListener('change', function () { if (lastQ) run(false); }); });
-    $('gdLock').addEventListener('click', function () { D = E = R = null; lastQ = ''; OFF = {}; drawLock(); });
     $('gdList').addEventListener('click', function () { info('list'); });
     $('gdRule').addEventListener('click', function () { info('rule'); });
     $('gdGet').addEventListener('click', function (e) {
@@ -77,7 +70,7 @@
       if (lastQ) run(false); else { $('gdQ').focus(); }
     });
     home();
-    $('gdQ').focus();
+    if (ON) $('gdQ').focus();
   }
   function home() {
     var n = 0; D.docs.forEach(function (d) { n += d.units.length; });
@@ -216,8 +209,7 @@
     $('gdInfo').innerHTML = '<div class="lw-card gd-guide">' + h + '</div>';
   }
 
-  drawLock();
   window.NLRC_GUIDES = {
-    show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !D && $('gdPw')) setTimeout(function () { $('gdPw').focus(); }, 0); }
+    show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) open(); }
   };
 })();
