@@ -30,3 +30,4 @@
 .sh-adm .sh-meta{margin-bottom:10px}
 .sh-del{color:var(--red)}
 @media (max-width:640px){#shareWrap .lw-top input[type=search]{flex:1 1 100%}}
+.sh-ix:not(:empty)::before{content:" · "}

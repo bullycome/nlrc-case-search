@@ -70,16 +70,14 @@
   function save(b, req) {
     var t = b.textContent; b.disabled = true; b.textContent = '받는 중';
     call(req).then(function (d) {
-      var s = atob(d.data), u = new Uint8Array(s.length);
-      for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-      var a = document.createElement('a'), url = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' }));
+      var u = bytes(d.data), a = document.createElement('a'), url = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' }));
       a.href = url; a.download = d.name; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
       b.textContent = t;
     }).catch(function (e) { b.textContent = '다시 받기'; b.title = e.message; note(b, e.message); }).then(function () { b.disabled = false; });
   }
   function note(b, t) {
-    var c = b.closest('.lw-card'), n = c.querySelector('.sh-err');
+    var c = b.closest('.lw-card,.gd-card'), n = c.querySelector('.sh-err');
     if (!n) { n = document.createElement('div'); n.className = 'sh-err'; n.setAttribute('role', 'alert'); c.appendChild(n); }
     n.textContent = t;
   }
@@ -124,26 +122,64 @@
       e.preventDefault();
       var pw = $('shPw').value, b = this.querySelector('button'); if (!pw) return;
       b.disabled = true; msg('shPwMsg', '확인 중입니다.', true);
-      call({ t: 'admin', pw: pw, act: 'list' }).then(function (d) { PW = pw; ADMIN = d.items; FILTER = '대기'; drawAdmin(); })
+      call({ t: 'admin', pw: pw, act: 'list' }).then(function (d) { PW = pw; ADMIN = d.items; tried = {}; FILTER = '대기'; drawAdmin(); })
         .catch(function (e) { b.disabled = false; msg('shPwMsg', e.message); });
     });
   });
+  // 공개한 자료의 본문을 이 브라우저에서 뽑아 저장소에 넣습니다. 「자료 검색」 탭이 그 본문을 찾습니다.
+  // 도중에 창을 닫으면 다음에 관리자 확인을 열 때 이어서 합니다.
+  var indexing = false, tried = {}, REV = 0;
+  function ixText(x) {
+    if (x.st !== '공개' || x.ix === undefined) return '';
+    return x.ix === '' ? (tried[x.id] || '자료 검색 연결 중입니다') : x.ix ? '자료 검색에서 본문까지 검색됨' : '본문 글을 읽을 수 없는 파일이라 제목·설명만 검색됨';
+  }
+  function showIx(x) { w.querySelectorAll('[data-ix="' + x.id + '"]').forEach(function (e) { e.textContent = ixText(x); }); }
+  var lib = null;
+  function textLib() {
+    return lib || (lib = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = 'share-text.js?v=20261222';
+      s.onload = function () { ok(window.NLRC_TEXT); };
+      s.onerror = function () { lib = null; s.remove(); no(new Error('본문 추출 도구를 불러오지 못했습니다.')); };
+      document.head.appendChild(s);
+    }));
+  }
+  function bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function indexNext() {
+    if (indexing || !PW || !ADMIN) return;
+    var x = ADMIN.filter(function (x) { return x.st === '공개' && x.ix === '' && !tried[x.id]; })[0], pw = PW;
+    if (!x) return;
+    indexing = true;
+    Promise.all([textLib(), call({ t: 'admin', pw: pw, act: 'get', id: x.id })]).then(function (r) {
+      return r[0].extract(bytes(r[1].data), x.ext).catch(function (e) { if (e.retry) throw e; return []; });   // 암호가 걸렸거나 깨진 파일
+    }).then(function (pages) {
+      return call({ t: 'admin', pw: pw, act: 'index', id: x.id, pages: pages });
+    }).then(function (d) {
+      var n = d.items.filter(function (y) { return y.id === x.id; })[0];
+      if (n) x.ix = n.ix;
+      REV++;
+    }).catch(function (e) { tried[x.id] = '자료 검색 연결 실패(' + e.message + ') 관리자 확인을 다시 열면 재시도합니다'; }).then(function () {
+      indexing = false; showIx(x); indexNext();
+    });
+  }
+
   function drawAdmin() {
     var n = { '대기': 0, '공개': 0, '반려': 0 };
     ADMIN.forEach(function (x) { n[x.st]++; });
     var a = ADMIN.filter(function (x) { return x.st === FILTER; });
     $('shAdmin').innerHTML = '<div class="lw-card sh-admin"><div class="sh-ah"><b>관리자 확인</b>' + Object.keys(n).map(function (k) {
       return '<button type="button" class="tab sm' + (k === FILTER ? ' on' : '') + '" data-st="' + k + '" aria-pressed="' + (k === FILTER) + '">' + (k === '대기' ? '확인 대기' : k) + '<span class="n">' + n[k] + '</span></button>';
-    }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요.</div></div>' +
+    }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요. 공개하면 본문도 「자료 검색」 탭에서 검색됩니다.' +
+      (ADMIN.some(function (x) { return x.ix === undefined; }) ? '<br><b>본문 검색은 구글의 Code.gs를 새 버전으로 바꾼 뒤부터 됩니다. 지금은 제목·설명만 검색됩니다.</b>' : '') + '</div></div>' +
       (a.length ? a.map(function (x) {
         return '<div class="lw-card sh-adm" data-id="' + esc(x.id) + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="80" value="' + esc(x.title) + '"></label><label>분류<select data-f="cat">' + opts(x.cat) + '</select></label><label>올린 사람<input data-f="by" maxlength="30" value="' + esc(x.by) + '"></label></div>' +
           '<label>설명<textarea data-f="desc" maxlength="500" rows="2">' + esc(x.desc) + '</textarea></label>' +
-          '<div class="sh-meta">' + esc(x.orig) + ' · ' + size(x.size) + ' · ' + ymd(x.at) + ' ' + esc(x.at.slice(11, 16)) + ' 접수</div>' +
+          '<div class="sh-meta">' + esc(x.orig) + ' · ' + size(x.size) + ' · ' + ymd(x.at) + ' ' + esc(x.at.slice(11, 16)) + ' 접수<span class="sh-ix" data-ix="' + esc(x.id) + '">' + esc(ixText(x)) + '</span></div>' +
           '<div class="sh-acts"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">드라이브에서 보기</a><button type="button" data-act="aget">내려받기</button><span class="sp"></span>' +
           '<button type="button" class="primary" data-act="approve">' + (x.st === '공개' ? '수정 저장' : '확인하고 공개') + '</button>' +
           (x.st === '반려' ? '' : '<button type="button" data-act="reject">' + (x.st === '공개' ? '공개 중지' : '반려') + '</button>') +
           '<button type="button" class="sh-del" data-act="delete">삭제</button></div></div>';
       }).join('') : '<div class="lw-card lw-empty">' + (FILTER === '대기' ? '확인할 자료가 없습니다.' : '자료가 없습니다.') + '</div>');
+    indexNext();
   }
 
   w.addEventListener('click', function (e) {
@@ -158,12 +194,43 @@
     var req = { t: 'admin', pw: PW, act: act, id: c.dataset.id };
     c.querySelectorAll('[data-f]').forEach(function (i) { req[i.dataset.f] = i.value; });
     c.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
-    call(req).then(function (d) { if (!PW) return; ADMIN = d.items; drawAdmin(); load(); }).catch(function (e) {
+    call(req).then(function (d) { REV++; load(); if (!PW) return; ADMIN = d.items; delete tried[req.id]; drawAdmin(); }).catch(function (e) {
       c.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); note(b, e.message);
     });
   });
   $('shQ').addEventListener('input', draw);
   $('shCat').addEventListener('change', draw);
 
-  window.NLRC_SHARE = { show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
+  // ---------- 「자료 검색」 탭에 넘길 자료(guides-search.js 의 자료 꼴) ----------
+  var MAXLEN = 1900;
+  function units(x, pages) {
+    var head = { p: 1, title: x.title, path: '', t: [x.title, x.desc, '분류: ' + x.cat].filter(Boolean).join('\n') }, out = [head], cur = null;
+    (pages || []).forEach(function (pg, i) {
+      pg.split('\n').forEach(function (l) {
+        for (; l; l = l.slice(MAXLEN)) {                // 줄바꿈 없이 아주 긴 문단
+          var s = l.slice(0, MAXLEN);
+          if (!cur || cur.t.length + s.length > MAXLEN) { cur = { p: i + 1, title: '', path: x.title, t: '' }; out.push(cur); }
+          cur.t += (cur.t ? '\n' : '') + s;
+          if (i + 1 > cur.p) cur.pe = i + 1;
+        }
+      });
+    });
+    out.forEach(function (u) { if (!u.title) u.title = (u.t.split('\n').filter(function (l) { return /[가-힣]{4}/.test(l); })[0] || x.title).trim().slice(0, 90); });
+    return out;
+  }
+  function docs() {
+    return call({ t: 'texts' }).catch(function (e) {
+      if (/알 수 없는 요청/.test(e.message)) return call({ t: 'list' });       // 본문 검색을 넣기 전의 Code.gs
+      throw e;
+    }).then(function (d) {
+      return (d.z ? new Response(new Blob([bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
+        return d.items.map(function (x) {
+          // date 는 자료를 만든 날이라 비워 둡니다. 공유한 날(at)과 다르기 때문입니다.
+          return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, body: !!T[x.id], units: units(x, T[x.id]) };
+        });
+      });
+    });
+  }
+
+  window.NLRC_SHARE = { docs: docs, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
 })();
