@@ -1,4 +1,4 @@
-// 「노동부 가이드, 지침 등 자료 검색」의 검색 엔진. 화면은 guides.js, 규칙은 guides/intent.json(설명은 guides/검색지침.md).
+// 「자료 검색(노동부 매뉴얼 등)」의 검색 엔진. 화면은 guides.js, 규칙은 guides/intent.json(설명은 guides/검색지침.md).
 // 답을 만들지 않고, 질문을 개념으로 나눠 같은 뜻의 말을 함께 찾고 자료의 순서만 정합니다.
 // 브라우저에서는 window.NLRC_GUIDE_SEARCH, node 에서는 module.exports (tools/guides/check.mjs 가 씀)
 (function (root) {

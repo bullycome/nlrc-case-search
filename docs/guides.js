@@ -1,4 +1,4 @@
-// 네 번째 왼쪽 탭 「노동부 가이드, 지침 등 자료 검색」. laws.js 보다 먼저 불러야 합니다.
+// 네 번째 왼쪽 탭 「자료 검색(노동부 매뉴얼 등)」. laws.js 보다 먼저 불러야 합니다.
 // 자료(guides/data.bin)는 사건 데이터(data.txt)와 같은 열쇠로 암호화되어 있어, 앱 첫 화면에서 비밀번호를 넣으면 따로 묻지 않고 풀립니다.
 // 탭을 처음 열 때 한 번만 받습니다. 검색은 guides-search.js, 규칙은 guides/intent.json, 자료 만들기는 tools/guides (README 참고)
 (function () {
