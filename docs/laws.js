@@ -53,7 +53,8 @@
     case: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11.5" cy="14" r="2.6"/><path d="M13.5 16l2 2"/></svg>',
     law: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M6 7l-3 6a3 3 0 0 0 6 0z"/><path d="M18 7l-3 6a3 3 0 0 0 6 0z"/></svg>',
     issue: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M19 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h7"/><path d="M8 13h7"/><path d="M8 17h4"/></svg>',
-    guide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H19v-3"/><circle cx="11.5" cy="9.5" r="2.7"/><path d="M13.5 11.5l2.2 2.2"/></svg>'
+    guide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H19v-3"/><circle cx="11.5" cy="9.5" r="2.7"/><path d="M13.5 11.5l2.2 2.2"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.2L12 10.7l2.5 2.5"/></svg>'
   };
   // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
   var APP = '자문업무 도우미';
@@ -64,6 +65,9 @@
   // 네 번째 탭(테스트)은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다. 관리자 비밀번호로 엽니다.
   var GUI = window.NLRC_GUIDES || null;
   if (GUI) MODES.guide = { label: '노동부 가이드, 지침 등 자료 검색', h1: '노동부 가이드, 지침 등 자료 검색' };
+  // 다섯 번째 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
+  var SHR = window.NLRC_SHARE || null;
+  if (SHR) MODES.share = { label: '업무자료 공유', h1: '업무자료 공유' };
   var MODE = 'case', H1 = null, STATUS = null;
   // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -80,7 +84,7 @@
     var v = '';
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
-    else if (MODE === 'guide') v = '';
+    else if (MODE === 'guide' || MODE === 'share') v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     el.innerHTML = v ? '<span class="k">최종 확인 시점</span> <b>' + esc(fmtTs(v)) + '</b>' : '';
   }
@@ -128,21 +132,24 @@
       if (/^#law/.test(location.hash) && MODE !== 'law') setMode('law', false);
       if (ISS && /^#issue/.test(location.hash) && MODE !== 'issue') setMode('issue', false);
       if (GUI && /^#guide/.test(location.hash) && MODE !== 'guide') setMode('guide', false);
+      if (SHR && /^#share/.test(location.hash) && MODE !== 'share') setMode('share', false);
     });
     if (ISS) ISS.onCheckedAt(drawAsof);
     if (/^#law/.test(location.hash)) { setMode('law', false); fromHash(); }
     else if (ISS && /^#issue/.test(location.hash)) setMode('issue', false);
     else if (GUI && /^#guide/.test(location.hash)) setMode('guide', false);
+    else if (SHR && /^#share/.test(location.hash)) setMode('share', false);
   }
 
   function setMode(m, push) {
     MODE = m;
     var law = m === 'law', iss = m === 'issue';
     document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
-    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#guideWrap)').style.display = m === 'case' ? '' : 'none';
+    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#guideWrap):not(#shareWrap)').style.display = m === 'case' ? '' : 'none';
     $('lawWrap').style.display = law ? 'block' : 'none';
     if (ISS) ISS.show(iss);
     if (GUI) GUI.show(m === 'guide');
+    if (SHR) SHR.show(m === 'share');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
     document.title = m === 'case' ? APP : MODES[m].h1 + ' | ' + APP;
@@ -152,7 +159,8 @@
       if (law && !/^#law/.test(location.hash)) history.replaceState(null, '', '#law');
       else if (iss && !/^#issue/.test(location.hash)) history.replaceState(null, '', '#issue');
       else if (m === 'guide' && !/^#guide/.test(location.hash)) history.replaceState(null, '', '#guide');
-      else if (m === 'case' && /^#(law|issue|guide)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (m === 'share' && !/^#share/.test(location.hash)) history.replaceState(null, '', '#share');
+      else if (m === 'case' && /^#(law|issue|guide|share)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }
