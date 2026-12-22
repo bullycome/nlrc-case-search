@@ -1,12 +1,12 @@
-// 국가법령정보센터(www.law.go.kr)에서 고용노동부 소관 현행 훈령·예규(행정규칙) 본문을 받아
+// 국가법령정보센터(www.law.go.kr)에서 고용노동부 소관 현행 훈령·예규·고시(행정규칙) 본문을 받아
 // docs/laws/A<행정규칙ID>.json 과 docs/laws/admrul.json(목록)에 저장합니다.
 //
 // 사용법:
 //   NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=/home/user/nlrc-tool node tools/laws/fetch-admrules.mjs docs/laws [--force]
 //
 // 동작:
-//   1) 행정규칙 검색 화면(admRulSc.do)에서 종류 = 훈령·예규, 소관부처 = 고용노동부(1492000)인 현행 목록을 읽습니다.
-//      그중 종류가 「고용노동부훈령」 또는 「고용노동부예규」인 것만 담습니다(국무총리훈령, 소속기관 훈령은 빼고).
+//   1) 행정규칙 검색 화면(admRulSc.do)에서 종류 = 훈령·예규·고시, 소관부처 = 고용노동부(1492000)인 현행 목록을 읽습니다.
+//      그중 종류가 「고용노동부훈령」·「고용노동부예규」·「고용노동부고시」인 것만 담습니다(국무총리훈령, 소속기관 훈령은 빼고).
 //   2) 본문은 행정규칙 화면이 불러오는 admRulLsInfoR.do 를 받아 법령과 같은 방식으로 조문·부칙으로 나눕니다.
 //   3) 이전에 받은 것과 행정규칙 일련번호(admRulSeq)가 같으면 다시 받지 않습니다.
 //   마지막 줄 REPORT=JSON 에 바뀐 훈령·예규 목록이 나옵니다.
@@ -18,12 +18,12 @@ import { BASE, sleep, get, clean, parse } from './lib.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = path.resolve(process.argv[2] || path.join(here, '../../docs/laws'));
 const force = process.argv.includes('--force');
-const KINDS = ['고용노동부훈령', '고용노동부예규'];
+const KINDS = ['고용노동부훈령', '고용노동부예규', '고용노동부고시'];
 
-// 종류 하나씩(AA1 = 훈령, AB1 = 예규) 따로 묻습니다. 한 번에 둘을 보내면 앞의 것만 적용됩니다.
+// 종류 하나씩(AA1 = 훈령, AB1 = 예규, AC1 = 고시) 따로 묻습니다. 한 번에 둘을 보내면 앞의 것만 적용됩니다.
 async function list() {
   const rows = [];
-  for (const cls of ['AA1', 'AB1']) {
+  for (const cls of ['AA1', 'AB1', 'AC1']) {
     const r = await list1(cls);
     if (!r.rows.length || (r.total && r.rows.length < r.total)) throw new Error(`목록을 다 읽지 못함(${cls}: ${r.rows.length}/${r.total})`);
     rows.push(...r.rows);
@@ -76,7 +76,7 @@ const prev = (() => { try { return JSON.parse(fs.readFileSync(idxFile, 'utf8'));
 const prevById = new Map((prev?.laws || []).map(x => [x.id, x]));
 const kst = new Date(Date.now() + 9 * 3600e3).toISOString();
 const now = kst.slice(0, 10), nowTs = kst.slice(0, 19) + '+09:00';
-const out = { source: '국가법령정보센터(https://www.law.go.kr) 현행 행정규칙: 고용노동부 훈령·예규', checkedAt: nowTs, group: '고용노동부 훈령·예규', laws: [] };
+const out = { source: '국가법령정보센터(https://www.law.go.kr) 현행 행정규칙: 고용노동부 훈령·예규·고시', checkedAt: nowTs, group: '고용노동부 훈령·예규', laws: [] };
 const report = { checkedAt: nowTs, listed: 0, changed: [], unchanged: 0, failed: [] };
 
 const rows = await list();
