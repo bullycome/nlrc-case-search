@@ -1,0 +1,32 @@
+/* 다섯 번째 왼쪽 탭 「업무자료 공유」. 공통 모양은 laws.css 의 lw-* 를 같이 씁니다. */
+#shareWrap{display:none}
+#shareWrap .lw-top select{max-width:100%}
+.sh-form h2{margin:0;font-size:17px}
+.sh-form p{margin:4px 0 12px;color:var(--muted);font-size:13px}
+.sh-form label,.sh-adm label{display:block;margin-bottom:12px;font-size:13px;font-weight:700}
+.sh-form input:not([type=checkbox]),.sh-form textarea,.sh-form select,.sh-adm input,.sh-adm textarea,.sh-adm select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-weight:400;font-size:14px;background:#fff}
+.sh-form small{display:block;margin-top:4px;color:var(--muted);font-weight:400;font-size:12px}
+.sh-row{display:flex;flex-wrap:wrap;gap:0 12px}
+.sh-row label{flex:1 1 160px}
+.sh-row label:first-child{flex:3 1 280px}
+.sh-form .sh-agree{display:flex;gap:9px;align-items:flex-start;padding:11px 13px;border-radius:10px;background:var(--warnbg);font-weight:400;line-height:1.7}
+.sh-agree input{margin-top:5px;flex:none}
+.sh-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sh-acts .sp{flex:1}
+.sh-acts a{color:var(--acc);font-size:13px;margin-right:6px}
+.sh-msg,.sh-err{color:var(--red);font-size:13px}
+.sh-msg.ok{color:var(--acc)}
+.sh-err{flex-basis:100%;margin-top:8px}
+.sh-count{margin:0 2px 8px}
+.sh-item{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:10px}
+.sh-item>div:first-child{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.sh-item h3{margin:0;font-size:15.5px}
+.sh-item p{margin:6px 0 0;font-size:13.5px;white-space:pre-wrap}
+.sh-meta{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.sh-login,.sh-ah{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sh-login input{flex:0 1 240px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.sh-ah b{margin-right:6px}
+.sh-adm{border-left:4px solid var(--brand2)}
+.sh-adm .sh-meta{margin-bottom:10px}
+.sh-del{color:var(--red)}
+@media (max-width:640px){#shareWrap .lw-top input[type=search]{flex:1 1 100%}}
