@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+import { createLinker, sq, key } from './link.mjs';
 
 const [src, docs = 'docs'] = process.argv.slice(2);
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -25,58 +26,17 @@ try {
 } catch { console.error('앱 비밀번호가 아닙니다.'); process.exit(1); }
 
 const D = read(src), I = read(path.join(docs, 'guides/intent.json'));
-const sq = s => s.toLowerCase().replace(/[\s·ㆍ․･⋅∙‧‘’“”'"｢｣「」『』()（）\[\]<>〈〉《》,.…\-‐‑–—~]/g, '');
 
-// ---------- 조문 연결 ----------
-const LAW = {};
-const law = id => LAW[id] ??= (() => {
-  const d = read(path.join(docs, 'laws', id + '.json')), m = {};
-  for (const a of d.articles) {
-    const ds = [...a.text.matchAll(/(?:개정|신설|전문개정|본조신설|삭제)\s?((?:\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?,?\s?)+)/g)]
-      .flatMap(x => [...x[1].matchAll(/(\d{4})\.\s?(\d{1,2})\.\s?(\d{1,2})/g)]).map(x => `${x[1]}-${x[2].padStart(2, '0')}-${x[3].padStart(2, '0')}`);
-    m[a.k] = { no: a.no, title: a.title, last: ds.sort().pop() || '' };
-  }
-  return { name: d.name, a: m };
-})();
-const alias = Object.keys(I.lawAlias).sort((a, b) => b.length - a.length);
-const flat = s => s.replace(/[\s·ㆍ․･]/g, '');
-const byFlat = Object.fromEntries(alias.map(a => [flat(a), I.lawAlias[a]]));
-const nameRe = [...new Set(alias.map(flat))].sort((a, b) => b.length - a.length).join('|');
-const REF = new RegExp(`(?<![가-힣])[｢「『]?(${nameRe})[｣」』]?(시행령|시행규칙)?(?:\\([^)]{0,30}\\))?제(\\d+)조(?:의(\\d+))?`, 'g');
-const key = (n, s) => `${n}-${s || 0}`;
-function refs(text) {
-  const out = new Map(), t = flat(text);
-  for (const m of t.matchAll(REF)) {
-    const id = m[2] ? byFlat[m[1] + m[2]] : byFlat[m[1]];
-    if (!id) continue;
-    const k = key(m[3], m[4]);
-    if (law(id).a[k]) out.set(id + '|' + k, [id, k]);
-  }
-  return [...out.values()];
-}
-const need = c => new RegExp(c);
-const CA = I.cautions.map((c, i) => ({ ...c, i, r: need(c.re), n: c.need && need(c.need) }));
-
+// ---------- 조문 연결·주의 표시(link.mjs) ----------
+const LK = createLinker(docs, I), law = LK.law;
 const count = { unit: 0, ref: 0, amended: 0 }, cau = I.cautions.map(() => 0);
 for (const d of D.docs) for (const u of d.units) {
-  const own = u.c?.length ? u.c.at(-1)[1] : '';
-  const date = own || (d.date ? d.date + '-28' : '');
+  LK.annotate(u, u.c?.length ? u.c.at(-1)[1] : d.date ? d.date + '-28' : '', d.id);
   count.unit++;
-  if (date) {
-    const rs = refs(u.t), keep = [], old = new Set();
-    for (const [id, k] of rs) {
-      if (I.fullRevision[id] && date < I.fullRevision[id]) { old.add(id); continue; }  // 전부개정 전 조문 번호는 잇지 않습니다
-      const last = law(id).a[k].last;
-      keep.push(last > date ? [id, k, last] : [id, k]);
-    }
-    if (keep.length) { u.a = keep.slice(0, 12); count.ref++; if (keep.some(x => x[2])) count.amended++; }
-    if (old.size) u.v = [...old];
-  }
-  const s = sq(u.title + '\n' + u.t), hit = CA.filter(c => (date || c.only) && date < c.before && !(c.doc === d.id) && (!c.only || c.only === d.id) && c.r.test(s) && (!c.n || c.n.test(s)));
-  if (hit.length) { u.w = hit.map(c => c.i); hit.forEach(c => cau[c.i]++); }
+  if (u.a) { count.ref++; if (u.a.some(x => x[2])) count.amended++; }
+  (u.w || []).forEach(i => cau[i]++);
 }
-D.laws = {};
-for (const id in LAW) D.laws[id] = { name: LAW[id].name, a: Object.fromEntries(Object.entries(LAW[id].a).map(([k, v]) => [k, [v.no, v.title]])) };
+D.laws = LK.table();
 
 // ---------- 지침 검사 ----------
 const all = sq(D.docs.flatMap(d => d.units.map(u => u.title + ' ' + u.t)).join(' '));
