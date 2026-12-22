@@ -98,7 +98,8 @@
       '<select id="ipFrom" aria-label="회시일">' + opt('', '모든 날짜') + ['2024', '2020', '2015', '2010'].map(function (y) { return opt(y, y + '년부터'); }).join('') + '</select>' +
       '<select id="ipSort" aria-label="순서">' + opt('', '관련도순') + opt('new', '최신순') + '</select></div>' +
       '<div class="gd-get" id="ipGet" style="display:none"></div>' +
-      '<div class="lw-hint">회시 당시 법령을 기준으로 한 해석이며, 폐지되거나 변경된 해석도 들어 있습니다. 인용하기 전에 현행 조문과 이후 판례·해석 변경을 확인하세요. 원문: 법제처 국가법령정보센터 공개 자료</div></div><div id="ipOut"></div>';
+      '<div class="lw-hint">회시 당시 법령을 기준으로 한 해석이며, 폐지되거나 변경된 해석도 들어 있습니다. 인용하기 전에 현행 조문과 이후 판례·해석 변경을 확인하세요. 원문: 법제처 국가법령정보센터 공개 자료</div>' +
+      '<div class="new-line" id="ipNew">' + NLRC_NEW.count([['판례·해석', D.items.filter(function (x) { return NLRC_NEW.is(x.at); }).length, '건']]) + '</div></div><div id="ipOut"></div>';
     $('ipGo').addEventListener('click', run);
     $('ipQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
     ['ipSrc', 'ipCat', 'ipFrom', 'ipSort'].forEach(function (id) { $(id).addEventListener('change', run); });

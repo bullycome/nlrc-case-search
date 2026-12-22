@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="laws.css?v=20261221v">
 <link rel="stylesheet" href="issues.css?v=20261222b">
-<link rel="stylesheet" href="guides.css?v=20261222x">
-<link rel="stylesheet" href="interp.css?v=20261222d">
+<link rel="stylesheet" href="guides.css?v=20261222y">
+<link rel="stylesheet" href="interp.css?v=20261222e">
 <link rel="stylesheet" href="share.css?v=20261222u">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
@@ -64,6 +64,10 @@ tbody tr:hover td{background:#f3f7f2}
 tbody tr.new td{background:#fffbe3}
 tbody tr.new:hover td{background:#fff7cf}
 .new-b{display:inline-block;color:#d50000;font-size:11.5px;font-weight:800;line-height:1.3;letter-spacing:.2px;margin-left:2px;vertical-align:1px;white-space:nowrap}
+.new-c{display:inline-block;padding:3px 12px;border:1px solid #f0dc8c;border-radius:999px;background:#fffbe3;color:var(--ink);font-size:12.5px;line-height:1.6}
+.new-c b{font-weight:800;color:#d50000}
+.new-c .new-b{margin:0 2px 0 0}
+.new-line:not(:empty){margin-top:10px}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;margin:1px 3px 1px 0;background:#eef1f6;white-space:nowrap}
 .res-red{background:var(--redbg);color:var(--red);font-weight:800}
 .res-green{background:var(--greenbg);color:var(--green);font-weight:800}
@@ -493,7 +497,7 @@ function render(){
 }
 function stats(list){
   var c={인정:0,기각:0,각하:0};list.forEach(function(r){var k=r.win.replace('(일부)','');if(c[k]!=null)c[k]++});
-  $('stats').innerHTML='<span class="st">표시 <b>'+list.length.toLocaleString()+'</b>건</span><span class="st r">인정 <b>'+c.인정.toLocaleString()+'</b></span><span class="st g">기각 <b>'+c.기각.toLocaleString()+'</b></span><span class="st g">각하 <b>'+c.각하.toLocaleString()+'</b></span>';
+  $('stats').innerHTML='<span class="st">표시 <b>'+list.length.toLocaleString()+'</b>건</span><span class="st r">인정 <b>'+c.인정.toLocaleString()+'</b></span><span class="st g">기각 <b>'+c.기각.toLocaleString()+'</b></span><span class="st g">각하 <b>'+c.각하.toLocaleString()+'</b></span>'+NLRC_NEW.count([['사례',ROWS.filter(function(r){return NLRC_NEW.isCase(r.key)}).length,'건']]);
   qLabel()}
 function renderFacets(){
   var all=ROWS.filter(function(r){return baseFilter(r,'all')});var tc={};all.forEach(function(r){tc[r.top]=(tc[r.top]||0)+1});
@@ -647,12 +651,12 @@ $('genOp').onclick=function(){var list=Object.keys(SEL).filter(function(k){retur
 $('copyOp').onclick=function(){var t=$('opText');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}this.textContent='복사했습니다';var b=this;setTimeout(function(){b.textContent='문단 복사'},1500)};
 $('clearSel').onclick=function(){SEL={};render()};
 </script>
-<script src="new.js?v=20261222"></script>
+<script src="new.js?v=20261222cnt"></script>
 <script src="issues.js?v=20261222bn"></script>
 <script src="guides-search.js?v=20261222x"></script>
-<script src="prec.js?v=20261222"></script>
-<script src="interp.js?v=20261222d"></script>
-<script src="guides.js?v=20261222x"></script>
+<script src="prec.js?v=20261222e"></script>
+<script src="interp.js?v=20261222e"></script>
+<script src="guides.js?v=20261222cntb"></script>
 <script src="share.js?v=20261222x"></script>
 <script src="laws.js?v=20261222s"></script>
 <script src="stats.js?v=20261222c"></script>
