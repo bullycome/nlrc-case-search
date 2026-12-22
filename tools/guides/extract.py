@@ -1,4 +1,4 @@
-"""가이드·지침 원본(PDF·HWP) → 쪽별 줄 목록. 쓰는 법은 README의 「노동부 가이드, 지침 등 자료 검색」을 보세요.
+"""가이드·지침 원본(PDF·HWP·HWPX) → 쪽별 줄 목록. 쓰는 법은 README의 「자료 검색(노동부 매뉴얼 등)」을 보세요.
 
 python3 extract.py <원본 폴더> [<원본 폴더2> …] --out <작업 폴더>
   - docs.json 에 적힌 md5와 맞는 파일만 처리합니다(이름이 달라도 됩니다).
@@ -15,6 +15,7 @@ from multiprocessing import Pool
 import pymupdf
 
 import hwp
+import hwpx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FLAGS = pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP
@@ -83,8 +84,9 @@ def ocr(p, meta, key, work):
 
 def job(a):
     path, meta, work, i = a
-    if path.lower().endswith('.hwp'):
-        return meta['id'], 0, {'t': [x for x in hwp.paragraphs(path) if x.strip()]}
+    if not path.lower().endswith('.pdf'):
+        read = hwpx if path.lower().endswith('.hwpx') else hwp
+        return meta['id'], 0, {'t': [x for x in read.paragraphs(path) if x.strip()]}
     with pymupdf.open(path) as d:
         p = d[i]
         lines = page_lines(p)
@@ -105,7 +107,7 @@ def main():
     for folder in o.src:
         for f in sorted(os.listdir(folder)):
             path = os.path.join(folder, f)
-            if not re.search(r'\.(pdf|hwp)$', f, re.I) or not os.path.isfile(path):
+            if not re.search(r'\.(pdf|hwpx?)$', f, re.I) or not os.path.isfile(path):
                 continue
             m = hashlib.md5(open(path, 'rb').read()).hexdigest()
             if m not in docs or m in found:
@@ -113,7 +115,7 @@ def main():
             found.add(m)
             if os.path.exists(os.path.join(o.out, 'lines', docs[m]['id'] + '.json')):
                 continue
-            n = 1 if path.lower().endswith('.hwp') else len(pymupdf.open(path))
+            n = len(pymupdf.open(path)) if path.lower().endswith('.pdf') else 1
             jobs += [(path, docs[m], o.out, i) for i in range(n)]
     res = {}
     with Pool() as pool:
