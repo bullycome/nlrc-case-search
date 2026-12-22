@@ -2,22 +2,24 @@
 //   NODE_USE_ENV_PROXY=1 node tools/interp/fetch.mjs <작업 폴더> [docs 폴더]
 // 받는 것
 //   m: 「중앙부처 1차 해석」 가운데 해석기관이 고용노동부인 것 전부
+//   b: 고용노동부 홈페이지 「행정해석(질의회시)」 게시판(moel.mjs)
 //   e: 법제처 「법령해석례」 가운데 이 앱의 노동관계법령(docs/laws/index.json, 기본법 제외)을 참조법령으로 둔 것
 // 이미 받은 건은 다시 받지 않으므로, 끊기면 그대로 다시 돌리면 됩니다. 다음은 build.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { BOARD, parseList, parseView } from './moel.mjs';
 
 const [work, docs = 'docs'] = process.argv.slice(2);
 if (!work) { console.error('쓰는 법: node tools/interp/fetch.mjs <작업 폴더> [docs]'); process.exit(1); }
 const BASE = 'https://www.law.go.kr/LSW/', LANES = 5, ROWS = 150;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-for (const k of ['m', 'e']) fs.mkdirSync(path.join(work, k), { recursive: true });
+for (const k of ['m', 'e', 'b']) fs.mkdirSync(path.join(work, k), { recursive: true });
 
 async function get(u) {
   let last;
   for (let i = 0; i < 8; i++) {
     try {
-      const r = await fetch(BASE + u, { signal: AbortSignal.timeout(60000) });
+      const r = await fetch(u.startsWith('https:') ? u : BASE + u, { signal: AbortSignal.timeout(60000) });
       const t = await r.text();
       if (r.ok && t.includes('</html>') && !t.includes('오류페이지')) return t;
       last = new Error(`HTTP ${r.status}${t.includes('오류페이지') ? ' 오류페이지' : ''} ${u}`);
@@ -64,12 +66,12 @@ async function lists(url, re) {
   if (bad.length) console.error('목록 실패', bad);
   return { total, ids: [...ids] };
 }
-async function details(k, ids, url) {
+async function details(k, ids, url, read = parse) {
   const todo = ids.filter(id => !fs.existsSync(path.join(work, k, id + '.json')));
   console.log(k, '목록', ids.length, '받을 것', todo.length);
   let n = 0;
   const bad = await pool(todo, async id => {
-    fs.writeFileSync(path.join(work, k, id + '.json'), JSON.stringify(parse(await get(url(id)), id)));
+    fs.writeFileSync(path.join(work, k, id + '.json'), JSON.stringify(read(await get(url(id)), id)));
     if (++n % 500 === 0) console.log(k, n, new Date().toISOString());
   });
   console.log(k, '받음', n, '실패', bad.length, bad.slice(0, 5));
@@ -77,13 +79,20 @@ async function details(k, ids, url) {
 }
 
 const only = process.env.ONLY, out = { checkedAt: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00' };
-if (only !== 'e') {
+if (!only || only === 'b') {
+  const first = parseList(await get(BOARD + 'qnrInfoList.do')), ids = new Set(first.ids);
+  for (let p = 2; p <= Math.ceil(first.total / 10); p++) for (const id of parseList(await get(BOARD + 'qnrInfoList.do?pageIndex=' + p)).ids) ids.add(id);
+  console.log('고용노동부 게시판 총', first.total, '목록에서 읽은 것', ids.size);
+  out.b = { total: first.total, ids: [...ids], bad: await details('b', [...ids], id => BOARD + 'qnrInfoView.do?qnr_uid=' + id, parseView) };
+  fs.writeFileSync(path.join(work, 'b.json'), JSON.stringify({ checkedAt: out.checkedAt, ...out.b }));
+}
+if (!only || only === 'm') {
   const m = await lists('cgmExpcSc.do?menuId=7&subMenuId=729&tabMenuId=733&tabMenuIdx=1&ofiCls1=%EB%B6%80&ofiCls2=350101&selSort1=2&selSort2=DESC', /cgmExpcView\('(\d+)', '350101'/g);
   console.log('고용노동부 1차 해석 총', m.total, '목록에서 읽은 것', m.ids.length);
   out.m = { ...m, bad: await details('m', m.ids, id => `cgmExpcInfoP.do?cgmExpcDatSeq=${id}&ofiClsCd=350101`) };
   fs.writeFileSync(path.join(work, 'm.json'), JSON.stringify({ checkedAt: out.checkedAt, ...out.m }));
 }
-if (only !== 'm') {
+if (!only || only === 'e') {
   const idx = JSON.parse(fs.readFileSync(path.join(docs, 'laws/index.json'), 'utf8'));
   const names = idx.groups.filter(g => g.group !== '기본법').flatMap(g => g.laws.map(l => l.name)), by = {};
   for (const n of names) {
