@@ -98,7 +98,7 @@
 
   /* ---------- 이용 내역 수집 ---------- */
   var SEARCH = { q:'검색-사례', lwQ:'검색-법령', gdQ:'검색-자료', shQ:'검색-공유' };
-  var SMODE = { q:'case', lwQ:'law', gdQ:'guide', shQ:'share' };
+  var SMODE = { q:'case', lwQ:'law', gdQ:'guide', ipQ:'interp', shQ:'share' };
   var lastTerm = {}, timers = {}, pendingCount = {};
   // 검색 수는 20초 동안 이어서 고치지 않은 검색어만 셉니다(타이핑 중간 글자를 따로 세지 않도록).
   function scheduleCount(id, cont){

@@ -52,6 +52,18 @@
 - 「자료 날짜 뒤에 개정된 조문」은 5를 돌릴 때의 `docs/laws` 기준입니다. 법령이 바뀐 뒤 5를 다시 돌리면 갱신됩니다.
 - 스캔본 등 문자인식한 자료는 오탈자가 있을 수 있어 전체 보기에 표시합니다.
 
+## 유권해석 검색
+
+왼쪽 탭(`index.html#interp`)입니다. 고용노동부 질의회시와 법제처 법령해석례(노동관계법령)를 한 건씩 원문 그대로 찾습니다.
+
+- 화면: `docs/interp.js`, `docs/interp.css`(카드 모양은 `guides.css`). 검색 엔진과 개념 사전은 「자료 검색」의 `guides-search.js`, `guides/intent.json`을 같이 씁니다(둘 다 index.html에서 laws.js보다 먼저 불러옴).
+- 자료: `docs/interp/data.gz`. 공개된 정부 해석이라 법령 자료처럼 암호화하지 않습니다.
+- 출처: 국가법령정보센터 「중앙부처 1차 해석」(고용노동부)과 「법령해석례」(법제처, 이 앱의 노동관계법령을 참조법령으로 둔 것). 노동포털(labor.moel.go.kr) 질의회시와 같은 고용노동부 자료이며, 노동포털은 robots.txt로 자동 수집을 막아 두어 쓰지 않습니다.
+- 갱신
+  1. `NODE_USE_ENV_PROXY=1 node tools/interp/fetch.mjs <작업 폴더> docs` (받은 건은 건너뛰므로 끊기면 다시 돌림)
+  2. `node tools/interp/build.mjs <작업 폴더> docs`
+- 조문 연결·개정 표시·주의 표시는 「자료 검색」과 같은 규칙(`tools/guides/link.mjs`, `intent.json`의 cautions)입니다. 법령이 바뀐 뒤 2를 다시 돌리면 갱신됩니다.
+
 ## 업무자료 공유
 
 왼쪽 다섯 번째 탭(`index.html#share`)입니다. 누구나 자료를 올릴 수 있고, 관리자가 확인해 공개한 자료만 목록과 내려받기에 나옵니다. 파일은 저장소가 아니라 노무사님 구글 드라이브의 비공개 폴더에 쌓입니다.

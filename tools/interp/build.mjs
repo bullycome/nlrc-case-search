@@ -1,0 +1,84 @@
+// fetch.mjs 가 받은 원문을 모아 docs/interp/data.gz 를 만듭니다(현행 조문 연결·개정 표시·주의 표시 포함).
+//   node tools/interp/build.mjs <작업 폴더> [docs 폴더]
+// 원문 글은 고치지 않습니다. 같은 회시번호·날짜에 글까지 같은 것만 하나로 합칩니다.
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { createLinker, sq } from '../guides/link.mjs';
+
+const [work, docs = 'docs'] = process.argv.slice(2);
+if (!work) { console.error('쓰는 법: node tools/interp/build.mjs <작업 폴더> [docs]'); process.exit(1); }
+const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const M = read(path.join(work, 'm.json')), X = read(path.join(work, 'e.json'));
+const I = read(path.join(docs, 'guides/intent.json')), LK = createLinker(docs, I);
+const out = path.join(docs, 'interp/data.gz');
+const was = fs.existsSync(out) ? new Map(JSON.parse(zlib.gunzipSync(fs.readFileSync(out))).items.map(x => [x.s + x.id, x.at || ''])) : null;
+const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00';
+
+// 분야: 원문에 적힌 출처 책 → 담당부서 → 회시번호의 부서 순서로 정합니다. 어느 것도 아니면 「기타」.
+const CAT = [
+  ['산업안전보건', /산업안전|산압언전|산안|산보|안전보건|산재예방|산업보건|건안/],
+  ['퇴직급여', /퇴직연금|퇴직급여|퇴직보장/],
+  ['노동조합·교섭', /노사협의회|근로자 참여|복수노조|근로시간면제/],
+  ['근로복지·우리사주', /근로복지기본법|우리사주|근로복지과|임금복지|노사협력복지|^복지/],
+  ['공무원·교원 노사관계', /공무원 및 교원|공무원노사|공공노사/],
+  ['노동조합·교섭', /노동조합|노사관계법제|노조|근로시간면제|노사협의회|근로자 참여|^협력|노사협력정책|^노사/],
+  ['기간제·파견·차별', /기간제|파견법|파견|고용차별|비정규직|차별개선/],
+  ['모성보호·고용평등', /모성보호|여성고용|고용평등|남녀고용|평등|여원/],
+  ['고용보험·고용서비스', /고용보험|고용서비스|고용지원|실업|보험|직업|고관|^안정|외국인/],
+  ['근로기준·임금·근로시간', /근로기준|근기|임금|근로시간|근로개선|근로조건|근로감독|해지/]
+];
+const pick = (...a) => { for (const s of a) if (s) for (const [c, r] of CAT) if (r.test(s)) return c; return ''; };
+const LAWCAT = { '산업안전보건법': '산업안전보건', '중대재해 처벌 등에 관한 법률': '산업안전보건', '근로자퇴직급여 보장법': '퇴직급여', '근로복지기본법': '근로복지·우리사주', '공무원의 노동조합 설립 및 운영 등에 관한 법률': '공무원·교원 노사관계', '교원의 노동조합 설립 및 운영 등에 관한 법률': '공무원·교원 노사관계', '공무원직장협의회의 설립ㆍ운영에 관한 법률': '공무원·교원 노사관계', '노동조합 및 노동관계조정법': '노동조합·교섭', '노동위원회법': '노동조합·교섭', '근로자참여 및 협력증진에 관한 법률': '노동조합·교섭', '기간제 및 단시간근로자 보호 등에 관한 법률': '기간제·파견·차별', '파견근로자 보호 등에 관한 법률': '기간제·파견·차별', '남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률': '모성보호·고용평등', '근로기준법': '근로기준·임금·근로시간', '최저임금법': '근로기준·임금·근로시간', '임금채권보장법': '근로기준·임금·근로시간', '산업재해보상보험법': '산재보험', '고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률': '산재보험' };
+const lawCat = names => { for (const n of names) { const v = LAWCAT[n]; if (v) return v; if (names[0] === '고용보험법') break; } return '고용보험·고용서비스'; };
+
+const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0 };
+function add(x) {
+  const k = x.s + sq(x.no + x.date + x.title + x.text);
+  if (seen.has(k)) { count.dup++; return; }
+  seen.set(k, 1);
+  if (!x.date) count.noDate++;
+  if (!x.no) count.noNo++;
+  const u = LK.annotate({ title: x.title, t: x.text }, x.date, '');
+  for (const f of ['a', 'v', 'w']) if (u[f]) x[f] = u[f];
+  const old = was && was.get(x.s + x.id);
+  if (was) { if (old === undefined) x.at = now; else if (old) x.at = old; }
+  items.push(x);
+}
+const body = p => p.filter(([h]) => !/안내$/.test(h)).map(([h, t]) => `【${h}】\n${t}`).join('\n\n');
+const load = (k, ids) => ids.map(id => path.join(work, k, id + '.json')).filter(f => fs.existsSync(f)).map(read);
+
+for (const d of load('m', M.ids)) {
+  const faq = /국민신문고에서 수집/.test(d.note), src = (/출처: ?(.*)/.exec(d.note) || [])[1]?.replace(/\.pdf$/i, '').replace(/^\(\d+\) \(고용노동부\) (★\(최종\) )?/, '').replace(/^\(\d+\)\s*(\(고용노동부\))?/, '').replace(/\.hwp$/i, '').replace('산압언전', '산업안전').trim() || '';
+  const no = d.head.replace(/^고용노동부\s*/, '').replace(/,?\s*\d{4}\. ?\d{1,2}\. ?\d{1,2}\.?\s*$/, '').replace(/^,\s*/, '').trim();
+  const dept = (/^고용노동부 \(([^)]*)\)/.exec(d.note) || [])[1] || '';
+  const text = body(d.parts);
+  let cat = pick(src.replace(/^근로기준 분야 주요 법령\(근로기준법 등\) 질의회시집_/, ''), no, dept);
+  // 근로기준법 질의회시집에는 퇴직금·모성보호 회시가 섞여 있어 제목으로 한 번 더 나눕니다
+  if (cat === '근로기준·임금·근로시간') cat = /퇴직금|퇴직연금|퇴직급여|중간정산/.test(d.title) ? '퇴직급여' : /육아|출산|임신|임산부|산전|생리휴가|성희롱|모성|수유/.test(d.title) ? '모성보호·고용평등' : cat;
+  if (!cat || faq) { const r = LK.refs(d.title + '\n' + text)[0]; cat = r ? lawCat([LK.law(r[0]).name.replace(/ 시행(령|규칙)$/, '')]) : cat || '기타'; }
+  add({ s: faq ? 'q' : 'm', id: d.id, title: d.title, no, date: d.date, cat, src, text });
+}
+for (const d of load('e', X.ids)) {
+  const no = (/법제처 ?\d{2}-\d+/.exec(d.head) || [d.head.split(',')[0]])[0];
+  add({ s: 'e', id: d.id, title: d.title, no, date: d.date, cat: lawCat([...d.title.matchAll(/「([^」]+?)(?: 시행(?:령|규칙))?」/g)].map(m => m[1].replace(/·/g, 'ㆍ')).filter(n => n in LAWCAT || X.by[d.id].includes(n)).slice(0, 1).concat(X.by[d.id])), text: body(d.parts) });
+}
+items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id);
+const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
+const D = {
+  checkedAt: [M.checkedAt, X.checkedAt].sort()[0],
+  sources: {
+    m: { title: '고용노동부 질의회시', by: '고용노동부' },
+    e: { title: '법제처 법령해석례', by: '법제처' },
+    q: { title: '국민신문고 답변(고용노동부)', by: '고용노동부' }
+  },
+  laws: LK.table([...used]), items
+};
+fs.mkdirSync(path.dirname(out), { recursive: true });
+const z = zlib.gzipSync(JSON.stringify(D), { level: 9 });
+fs.writeFileSync(out, z);
+const tally = f => Object.fromEntries(Object.entries(items.reduce((o, x) => (o[f(x)] = (o[f(x)] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]));
+console.log('수록', items.length, '목록', M.ids.length, '+', X.ids.length, count, `${(z.length / 1e6).toFixed(1)}MB`);
+console.log(tally(x => D.sources[x.s].title)); console.log(tally(x => x.cat));
+console.log('주의 표시', Object.fromEntries(I.cautions.map((c, i) => [c.id, items.filter(x => x.w?.includes(i)).length])), '조문 연결', items.filter(x => x.a).length, '회시 뒤 개정', items.filter(x => x.a?.some(a => a[2])).length);
+console.log('이번에 새로 올라온 것', items.filter(x => x.at === now).length);

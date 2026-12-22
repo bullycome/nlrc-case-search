@@ -1,0 +1,5 @@
+/* 왼쪽 탭 「유권해석 검색」. 카드·거르개 모양은 guides.css 의 gd-* 를 같이 씁니다. */
+#interpWrap{display:none}
+#interpWrap .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;margin-bottom:14px}
+.ip-term{display:inline-block;margin:0 6px 4px 0;padding:3px 11px;border-radius:999px;border:1px solid #b5d9bd;background:#eef7f0;font-size:12.5px;line-height:1.6}
+@media (max-width:640px){#interpWrap .panel{padding:13px 14px}}
