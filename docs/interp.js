@@ -1,4 +1,4 @@
-// 왼쪽 탭 「유권해석 검색」. laws.js 보다 먼저, guides-search.js 뒤에 불러야 합니다.
+// 왼쪽 탭 「판례, 해석」. laws.js 보다 먼저, guides-search.js 뒤에 불러야 합니다.
 // 자료(interp/data.gz)는 공개된 정부 유권해석 원문입니다. 탭을 처음 열 때 한 번만 받습니다. 만들기는 tools/interp (README 참고)
 // 검색 엔진과 개념 사전은 「자료 검색」 탭의 것(guides-search.js, guides/intent.json)을 같이 씁니다.
 (function () {
