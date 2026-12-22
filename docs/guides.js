@@ -8,7 +8,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   var ADDED = {};                        // 자료 id → [올라온 시각, 원본 md5] (guides/added.json)
-  var I = null, D = null, BASE = null, E = null, R = null, OFF = {}, SHOWN = 0, lastQ = '';
+  var I = null, D = null, BASE = null, E = null, R = null, OFF = {}, SHOWN = 0, lastQ = '', SORT = '';        // SORT: '' 정확도순, 'new' 최신순
 
   var w = document.createElement('div');
   w.className = 'wrap'; w.id = 'guideWrap';
@@ -77,7 +77,7 @@
   function fillDocs() { options('gdDoc', [['', '모든 자료 ' + D.docs.length + '종']].concat(D.docs.map(function (d) { return [d.id, d.title]; }))); }
 
   // ---------- 화면 뼈대 ----------
-  var EX = ['1년 계약직이 퇴사하면 연차는 며칠인가요', '하청 근로자가 사망하면 원청 대표가 처벌받나요', '육아휴직 중 퇴직연금 부담금은 어떻게 계산하나요', '안전관리자가 다른 업무를 겸직해도 되나요', '취업규칙을 불리하게 바꿀 때 동의 방법', '원청이 하청 노동조합과 교섭해야 하나요', '식대도 최저임금에 포함되나요'];
+  var EX = ['1년 계약직이 퇴사하면 연차는 며칠인가요', '권고사직 시 고용보험 상실 코드', '하청 근로자가 사망하면 원청 대표가 처벌받나요', '육아휴직 중 퇴직연금 부담금은 어떻게 계산하나요', '안전관리자가 다른 업무를 겸직해도 되나요', '취업규칙을 불리하게 바꿀 때 동의 방법', '원청이 하청 노동조합과 교섭해야 하나요', '식대도 최저임금에 포함되나요'];
   function drawMain() {
     var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; };
     w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="gdQ" placeholder="찾는 내용을 말하듯이 적어 보세요. 예: 1년 계약직이 퇴사하면 연차는 며칠인가요" aria-label="자료 검색"><button type="button" class="primary" id="gdGo">검색</button></div>' +
@@ -100,6 +100,10 @@
       run(false);
     });
     $('gdOut').addEventListener('click', onCard);
+    $('gdOut').addEventListener('change', function (e) {
+      if (e.target.name !== 'gdSort') return;
+      SORT = e.target.value; order(); SHOWN = 0; $('gdCards').innerHTML = ''; more();
+    });
     $('gdInfo').addEventListener('click', function (e) {
       var b = e.target.closest('[data-doc]'); if (!b) return;
       $('gdDoc').value = b.dataset.doc; $('gdInfo').innerHTML = ''; INFO = '';
@@ -129,9 +133,14 @@
       $('gdOut').innerHTML = '<div class="lw-card lw-empty">' + (R.parsed.slots.length ? '이 조건에 맞는 자료가 없습니다. 요소를 하나 빼거나 분야·날짜 조건을 풀어 보세요.' : '질문에서 찾을 말을 고르지 못했습니다. 제도 이름이나 상황을 조금 더 적어 주세요.') + '</div>';
       return;
     }
-    $('gdOut').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px">취지가 가까운 순서로 ' + num(R.total) + '건</div><div id="gdCards"></div><div class="gd-more" id="gdMore"></div>';
+    R.exact = R.list; order();
+    var rd = function (v, t) { return '<label><input type="radio" name="gdSort" value="' + v + '"' + (SORT === v ? ' checked' : '') + '>' + t + '</label>'; };
+    $('gdOut').innerHTML = '<div class="gd-sort" role="radiogroup" aria-label="정렬"><span>검색 결과 ' + num(R.total) + '건</span>' + rd('', '정확도순') + rd('new', '최신순') + '</div><div id="gdCards"></div><div class="gd-more" id="gdMore"></div>';
     do more(); while (SHOWN < had && SHOWN < R.list.length);
   }
+  // 최신순은 회시일(없으면 자료 발행일, 공유 자료는 올린 날)이 늦은 것부터. 날짜가 없으면 맨 뒤, 같은 날짜끼리는 정확도순
+  function dateOf(r) { return r.x.date || (r.x.d.shared ? r.x.d.at : r.x.d.date) || ''; }
+  function order() { R.list = SORT ? R.exact.slice().sort(function (a, b) { return dateOf(b).slice(0, 10).localeCompare(dateOf(a).slice(0, 10)); }) : R.exact; }
   function lawLink(id, k, withName) {
     var L = D.laws[id], a = L && L.a[k]; if (!a) return '';
     return '<a href="#law=' + esc(id) + '&amp;a=' + esc(k) + '" title="' + esc(a[1]) + '">' + (withName ? '「' + esc(L.name) + '」 ' : '') + esc(a[0]) + (a[1] ? '(' + esc(a[1]) + ')' : '') + '</a>';

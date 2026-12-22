@@ -50,6 +50,43 @@ def page_lines(p):
     return out
 
 
+def page_chars(p):
+    """괄호·숫자를 따로 모아 그린 PDF(meta byChar). 줄 단위로는 순서가 어긋나서, 글자마다 자리를 보고 줄을 다시 짭니다."""
+    W, H, cs = p.rect.width, p.rect.height, []
+    for b in p.get_text('rawdict', flags=FLAGS)['blocks']:
+        for l in b.get('lines', []):
+            if abs(l['dir'][0]) < .9:
+                continue
+            for s in l['spans']:
+                bold = 1 if 'Bold' in s['font'] or s['flags'] & 16 else 0
+                cs += [(*c['bbox'], round(s['size'], 1), bold, c['c']) for c in s['chars'] if not c['c'].isspace()]
+    cs.sort(key=lambda c: ((c[1] + c[3]) / 2, c[0]))
+    rows = []
+    for c in cs:
+        m = (c[1] + c[3]) / 2
+        if rows and abs(m - rows[-1][0]) < c[4] * .35:
+            rows[-1][1].append(c)
+        else:
+            rows.append((m, [c]))
+    out = []
+    for _, r in rows:
+        r.sort(key=lambda c: c[0])
+        seg = [r[0]]
+        segs = [seg]
+        for a, b in zip(r, r[1:]):
+            if b[0] - a[2] > max(a[4], b[4]) * 1.1:                       # 표의 칸
+                seg = []
+                segs.append(seg)
+            seg.append(b)
+        for g in segs:
+            t = g[0][6]
+            for a, b in zip(g, g[1:]):
+                t += (' ' if b[0] - a[2] > max(a[4], b[4]) * .17 else '') + b[6]
+            out.append([round(g[0][0] / W, 3), round(min(c[1] for c in g) / H, 3), round(g[-1][2] / W, 3), round(max(c[3] for c in g) / H, 3),
+                        max(c[4] for c in g), 1 if sum(c[5] for c in g) * 2 > len(g) else 0, t])
+    return out
+
+
 def needs_ocr(p, lines, meta):
     if meta.get('ocr') == 'all':
         return True
@@ -72,7 +109,7 @@ def ocr(p, meta, key, work):
     for k, c in enumerate(clips):
         img = os.path.join(work, 'ocr', f'{key}-{k}')
         if not os.path.exists(img + '.txt'):
-            p.get_pixmap(dpi=300, clip=c, colorspace=pymupdf.csGRAY).save(img + '.png')
+            p.get_pixmap(matrix=pymupdf.Matrix(300 / 72, 300 / 72).prerotate(90 if p.number + 1 in meta.get('rot', ()) else 0), clip=c, colorspace=pymupdf.csGRAY).save(img + '.png')
             cmd = ['tesseract', img + '.png', img, '-l', 'kor', '--psm', '4']
             if os.environ.get('TESSDATA_BEST'):
                 cmd += ['--tessdata-dir', os.environ['TESSDATA_BEST']]
@@ -89,7 +126,7 @@ def job(a):
         return meta['id'], 0, {'t': [x for x in read.paragraphs(path) if x.strip()]}
     with pymupdf.open(path) as d:
         p = d[i]
-        lines = page_lines(p)
+        lines = page_chars(p) if meta.get('byChar') else page_lines(p)
         if needs_ocr(p, lines, meta):
             return meta['id'], i, {'ocr': 1, 't': ocr(p, meta, f"{meta['md5'][:8]}-{i + 1:03d}", work)}
         return meta['id'], i, {'l': lines}

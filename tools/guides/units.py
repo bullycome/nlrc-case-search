@@ -45,7 +45,7 @@ def load(doc):
     key = lambda t: re.sub(r'[\d\s\W]', '', t)
     edge = Counter(k for p in pages for k in {key(l[6]) for l in p.get('l', []) if l[1] < .14 or l[3] > .9} if k)
     ocr_edge = Counter(k for p in pages if 't' in p and len(pages) > 1 for k in {key(t) for t in p['t'][:2] + p['t'][-2:]} if k)
-    out, chap, chap_at = [], '', 0
+    out, chap, chap_at, part = [], '', 0, 0
     for n, p in enumerate(pages, 1):
         if n in doc.get('skip', ()):
             continue
@@ -67,6 +67,8 @@ def load(doc):
                     continue
                 ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3]])
             ls.sort(key=lambda l: (l[0], l[1]))
+            if n in range(*doc.get('cols', (0, 0))):                      # 법·시행령 2단 대조표: 왼쪽 단을 다 읽고 오른쪽 단으로
+                ls.sort(key=lambda l: l[1] > .503)
             for l in ls:                                                  # 같은 높이의 조각(표의 칸 등)을 한 줄로
                 r = rows[-1] if rows else None
                 if r and abs(l[0] - r[0]) < .007 and l[1] >= r[2] - .02:
@@ -97,13 +99,16 @@ def load(doc):
         text = [r['t'] for r in rows]
         numbered = sum(1 for t in text if re.search(r'\D\s\d{1,3}$', t) and not re.search(r'분의\s\d+$', t))
         lead = sum(1 for t in text if LEADER.search(t) or re.search(r'\S\s*(?:…+|\t)\s*\d{1,3}$', t) or re.search(r'[….]{2,}\s?\d{1,3}$', t))
-        if 'l' in p or p.get('ocr'):
+        if ('l' in p or p.get('ocr')) and not doc.get('chap'):            # chap 을 적은 자료는 차례 쪽을 skip 에 적어 둡니다
             if lead >= 3 and lead / max(1, len(text)) > .2 or n < len(pages) * .1 and len(text) > 5 and numbered / len(text) > .3 or re.match(r'^(차\s*례|목\s*차|Contents|CONTENTS)', text[0] if text else ''):
                 continue                                                  # 차례 쪽
+        for at, name in doc.get('chap', ()):                              # 차례를 보고 적어 둔 장·절 이름
+            if n >= at:
+                chap, chap_at, part = name, n, at
         for r in rows:
             if LEADER.search(r['t']) or '\t' in r['t'] and re.search(r'\t\s*\d{1,3}$', r['t']):
                 continue
-            r['h'] = chap
+            r['h'], r['k'] = chap, part
             out.append(r)
     return out
 
@@ -286,7 +291,7 @@ def manual_units(rows):
     secs, cur = [], []
     for r in rows:
         size = sum(len(x['t']) for x in cur)
-        if cur and not all(is_head(x) for x in cur) and is_head(r) and (size >= 420 or size >= 60 and is_question(r) or size >= 200 and r['s'] >= 1.25):
+        if cur and r['k'] != cur[0]['k'] or cur and not all(is_head(x) for x in cur) and is_head(r) and (size >= 420 or size >= 60 and is_question(r) or size >= 200 and r['s'] >= 1.25):
             secs.append(cur)
             cur = []
         cur.append(r)

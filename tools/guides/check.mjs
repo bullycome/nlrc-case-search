@@ -44,6 +44,23 @@ const T = [
   ['식대가 최저임금에 포함되나', /^minwage/, /복리후생/],
   ['최저임금 209시간 계산', /^minwage/, /209/],
   ['권고사직 상실사유 코드', /^ei-codes/, /권고사직/],
+  ['권고사직시 실업급여 고용보험 상실 코드', /^(ei-codes|comwel)/, /권고사직/, /^occupation/],
+  ['권고사직 코드', /^(ei-codes|comwel)/, /권고사직/, /^occupation/],
+  ['권고사직시 고용보험 코드', /^(ei-codes|comwel)/, /권고사직/, /^occupation/],
+  ['정년퇴직 상실코드', /^(ei-codes|comwel)/, /정년/, /^occupation/],
+  ['휴직자 국민연금 납부예외', /^nps/, /납부예외/],
+  ['육아휴직자 건강보험료 납입고지 유예', /^nhis/, /고지\s?유예/],
+  ['건강보험 피부양자 등록 서류', /^nhis/, /피부양자/],
+  ['2026년 산재보험료율 업종별', /^comwel/, /사업종류별/],
+  ['2026년 건강보험료율', /^nhis/, /보험료율/],
+  ['국민연금 기준소득월액 상한액', /^nps/, /상한액|상·하한액|상ㆍ하한액/],
+  ['일용근로자 근로내용확인신고 기한', /^comwel/, /근로내용\s?확인\s?신고/],
+  ['보수총액신고 언제까지', /^(comwel|nhis)/, /3월\s?15일까지|매년\s?3월\s?15일/],
+  ['건설업 확정보험료 신고 기한', /^comwel/, /확정보험료/],
+  ['이직확인서 발급 기한', /^comwel/, /이직확인서/],
+  ['두루누리 지원 대상', /^(comwel|nps)/, /두루누리/],
+  ['노동조합 가입 자격', /^union/, /가입/],
+  ['안전관리자 선임 신고 서류', /^osh/, /선임/, /^(bully|harass)/],
   ['통근 곤란으로 퇴사 상실사유', /^ei-codes/, /통근|출․?퇴근/],
   ['도급인지 불법파견인지 판단기준', /^dispatch/, /지휘/],
   ['표준직업분류 수금원', /^occupation/, /수금/],
@@ -55,9 +72,9 @@ const show = (q, r) => { console.log('■', q, '→', r.parsed.slots.map(s => s.
 if (own) show(own, E.search(own));
 else {
   let bad = 0;
-  for (const [q, id, re] of T) {
+  for (const [q, id, re, no] of T) {
     const r = E.search(q);
-    if (!r.list.slice(0, 5).some(x => id.test(x.x.d.id) && re.test(x.x.u.title + '\n' + x.x.u.t))) { bad++; show('실패: ' + q, r); }
+    if (!r.list.slice(0, 5).some(x => id.test(x.x.d.id) && re.test(x.x.u.title + '\n' + x.x.u.t)) || no && r.list.slice(0, 5).some(x => no.test(x.x.d.id))) { bad++; show('실패: ' + q, r); }
   }
   console.log(`${T.length}개 질문 중 ${T.length - bad}개 통과`);
   process.exit(bad ? 1 : 0);
