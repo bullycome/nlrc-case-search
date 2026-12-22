@@ -112,5 +112,11 @@ const c = crypto.createCipheriv('aes-256-gcm', k, iv);
 const body = zlib.gzipSync(Buffer.from(JSON.stringify(D)), { level: 9 });
 const out = Buffer.concat([iv, c.update(body), c.final(), c.getAuthTag()]);
 fs.writeFileSync(path.join(docs, 'guides/data.bin'), out);
+// ---------- 올라온 시각(화면의 New 표시) ----------
+// 새 자료이거나 원본(md5)이 바뀐 자료만 지금 시각을 적고, 나머지는 그대로 둡니다. 지침만 고쳐 다시 만들 때는 바뀌지 않습니다.
+const af = path.join(docs, 'guides/added.json'), was = fs.existsSync(af) ? read(af) : {};
+const md5 = Object.fromEntries(read(new URL('docs.json', import.meta.url)).docs.map(d => [d.id, d.md5]));
+const nowTs = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00';
+fs.writeFileSync(af, JSON.stringify(Object.fromEntries(D.docs.map(({ id }) => [id, was[id] && was[id][1] === md5[id] ? was[id] : [nowTs, md5[id]]])), null, 1) + '\n');
 console.log(`단위 ${count.unit}, 조문이 이어진 단위 ${count.ref}, 회시 후 개정된 조문이 있는 단위 ${count.amended}, data.bin ${(out.length / 1e6).toFixed(1)}MB`);
 I.cautions.forEach((x, i) => console.log('  주의', x.id, cau[i]));

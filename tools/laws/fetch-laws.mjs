@@ -83,7 +83,9 @@ for (const g of list.groups) {
             tables: p.tables.map(t => ({ title: t.title, url: `${BASE}/LSW/lsBylInfoPLinkR.do?bylSeq=${t.bylSeq}&lsiSeq=${m.lsiSeq}&viewerPopYn=Y` }))
           };
           fs.writeFileSync(file, JSON.stringify(data));
-          rec = { id, name: m.name, kind: data.kind, ...(extra ? { parent: base, short: data.short } : {}), lsiSeq: m.lsiSeq, ancYd: m.ancYd, ancNo: m.ancNo, efYd: m.efYd, head: p.head, url: data.url, fetchedAt: now, checkedAt: nowTs, articles: p.articles.length, bytes: fs.statSync(file).size };
+          // 새로 담았거나 개정본으로 바뀐 때(화면의 New 표시). 같은 본을 --force 로 다시 받은 것은 바뀐 것이 아닙니다.
+          const updatedAt = prev && prev.lsiSeq === m.lsiSeq && prev.efYd === m.efYd ? prev.updatedAt : nowTs;
+          rec = { id, name: m.name, kind: data.kind, ...(extra ? { parent: base, short: data.short } : {}), lsiSeq: m.lsiSeq, ancYd: m.ancYd, ancNo: m.ancNo, efYd: m.efYd, head: p.head, url: data.url, fetchedAt: now, updatedAt, checkedAt: nowTs, articles: p.articles.length, bytes: fs.statSync(file).size };
           report.changed.push({ name: m.name, head: p.head, prev: prev ? prev.head : null, articles: p.articles.length });
           console.error('받음', m.name, p.head, '조문', p.articles.length);
         }

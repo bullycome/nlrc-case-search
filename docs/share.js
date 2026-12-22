@@ -63,7 +63,7 @@
       return (!c || x.cat === c) && q.every(function (k) { return t.indexOf(k) >= 0; });
     });
     $('shList').innerHTML = a.length ? '<div class="lw-hint sh-count">공유 자료 ' + a.length + '건</div>' + a.map(function (x) {
-      return '<div class="lw-card sh-item"><div><h3>' + esc(x.title) + '</h3><div class="sh-meta">' + meta(x) + '</div>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
+      return '<div class="lw-card sh-item"><div><h3>' + esc(x.title) + NLRC_NEW.badge(x.date) + '</h3><div class="sh-meta">' + meta(x) + '</div>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
         '</div><button type="button" data-act="get" data-id="' + esc(x.id) + '" aria-label="' + esc(x.title) + ' 내려받기">내려받기</button></div>';
     }).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 자료가 없습니다.' : '아직 공유된 자료가 없습니다. 「자료 올리기」로 첫 자료를 올려 주세요.') + '</div>';
   }

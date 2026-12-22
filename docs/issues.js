@@ -62,20 +62,21 @@
   function link(u, t) { return '<a href="' + esc(safeUrl(u)) + '" target="_blank" rel="noopener">' + t + '</a>'; }
   function views(r) { return r.views != null ? '<span class="is-v" title="' + esc(fTs(r.viewsAt)) + ' 확인">조회 ' + num(r.views) + '</span>' : ''; }
 
-  function moelItem(r, withSum) {
+  // at: 그날 자료를 모은 시각(24시간 안이면 New)
+  function moelItem(r, withSum, at) {
     var meta = [fDay(r.date), r.no ? esc(r.no) : '', r.dept ? esc(r.dept) : '', r.contact && !r.dept ? esc(r.contact) : '', views(r)].filter(Boolean).join(' · ');
-    return '<li class="is-it">' + '<div class="t">' + link(r.url, esc(r.title)) + '</div>' +
+    return '<li class="is-it">' + '<div class="t">' + link(r.url, esc(r.title)) + NLRC_NEW.badge(at) + '</div>' +
       (withSum && r.summary ? '<div class="s">' + esc(r.summary) + '</div>' : '') +
       '<div class="m">' + meta + '</div></li>';
   }
-  function moelBlock(title, rows, withSum, note) {
+  function moelBlock(title, rows, withSum, at, note) {
     if (!rows || !rows.length) return '';
     return '<section class="lw-card is-sec"><h3>' + esc(title) + ' <span class="n">' + rows.length + '건</span></h3>' + (note ? '<div class="is-note">' + note + '</div>' : '') +
-      '<ul class="is-list">' + rows.map(function (r) { return moelItem(r, withSum); }).join('') + '</ul></section>';
+      '<ul class="is-list">' + rows.map(function (r) { return moelItem(r, withSum, at); }).join('') + '</ul></section>';
   }
-  function compactBlock(title, rows, open) {
+  function compactBlock(title, rows, open, at) {
     if (!rows || !rows.length) return '';
-    var body = '<ul class="is-list is-compact">' + rows.map(function (r) { return moelItem(r, false); }).join('') + '</ul>';
+    var body = '<ul class="is-list is-compact">' + rows.map(function (r) { return moelItem(r, false, at); }).join('') + '</ul>';
     return '<details class="is-det"' + (open ? ' open' : '') + '><summary>' + esc(title) + ' <span class="n">' + rows.length + '건</span></summary>' + body + '</details>';
   }
   function articles(arr) {
@@ -95,17 +96,17 @@
     h += '<section class="lw-card is-sec"><h3>노동 뉴스 하이라이트 <span class="n">' + tp.length + '건</span></h3>' +
       '<div class="is-note">같은 주제를 다룬 기사를 묶어 보도가 많은 주제부터 실었습니다. 요약은 아래 기사 제목에 나온 내용만 옮겼습니다. 언론사별 기사 조회수는 공개되지 않아 쓰지 않습니다.</div>' +
       (tp.length ? tp.map(function (t) {
-        return '<div class="is-topic"><div class="t"><b>' + esc(t.title) + '</b></div>' +
+        return '<div class="is-topic"><div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + '</div>' +
           '<div class="s">' + esc(t.summary) + '</div>' + articles(t.articles) +
           (t.related && t.related.length ? '<div class="is-rel">관련 고용노동부 자료: ' + t.related.map(function (u) { return link(u, '원문'); }).join(', ') + '</div>' : '') + '</div>';
       }).join('') : '<div class="lw-empty">이 기간에 고른 기사가 없습니다.</div>') + '</section>';
-    h += moelBlock(BNAME.policy, m.policy, false);
-    h += moelBlock(BNAME.lawmaking, m.lawmaking, false);
+    h += moelBlock(BNAME.policy, m.policy, false, d.checkedAt);
+    h += moelBlock(BNAME.lawmaking, m.lawmaking, false, d.checkedAt);
     var law = ['revision', 'instruction'].filter(function (k) { return m[k] && m[k].length; });
-    if (law.length) h += '<section class="lw-card is-sec"><h3>제·개정 법령, 훈령·예규·고시</h3>' + law.map(function (k) { return compactBlock(BNAME[k], m[k], true); }).join('') + '</section>';
-    h += moelBlock(BNAME.report, m.report, true);
-    h += moelBlock(BNAME.explain, m.explain, true, '언론 기사에 대해 고용노동부가 낸 설명·반박 자료입니다.');
-    if (m.notice && m.notice.length) h += '<section class="lw-card is-sec">' + compactBlock(BNAME.notice, m.notice, m.notice.length <= 8) + '</section>';
+    if (law.length) h += '<section class="lw-card is-sec"><h3>제·개정 법령, 훈령·예규·고시</h3>' + law.map(function (k) { return compactBlock(BNAME[k], m[k], true, d.checkedAt); }).join('') + '</section>';
+    h += moelBlock(BNAME.report, m.report, true, d.checkedAt);
+    h += moelBlock(BNAME.explain, m.explain, true, d.checkedAt, '언론 기사에 대해 고용노동부가 낸 설명·반박 자료입니다.');
+    if (m.notice && m.notice.length) h += '<section class="lw-card is-sec">' + compactBlock(BNAME.notice, m.notice, m.notice.length <= 8, d.checkedAt) + '</section>';
     var any = ['policy', 'lawmaking', 'revision', 'instruction', 'report', 'explain', 'notice'].some(function (k) { return m[k] && m[k].length; });
     if (!any) h += '<div class="lw-card lw-empty">이 기간 고용노동부 누리집에 새로 올라온 글이 없습니다.</div>';
     h += failedNote(d.failed);
@@ -118,7 +119,7 @@
       (d.criteria ? '<div class="is-note">선정 기준: ' + esc(d.criteria) + '</div>' : '') + '</div>';
     h += (d.items || []).map(function (t) {
       return '<section class="lw-card is-wk"><div class="is-rank">' + t.rank + '</div><div class="is-wb">' +
-        '<div class="t"><b>' + esc(t.title) + '</b></div>' +
+        '<div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + '</div>' +
         '<div class="s">' + esc(t.summary) + '</div>' +
         '<div class="is-why"><span class="k">선정 근거</span> ' + esc(t.why) + '</div>' +
         (t.moel && t.moel.length ? '<ul class="is-list is-compact">' + t.moel.map(function (r) { return moelItem(r, false); }).join('') + '</ul>' : '') +
