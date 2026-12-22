@@ -7,3 +7,8 @@
 .ip-row{display:flex;justify-content:center;gap:8px;margin-top:14px}
 .ip-row input{width:240px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
 .ip-err{min-height:22px;margin-top:8px;font-size:13px;color:var(--red)}
+.ip-seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ip-seg:empty{display:none}
+.ip-seg button{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ip-seg button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+@media (max-width:640px){.ip-seg{gap:6px}.ip-seg button{padding:7px 12px;font-size:13px}}
