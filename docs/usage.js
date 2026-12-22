@@ -2,7 +2,10 @@
  *
  * 기록은 노무사님 구글 계정의 비공개 구글 시트(Apps Script 웹 앱)에 쌓습니다.
  * 저장소 코드와 설정 방법: tools/usage-log/ (Code.gs, README.md)
- * LOG_URL이 비어 있으면 아무것도 보내지 않습니다.
+ * LOG_URL이 비어 있으면 시트로는 아무것도 보내지 않습니다.
+ *
+ * 그와 별개로, 탭별 이용 시간·열어 본 횟수·검색 수·앱 이용 횟수는 숫자만 공개 카운터(Abacus)에 더합니다
+ * (stats.js와 같은 이름공간). 검색어 내용이나 방문자 번호는 카운터로 보내지 않습니다.
  *
  * 보내는 것: 브라우저별 익명 방문자 번호, 이름(잠금 화면에서 적은 경우), 기기 종류(PC·모바일, 운영체제, 브라우저),
  *           접속 시작·마지막 확인 시각, 이용한 탭, 검색어, 필터 선택, 열어 본 법령.
@@ -16,6 +19,8 @@
   var NAME_MODE = 'off';
 
   var PING_MS = 60000, FLUSH_MS = 15000;
+  var ABACUS = 'https://abacus.jasoncameron.dev', NS = 'bullycome-nlrc-case-search';
+  var TICK_SEC = 15, IDLE_MS = 5 * 60 * 1000;   // 5분 넘게 아무 조작이 없으면 이용 시간에 넣지 않음
   var VID_KEY = 'nlrcVid', NAME_KEY = 'nlrcName';
 
   function rand(n){ var a = new Uint8Array(n); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(b){ return ('0'+b.toString(16)).slice(-2); }).join('').toUpperCase(); }
@@ -25,6 +30,7 @@
   var sid = rand(8);
   var name = (ls(NAME_KEY) || '').slice(0, 30);
   var row = 0, started = false, unlocked = false, queue = [], tab = '';
+  var tabTime = {};   // 이 접속에서 탭별로 쓴 시간(초). 키는 탭 이름
 
   function device(){
     var u = navigator.userAgent, os = 'PC', br = '기타';
@@ -41,6 +47,21 @@
   }
   var dev = device();
 
+  /* ---------- 공개 카운터(숫자만) ---------- */
+  function kst(ms){ return new Date((ms == null ? Date.now() : ms) + 9 * 3600 * 1000); }
+  function dayKey(){ return kst().toISOString().slice(0, 10); }
+  function weekStart(){ var d = kst(), wd = (d.getUTCDay() + 6) % 7; return new Date(d.getTime() - wd * 86400000).toISOString().slice(0, 10); }
+  function hit(key, keep){ try{ fetch(ABACUS + '/hit/' + NS + '/' + key, { cache:'no-store', keepalive:!!keep }).catch(function(){}); }catch(e){} }
+  // 오늘·이번 주·전체 세 칸에 한 번씩 더합니다. 예: tm-law → tm-law-d-2026-12-22, tm-law-w-2026-12-21, tm-law-all
+  function count(prefix, keep){ hit(prefix + '-d-' + dayKey(), keep); hit(prefix + '-w-' + weekStart(), keep); hit(prefix + '-all', keep); }
+
+  function curMode(){
+    var on = document.querySelector('#sideNav .sn-item.on');
+    if(on && on.dataset.mode) return on.dataset.mode.replace(/[^a-z]/g, '').slice(0, 12) || 'case';
+    var h = location.hash;
+    return /^#law/.test(h) ? 'law' : /^#issue/.test(h) ? 'issue' : 'case';
+  }
+
   function curTab(){
     var on = document.querySelector('#sideNav .sn-item.on');
     var t = on ? (on.textContent || '').replace(/\s+/g, ' ').trim() : '';
@@ -50,7 +71,7 @@
   }
 
   /* ---------- 보내기 ---------- */
-  function payload(t){ var p = { t:t, sid:sid, vid:vid, name:name, dev:dev, tab:tab, unlocked:unlocked, row:row, ev:queue.splice(0, 50) }; return JSON.stringify(p); }
+  function payload(t){ var p = { t:t, sid:sid, vid:vid, name:name, dev:dev, tab:tab, unlocked:unlocked, row:row, tt:tabTime, ev:queue.splice(0, 50) }; return JSON.stringify(p); }
   function post(t){
     if(!LOG_URL) return Promise.resolve(null);
     // text/plain이면 브라우저가 사전 확인(preflight) 없이 바로 보냅니다(Apps Script 웹 앱이 받는 방식).
@@ -76,8 +97,18 @@
   }
 
   /* ---------- 이용 내역 수집 ---------- */
-  var SEARCH = { q:'검색-사례', lwQ:'검색-법령' };
-  var lastTerm = {}, timers = {};
+  var SEARCH = { q:'검색-사례', lwQ:'검색-법령', gdQ:'검색-자료', shQ:'검색-공유' };
+  var SMODE = { q:'case', lwQ:'law', gdQ:'guide', shQ:'share' };
+  var lastTerm = {}, timers = {}, pendingCount = {};
+  // 검색 수는 20초 동안 이어서 고치지 않은 검색어만 셉니다(타이핑 중간 글자를 따로 세지 않도록).
+  function scheduleCount(id, cont){
+    if(pendingCount[id]){
+      clearTimeout(pendingCount[id]);
+      if(!cont) count('sr-' + SMODE[id]);   // 앞 검색어를 이어 고친 게 아니면 앞 것은 바로 셈
+    }
+    pendingCount[id] = setTimeout(function(){ delete pendingCount[id]; count('sr-' + SMODE[id]); }, 20000);
+  }
+  function flushCounts(){ Object.keys(pendingCount).forEach(function(id){ clearTimeout(pendingCount[id]); delete pendingCount[id]; count('sr-' + SMODE[id], true); }); }
   function noteSearch(id, now){
     var el = document.getElementById(id); if(!el) return;
     var v = (el.value || '').replace(/\s+/g, ' ').trim();
@@ -85,7 +116,9 @@
     var last = lastTerm[id];
     if(last && last.v === v) return;
     // 이어서 타이핑한 것(앞 검색어를 늘린 것)이면 아직 보내지 않은 앞 기록을 바꿉니다.
-    if(last && Date.now() - last.t < 30000 && (v.indexOf(last.v) === 0 || last.v.indexOf(v) === 0)){
+    var cont = !!(last && Date.now() - last.t < 30000 && (v.indexOf(last.v) === 0 || last.v.indexOf(v) === 0));
+    if(unlocked) scheduleCount(id, cont);
+    if(cont){
       for(var i = queue.length - 1; i >= 0; i--){ if(queue[i] === last.ev){ queue.splice(i, 1); break; } }
     }
     log(SEARCH[id], v);
@@ -110,7 +143,7 @@
   document.addEventListener('click', function(e){
     if(!unlocked) return;
     var nav = e.target.closest && e.target.closest('#sideNav .sn-item');
-    if(nav){ setTimeout(function(){ var t = curTab(); if(t !== tab){ tab = t; log('탭', t); } }, 50); return; }
+    if(nav){ setTimeout(function(){ var t = curTab(); if(t !== tab){ tab = t; log('탭', t); count('vi-' + curMode()); } }, 50); return; }
     var b = e.target.closest && e.target.closest('button, .tab');
     if(!b) return;
     if(b.id === 'genOp') log('기능', '의견서 문장 만들기');
@@ -172,6 +205,7 @@
       if(open && !unlocked){
         unlocked = true; tab = curTab(); lastHash = '';
         log('잠금 해제', tab);
+        count('un'); count('vi-' + curMode());
         if(row) post('ping');
       }
       return open;
@@ -234,11 +268,11 @@
           data.live.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), x.dev, hm(x.start), dur(x.mins), x.tab]; })));
         pane.appendChild(el('div', { 'class':'st-note' }, '최근 3분 안에 신호가 온 탭입니다. 한 사람이 탭을 여러 개 열면 여러 줄로 보입니다.'));
       } else if(cur === 'sess'){
-        pane.appendChild(table(['누구', '접속 시작', '이용 시간', '기기', '이용한 탭'],
-          data.sessions.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), hm(x.start), dur(x.mins), x.dev, x.tabs]; })));
+        pane.appendChild(table(['누구', '접속 시작', '접속 시간', '기기', '탭별 이용 시간(분)'],
+          data.sessions.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), hm(x.start), dur(x.mins), x.dev, x.tabTime || x.tabs]; })));
       } else if(cur === 'people'){
-        pane.appendChild(table(['누구', '접속 횟수', '이용 시간 합계', '마지막 접속'],
-          data.people.map(function(x){ return [x.who, x.visits, dur(x.mins), hm(x.last)]; })));
+        pane.appendChild(table(['누구', '기기', '접속 횟수', '접속 시간 합계', '많이 쓴 탭', '마지막 접속'],
+          data.people.map(function(x){ return [x.who, x.dev, x.visits, dur(x.mins), x.topTabs || '', hm(x.last)]; })));
         pane.appendChild(el('div', { 'class':'st-note' }, '이름을 적지 않은 사람은 브라우저별 익명 번호로 묶입니다. 같은 사람도 기기·브라우저가 다르면 따로 보입니다.'));
       } else if(cur === 'terms'){
         pane.appendChild(table(['검색어', '어디서', '횟수', '찾은 사람'],
@@ -258,6 +292,21 @@
   }
 
   window.NLRC_USAGE = { mount:mount, enabled:!!LOG_URL };
+
+  /* ---------- 탭별 이용 시간 ---------- */
+  var lastAct = Date.now(), pend = {};
+  ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach(function(ev){
+    window.addEventListener(ev, function(){ lastAct = Date.now(); }, { passive:true, capture:true });
+  });
+  function tick(){
+    if(!unlocked || document.hidden || Date.now() - lastAct > IDLE_MS) return;
+    var m = curMode(), t = curTab();
+    tabTime[t] = (tabTime[t] || 0) + TICK_SEC;
+    pend[m] = (pend[m] || 0) + TICK_SEC;
+    if(pend[m] >= 60){ pend[m] -= 60; count('tm-' + m); }   // 1분마다 그 탭 칸에 1을 더함(단위: 분)
+  }
+  setInterval(tick, TICK_SEC * 1000);
+  window.addEventListener('pagehide', flushCounts);
 
   function init(){ addNameField(); watchUnlock(); startLog(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

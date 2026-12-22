@@ -35,7 +35,17 @@
     }).then(function(j){ return (j && typeof j.value==='number') ? j.value : 0; });
   }
   function hit(key){ return call('hit', key).catch(function(){ return null; }); }
-  function get(key){ return call('get', key); }
+  // 카운터 서버는 IP당 10초에 30번까지만 받으므로, 관리자 화면의 조회는 0.35초 간격으로 줄 세워 보냅니다.
+  var Q = [], qBusy = false;
+  function get(key){
+    return new Promise(function(res, rej){ Q.push([key, res, rej]); if(!qBusy) pump(); });
+  }
+  function pump(){
+    var job = Q.shift(); if(!job){ qBusy = false; return; }
+    qBusy = true;
+    call('get', job[0]).then(job[1], job[2]);
+    setTimeout(pump, 350);
+  }
 
   /* ---------- 방문 기록 ---------- */
   function loadMark(){ try{ return JSON.parse(localStorage.getItem(MARK)||'{}')||{}; }catch(e){ return {}; } }
@@ -84,6 +94,8 @@
   '.st-note{font-size:11.5px;color:var(--muted,#6f706c);line-height:1.55}'+
   '.st-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11.5px;color:var(--muted,#6f706c)}'+
   '.st-box.wide{max-width:900px}'+
+  '.st-tabsec h4{margin:4px 0 8px;font-size:15px;font-weight:800}'+
+  '.st-sum{font-size:12.5px;margin:-4px 0 10px;color:var(--ink,#231f20)}'+
   '.st-box{max-height:calc(100vh - 32px);overflow:auto}'+
   '.st-detail{border-top:1px solid var(--line,#e2e6df);margin-top:14px;padding-top:12px}'+
   '.st-detail h4{margin:0 0 8px;font-size:15px;font-weight:800}'+
@@ -180,11 +192,14 @@
     g.appendChild(tile('', '전체 방문자', 'stTotal'));
     body.appendChild(g);
     var tb = el('table', {'class':'st-days'});
-    var hr = el('tr'); ['날짜','방문자','페이지 열람'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+    var hr = el('tr'); ['날짜','방문자','앱 이용 횟수'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
     var th = el('thead'); th.appendChild(hr); tb.appendChild(th);
     var tbd = el('tbody', {id:'stDays'}); tb.appendChild(tbd);
     body.appendChild(tb);
+    body.appendChild(tabSection());
     body.appendChild(el('div', {'class':'st-note'},
+      '앱 이용 횟수는 비밀번호를 넣고 화면을 연 횟수입니다. 이용 시간은 화면을 보며 조작한 시간만 셉니다(다른 창에 가 있거나 5분 넘게 아무 조작이 없으면 빼고 1분 단위로 더함). '+
+      '검색 수는 검색어를 입력하고 20초 동안 고치지 않은 것만 셉니다. 탭별 집계는 이 기능을 넣은 뒤부터 쌓입니다. '+
       '방문자는 같은 브라우저를 기간(하루·이번 주·전체)마다 한 번만 셉니다. 브라우저 기록을 지우거나 다른 기기·브라우저로 오면 새 방문자로 셉니다. '+
       '현재 접속자는 최근 1~2분 사이 이 페이지를 열어 두고 있던 탭 수입니다(관리자 본인 포함, 30초마다 갱신). 날짜는 한국 시간 기준입니다.'));
     var foot = el('div', {'class':'st-foot'});
@@ -199,6 +214,61 @@
     refresh();
     if(timer) clearInterval(timer);
     timer = setInterval(refreshLive, 30000);
+  }
+
+  /* ---------- 탭별 이용 ---------- */
+  var TABS_FALLBACK = [['case','노동위원회 사례검색기'],['law','노동관계법령'],['issue','최근 노동이슈'],['guide','자료 검색(노동부 매뉴얼 등)'],['share','업무자료 공유']];
+  var NO_SEARCH = { issue:1 };
+  var tabPeriod = 'd';
+  function tabList(){
+    var b = document.querySelectorAll('#sideNav .sn-item[data-mode]');
+    if(!b.length) return TABS_FALLBACK;
+    return Array.prototype.map.call(b, function(x){ return [x.dataset.mode, x.getAttribute('title') || x.textContent.trim()]; });
+  }
+  function suffix(p, now){ return p==='d' ? '-d-'+dayKey(now) : p==='w' ? '-w-'+weekStart(now) : '-all'; }
+  function mins(m){ m = Number(m)||0; if(!m) return '0분'; var h = Math.floor(m/60), r = m%60; return h ? h+'시간 '+(r? r+'분' : '') : r+'분'; }
+  function tabSection(){
+    var w = el('div', {'class':'st-tabsec'});
+    w.appendChild(el('h4', null, '탭별 이용'));
+    var bar = el('div', {'class':'st-tabs'});
+    [['d','오늘'],['w','이번 주'],['a','전체']].forEach(function(o){
+      var b = el('button', {type:'button', 'class':'st-tb'+(o[0]===tabPeriod?' on':''), 'data-p':o[0]}, o[1]);
+      b.addEventListener('click', function(){ tabPeriod = o[0]; bar.querySelectorAll('.st-tb').forEach(function(x){ x.classList.toggle('on', x===b); }); loadTabs(); });
+      bar.appendChild(b);
+    });
+    w.appendChild(bar);
+    var t = el('table', {'class':'st-days'});
+    var hr = el('tr'); ['탭','이용 시간','열어 본 횟수','검색 수'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+    var th = el('thead'); th.appendChild(hr); t.appendChild(th);
+    t.appendChild(el('tbody', {id:'stTabs'}));
+    w.appendChild(t);
+    w.appendChild(el('div', {'class':'st-sum', id:'stTabSum'}));
+    return w;
+  }
+  var tabGen = 0;
+  function loadTabs(){
+    var tbd = document.getElementById('stTabs'); if(!tbd) return;
+    var gen = ++tabGen, now = Date.now(), sfx = suffix(tabPeriod, now), tabs = tabList();
+    tbd.textContent = '';
+    var tot = {tm:0, vi:0, sr:0}, jobs = [];
+    tabs.forEach(function(t){
+      var tr = el('tr'); tr.appendChild(el('td', null, t[1]));
+      var c = {};
+      ['tm','vi','sr'].forEach(function(k){ c[k] = el('td', null, (k==='sr' && NO_SEARCH[t[0]]) ? '–' : '…'); tr.appendChild(c[k]); });
+      tbd.appendChild(tr);
+      ['tm','vi','sr'].forEach(function(k){
+        if(k==='sr' && NO_SEARCH[t[0]]) return;
+        jobs.push(get(k+'-'+t[0]+sfx).then(function(v){ if(gen!==tabGen) return; tot[k]+=v; c[k].textContent = k==='tm' ? mins(v) : fmt(v); },
+          function(){ c[k].textContent = '–'; }));
+      });
+    });
+    var sum = document.getElementById('stTabSum'); if(sum) sum.textContent = '';
+    var un = 0;
+    jobs.push(get('un'+sfx).then(function(v){ un = v; }, function(){}));
+    Promise.all(jobs).then(function(){
+      if(gen!==tabGen || !sum) return;
+      sum.textContent = '합계: 앱 이용 '+fmt(un)+'회 · 이용 시간 '+mins(tot.tm)+' · 탭 열기 '+fmt(tot.vi)+'회 · 검색 '+fmt(tot.sr)+'회';
+    });
   }
 
   function setText(id, v){ var e = document.getElementById(id); if(e) e.textContent = v; }
@@ -231,12 +301,13 @@
         var today = (d===dayKey(now));
         jobs.push(get('uv-d-'+d).then(function(v){ a.textContent = fmt(v); if(today) setText('stDay', fmt(v)); },
           function(){ a.textContent = '–'; if(today) setText('stDay', '확인 실패'); }));
-        jobs.push(get('pv-d-'+d).then(function(v){ b.textContent = fmt(v); }, function(){ b.textContent = '–'; }));
+        jobs.push(get('un-d-'+d).then(function(v){ b.textContent = fmt(v); }, function(){ b.textContent = '–'; }));
       })(dayKey(now - i*86400000));
     }
     Promise.all(jobs).then(function(){
       var t = kst(); setText('stWhen', t.toISOString().slice(11,16)+' 기준');
     });
+    loadTabs();
   }
 
   /* ---------- 시작 ---------- */
