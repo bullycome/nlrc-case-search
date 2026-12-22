@@ -178,16 +178,33 @@
   }
   function ymd(s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '.' + (m[3] ? ' ' + +m[3] + '.' : '') : ''; }
   function paged(d) { return d.units.some(function (u) { return u.p > 1; }); }          // 한글 파일은 쪽을 알 수 없음
-  function cite(u) { return u.c && u.c.length ? u.c.map(function (c) { return c[0] + ', ' + ymd(c[1]); }) : []; }
+  function cite(u) {
+    if (u.r) return u.r[1] ? [u.r[0] + ' 답변, ' + ymd(u.r[1])] : [];
+    if (u.j) return [u.j[0] + ' ' + ymd(u.j[1]) + ' 선고 ' + u.j[2]];
+    return u.c && u.c.length ? u.c.map(function (c) { return c[0] + ', ' + ymd(c[1]); }) : [];
+  }
+  // 인터넷 질의회신은 인사말과 질의 요지를 건너뛴 답변 내용부터 보여 줍니다. 찾은 말이 그보다 뒤에 있으면 그 대목을 이어서 보여 줍니다
+  function answer(u, b) {
+    var L = u.t.split('\n').slice(0, u.q), a = 0, n = 0, z;
+    while (a < L.length - 1 && /^(?:\d+\s*\.\s*)?(?:안녕|귀하(?:께서|의\s*민원|가\s))/.test(L[a])) a++;
+    for (z = a; z < L.length && (z === a || n + L[z].length <= 700); z++) n += L[z].length;
+    var h = '<b class="gd-an">답변내용</b>\n' + mk(L.slice(a, z).join('\n'));
+    if (b.a >= z) h += '\n…\n' + mk(L.slice(b.a, b.z).join('\n')) + (b.z < L.length ? ' …' : '');
+    else if (z < L.length) h += ' …';
+    return h;
+  }
   function where(d, u) { return paged(d) ? '파일 ' + u.p + (u.pe ? '~' + u.pe : '') + '쪽' : ''; }
   function source(d, u) { if (d.shared) return '이용자 공유 자료, 「' + d.title + '」' + (d.by ? ', 올린 사람 ' + d.by : '') + ', ' + ymd(d.at) + ' 공유' + (where(d, u) ? ', ' + where(d, u) : ''); return d.by + ', 「' + d.title + '」' + (d.date ? ', ' + ymd(d.date) : '') + (where(d, u) ? ', ' + where(d, u) : '') + (cite(u).length ? ' (' + cite(u).slice(-1)[0] + ')' : ''); }
 
+  // 길어서 나눈 한 판결(같은 g)의 글 전체
+  function whole(d, u) { return u.g ? d.units.filter(function (x) { return x.g === u.g; }) : [u]; }
   function isNew(d) { return NLRC_NEW.badge(d.shared ? d.at : (ADDED[d.id] || [])[0]); }
   function card(r, n) {
     var u = r.x.u, d = r.x.d, L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), c = cite(u);
     var cut = L.slice(b.a, b.z).join('\n');
+    var pt = whole(d, u).length;
     var h = '<div class="gd-card" data-n="' + n + '"><h3 tabindex="0" role="button" aria-expanded="false">' + mk(u.title) + '</h3><div class="gd-src">' +
-      (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + esc(d.title) + isNew(d) + (d.by && d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.shared ? ' · ' + ymd(d.at) + ' 공유' : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
+      (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + (d.shared && d.title === u.title ? '' : esc(d.title)) + isNew(d) + (d.by && d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.shared ? ' · ' + ymd(d.at) + ' 공유' : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
       (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>';
     (u.w || []).forEach(function (i) {
       var k = I.cautions[i], a = [];
@@ -196,12 +213,14 @@
       if (k.law) a.push(lawLink(k.law[0], k.law[1], false) || '<a href="#law=' + esc(k.law[0]) + '&amp;a=' + esc(k.law[1]) + '">현행 조문</a>');
       h += '<div class="gd-warn"><b>주의: ' + esc(k.id) + '</b><br>' + esc(k.note) + (a.length ? ' ' + a.join(' · ') : '') + '</div>';
     });
-    h += '<div class="gd-tx cut">' + (b.a > 0 ? '… ' : '') + mk(cut) + (b.z < L.length ? ' …' : '') + '</div>';
+    h += '<div class="gd-tx cut">' + (u.q ? answer(u, b) : (b.a > 0 ? '… ' : '') + mk(cut) + (b.z < L.length ? ' …' : '')) + '</div>';
     var am = (u.a || []).filter(function (x) { return x[2]; }), nt = [];
     if (u.v) nt.push('<span class="am">「' + u.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 자료</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');
     if (am.length) nt.push('<span class="am">자료 날짜 뒤에 개정된 조문</span> ' + am.map(function (x) { return lawLink(x[0], x[1], true) + ' ' + ymd(x[2]); }).join(', '));
     if (r.miss.length && r.miss.length < R.slots.length) nt.push('<span class="gd-miss">이 자료에 없는 요소: ' + r.miss.map(function (k) { return esc(R.slots[k].label); }).join(', ') + '</span>');
     if (d.shared) nt.push('이용자가 올리고 관리자가 공개를 확인한 자료입니다. 출처와 현행 여부는 원문으로 확인하세요.' + (d.dl ? '' : ' 관리자가 원본 내려받기를 제한한 자료입니다.') + (d.body ? '' : ' 본문은 검색되지 않아 제목과 설명만 보여 줍니다.'));
+    if (u.j && u.j[0] === '대법원') nt.push('<a href="https://www.law.go.kr/' + encodeURIComponent('판례') + '/(' + encodeURIComponent(u.j[2]) + ')" target="_blank" rel="noopener">국가법령정보센터에서 판결문 보기</a> (공개되지 않은 판결은 나오지 않습니다)');
+    if (pt > 1) nt.push('긴 판결을 ' + pt + '부분으로 나눈 것 중 ' + u.k + '번째입니다. 「전체 보기」를 누르면 이어서 보입니다.');
     if (r.also) nt.push('같은 회시 수록: ' + r.also.map(function (a) { return esc(a.d.title) + (where(a.d, a.u) ? ' ' + where(a.d, a.u) : ''); }).join(', '));
     if (nt.length) h += '<div class="gd-note">' + nt.join('<br>') + '</div>';
     return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
@@ -222,7 +241,7 @@
     var c = b.closest('.gd-card'), r = R.list[+c.dataset.n], u = r.x.u, d = r.x.d;
     if (act === 'file') return window.NLRC_SHARE.download(b, d.shared);
     if (act === 'copy') {
-      var t = u.t + '\n\n[출처] ' + source(d, u);
+      var t = (u.q ? '답변내용\n' : '') + whole(d, u).map(function (x) { return x.t; }).join('\n') + '\n\n[출처] ' + source(d, u);
       navigator.clipboard.writeText(t).then(function () { b.textContent = '복사했습니다'; }, function () { b.textContent = '복사하지 못했습니다'; });
       setTimeout(function () { b.textContent = '원문·출처 복사'; }, 1600);
       return;
@@ -233,7 +252,7 @@
     if (on) {
       if (!c._cut) c._cut = tx.innerHTML;
       var refs = (u.a || []).map(function (a) { return lawLink(a[0], a[1], true); }).join(', ');
-      tx.innerHTML = mk(u.t) + (u.o ? '\n\n<span class="gd-note">스캔본을 문자인식한 글이라 오탈자가 있을 수 있습니다. 인용할 때는 원본 ' + esc(where(d, u)) + '을 확인하세요.</span>' : '') + (refs ? '\n\n<span class="gd-note">인용 조문(현행) ' + refs + '</span>' : '');
+      tx.innerHTML = (u.q ? '<b class="gd-an">답변내용</b>\n' : '') + whole(d, u).map(function (x) { return mk(x.t); }).join('\n') + (u.o ? '\n\n<span class="gd-note">스캔본을 문자인식한 글이라 오탈자가 있을 수 있습니다. 인용할 때는 원본 ' + esc(where(d, u)) + '을 확인하세요.</span>' : '') + (refs ? '\n\n<span class="gd-note">인용 조문(현행) ' + refs + '</span>' : '');
     } else tx.innerHTML = c._cut;
     tx.classList.toggle('cut', !on);
   }

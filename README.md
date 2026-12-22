@@ -36,7 +36,7 @@
 
 ## 자료 검색(노동부 매뉴얼 등)
 
-왼쪽 네 번째 탭(`index.html#guide`)입니다. 앱 첫 화면의 비밀번호만 넣으면 열리고, 고용노동부 지침·매뉴얼·질의회시집과 4대보험 공단 실무편람 등 60종(목록은 `tools/guides/docs.json`)을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문과 출처를 보여 줄 뿐, 답을 새로 쓰지 않습니다. 결과는 정확도순(기본)과 최신순 가운데 골라 볼 수 있습니다.
+왼쪽 네 번째 탭(`index.html#guide`)입니다. 앱 첫 화면의 비밀번호만 넣으면 열리고, 고용노동부 지침·매뉴얼·질의회시집과 4대보험 공단 실무편람, 노동위원회 판례집 등 72종(목록은 `tools/guides/docs.json`)을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문과 출처를 보여 줄 뿐, 답을 새로 쓰지 않습니다. 결과는 정확도순(기본)과 최신순 가운데 골라 볼 수 있습니다.
 
 - 화면: `docs/guides.js`, `docs/guides.css` / 검색 엔진: `docs/guides-search.js` (index.html에서 laws.js보다 먼저 불러옴)
 - 검색 지침: `docs/guides/intent.json`(개념 사전·묻는 유형·주의 표시). 사람이 읽는 글은 `docs/guides/검색지침.md`이며 이 파일에서 자동으로 만들어집니다.
@@ -44,7 +44,7 @@
 - 자료 추가·갱신
   1. `docs.json`에 자료를 적습니다(PDF·HWP·HWPX. md5로 원본을 찾으므로 이름이 달라도 같은 파일은 한 번만 들어갑니다).
   2. `TESSDATA_BEST=<한글 문자인식 자료 폴더> python3 tools/guides/extract.py <원본 폴더…> --out <작업 폴더>` (pymupdf, olefile, tesseract 필요)
-  3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔)
+  3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔) 판례집은 `docs.json`의 `headSize`(소제목 글자 크기)를 적으면 판결·소제목 단위로 나누고, 긴 판결은 같은 `g`로 묶습니다.
   4. `node tools/guides/check.mjs <작업 폴더>/units.json` (예시 질문으로 순위 점검)
   5. `GUIDES_PW=<앱 비밀번호> node tools/guides/pack.mjs <작업 폴더>/units.json` (지침 검사, 조문 연결, 암호화)
 - 검색 지침만 고쳤을 때는 4, 5를 다시 하고 `index.html`의 `?v=`를 올립니다.
@@ -71,7 +71,7 @@
 
 - 화면: `docs/share.js`, `docs/share.css` (index.html에서 laws.js보다 먼저 불러옴). `share.js`의 `API`가 비어 있으면 탭이 나오지 않습니다.
 - 저장소: `tools/share/Code.gs`(구글 Apps Script 웹 앱). 설정 순서와 한도는 `tools/share/README.md`
-- 자료 검색 연결: 관리자가 공개하면 관리자 브라우저가 본문을 뽑아(`docs/share-text.js`, PDF는 `docs/vendor/pdfjs`) 구글 쪽 「검색용 본문」 파일에 넣고, 「자료 검색」 탭(`guides.js`)이 매뉴얼과 함께 찾습니다. PDF·hwp·hwpx·docx·xlsx·pptx·txt의 본문을 읽고, 스캔본·그림·doc·xls·ppt는 제목·설명만 찾습니다. 반려·삭제하면 본문도 지웁니다.
+- 자료 검색 연결: 관리자가 공개하면 관리자 브라우저가 본문을 뽑아(`docs/share-text.js`, PDF는 `docs/vendor/pdfjs`) 구글 쪽 「검색용 본문」 파일에 넣고, 「자료 검색」 탭(`guides.js`)이 매뉴얼과 함께 찾습니다. PDF·hwp·hwpx·docx·xlsx·pptx·txt의 본문을 읽고, 스캔본·그림·doc·xls·ppt는 제목·설명만 찾습니다. 반려·삭제하면 본문도 지웁니다. 국민신문고 인터넷 질의회신은 `share.js`의 `reply()`가 「답변내용」을 앞에 두고, 담당자 이름·전화번호·민원번호를 뺍니다.
 - 관리자 비밀번호는 구글 쪽 `Code.gs`에만 적습니다. 저장소에는 커밋하지 않습니다.
 
 ## New 표시(24시간 안에 올라온 자료)

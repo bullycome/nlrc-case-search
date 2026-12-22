@@ -26,6 +26,7 @@
 .gd-src b{color:var(--ink);font-weight:700}
 .gd-tx{margin-top:9px;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
 .gd-tx.cut{color:#3a4357}
+.gd-an{color:var(--ink)}
 .gd-card mark,.gd-guide mark{background:#fff2a8;color:inherit;padding:0 1px;border-radius:2px}
 .gd-warn{margin-top:9px;padding:8px 12px;border-left:3px solid #d97a1f;background:#fff7ec;border-radius:0 8px 8px 0;font-size:13px;line-height:1.7}
 .gd-note{margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.8}
