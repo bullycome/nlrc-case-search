@@ -184,10 +184,13 @@
       opt('laws/admrul.json'), opt('laws/links.json')
     ]).then(function (all) {
       var d = all[0], adm = all[1], lk = all[2];
-      // 고용노동부 훈령·예규(laws/admrul.json, tools/laws/fetch-admrules.mjs)는 목록 맨 뒤에 한 묶음으로 붙입니다.
+      // 고용노동부 훈령·예규·고시(laws/admrul.json, tools/laws/fetch-admrules.mjs)는 목록 맨 뒤에 「훈령·예규」, 「고시」 두 묶음으로 붙입니다.
       if (adm && adm.laws && adm.laws.length) {
         d.laws = d.laws.concat(adm.laws);
-        d.groups.push({ group: adm.group || '고용노동부 훈령·예규', adm: true, laws: adm.laws.map(function (x) { return { name: x.name, items: [x.id] }; }) });
+        [['고용노동부 훈령·예규', function (x) { return x.kind !== '고시'; }], ['고용노동부 고시', function (x) { return x.kind === '고시'; }]].forEach(function (g) {
+          var ls = adm.laws.filter(g[1]);
+          if (ls.length) d.groups.push({ group: g[0], adm: true, laws: ls.map(function (x) { return { name: x.name, items: [x.id] }; }) });
+        });
         d.admCheckedAt = adm.checkedAt;
       }
       if (lk && lk.links) DLINK = lk.links;
@@ -214,7 +217,7 @@
   function loadAll(ids) { return Promise.all(ids.map(loadDoc)); }
 
   // ---------- 왼쪽 목록 ----------
-  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규' };
+  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규', '고시': '고시' };
   function drawSide() {
     var h = '';
     IDX.groups.forEach(function (g) {
@@ -223,7 +226,7 @@
         return '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + newOf(f.items) + '</div><div class="ks">' +
           f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || KN[m.kind]) + '</button>'; }).join('') + '</div></div>';
       }).join('');
-      // 훈령·예규는 수가 많아 접어 둡니다(보고 있는 것이 그 안에 있으면 펼침).
+      // 훈령·예규·고시는 수가 많아 접어 둡니다(보고 있는 것이 그 안에 있으면 펼침).
       if (g.adm) h += '<details class="lw-admg"' + (g.laws.some(function (f) { return f.items.indexOf(CUR) >= 0; }) ? ' open' : '') + '><summary><h4>' + esc(g.group) + ' (' + g.laws.length + ')' + newOf(g.laws.map(function (f) { return f.items[0]; })) + '</h4></summary>' + fams + '</details>';
       else h += '<h4>' + esc(g.group) + '</h4>' + fams;
     });
@@ -239,10 +242,10 @@
 
   // ---------- 첫 화면 ----------
   function showHome() {
-    var isAdm = function (x) { return x.kind === '훈령' || x.kind === '예규'; };
+    var isAdm = function (x) { return x.kind === '훈령' || x.kind === '예규' || x.kind === '고시'; };
     var na = IDX.laws.filter(isAdm).length, n = IDX.laws.length - na, arts = IDX.laws.reduce(function (s, x) { return s + (x.articles || 0); }, 0);
     var rows = IDX.laws.filter(function (x) { return !isAdm(x); }).sort(function (a, b) { return a.efYd < b.efYd ? 1 : -1; }).slice(0, 12);
-    $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙)' + (na ? ', 고용노동부 훈령·예규 ' + na + '개' : '') + ', 조문 ' + arts.toLocaleString() + '개</span></div>' +
+    $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙)' + (na ? ', 고용노동부 훈령·예규·고시 ' + na + '개' : '') + ', 조문 ' + arts.toLocaleString() + '개</span></div>' +
       '</div>' +
       '<div class="lw-card"><b>최근 시행된 법령</b>' + rows.map(function (x) {
         return '<div class="lw-res" data-open="' + esc(x.id) + '"><div class="t"><span class="ln">' + esc(x.name) + '</span>' + newOf([x.id]) + '</div><div class="s">' + esc(x.head) + '</div></div>';

@@ -15,7 +15,7 @@
   (공포번호·시행일이 바뀐 법령만 다시 받습니다. 마지막 줄 `REPORT=` 에 바뀐 법령이 나옵니다.)
 - 최근 개정 내용(AS-IS / TO-BE 팝업): `docs/laws/changes.json`. 국가법령정보센터 신구조문대비표에서 공포일 또는 시행일이 1년 안인 개정(시행 예정 포함)을 담습니다.
   갱신: `fetch-laws.mjs` 다음에 `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-changes.mjs docs/laws`
-- 고용노동부 훈령·예규: `docs/laws/admrul.json`(목록), `docs/laws/A<행정규칙ID>.json`(본문). 국가법령정보센터 행정규칙 검색에서 소관부처 고용노동부, 종류 「고용노동부훈령」·「고용노동부예규」인 현행 규칙만 담습니다(국무총리훈령, 소속기관 훈령 제외).
+- 고용노동부 훈령·예규·고시: `docs/laws/admrul.json`(목록), `docs/laws/A<행정규칙ID>.json`(본문). 국가법령정보센터 행정규칙 검색에서 소관부처 고용노동부, 종류 「고용노동부훈령」·「고용노동부예규」·「고용노동부고시」인 현행 규칙만 담습니다(국무총리훈령, 소속기관 훈령 제외).
   갱신: `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-admrules.mjs docs/laws`
 - 연결 조문 링크: 조문 속 「법령명」 제N조, 같은 법 제N조, (시행령·시행규칙에서) 법 제N조·영 제N조, 그냥 제N조(그 법령)를 화면에서 링크로 바꿉니다. 누르면 그 조문이 작은 창으로 뜨고, DB에 없는 법령은 국가법령정보센터 조문 화면으로 엽니다.
   "대통령령으로", "고용노동부령으로" 같은 위임 문구는 국가법령정보센터가 본문에 걸어 둔 위임조문 링크를 `docs/laws/links.json`에 저장해 하위법령 조문으로 잇습니다.
