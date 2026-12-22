@@ -14,7 +14,7 @@
 (function(){
   'use strict';
   // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
-  var LOG_URL = '';
+  var LOG_URL = 'https://script.google.com/macros/s/AKfycbyfpAsVRuN3BjxyLVQ8dA1cxFkvD4I_XOHdvUFOjYkM3yUqPSsHF1ekTrVgg5gEGcGI/exec';
   // ▼ 잠금 화면 이름 입력칸: 'optional'(선택), 'required'(필수), 'off'(없음)
   var NAME_MODE = 'off';
 
