@@ -22,7 +22,7 @@
     get('prec/status.json').then(function (r) { return r.json(); }).then(function (S) {
       var K = ['p', 's', 'h'].filter(function (k) { return S[k]; }); if (!K.length) return;
       K.forEach(function (k) { PANES[k] = { checked: S[k].checkedAt }; });
-      $('ipSeg').innerHTML = [['i', '행정해석']].concat(K.map(function (k) { return [k, S[k].title + ' ' + num(S[k].count)]; })).map(function (a) { return '<button type="button" role="tab" data-k="' + a[0] + '" aria-selected="' + (a[0] === NOW) + '">' + esc(a[1]) + '</button>'; }).join('');
+      $('ipSeg').innerHTML = [['i', '행정해석']].concat(K.map(function (k) { return [k, S[k].title + ' ' + num(S[k].count), S[k].addedAt]; })).map(function (a) { return '<button type="button" role="tab" data-k="' + a[0] + '" aria-selected="' + (a[0] === NOW) + '">' + esc(a[1]) + window.NLRC_NEW.badge(a[2]) + '</button>'; }).join('');
       $('ipSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) pane(b.dataset.k); });
     }).catch(function () { });
   }

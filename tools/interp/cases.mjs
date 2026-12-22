@@ -101,7 +101,7 @@ function save(k, title, by, rows) {
   const fresh = [];
   const items = order.map(x => {
     if (!x) return 0;
-    const isNew = prev && !at.has(x.id); if (isNew) fresh.push(x);
+    const isNew = !at.has(x.id); if (isNew) fresh.push(x);
     return [x.id, x.court, x.no, x.date, x.title, x.sum.length > SUM ? x.sum.slice(0, SUM) + '…' : x.sum, level(x), x.tags.map(t => ti(tags, t)), (x.types || []).map(t => ti(types, t)), [x.kind, x.state].filter(Boolean).join(' : '), isNew ? now : at.get(x.id) || ''];
   });
   const same = f => (b, p = path.join(dir, f)) => { if (!fs.existsSync(p) || !zlib.gunzipSync(fs.readFileSync(p)).equals(zlib.gunzipSync(b))) { fs.writeFileSync(p, b); return 1; } return 0; };
@@ -119,14 +119,15 @@ function save(k, title, by, rows) {
   }
   buf.forEach((b, n) => { wrote += same(`w/${n}.gz`)(gz(Buffer.concat(b))); });
   const size = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, f) => n + (f.isDirectory() ? size(path.join(d, f.name)) : fs.statSync(path.join(d, f.name)).size), 0);
-  report[k] = { title, count: rows.length, added: fresh.map(x => [x.court, x.no, x.date, x.title]), wrote, MB: +(size(dir) / 1e6).toFixed(1), indexMB: +(fs.statSync(idx).size / 1e6).toFixed(1), noDate: rows.filter(x => !x.date).length, noSum: rows.filter(x => !x.sum).length };
+  report[k] = { title, count: rows.length, added: fresh.map(x => [x.court, x.no, x.date, x.title]), wrote, MB: +(size(dir) / 1e6).toFixed(1), indexMB: +(fs.statSync(idx).size / 1e6).toFixed(1), noDate: rows.filter(x => !x.date).length, noSum: rows.filter(x => !x.sum).length, addedAt: items.reduce((m, r) => r && r[10] > m ? r[10] : m, '') };
+  if (!prev) report[k].added = '처음 ' + rows.length + '건';
 }
 save('p', '노동 판례', '국가법령정보센터', P);
 save('s', '산재판례', '국가법령정보센터·근로복지공단', S);
 save('h', '인권위 진정사례', '국가인권위원회', H);
 const st = path.join(docs, 'prec/status.json'), old = fs.existsSync(st) ? JSON.parse(fs.readFileSync(st)) : {};
 const at = fs.existsSync(path.join(work, 'checkedAt')) ? fs.readFileSync(path.join(work, 'checkedAt'), 'utf8').trim() : now;
-for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at };
+for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at, addedAt: report[k].addedAt };
 if (Object.keys(report).length) fs.writeFileSync(st, JSON.stringify(old, null, 1) + '\n');
 console.log('산재판례 목록 가운데 국가법령정보센터에도 있는 것', same, '읽지 못한 것', bad.length, bad.slice(0, 10));
 console.log('REPORT=' + JSON.stringify(report));
