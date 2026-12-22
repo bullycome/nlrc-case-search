@@ -35,7 +35,7 @@
     '<select id="shCat" aria-label="분류"><option value="">모든 분류</option>' + opts() + '</select>' +
     '<button type="button" class="primary" id="shUp" aria-expanded="false">자료 올리기</button><button type="button" id="shAdm">관리자 확인</button></div>' +
     '<div class="lw-hint">이용자가 올린 자료 중 관리자가 확인한 것만 나옵니다. 내용의 정확성과 최신 여부는 이용하기 전에 원문으로 확인해 주세요.</div>' +
-    '<div class="sh-guide">파일은 여기서 내려받을 수 없습니다. <a href="#guide">「자료 검색」 탭</a>에서 제목이나 내용으로 검색한 뒤 「원본 내려받기」를 눌러 주세요.</div></div>' +
+    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다.</div></div>' +
     '<form class="lw-card sh-form" id="shForm" hidden><h2>자료 올리기</h2>' +
     '<p>누구나 올릴 수 있습니다. 올린 자료는 관리자가 확인한 뒤에만 다른 이용자에게 보입니다.</p>' +
     '<label>파일<input type="file" id="shFile" required accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>PDF, 한글, 워드, 엑셀, 파워포인트, 텍스트, 그림 파일. 한 번에 한 개, 20MB까지</small></label>' +
@@ -64,8 +64,8 @@
       return (!c || x.cat === c) && q.every(function (k) { return t.indexOf(k) >= 0; });
     });
     $('shList').innerHTML = a.length ? '<div class="lw-hint sh-count">공유 자료 ' + a.length + '건</div>' + a.map(function (x) {
-      return '<div class="lw-card sh-item"><div><h3>' + esc(x.title) + NLRC_NEW.badge(x.date) + '</h3><div class="sh-meta">' + meta(x) + '</div>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') +
-        '</div></div>';
+      return '<div class="lw-card sh-item"><div><h3>' + esc(x.title) + NLRC_NEW.badge(x.date) + '</h3><div class="sh-meta">' + meta(x) + '</div>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') + '</div>' +
+        (x.dl === false ? '<span class="sh-meta">내려받기 제한</span>' : '<button type="button" data-act="get" data-id="' + esc(x.id) + '" aria-label="' + esc(x.title) + ' 내려받기">내려받기</button>') + '</div>';
     }).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 자료가 없습니다.' : '아직 공유된 자료가 없습니다. 「자료 올리기」로 첫 자료를 올려 주세요.') + '</div>';
   }
   function save(b, req) {
@@ -170,10 +170,11 @@
     $('shAdmin').innerHTML = '<div class="lw-card sh-admin"><div class="sh-ah"><b>관리자 확인</b>' + Object.keys(n).map(function (k) {
       return '<button type="button" class="tab sm' + (k === FILTER ? ' on' : '') + '" data-st="' + k + '" aria-pressed="' + (k === FILTER) + '">' + (k === '대기' ? '확인 대기' : k) + '<span class="n">' + n[k] + '</span></button>';
     }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요. 공개하면 본문도 「자료 검색」 탭에서 검색됩니다.' +
-      (ADMIN.some(function (x) { return x.ix === undefined; }) ? '<br><b>본문 검색은 구글의 Code.gs를 새 버전으로 바꾼 뒤부터 됩니다. 지금은 제목·설명만 검색됩니다.</b>' : '') + '</div></div>' +
+      (ADMIN.some(function (x) { return x.dl === undefined; }) ? '<br><b>본문 검색과 자료별 내려받기 설정은 구글의 Code.gs를 새 버전으로 바꾼 뒤부터 됩니다.</b>' : '') + '</div></div>' +
       (a.length ? a.map(function (x) {
         return '<div class="lw-card sh-adm" data-id="' + esc(x.id) + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="80" value="' + esc(x.title) + '"></label><label>분류<select data-f="cat">' + opts(x.cat) + '</select></label><label>올린 사람<input data-f="by" maxlength="30" value="' + esc(x.by) + '"></label></div>' +
           '<label>설명<textarea data-f="desc" maxlength="500" rows="2">' + esc(x.desc) + '</textarea></label>' +
+          (x.dl === undefined ? '' : '<label class="sh-dl"><input type="checkbox" data-f="dl"' + (x.dl ? ' checked' : '') + '> 이용자 내려받기 허용</label>') +
           '<div class="sh-meta">' + esc(x.orig) + ' · ' + size(x.size) + ' · ' + ymd(x.at) + ' ' + esc(x.at.slice(11, 16)) + ' 접수<span class="sh-ix" data-ix="' + esc(x.id) + '">' + esc(ixText(x)) + '</span></div>' +
           '<div class="sh-acts"><a href="' + esc(x.url) + '" target="_blank" rel="noopener">드라이브에서 보기</a><button type="button" data-act="aget">내려받기</button><span class="sp"></span>' +
           '<button type="button" class="primary" data-act="approve">' + (x.st === '공개' ? '수정 저장' : '확인하고 공개') + '</button>' +
@@ -189,10 +190,11 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act, c = b.closest('.sh-adm');
     if (act === 'reload') return load();
+    if (act === 'get') return save(b, { t: 'get', id: b.dataset.id });
     if (act === 'aget') return save(b, { t: 'admin', pw: PW, act: 'get', id: c.dataset.id });
     if (act === 'delete' && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 삭제'; return; }
     var req = { t: 'admin', pw: PW, act: act, id: c.dataset.id };
-    c.querySelectorAll('[data-f]').forEach(function (i) { req[i.dataset.f] = i.value; });
+    c.querySelectorAll('[data-f]').forEach(function (i) { req[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value; });
     c.querySelectorAll('button').forEach(function (x) { x.disabled = true; });
     call(req).then(function (d) { REV++; load(); if (!PW) return; ADMIN = d.items; delete tried[req.id]; drawAdmin(); }).catch(function (e) {
       c.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); note(b, e.message);
@@ -226,7 +228,7 @@
       return (d.z ? new Response(new Blob([bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
         return d.items.map(function (x) {
           // date 는 자료를 만든 날이라 비워 둡니다. 공유한 날(at)과 다르기 때문입니다.
-          return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, body: !!T[x.id], units: units(x, T[x.id]) };
+          return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, dl: x.dl !== false, body: !!T[x.id], units: units(x, T[x.id]) };
         });
       });
     });
