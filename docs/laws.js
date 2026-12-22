@@ -55,6 +55,8 @@
     issue: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M19 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h7"/><path d="M8 13h7"/><path d="M8 17h4"/></svg>',
     guide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H19v-3"/><circle cx="11.5" cy="9.5" r="2.7"/><path d="M13.5 11.5l2.2 2.2"/></svg>'
   };
+  // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
+  var APP = '자문업무 도우미';
   var MODES = { case: { label: '노동위원회 사례검색기', h1: '노동위원회 사례 검색기' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
   // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
@@ -92,7 +94,7 @@
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
     nav.addEventListener('click', function (e) { var b = e.target.closest('.sn-item'); if (b) setMode(b.dataset.mode, true); });
-    H1 = document.querySelector('header h1');
+    H1 = $('modeName');
     var asof = document.createElement('div'); asof.id = 'asofTop';
     document.querySelector('header').appendChild(asof);
     fetch('status.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { STATUS = d; drawAsof(); }).catch(function () { });
@@ -143,7 +145,7 @@
     if (GUI) GUI.show(m === 'guide');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
-    document.title = MODES[m].h1;
+    document.title = m === 'case' ? APP : MODES[m].h1 + ' | ' + APP;
     drawAsof();
     if (law) loadIndex().then(function () { drawAsof(); if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
     if (push) {
