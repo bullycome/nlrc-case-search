@@ -18,8 +18,8 @@ var NOTIFY = true;
 
 var ROOT_NAME = '자문업무 도우미 업무자료 공유';
 var DIRS = { '대기': '1_확인 대기', '공개': '2_공개', '반려': '3_반려' };
-var HEAD = ['접수번호', '상태', '접수 시각', '처리 시각', '분류', '제목', '설명', '올린 사람', '원래 파일명', '확장자', '크기(바이트)', '파일ID', '검색 본문 글자수'];
-var C = { id: 0, st: 1, at: 2, done: 3, cat: 4, title: 5, desc: 6, by: 7, orig: 8, ext: 9, size: 10, file: 11, ix: 12 };
+var HEAD = ['접수번호', '상태', '접수 시각', '처리 시각', '분류', '제목', '설명', '올린 사람', '원래 파일명', '확장자', '크기(바이트)', '파일ID', '검색 본문 글자수', '내려받기'];
+var C = { id: 0, st: 1, at: 2, done: 3, cat: 4, title: 5, desc: 6, by: 7, orig: 8, ext: 9, size: 10, file: 11, ix: 12, dl: 13 };
 var CATS = ['서식·양식', '판례·판정례', '행정해석·지침', '실무자료', '기타'];
 var MB = 1024 * 1024;
 var MAX_FILE = 20 * MB;
@@ -81,6 +81,7 @@ function texts_() {
 function get_(id, admin) {
   var x = find_(id).row;
   if (!admin && x[C.st] !== '공개') fail_('공개된 자료가 아닙니다.');
+  if (!admin && x[C.dl] === '금지') fail_('관리자가 내려받기를 허용하지 않은 자료입니다.');
   var f = null;
   try { f = DriveApp.getFileById(x[C.file]); } catch (e) { }
   if (!f || f.isTrashed()) fail_('파일을 찾을 수 없습니다.');
@@ -172,7 +173,7 @@ function change_(r) {
     putText_(x[C.id], null);
     if (f) f.setTrashed(true);
     // 접수번호·시각·크기만 남기고 적힌 내용은 지웁니다.
-    sh.getRange(hit.n, 1, 1, HEAD.length).setValues([[x[C.id], '삭제', x[C.at], new Date(), '', '(삭제됨)', '', '', '', x[C.ext], x[C.size], '', '']]);
+    sh.getRange(hit.n, 1, 1, HEAD.length).setValues([[x[C.id], '삭제', x[C.at], new Date(), '', '(삭제됨)', '', '', '', x[C.ext], x[C.size], '', '', '']]);
     return;
   }
   var st = { approve: '공개', reject: '반려' }[r.act];
@@ -182,6 +183,10 @@ function change_(r) {
     var title = clean_(r.title, 80); if (!title) fail_('제목을 적어 주세요.');
     f.setName(f.getName().slice(0, 16) + fileName_(title, x[C.ext]));
     sh.getRange(hit.n, C.cat + 1, 1, 4).setValues([[txt_(cat_(r.cat)), txt_(title), txt_(clean_(r.desc, 500)), txt_(clean_(r.by, 30))]]);
+    if (typeof r.dl === 'boolean') {
+      sh.getRange(1, C.dl + 1).setValue(HEAD[C.dl]);   // 이 칸이 없던 때 만든 접수대장
+      sh.getRange(hit.n, C.dl + 1).setValue(r.dl ? '허용' : '금지');
+    }
   } else {                                             // 반려는 파일을 옮기기 전에 먼저 감춤
     sh.getRange(hit.n, C.st + 1).setValue(st);
     putText_(x[C.id], null);
@@ -252,7 +257,7 @@ function find_(id) {
   fail_('자료를 찾을 수 없습니다.');
 }
 function view_(x) {
-  return { id: x[C.id], cat: String(x[C.cat]), title: String(x[C.title]), desc: String(x[C.desc]), by: String(x[C.by]), ext: x[C.ext], size: Number(x[C.size]) || 0, date: iso_(x[C.done] || x[C.at]) };
+  return { id: x[C.id], cat: String(x[C.cat]), title: String(x[C.title]), desc: String(x[C.desc]), by: String(x[C.by]), ext: x[C.ext], size: Number(x[C.size]) || 0, dl: x[C.dl] !== '금지', date: iso_(x[C.done] || x[C.at]) };
 }
 function locked_(fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { fn(); SpreadsheetApp.flush(); } finally { l.releaseLock(); } }
 function clean_(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, max); }

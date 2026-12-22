@@ -192,10 +192,10 @@
     if (u.v) nt.push('<span class="am">「' + u.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 자료</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');
     if (am.length) nt.push('<span class="am">자료 날짜 뒤에 개정된 조문</span> ' + am.map(function (x) { return lawLink(x[0], x[1], true) + ' ' + ymd(x[2]); }).join(', '));
     if (r.miss.length && r.miss.length < R.slots.length) nt.push('<span class="gd-miss">이 자료에 없는 요소: ' + r.miss.map(function (k) { return esc(R.slots[k].label); }).join(', ') + '</span>');
-    if (d.shared) nt.push('이용자가 올리고 관리자가 공개를 확인한 자료입니다. 출처와 현행 여부는 원문으로 확인하세요.' + (d.body ? '' : ' 본문은 검색되지 않아 제목과 설명만 보여 줍니다.'));
+    if (d.shared) nt.push('이용자가 올리고 관리자가 공개를 확인한 자료입니다. 출처와 현행 여부는 원문으로 확인하세요.' + (d.dl ? '' : ' 관리자가 원본 내려받기를 제한한 자료입니다.') + (d.body ? '' : ' 본문은 검색되지 않아 제목과 설명만 보여 줍니다.'));
     if (r.also) nt.push('같은 회시 수록: ' + r.also.map(function (a) { return esc(a.d.title) + (where(a.d, a.u) ? ' ' + where(a.d, a.u) : ''); }).join(', '));
     if (nt.length) h += '<div class="gd-note">' + nt.join('<br>') + '</div>';
-    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
+    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
   }
   function more() {
     var a = R.list.slice(SHOWN, SHOWN + PAGE), h = a.map(function (r, i) { return card(r, SHOWN + i); }).join('');

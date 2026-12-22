@@ -33,3 +33,5 @@
 .sh-ix:not(:empty)::before{content:" · "}
 .sh-guide{margin-top:10px;padding:9px 13px;border-radius:10px;background:var(--accbg);font-size:13px}
 .sh-guide a{color:var(--acc);font-weight:700}
+.sh-adm .sh-dl{display:inline-flex;gap:7px;align-items:center;cursor:pointer}
+.sh-adm .sh-dl input{display:inline-block;width:auto;margin:0}
