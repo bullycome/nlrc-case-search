@@ -16,7 +16,7 @@ const [work, docs = 'docs'] = process.argv.slice(2);
 if (!work) { console.error('쓰는 법: node tools/interp/cases.mjs <원문 폴더> [docs]'); process.exit(1); }
 const PER = 25, FILES = 256, SUM = 700, gz = o => zlib.gzipSync(typeof o === 'string' ? o : Buffer.isBuffer(o) ? o : JSON.stringify(o), { level: 9 });
 const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00';
-const files = d => fs.existsSync(path.join(work, d)) ? fs.readdirSync(path.join(work, d)).filter(f => /\.html(\.gz)?$/.test(f) && !f.startsWith('._')) : [];
+const files = d => fs.existsSync(path.join(work, d)) ? fs.readdirSync(path.join(work, d)).filter(f => /\.html(\.gz)?$/.test(f) && !f.startsWith('._')).sort() : [];
 const read = (d, f) => { const b = fs.readFileSync(path.join(work, d, f)); return (f.endsWith('.gz') ? zlib.gunzipSync(b) : b).toString('utf8'); };
 const tsv = f => fs.existsSync(path.join(work, f)) ? new Map(fs.readFileSync(path.join(work, f), 'utf8').split('\n').filter(Boolean).map(l => l.split('\t')).map(c => [c[0], c.slice(1)])) : new Map();
 const bad = [];

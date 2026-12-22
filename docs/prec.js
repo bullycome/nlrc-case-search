@@ -25,7 +25,9 @@
           if (!r) return;
           ALL.push({ i: i, id: r[0], court: r[1], no: r[2], date: r[3], title: r[4], sum: r[5], level: r[6], tags: r[7].map(function (t) { return d.tags[t]; }), types: r[8].map(function (t) { return d.types[t]; }), kind: r[9], at: r[10] });
         });
-        ALL.sort(function (a, b) { return b.date.localeCompare(a.date); });
+        // 선고일이 없는 판결은 사건번호의 접수연도로 자리를 정합니다(그보다 먼저 선고될 수는 없음)
+        ALL.forEach(function (x) { var y = /^(\d{4}|\d{2})(?=[가-힣])/.exec(x.no); x.on = x.date || (y ? (y[1].length === 2 ? '19' : '') + y[1] : ''); });
+        ALL.sort(function (a, b) { return b.on.localeCompare(a.on); });
         E = window.NLRC_GUIDE_SEARCH.create({ docs: [{ id: key, title: d.title, cat: '', kind: d.title, date: '', units: ALL.map(function (x) { return { title: x.title, t: x.sum, path: x.types.concat(x.tags).join(' '), c: [[x.id, x.date]], x: x }; }) }] }, I);
         D = d; draw();
       }).catch(function (e) { say('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + e.message + ')', true); });
@@ -39,7 +41,7 @@
       el.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" data-r="q" placeholder="찾는 내용이나 사건번호를 적어 보세요. 예: ' + esc(eg) + '" aria-label="' + esc(D.title) + ' 검색"><button type="button" class="primary" data-r="go">검색</button></div>' +
         '<div class="gd-filters">' + sel('court', '법원', courts, '모든 법원') + sel('type', key === 'h' ? '분류' : '재해 유형', types, key === 'h' ? '모든 분류' : '모든 재해 유형') + sel('tag', '참조법령', tags.length > 1 ? tags : [], '모든 참조법령') +
         sel('from', '날짜', ['2024', '2020', '2015', '2010', '2000'].map(function (y) { return [y, y + '년부터']; }), '모든 날짜') + '<select data-r="sort" aria-label="순서"><option value="">관련도순</option><option value="new">최신순</option></select></div>' +
-        '<div class="gd-get" data-r="get" style="display:none"></div><div class="lw-hint">' + { p: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 이후 판례 변경과 조문 개정, 하급심은 상급심 결과를 확인하세요. 원문: 법제처 국가법령정보센터', s: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 상급심 결과와 조문 개정을 확인하세요. 같은 판결이 두 곳에 있으면 국가법령정보센터 것 하나만 실었습니다. 원문: 법제처 국가법령정보센터, 근로복지공단 산재판례', h: '국가인권위원회가 공개한 결정례 가운데 진정사건입니다. 원문: 국가인권위원회 결정례' }[key] + '</div>' +
+        '<div class="gd-get" data-r="get" style="display:none"></div><div class="lw-hint">' + { p: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 이후 판례 변경과 조문 개정, 하급심은 상급심 결과를 확인하세요. 원문: 법제처 국가법령정보센터', s: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 상급심 결과와 조문 개정을 확인하세요. 선고일이 원문에 없는 판결은 사건번호의 접수연도로 순서를 정했습니다. 같은 판결이 두 곳에 있으면 국가법령정보센터 것 하나만 실었습니다. 원문: 법제처 국가법령정보센터, 근로복지공단 산재판례', h: '국가인권위원회가 공개한 결정례 가운데 진정사건입니다. 원문: 국가인권위원회 결정례' }[key] + '</div>' +
         '<div class="new-line">' + (window.NLRC_NEW.count ? window.NLRC_NEW.count([[D.title, ALL.filter(function (x) { return window.NLRC_NEW.is(x.at); }).length, '건']]) : '') + '</div></div><div data-r="out"></div>';
       $('go').addEventListener('click', run);
       $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
@@ -87,7 +89,7 @@
     }
     function run() {
       var me = ++RUN, q = $('q').value.trim(), g = $('get'), f = { court: $('court').value, type: $('type').value, tag: $('tag').value, from: $('from').value }, late = $('sort').value;
-      var pass = function (x) { return !(f.court && x.level !== f.court || f.type && x.types.indexOf(f.type) < 0 || f.tag && x.tags.indexOf(f.tag) < 0 || f.from && x.date < f.from); };
+      var pass = function (x) { return !(f.court && x.level !== f.court || f.type && x.types.indexOf(f.type) < 0 || f.tag && x.tags.indexOf(f.tag) < 0 || f.from && x.on < f.from); };
       RE = null; SL = []; g.style.display = 'none';
       if (!q) { LIST = ALL.filter(pass).map(function (x) { return { x: x }; }); return show(false, ''); }
       var k = flat(q), no = /\d{2,}[가-힣]{1,3}\d+/.test(k) || /진정\d+/.test(k) ? ALL.filter(function (x) { return pass(x) && flat(x.no).indexOf(k.replace(/^.*?(\d{2,}[가-힣]{1,3}\d+).*$/, '$1')) >= 0; }) : [];
@@ -106,7 +108,7 @@
         var B = ALL.filter(function (x) { return b[0].has(x.i) && !had[x.i] && pass(x); }).map(function (x) { return { x: x, body: 1 }; });
         if (gone.length) C = [];
         LIST = A.concat(B, C);
-        if (late) LIST.sort(function (p, r) { return r.x.date.localeCompare(p.x.date); });
+        if (late) LIST.sort(function (p, r) { return r.x.on.localeCompare(p.x.on); });
         show(true, b[1]);
       });
     }
