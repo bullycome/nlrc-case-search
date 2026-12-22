@@ -3,6 +3,7 @@
 python3 units.py <작업 폴더>   →  <작업 폴더>/units.json
   - 질의회시집: 회시 끝의 문서번호 표기 「(부서-번호, 날짜)」를 경계로 질의·회시 한 건을 한 단위로 둡니다.
   - 매뉴얼·지침·설명자료: 소제목(글자 크기·번호 꼴)을 경계로 나누고, 길면 문단 끝에서 자릅니다.
+  - 분류표: 분류 번호마다 나눕니다.
   - 본문은 고치지 않습니다. 쪽번호·머리말·옆 색인·차례만 뺍니다.
 """
 import json
@@ -46,6 +47,8 @@ def load(doc):
     ocr_edge = Counter(k for p in pages if 't' in p and len(pages) > 1 for k in {key(t) for t in p['t'][:2] + p['t'][-2:]} if k)
     out, chap, chap_at = [], '', 0
     for n, p in enumerate(pages, 1):
+        if n in doc.get('skip', ()):
+            continue
         rows = []
         if 'l' in p:
             ls = []
@@ -92,7 +95,7 @@ def load(doc):
         if n - chap_at > 2:                                               # 머리말에 장 제목이 없는 쪽이 이어지면 지웁니다
             chap = ''
         text = [r['t'] for r in rows]
-        numbered = sum(1 for t in text if re.search(r'\D\s\d{1,3}$', t))
+        numbered = sum(1 for t in text if re.search(r'\D\s\d{1,3}$', t) and not re.search(r'분의\s\d+$', t))
         lead = sum(1 for t in text if LEADER.search(t) or re.search(r'\S\s*(?:…+|\t)\s*\d{1,3}$', t) or re.search(r'[….]{2,}\s?\d{1,3}$', t))
         if 'l' in p or p.get('ocr'):
             if lead >= 3 and lead / max(1, len(text)) > .2 or n < len(pages) * .1 and len(text) > 5 and numbered / len(text) > .3 or re.match(r'^(차\s*례|목\s*차|Contents|CONTENTS)', text[0] if text else ''):
@@ -298,7 +301,32 @@ def manual_units(rows):
                 was = big if i < 3 else was
         for i, x in enumerate(split_long(s, MAXLEN)):
             tt = sec_title(x) or (t if i == 0 else '') or first_line(x)
+            if x[0].get('o'):                                             # 문자인식 자료는 원문자(①)와 Q 표시가 잡티로 읽힙니다
+                tt = re.sub(r'^[^가-힣A-Za-z「『]+', '', tt) or tt
             out.append(unit(x, tt, [c for c in map(lambda r: cite_of(r['t']), x) if c and c['at'] < 3], s[0]['h'] or (was if was not in tt else '')))
+    return out
+
+
+def code_units(rows):
+    """분류표(한국표준직업분류): 분류 번호를 제목으로, 세분류(4자리)마다 한 단위. 앞의 총설은 매뉴얼처럼, 영문 병기 목록은 길이로만 나눕니다."""
+    at = [i for i, r in enumerate(rows) if re.match(r'^[ⅡⅢ]\. 분류항목', r['t'])]
+    table, body = at[-2], at[-1]
+    out = manual_units(rows[:table])
+    for x in split_long(rows[table:body], MAXLEN):
+        first = next((r['t'] for r in x if re.match(r'^\d+\s', r['t'])), '')
+        out.append(unit(x, '분류항목표(영문 병기): ' + re.sub(r'\s+', ' ', first) + ' 부터', None, '한국표준직업분류 분류항목표'))
+    secs, major = [], ''
+    for r in rows[body + 1:]:
+        m = re.match(r'^(\d{1,4})\s{2,}([가-힣].*)$', r['t'])               # 하위 목록은 빈칸이 하나라서 걸리지 않습니다
+        if m or not secs:
+            code = m.group(1) if m else ''
+            if len(code) <= 2 and m:
+                major = r['t']
+            secs.append((re.sub(r'\s+', ' ', r['t']), re.sub(r'\s+', ' ', major), []))
+        secs[-1][2].append(r)
+    for title, path, x in secs:
+        for k, part in enumerate(split_long(x, MAXLEN)):
+            out.append(unit(part, title + (' (이어서)' if k else ''), None, '한국표준직업분류 ' + (path if path != title else '')))
     return out
 
 
@@ -307,7 +335,10 @@ def main():
     res = []
     for d in meta['docs']:
         rows = load(d)
-        us = qa_units(rows) if d['kind'] == '질의회시집' else manual_units(rows)
+        us = {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
+        if d.get('noPath'):
+            for u in us:
+                u['path'] = ''
         us = [u for u in us if len(re.findall('[가-힣]', u['t'])) >= 25]            # 숫자뿐인 표 조각은 뺍니다
         for i, u in enumerate(us):
             u['id'] = f"{d['id']}:{i + 1}"
