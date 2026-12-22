@@ -62,9 +62,9 @@
   // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
   if (ISS) MODES.issue = { label: '최근 노동이슈', h1: '최근 노동이슈' };
-  // 네 번째 탭(테스트)은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다. 관리자 비밀번호로 엽니다.
+  // 네 번째 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
   var GUI = window.NLRC_GUIDES || null;
-  if (GUI) MODES.guide = { label: '노동부 가이드, 지침 등 자료 검색', h1: '노동부 가이드, 지침 등 자료 검색' };
+  if (GUI) MODES.guide = { label: '자료 검색(노동부 매뉴얼 등)', h1: '자료 검색(노동부 매뉴얼 등)' };
   // 다섯 번째 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
   var SHR = window.NLRC_SHARE || null;
   if (SHR) MODES.share = { label: '업무자료 공유', h1: '업무자료 공유' };
