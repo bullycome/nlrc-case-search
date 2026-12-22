@@ -8,6 +8,9 @@
 .gd-filters button{padding:6px 12px;font-size:12.5px}
 .gd-get{margin-top:12px;padding-top:12px;border-top:1px dotted var(--dot,#cfd6e2);font-size:13px;line-height:2.1}
 .gd-get b{margin-right:8px}
+.gd-sort{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 2px 8px;font-size:13px;color:var(--muted)}
+.gd-sort label{display:inline-flex;align-items:center;gap:5px;padding:4px 0;color:var(--ink);cursor:pointer}
+.gd-sort input{margin:0;width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
 .gd-chip{display:inline-block;margin:0 6px 4px 0;padding:3px 11px;border-radius:999px;border:1px solid #b5d9bd;background:#eef7f0;color:var(--ink);font:inherit;font-size:12.5px;line-height:1.6;cursor:pointer}
 .gd-chip.off{background:#fff;border-color:var(--line);color:var(--muted);text-decoration:line-through}
 .gd-chip.plain{background:#fff;border-color:var(--line)}
@@ -44,6 +47,7 @@
 @media (max-width:640px){
   .gd-card,#guideWrap .panel{padding:13px 14px}
   .gd-filters .sp{margin-left:0}
+  .gd-get .law{white-space:normal}
   .gd-filters select{flex:1 1 45%;min-width:0}
 }
 /* 휴대폰·좁은 화면: 탭이 네 개라 아이콘 아래에 이름을 두어 모두 보이게 */

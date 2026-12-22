@@ -8,9 +8,9 @@
   function sq(s) { return String(s || '').toLowerCase().replace(DROPG, ''); }
 
   function create(D, I) {
-    var U = [], docs = {}, cache = {}, total = 0;
+    var U = [], docs = {}, CATS = {}, cache = {}, total = 0;
     D.docs.forEach(function (d) {
-      docs[d.id] = d;
+      docs[d.id] = d; CATS[d.cat] = 1;
       d.units.forEach(function (u) {
         var b = sq(u.t), own = u.c && u.c.length ? u.c[u.c.length - 1][1] : '';
         U.push({ u: u, d: d, b: b, h: sq(u.title), ph: sq(u.path), date: own || d.date || '', n: b.length });
@@ -19,18 +19,36 @@
     });
     var N = U.length, AVG = total / Math.max(1, N);
     var STOP = {}; I.stop.forEach(function (s) { STOP[s] = 1; });
+    var WEAK = {}; (I.weak || []).forEach(function (s) { WEAK[sq(s)] = 1; });   // 「코드」「신고」처럼 어느 분야에나 나오는 말
     var JOSA = I.josa.slice().sort(function (a, b) { return b.length - a.length; });
     var SAY = [];
-    I.concepts.forEach(function (c) { c.say.forEach(function (s) { SAY.push([sq(s), c]); }); });
+    I.concepts.forEach(function (c) { c.say.forEach(function (s) { SAY.push([sq(s), c, c.ctx && c.ctx[s]]); }); });
     SAY.sort(function (a, b) { return b[0].length - a[0].length; });
 
+    // 짧은 말이 「신고 용지」의 「고용」처럼 앞뒤 낱말에 걸쳐 우연히 이어진 것인지 봅니다. 낱말의 첫 글자에서 시작하면(「연차 휴가」) 맞는 것으로 봅니다.
+    function heads(x) {
+      if (x.w) return x.w;
+      var w = new Uint8Array(x.n + 1), t = x.u.t.toLowerCase(), k = 0, gap = true;
+      for (var i = 0; i < t.length && k < x.n; i++) {
+        if (DROP.test(t[i])) { if (t[i] !== '\n') gap = true; continue; }
+        if (gap) w[k] = 1;
+        gap = false; k++;
+      }
+      return (x.w = w);
+    }
+    function real(x, p, len) {
+      var w = heads(x);
+      if (w[p]) return true;
+      for (var i = p + 1; i < p + len; i++) if (w[i]) return false;
+      return true;
+    }
     // 낱말 하나가 단위마다 몇 번 나오는지(본문, 제목). 한 번 센 것은 다시 세지 않습니다.
     function hits(term) {
       if (cache[term]) return cache[term];
       var tf = new Uint16Array(N), ti = new Uint8Array(N), df = 0;
       for (var i = 0; i < N; i++) {
         var x = U[i], p = x.b.indexOf(term), n = 0;
-        while (p >= 0 && n < 60) { n++; p = x.b.indexOf(term, p + term.length); }
+        while (p >= 0 && n < 60) { if (term.length > 3 || real(x, p, term.length)) n++; p = x.b.indexOf(term, p + term.length); }
         if (x.h.indexOf(term) >= 0) ti[i] = 2; else if (x.ph.indexOf(term) >= 0) ti[i] = 1;
         tf[i] = n;
         if (n || ti[i]) df++;
@@ -72,6 +90,8 @@
       }
       var used = new Array(q.length), slots = [], seen = {};
       SAY.forEach(function (s) {
+        // 「신고」「변경」「대표」처럼 쓰임이 여럿인 말은 질문에 함께 나온 말(ctx)이 맞을 때만 그 개념으로 봅니다
+        if (s[2] && !s[2].some(function (k) { return q.indexOf(k) >= 0; })) return;
         var p = q.indexOf(s[0]);
         while (p >= 0) {
           var free = edge(q, p, s[0].length);
@@ -113,10 +133,12 @@
       (I.combine || []).forEach(function (m) {
         if (!slots.some(function (s) { return m.with.indexOf(s.id) >= 0; })) return;
         slots.forEach(function (s, k) {
-          if (!s.word || s.said !== m.word) return;
+          if (!s || !s.word || s.said !== m.word) return;
           var c = I.concepts.filter(function (x) { return x.id === m.to; })[0];
-          if (!seen[c.id]) { seen[c.id] = 1; slots[k] = { key: 'c:' + c.id, id: c.id, label: c.id, said: s.said, pos: s.pos, find: c.find, law: c.law || [], cat: c.cat || [] }; }
+          if (seen[c.id]) slots[k] = null;                     // 이미 이해한 개념이면 이 말은 따로 세지 않습니다
+          else { seen[c.id] = 1; slots[k] = { key: 'c:' + c.id, id: c.id, label: c.id, said: s.said, pos: s.pos, find: c.find, law: c.law || [], cat: c.cat || [] }; }
         });
+        slots = slots.filter(Boolean);
       });
       slots.sort(function (a, b) { return a.pos - b.pos; });
       return { q: q, slots: slots, asks: asks, none: none };
@@ -136,15 +158,21 @@
         for (var i = 0; i < N; i++) for (var k = 0; k < s.terms.length; k++) if (s.terms[k][1] >= 0.7 && (s.terms[k][2].tf[i] || s.terms[k][2].ti[i] > 1)) { df++; break; }
         s.idf = Math.max(0.7, Math.log(1 + (N - df + 0.5) / (df + 0.5)));
         if (s.word) s.idf *= 0.8;
+        s.weak = !!(s.word && (WEAK[s.said] || /^(?:19|20)\d\d년?도?$/.test(s.said)));
+        if (s.weak) s.idf = Math.min(s.idf, 3) * 0.3;
         sum += s.idf;
         s.cat.forEach(function (c) { cats[c] = 1; });
       });
+      var strong = S.some(function (s) { return !s.weak; }), main = 0;
+      S.forEach(function (s) { if (!s.weak) main++; });
       var askT = P.asks.map(function (a) { return a.find.map(function (f) { return hits(sq(f)); }); });
-      var out = [];
+      // 「언제까지」를 물으면 「3월 15일까지」「14일 이내」처럼 날짜가 적힌 대목을 찾습니다(지침의 re)
+      var askRe = P.asks.filter(function (a) { return a.re; }).map(function (a) { return new RegExp(a.re); })[0] || null;
+      var ck = Object.keys(cats), focus = ck.length > 0 && ck.every(function (c) { return CATS[c]; }), out = [];
       for (var i = 0; i < N; i++) {
         var x = U[i];
         if (opt.doc && x.d.id !== opt.doc || opt.cat && x.d.cat !== opt.cat || opt.kind && x.d.kind !== opt.kind || opt.from && x.date < opt.from) continue;
-        var sc = 0, cov = 0, miss = [], norm = 1.1 * (0.35 + 0.65 * x.n / AVG);
+        var sc = 0, cov = 0, got = 0, miss = [], norm = 1.1 * (0.35 + 0.65 * x.n / AVG);
         for (var k = 0; k < S.length; k++) {
           var s = S[k], b = 0, h = 0;
           for (var m = 0; m < s.terms.length; m++) {
@@ -152,14 +180,15 @@
             if (tf) b = Math.max(b, T[1] * tf / (tf + norm));
             if (ti) h = Math.max(h, T[1] * (ti === 2 ? 0.75 : 0.2));
           }
-          if (b + h < 0.12) miss.push(k);
+          if (b + h < 0.12) miss.push(k); else if (!s.weak) got++;
           sc += s.idf * (b + h);
           cov += s.idf * Math.min(1, (b + h) * 2.2);
         }
-        if (!sc) continue;
+        if (!sc || strong && !got) continue;                   // 흔한 말만 맞은 자료는 뺍니다
         cov /= sum;
         sc *= 0.25 + 0.75 * cov * cov;
-        if (cats[x.d.cat]) sc *= 1.15;
+        if (focus) sc *= cats[x.d.cat] ? 1.15 : got < main ? 0.7 : 0.9;   // 다른 분야 자료가 질문의 요소까지 빠뜨렸으면 더 내립니다
+
         for (k = 0; k < askT.length; k++) {                    // 묻는 유형: 요소가 적은 질문일수록 크게 봅니다
           var av = 0;
           for (m = 0; m < askT[k].length; m++) av = Math.max(av, (askT[k][m].ti[i] === 2 ? 0.6 : 0) + askT[k][m].tf[i] / (askT[k][m].tf[i] + norm));
@@ -172,12 +201,12 @@
       }
       out.sort(function (a, b) { return b.score - a.score; });
       // 요소들이 한 문단 안에 모여 있는 자료를 위로(위쪽 200개만 다시 봅니다)
-      out.slice(0, 200).forEach(function (r) { r.best = passage(r.x.u, S); r.score *= 1 + 0.45 * r.best.frac; });
+      out.slice(0, 200).forEach(function (r) { r.best = passage(r.x.u, S, askRe); r.score *= 1 + 0.45 * r.best.frac + (r.best.ask ? 0.6 : 0); });
       var head = out.slice(0, 200).sort(function (a, b) { return b.score - a.score; });
       out = head.concat(out.slice(200));
       var top = out.length ? out[0].score : 0, by = {}, list = [];
       out.forEach(function (r) {
-        if (r.score < top * 0.22 || S.length > 1 && r.cov < 0.3) return;
+        if (r.score < top * 0.25 || S.length > 1 && r.cov < 0.4) return;
         var c = r.x.u.c && r.x.u.c.length ? r.x.u.c[r.x.u.c.length - 1] : null, key = c && sq(c[0]) + c[1];
         if (key && by[key]) {                                   // 같은 회시는 최근 자료 하나로
           var g = by[key], a = r.x, o = g.x;
@@ -193,16 +222,22 @@
     }
 
     // 요소가 가장 많이 모인 줄 묶음(발췌)
-    function passage(u, S) {
-      var L = u.t.split('\n'), n = L.map(sq), best = { s: -1, a: 0, z: 0, frac: 0 }, all = 0;
+    // frac 은 요소가 모인 정도(점수용), a~z 는 보여 줄 줄. 보여 줄 줄은 제목에 이미 나온 요소보다 나머지 요소와 날짜(re)가 있는 곳을 먼저 고릅니다
+    function passage(u, S, re) {
+      var L = u.t.split('\n'), n = L.map(sq), best = { s: -1, a: 0, z: 0, frac: 0, ask: false }, all = 0, T = sq(u.title), top = 0;
       S.forEach(function (s) { all += s.idf; });
+      var inT = S.map(function (s) { return s.terms.some(function (t) { return t[1] >= 0.7 && T.indexOf(t[0]) >= 0; }); });
       var W = L.length > 60 ? 5 : 4;
       for (var a = 0; a < L.length; a++) {
-        var z = Math.min(L.length, a + W), w = n.slice(a, z).join(''), sc = 0;
-        S.forEach(function (s) { var m = 0; s.terms.forEach(function (t) { if (t[1] > m && w.indexOf(t[0]) >= 0) m = t[1]; }); sc += s.idf * m; });
-        if (a > 0) sc += 0.01;                                 // 제목 줄보다 본문을 먼저
-        if (sc > best.s + 1e-9) best = { s: sc, a: a, z: z, frac: Math.min(1, sc / all) };
+        var z = Math.min(L.length, a + W), w = n.slice(a, z).join(''), sc = 0, see = 0;
+        S.forEach(function (s, i) { var m = 0; s.terms.forEach(function (t) { if (t[1] > m && w.indexOf(t[0]) >= 0) m = t[1]; }); sc += s.idf * m; see += s.idf * m * (inT[i] ? 0.5 : 1); });
+        var dated = !!re && sc >= all * 0.6 && re.test(w);
+        if (dated) see += all;
+        if (a > 0) see += 0.01;                                // 제목 줄보다 본문을 먼저
+        top = Math.max(top, sc);
+        if (see > best.s + 1e-9) best = { s: see, a: a, z: z, ask: dated };
       }
+      best.frac = Math.min(1, top / all);
       return best;
     }
     function terms(S) {
