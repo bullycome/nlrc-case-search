@@ -1,0 +1,382 @@
+{
+ "date": "2026-12-23",
+ "from": "2026-12-22T01:49:32+09:00",
+ "to": "2026-12-23T02:00:42+09:00",
+ "checkedAt": "2026-12-23T02:00:42+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [],
+  "explain": [],
+  "policy": [],
+  "notice": [],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": []
+ },
+ "news": {
+  "scanned": 476,
+  "topics": [
+   {
+    "title": "노동부, GC녹십자MS '육아휴직 불이익' 의혹 직권조사",
+    "summary": "육아휴직 신청 뒤 대기발령·보직 해임·퇴직 요구가 있었다는 의혹으로 고용노동부가 직권조사에 착수했고, 위법이 확인되면 형사입건한다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "노동부, GC녹십자MS 육아휴직 불이익 의혹 직권조사",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5HSVBvYzZpWlBKT29kWVludGd4RnNrZEpiNlVLRDlKRjlrU1dCTEkxc3h0dEwtR2JRa0ZiRVo5cVlUTEZVOVVQQW5FaUg1Wk5PWkw4WUFJWlNLR0HSAWBBVV95cUxQRGZMUS1mM2pqZThuaWUzOWZKeldJY3hyQ3NIVUZKUjg3aUpUZzRxdnFsZFJUWWtjQ2FWdjhWLWt0UTdUWXVLd3JNQy1hSDlTRVdFNUh4WnZBcnZaeFdKR28?oc=5",
+      "pubDate": "2026-12-22T13:57:44+09:00"
+     },
+     {
+      "title": "노동부, 육아휴직 불이익 의혹 녹십자MS 직권조사…위법 땐 형사입건",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1sT1Z0YVJobHgyWEZDX1Fiejl6V0stcnFTQW9pNXdHSEZwTzJBN0dNU1FPeXFWSG1hZ1BiTDdjOEU0bTdwejVxYzM5T3lOdE02cTkxRnAwdHBac1lQb05HME1jNA?oc=5",
+      "pubDate": "2026-12-22T14:49:55+09:00"
+     },
+     {
+      "title": "육아휴직 신청하자 대기발령·보직 해임 의혹…노동부, 녹십자MS 직권조사",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9PX1VDM2hBWmE2SEpqTm5LY0ZxcE9BZzNxVVlmQ1k3dkFROVRiLVJiekFvNkdhVFZacFZkbjZXY3hVNkVxYjVHMGNwZUtnbjZ1b3VHa21DUWx1dUk?oc=5",
+      "pubDate": "2026-12-22T15:02:00+09:00"
+     },
+     {
+      "title": "육아휴직 신청에 대기발령·퇴직 요구 의혹… 고용노동부, 녹십자MS 직권조사",
+      "press": "베이비뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE84NGRiSnk1MUxWQ2lQVk5MMko3dnYwS0NrS2JTXzEtcTlBNnpCQmJVLVMwRU93Nkk0ekwxTGt4bUl6X0JuZzAwQWdUVG9NX3BwOUZWNkNXakpmUUpLeTZGZXlJeHg1eW1OV0wwQw?oc=5",
+      "pubDate": "2026-12-22T22:09:31+09:00"
+     }
+    ]
+   },
+   {
+    "title": "이마트, 희망퇴직 2년 만에 권고사직 추진…노조 반발",
+    "summary": "장기근속 직원(사원·대리급 포함) 대상 권고사직 추진에 노조는 \"경영진 먼저 책임\"을 요구하고, 사측은 \"강제 아닌 선택 사항\"이라고 밝혔습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "이마트 권고사직 추진에 노조 반발…사측 \"강제 아닌 선택 사항\"",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE8xdG84WDRTOUR0MnFoWEVWWGlfeWpRdFNjRGpLQWhGdGhaNVZ3cmJjWjR5UHRjUy1JVENsaFRxeEZGS0pocFg1ZURtN3ZydXpTdkNyOVVBNnJpT254UFlFdNIBeEFVX3lxTFBWT1UxMG9vbWRXaFNxSEowRHdlcndMWThNWmFoSGd5aEtwd3ZrVTFQSW1Xem5ra2ZEMEVqQjlIR0RQd0F2MkZMa2JydVlJT2N4Z1o1WjFJT3NIbW5wZkF1VFptaDNhYmdoNllTSWtNQ1hJRlpmLWJ5Xw?oc=5",
+      "pubDate": "2026-12-22T17:43:49+09:00"
+     },
+     {
+      "title": "‘실적 개선’ 이마트 권고사직 추진…노조 “오너 보상만 과감”",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5hUWhSRlZmNmIxbTA0X0pnRG9HdG9RZE4zZ1ltc0E4bXltZkJ4TGpnMC1qaVlEaEhpeC1kTjlDUEtaNmxkeEhpQTVaWERIYU1KSlZLN0FuYjF4VVU4QVB1S3piaF9ibmljRUU3el9R?oc=5",
+      "pubDate": "2026-12-22T17:02:00+09:00"
+     },
+     {
+      "title": "이마트, 장기근속자 대상 권고사직… 노조 \"오너 보상에만 과감\"",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5hbzhpVWFyRzFmWUdUTU1pQ3hfcG1aYTZnbnZ2N0ZFemZHMnkwSXhkZGdxd2ltNnNCb2g2MW1Pam9MaVExVE5ENi03SEp4c2FoN05SQ0pJdVA1NzBsblROQlhONE9aNGlMWGMzSVlaOFRmMmPSAXNBVV95cUxOYW84aVVhckcxZllHVE1NaUN4X3BtWmE2Z252djdGRXpmRzJ5MEl4ZGRncXdpbTZzQm9oNjFtT2pvTGlRMVRORDYtN0hKeHNhaDdOUkNKSXVQNTcwbG5UTkJYTjRPWjRpTFhjM0lZWjhUZjJj?oc=5",
+      "pubDate": "2026-12-22T17:43:00+09:00"
+     },
+     {
+      "title": "이마트, 장기근속 직원에 권고사직 제안…사원·대리급 포함에 노조 반발",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE50di1GajZKRHd4dTJGLVkzbkNWM0dtb0JPaWVUeUo4c05zRS1DeFBZd09LQm5EeXMzRUc4YU8tQTJvVmNveEYzenprdExBaGszYk1XQ3FRb0pGQQ?oc=5",
+      "pubDate": "2026-12-22T17:45:25+09:00"
+     }
+    ]
+   },
+   {
+    "title": "이 대통령, 공공부문 '364일 계약' 관행 질타",
+    "summary": "국무회의에서 퇴직금 지급을 피하는 공공부문 364일 계약이 지시 1년 반이 지나도 남아 있는 점을 질타했다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "\"왜 1년 반 지났는데 아직도?\"…이 대통령, 공공부문 ‘364일 꼼수 계약’ 질타",
+      "press": "JTBC",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBJNXNLcG5qeVRtNnBLT2tfWTJxUUJ6VzlsanBoRnhfMFFjbC1aVVVfdlFjMjl5c0dNN3g5UmlucHh0YTdOREtTWmJUc2RWTzhheVZWbg?oc=5",
+      "pubDate": "2026-12-22T15:26:00+09:00"
+     },
+     {
+      "title": "이 대통령, '공공기관 364일 근로계약'에 \"아직도 그러고 있나\"",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB1emZQU1lnS1h3Z0lQOS1aVlJUTTFwWjBPOTM0ZGp4RHFqMHNoeGZGTlNmc1IzWXhmQTNMVEllMEZFVEdZTE1UZVBPTFBObHFwRklFOHRMek1lU1lPRkpVbNIBeEFVX3lxTE9GcTFXWHpmVHl3VEQwNTdVMm1UemVKYVpqY245eDdzQXRHeDdQUkllTXBzcVI5MVluaVlkTjRISmV2cVRabjRMRkt5Um5ZNGU3TGR4aDZSNEhrU1BadHdaVU9QX2ppTGdvTTY0Zk16b01sOHBOaVUySQ?oc=5",
+      "pubDate": "2026-12-22T12:51:01+09:00"
+     },
+     {
+      "title": "李대통령 \"공공부문 364일 계약 못 하게...정부가 모범 보여야\"",
+      "press": "중앙이코노미뉴스",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9FTjBqdlBtQmoxWjRuTEkxRGRfZ1o2LWJRYmszNzMyR25rNHJ6UFNBVXJSczRHZGZ4el9oYWx3aDcxakNjay1vN1h6aWZyS2J4aUVjN2JnVHN1SnQwRFBSbEJKMFJhdzM5WDRTTGI0VHBiZw?oc=5",
+      "pubDate": "2026-12-22T13:23:23+09:00"
+     },
+     {
+      "title": "李 지시 1년 반에도 '364일 꼼수 계약'…노동부 대책은 또 경영평가",
+      "press": "데일리한국",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1UbEdSMnZkRVpvdGQ5VTNLZ0tZV2NJakdJSENJZWhVNU5zNVd1WFZqOUpMeTZoQk9KU1FUck5mdEkxdXh4LWJIOTVVd1BQcG41MlNGS083eU96eVp2VXV4THNhMDhTbW52NDFEbU05UdIBc0FVX3lxTE5iZWxiVWt2U1cxZmNzUG0yYWhhQ3NfSUkzLUhXRmNhdTBBSVdtSmxRcDRHcjZiQkFWZFhCWHBCZDBRZlZYbUFhN2pwMUZCRzFDaVlRU1RqejZOV3dmaEY0Skwwc0ZrallyZzhqZGJOMFRkUXc?oc=5",
+      "pubDate": "2026-12-22T15:45:05+09:00"
+     }
+    ]
+   },
+   {
+    "title": "김제 새만금수목원 추락사, 노동부·경찰 DL이앤씨 압수수색",
+    "summary": "60대 노동자 추락 사망 한 달 만에 시공사 DL이앤씨에 대한 강제수사로 중대재해처벌법 위반 여부를 수사합니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "‘60대 노동자 추락사’ DL이앤씨 공사현장 압수수색…사고 한달 만",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9aZ1l6TEloazZzaDJyTFZCWG5hUGZHbmhkVlZYdTNlQTIzSkNlY3o2aDRtOENQNWhGZ3paTmtKZHBuQzZoZG52SXJEUUd3Nkg2eXJ2Q1lFOE9uYVZwdEVmc0tLVDM?oc=5",
+      "pubDate": "2026-12-22T13:43:00+09:00"
+     },
+     {
+      "title": "노동부, 김제 수목원 추락사 DL이앤씨 압수수색",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBuZ0xibThaMGJabXpSSEh1WUlDMDNJdHpHX2d0VE9ERThzdU5kTGRsd19yTFlaUjB0am9IckhWbVJWQ2YwRDRQOHdrMTlqVWV5bEE4dE5DdG1nMWIzeEtaLWxMWXR5ckU?oc=5",
+      "pubDate": "2026-12-22T12:55:00+09:00"
+     },
+     {
+      "title": "노동부, '새만금수목원 추락사' DL이앤씨 압수수색…중처법 위반 여부 수사",
+      "press": "메디컬투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5kRVlWNXhxR2RobFJReUdXVS1SREYzUUdsVmJtLU5ENE1QbDhmYnRCdkxMa3RiQjFMbXRRcGcxRlJaSUpSWTZ4ZVpaSi1ZQkY0bHJmU01KSWk3LWMtNGktN2l4VkZDdWZFUzNSZw?oc=5",
+      "pubDate": "2026-12-22T15:08:00+09:00"
+     },
+     {
+      "title": "DL이앤씨 압수수색…김제 수목원 사망사고 책임 규명",
+      "press": "시사저널",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1FR2dzMVlGbHdlUzRiQUdJYi1Ka3V0X2hSbFg1OE04WkowZEJaZ2JONksyZEJfMHNSTk92S3FRSWZadEY5YVVFLXFvMHAyeFBhaTQtUFkwX2YzX3NKZDRJNGJ6V2dpQy1qcG52MFg0d9IBc0FVX3lxTE5zQmkyZmVkZnJJOEdSWnR1SzJTMllZa1pNVE96c2tEZUNuWUl4ejltQTRhWnhuVXQycDVEMzdqNmZESUVRaWYyOUxSUnMxSGlQQmVPSGJud1ZKS1JMS0lNMV9FZVRJYkF1bXl1NnE3TmhMd0E?oc=5",
+      "pubDate": "2026-12-22T13:41:13+09:00"
+     }
+    ]
+   },
+   {
+    "title": "울산 샤힌프로젝트 DL이앤씨 현장 50억 원대 임금체불",
+    "summary": "하청 건설노동자 664명이 50억 원대 임금을 받지 못했다는 주장이 나와 노동부가 조사에 나섰습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "울산 샤힌프로젝트 DL이앤씨 현장서 50억 임금체불…노동부 조사",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBza0J1bThMLXdCZDZoUFNUODk5Yy00blg4TFJuNlBqQkN5QnkwU0ItclNVdUZremZ2ME9Xc1RBWi1ONUdUQXpqcUZHNnBTODdvSVIxZ2JCcTJSRTDSAWBBVV95cUxQaHA5aEpURVhrcGZ4M2ROQnpmZ0tJRGVraW5vaFFrOUhEUGhlQVI4MHVHQjB0ZVJSbVY3ZlYzSHh0QlV4SVRxUm90bGdqLVo3bkxROVZxSEpRUWJiYXFlYlI?oc=5",
+      "pubDate": "2026-12-22T16:26:28+09:00"
+     },
+     {
+      "title": "그룹회장 갑질 횡포 속 DL이앤씨 건설노동자 664명, 50억 원대 임금체불",
+      "press": "노동과세계",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE0tcDA4TUUyMUpCdTRWaWE5MTRpOTlVWVJGT0pyZG5KREhjUHZiSG5EY2haTkRTVWVha1ZoTWEwN3JoWEdsaGZnMExMQ1p5Ni1YeWxJVE5oZVc3OU5iUVViVUhBYlVJdmk0aXYxX0Fn0gFyQVVfeXFMTUg1TFRPdXZYSjFKUFlHQXg1emh4UTNhMDVqY2tPMmZLQ2xOQUxnQkhDT1RTdnRSN2hfNldYekR4VnpvNHpmY2ROcWEyYVNPQl9iZFdFc3BLMHVNRXlnWDZ1THNkT3o5ckdWaWMyWVEtVkJR?oc=5",
+      "pubDate": "2026-12-22T17:11:57+09:00"
+     },
+     {
+      "title": "샤힌프로젝트 하청노동자 수십억대 임금체불 반발",
+      "press": "울산일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5UUVh0QUs3NWtyVUJ1c1dsQWR1cllPWmJaMWd4ek83ZTZzSGFwRi0zZ2dHM19JNFhrb21RUFJFZXJjU003ZTBCWHJMUXFyd1hMTWJOM1NMeHp4UTQ3QWZic3BtMVpWWS1YNmM3M2pB?oc=5",
+      "pubDate": "2026-12-23T00:02:50+09:00"
+     }
+    ]
+   },
+   {
+    "title": "재능교육 학습지노조, 909일 만에 단체협약 체결",
+    "summary": "49차 교섭 끝에 체결한 단협에 성폭력 등 위험 시 즉시 현장을 벗어날 수 있는 안전 조항이 담겼습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "“성폭력 피해 땐 즉시 현장 이탈 가능”…재능 학습지 교사, 909일 만의 ‘단협’",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFAwLVZxYTVERGlRSTcxNHFUYmNpNWJhMTBSam1Kb2xZVWx3RjBHd0hwNF9zeGJxN0Z6Wi0wZDloTTdLblJTUk1NMkJQUVZQeUlFdXktUjlHUnFQd9IBX0FVX3lxTE8wSXhfT1lCdnpmbUdCbUxidVczNGNncXkxdFNNXzJjSnlLQVRtNDlmMHVIOEFNdzJLUno1ZkxpNHNKR2FRNEtGN0RVT2Raakk3NHktOVVIN2JXamhxZUh3?oc=5",
+      "pubDate": "2026-12-22T20:41:00+09:00"
+     },
+     {
+      "title": "재능교육 학습지노조, 909일 교섭 끝에 단체협약 체결",
+      "press": "민중의소리",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBVdnVCcWtPUHhEQ0FHOV9yTGRfTHQ0OVByMXByWm5Hc3BwZXJ0Z2d2Mlc2WXlBOUlzV0NHdkNLelM4VHlJVWlrMDNhcw?oc=5",
+      "pubDate": "2026-12-22T16:39:34+09:00"
+     },
+     {
+      "title": "재능교육 노사, 909일·49차 교섭 끝에 단체협약 체결",
+      "press": "노동과세계",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1WWW5pUlFLT1NmOElwNEdYRUs5VkQxRzlGank3NnkzQmlST25QVXFaaTg3R2gwX3ZnLXh3dk1hRHFxbTUxaUZDMzJsSEJoWXY3U0FPMlpPSUp6V3lrQ29zalFRTGY3MVdqaThfZHN2b9IBckFVX3lxTE9nLTlyRjBwRkFQa3dnQzZJVi1qMkhjY3Y5ZmNOdlVWa1RWcUllcjJaQXAyeVV3VF8zUmhMR1RIRWl2emRDdjgydlVYYmJELVJwcURBeWhSWGgxQlBXeXFKQy1lLUMxdmZ1bEtkMG5IQWNmdw?oc=5",
+      "pubDate": "2026-12-22T14:46:37+09:00"
+     },
+     {
+      "title": "욕설·성추행에도 참아야 했던 학습지교사···‘위험한 현장 벗어날 권리’ 마련",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5oeEVhN2hwTlROSWV5WU1oemRReEY3dHVaUDlmZFZkQUllb1lkZC1wOFdSV0k5bFZvS0h1YUlZYUZmQ2FfMDFSUHpRSXpYZGplLVBoaFo4eWNsQmEtTVlv0gFfQVVfeXFMTmh4RWE3aHBOVE5JZXlZTWh6ZFF4Rjd0dVpQOWZkVmRBSWVvWWRkLXA4V1JXSTlsVm9LSHVhSVlhRmZDYV8wMVJQelFJelhkamUtUGhoWjh5Y2xCYS1NWW8?oc=5",
+      "pubDate": "2026-12-22T16:27:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "대구 지역농협 2곳, 25억 원대 임금체불·부당노동행위 혐의 고발",
+    "summary": "사무금융노조가 임금체불과 부당노동행위 혐의로 조합장 2명을 고발했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "전국사무금융노조 대경본부, 노동법 위반 지역 농협 2곳 고발",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBiWkRRUkVFUGx0WG5pMWxjZlFMaUVSWDhwMzliX205YWJHTFdXbkt3OVhXWEkteGUxMEY3SkdRZFZZWGcwX3NMVDlfMGM2ZjR2ZlA2M0s1YUR6aVHSAWBBVV95cUxNVzA3UUhBcm5GUnpob3dBbUpNTEozRjFaZVFBaHJtcXlqY0lySlNjcWc3X3pfeEFrUmQ0WkV6ZkVfRkVNLU1mRWl2ajQ2eVBERmsxRmw0UnFfckVwMllfRDk?oc=5",
+      "pubDate": "2026-12-22T17:43:06+09:00"
+     },
+     {
+      "title": "대구 농협 '25억 대 임금체불·부당노동행위' 의혹…조합장 2명 고발",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9XaTlsOGp1bmx4SnFpSkpPQnpibXZkOVdlQWVqVDhhQnd2V3lJVFR5M2JPX01OSVhBYzdHMmpXRER6azl1NE9wRzNqcW9qWUJnRmJwREtRRTM5c3AzVEVR?oc=5",
+      "pubDate": "2026-12-22T16:02:17+09:00"
+     },
+     {
+      "title": "\"25억 임금체불·부당노동행위\"…대구 농협 2곳 고발",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE16LUQ2SVBsUXR6NTUzWm05YnBNU2JZUGdkVVk5V3gwYTJzQnNRZnZiV19YUjNHMmNCbi00TlNrMVNubjhYZUxYTXBwSnlxaXNobTg1SGxWWVgxd0hkVkpNNtIBeEFVX3lxTE85d3JoVkFjYi1hUTlXMDJkQm1nckpNUktDLU83VEdiMUhWTlF4Z3ZzNXFySnFTV1YzWUhhdHhKa0RCTFNJMFlFeWVSSFdlLXlNMEcwbE5EWnp6YTFzTUZJZTJaMGNOYzBSQzMtS1dqV1NQWlhhS3B1Yg?oc=5",
+      "pubDate": "2026-12-22T14:22:22+09:00"
+     },
+     {
+      "title": "대구 지역농협 임금체불 혐의…노조, 조합장 2명 고발",
+      "press": "뉴스민",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBQYWVaNkpBZEprWHY2Yi04bktaaWtRVHd3bC1hYU1WeUxyM1RhczBhU08wQjBITVNNT18zODYyYjRrX1oyRHJPbGVnN2x3a0k?oc=5",
+      "pubDate": "2026-12-22T23:51:35+09:00"
+     }
+    ]
+   },
+   {
+    "title": "한은 노조, 지방 이전 발표 앞두고 정부에 대화 촉구",
+    "summary": "공공기관 이전 발표를 하루 앞두고 노조가 집회를 열어 강행 시 총력 대응을 예고했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "한은 노조, 지방이전 발표 앞두고 정부에 대화 촉구…\"강행 시 총력 대응\"",
+      "press": "뉴스핌",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE95Q2xQSzNUYWZKUXJZMVo0eVZHelVMdVhGVzVhck8tNUxUWDJsUFNZQVF1SkdFaTZmdk5HNEdDZUV6RFJQVWVjRTNPeGh6d29qY1BBbWc2U2thSzI3?oc=5",
+      "pubDate": "2026-12-22T17:54:00+09:00"
+     },
+     {
+      "title": "한은 노조, 지방이전 여부 발표 하루 전 정부에 대화 촉구",
+      "press": "연합인포맥스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBxMnVHVHhyTklJYkZlRm9qcDBRQzMtb0tyZzN1VF9wR0dYV2RVYWN0OUFkWUp5cFlEVzFiNjFwZTh0ZXVNbTVQVXo5VFIyQm12RUttb3JyUS1KZkR5R2pDZlFDclB4T3pNWVAzcXNFZ0w?oc=5",
+      "pubDate": "2026-12-22T17:26:30+09:00"
+     },
+     {
+      "title": "한은 노조, 지방이전 발표 하루 전 정부에 대화 촉구…\"모든 수단 동원해 저지\"",
+      "press": "아주경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5qNlItdUpOd2NlNDYzMFRJUzlhYnNucjIyM3VEUVk3TU9KZ2RlMVNiaU9VLW55Z0pLSmF4UjUyR01PRDJwM1FuTkdNYXpKbGlCbmRWZ0JsTE9iZw?oc=5",
+      "pubDate": "2026-12-22T17:59:58+09:00"
+     },
+     {
+      "title": "한은 16개 지역 본부 노조, '졸속 이전 반대' 공동 성명 채택",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9sWXhNLTJmbk9GblJqc3RqOXpINjdNZzIyM2tVcVN0clUzdGZTLWFyUXd1ZWlBSFM1dk9fZ3dIUmx0SVQyekZSTHRtRzZOYTFZRDJreU5mYWVWcTlORnpoRdIBeEFVX3lxTE1VczFhSDBpTG50Tm5uXzNxRy1pOUhhbkM3Wk8zc04zbTIyY3M3cjFLa0pvdm14MXMzVUVndTJ5TE1jV0FhSFk3T3YtSllZN216b21mR3Q2WnRfYTE4OGZILVNVOFFmbF9YNFJoSTlWdU5DdkMtMW91Mw?oc=5",
+      "pubDate": "2026-12-22T19:19:50+09:00"
+     }
+    ]
+   },
+   {
+    "title": "고용평등상담실 9곳에서 19곳으로 확대",
+    "summary": "직장 내 성희롱·성차별 피해자를 돕는 민간 고용평등상담실이 9곳에서 19곳으로 늘어난다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "고용노동부, 직장 내 성희롱 피해 지원 '고용평등상담실' 9곳→19곳 확대",
+      "press": "충청뉴스큐",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE55SWozeU5lUFVVX2lsS1hQZXo4aUZiWHNvTWFCdFBKZjl0V0pLWF9IMGI2cEJ5ZU0xUlJyR3Y2NjMyVktOT2xqWW1UeTZrMnJVLUlJYmNObGo?oc=5",
+      "pubDate": "2026-12-22T12:02:17+09:00"
+     },
+     {
+      "title": "[달라지는 것] 성희롱 신고 망설이던 계약직에 힘… 민간 고용평등상담실 9곳서 19곳으로",
+      "press": "베이비뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE80TUdxZU42MmFYeTNLRkktU19mWkxMUDlvZ1JCZ2dTdWlUcFlpZlpJT0c4ZTEtOGNMczhOWWZSSUN1bXlDejNzQmVvV1Z4U1htNUFLTlY4RnJpMXV4VWp4clhOWGRCcW5sY3hoaQ?oc=5",
+      "pubDate": "2026-12-22T13:09:22+09:00"
+     },
+     {
+      "title": "고용노동부, 직장 내 성희롱·성차별 상담실 19곳으로 확대",
+      "press": "뉴스저널리즘",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5FQjB4cEVGQmxydFVVdHBwUG9LdGZ3YVlvWi1BRnVta2JENmtwU1UwazQ1ejh3YVJ3SE01cW9GNXpSVzM0c2FTNW13VzhmcmZYTHYzWEtUR3lmS2FWT0VIbWNPeEJwQlhpLTEw?oc=5",
+      "pubDate": "2026-12-22T14:37:59+09:00"
+     }
+    ]
+   },
+   {
+    "title": "고용24, AI 맞춤 고용서비스·국민역량플랫폼으로 개편",
+    "summary": "흩어진 훈련·일경험·일자리 정보를 한곳에 모아 AI가 맞춤 추천하는 서비스로 개편한다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "흩어진 훈련·일경험·일자리 한곳에…노동부, 고용24 국민역량플랫폼 개편",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9fMEhSUVFCc0hWNVVqeVVkWnNQQ1h1RC1nN0tlTjdSa09xc0lvZzN6STdsSjBQWlFneURmcmppMXl1YlJNbVFSWEhidU9mWGRzLWF5Umcyb2RsZVVoLUxyV3RiSQ?oc=5",
+      "pubDate": "2026-12-22T15:30:00+09:00"
+     },
+     {
+      "title": "흩어진 취업정보 통합… AI 맞춤 고용서비스 내년 12월부터 확대",
+      "press": "아주경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE14TVVMMzFwcTVmZU5NbXNaMVphc0Y4bTYzcE1pUmthRzdiLTEyc1BnYlBRLW9MYmdJNlB6UFRRM1FTQzdaVWFaOVhseFRQS25RU2IzalROVXlzZw?oc=5",
+      "pubDate": "2026-12-22T15:55:20+09:00"
+     },
+     {
+      "title": "\"일자리 정보, 한눈에 보세요\"…AI가 맞춤형 정보 추천",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1veHdLWDBfMGRpX2JRVDhCVlZJWnkwWHFVNDVyc1BHN0hFelUwYS1MbGZnR2ZfcWx0VXFZSVRqNjhWQVRILXg4V2JHdVFvN1JPek5ZVF96bVFFbld1elRabkZ0WWVidS1CYlVCYjlISFB0UFdsRU9ZU9IBeEFVX3lxTE1veHdLWDBfMGRpX2JRVDhCVlZJWnkwWHFVNDVyc1BHN0hFelUwYS1MbGZnR2ZfcWx0VXFZSVRqNjhWQVRILXg4V2JHdVFvN1JPek5ZVF96bVFFbld1elRabkZ0WWVidS1CYlVCYjlISFB0UFdsRU9ZUw?oc=5",
+      "pubDate": "2026-12-22T15:30:00+09:00"
+     },
+     {
+      "title": "육아로 경력 끊긴 구직자… 고용24가 AI로 맞춤 훈련·일경험 알려준다",
+      "press": "베이비뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBfYkZ4amlsRVBUQ21FQUFVNlNVVE9RTURJNTE0Z1FSVUtuWXN1MlhWU1Zxd1dLenYxOUlBOEI3SURsUUxya2JtYWJPUGsxMC1nNkRrcHZNMEpYQXd1ZEc1WTFmNWRPT0lKMFVOOA?oc=5",
+      "pubDate": "2026-12-22T20:53:53+09:00"
+     }
+    ]
+   },
+   {
+    "title": "디플러스 기아 선수단 임금체불, LCK 슬롯 매각 추진",
+    "summary": "e스포츠 구단 임금체불이 이어지자 LCK가 슬롯 매각을 추진하고, 국회도 구단 전반 점검에 나섰습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "LCK, ‘임금 체불’ 디플러스 기아 슬롯 매각 추진",
+      "press": "쿠키뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9BU010NWFFNlRGQ1pHcGJEZGs0d1BoWXBvMkNDRC1NU01IVWNVRmVfTjg3VF93ci16bnFLSlhmZXZxSzA5VHA3bEd3a085YlBoMWg2TDY2dVBxUmZ5VWdWQzQtcw?oc=5",
+      "pubDate": "2026-12-22T18:14:35+09:00"
+     },
+     {
+      "title": "LCK, 디플러스 기아 임금 체불에 대한 입장 발표",
+      "press": "국민일보",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1uTDJmODhDLWFZS1dzSUFJV3M0VHNYWHgtaVJXd2JKZUJqbXEydUFab2hNcWRtVEhwTUNuM09FaU5ORlpPWVN6VFM5UnUxeXVQTlNsRHpvT3U?oc=5",
+      "pubDate": "2026-12-22T17:51:29+09:00"
+     },
+     {
+      "title": "국회, 디플러스 기아 임금체불 점검 착수…이재정 “e스포츠 구단 전반 들여다볼 것”",
+      "press": "위키트리",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1mdG41UW5MdTg5c2ZEWGpIU2hpZmxNSEg0dHBEUzVuTVpHR2NtdURBUGdFemVnMzlyOXUzblRBTnlPd2lNT3Q4SW9tUlBhUVNSRThQeU5R?oc=5",
+      "pubDate": "2026-12-22T22:00:00+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": [
+  {
+   "source": "고용노동부 보도자료",
+   "error": "fetch failed"
+  },
+  {
+   "source": "고용노동부 설명자료(언론보도 대응)",
+   "error": "fetch failed"
+  },
+  {
+   "source": "고용노동부 정책자료",
+   "error": "fetch failed"
+  },
+  {
+   "source": "고용노동부 공지사항",
+   "error": "fetch failed"
+  },
+  {
+   "source": "고용노동부 입법·행정예고",
+   "error": "fetch failed"
+  },
+  {
+   "source": "고용노동부 최근 제·개정 법령",
+   "error": "fetch failed"
+  },
+  {
+   "source": "고용노동부 훈령·예규·고시",
+   "error": "fetch failed"
+  }
+ ]
+}
