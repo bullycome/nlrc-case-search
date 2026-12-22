@@ -69,7 +69,7 @@ for (const d of D.docs) for (const u of d.units) {
     if (keep.length) { u.a = keep.slice(0, 12); count.ref++; if (keep.some(x => x[2])) count.amended++; }
     if (old.size) u.v = [...old];
   }
-  const s = sq(u.title + '\n' + u.t), hit = CA.filter(c => date && date < c.before && !(c.doc === d.id) && (!c.only || c.only === d.id) && c.r.test(s) && (!c.n || c.n.test(s)));
+  const s = sq(u.title + '\n' + u.t), hit = CA.filter(c => (date || c.only) && date < c.before && !(c.doc === d.id) && (!c.only || c.only === d.id) && c.r.test(s) && (!c.n || c.n.test(s)));
   if (hit.length) { u.w = hit.map(c => c.i); hit.forEach(c => cau[c.i]++); }
 }
 D.laws = {};

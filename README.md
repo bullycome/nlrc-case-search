@@ -36,13 +36,13 @@
 
 ## 노동부 가이드, 지침 등 자료 검색(관리자 비밀번호, 테스트)
 
-왼쪽 네 번째 탭(`index.html#guide`)입니다. 관리자 비밀번호를 넣으면 고용노동부 지침·매뉴얼·질의회시집 등 42종(목록은 `tools/guides/docs.json`)을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문과 출처를 보여 줄 뿐, 답을 새로 쓰지 않습니다.
+왼쪽 네 번째 탭(`index.html#guide`)입니다. 관리자 비밀번호를 넣으면 고용노동부 지침·매뉴얼·질의회시집 등 57종(목록은 `tools/guides/docs.json`)을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문과 출처를 보여 줄 뿐, 답을 새로 쓰지 않습니다.
 
 - 화면: `docs/guides.js`, `docs/guides.css` / 검색 엔진: `docs/guides-search.js` (index.html에서 laws.js보다 먼저 불러옴)
 - 검색 지침: `docs/guides/intent.json`(개념 사전·묻는 유형·주의 표시). 사람이 읽는 글은 `docs/guides/검색지침.md`이며 이 파일에서 자동으로 만들어집니다.
 - 자료: `docs/guides/data.bin`. 저장소가 공개라서 자료 본문은 관리자 비밀번호로 암호화한 것만 올립니다(PBKDF2-SHA256 300,000회, AES-256-GCM). **원문이나 `units.json`은 커밋하지 않습니다.** 비밀번호가 짧으면 파일을 내려받아 맞춰 볼 수 있으므로, 외부에 나가면 안 되는 자료는 넣지 않습니다.
 - 자료 추가·갱신
-  1. `docs.json`에 자료를 적습니다(md5로 원본을 찾으므로 이름이 달라도 같은 파일은 한 번만 들어갑니다).
+  1. `docs.json`에 자료를 적습니다(PDF·HWP·HWPX. md5로 원본을 찾으므로 이름이 달라도 같은 파일은 한 번만 들어갑니다).
   2. `TESSDATA_BEST=<한글 문자인식 자료 폴더> python3 tools/guides/extract.py <원본 폴더…> --out <작업 폴더>` (pymupdf, olefile, tesseract 필요)
   3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔)
   4. `node tools/guides/check.mjs <작업 폴더>/units.json` (예시 질문으로 순위 점검)
