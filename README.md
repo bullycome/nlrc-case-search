@@ -34,7 +34,7 @@
   - 주간: `NODE_USE_ENV_PROXY=1 node tools/issues/issues.mjs weekly docs /tmp/wcand.json` → 초안 작성 → `node tools/issues/issues.mjs save-weekly docs /tmp/wcand.json /tmp/wdraft.json`
   - 저장할 때 초안의 모든 링크가 수집 결과에 있던 링크인지 검사합니다. 수집되지 않은 기사·자료는 저장되지 않습니다. 초안 형식은 스크립트 주석에 있습니다.
 
-## 노동부 가이드, 지침 등 자료 검색
+## 자료 검색(노동부 매뉴얼 등)
 
 왼쪽 네 번째 탭(`index.html#guide`)입니다. 앱 첫 화면의 비밀번호만 넣으면 열리고, 고용노동부 지침·매뉴얼·질의회시집 등 57종(목록은 `tools/guides/docs.json`)을 한 번에 찾습니다. 질문의 취지에 맞는 말을 함께 찾아 원문과 출처를 보여 줄 뿐, 답을 새로 쓰지 않습니다.
 

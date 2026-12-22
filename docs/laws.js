@@ -63,7 +63,7 @@
   if (ISS) MODES.issue = { label: '최근 노동이슈', h1: '최근 노동이슈' };
   // 네 번째 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
   var GUI = window.NLRC_GUIDES || null;
-  if (GUI) MODES.guide = { label: '노동부 가이드, 지침 등 자료 검색', h1: '노동부 가이드, 지침 등 자료 검색' };
+  if (GUI) MODES.guide = { label: '자료 검색(노동부 매뉴얼 등)', h1: '자료 검색(노동부 매뉴얼 등)' };
   var MODE = 'case', H1 = null, STATUS = null;
   // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).

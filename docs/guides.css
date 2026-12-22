@@ -1,4 +1,4 @@
-/* 네 번째 왼쪽 탭 「노동부 가이드, 지침 등 자료 검색」. 공통 모양은 laws.css 의 lw-* 를 같이 씁니다. */
+/* 네 번째 왼쪽 탭 「자료 검색(노동부 매뉴얼 등)」. 공통 모양은 laws.css 의 lw-* 를 같이 씁니다. */
 #guideWrap{display:none}
 @media (min-width:901px){#sideNav:hover:has([data-mode=guide]),#sideNav:has([data-mode=guide]):has(:focus-visible){width:290px}}
 #guideWrap .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;margin-bottom:14px}
