@@ -166,7 +166,9 @@ async function collect(docs, outFile) {
   if (isNaN(since)) throw new Error('--since 값이 날짜가 아님');
   const seen = new Set();
   files.slice(-14).forEach((f) => moelUrls(readJson(path.join(docs, 'issues', 'daily', f), {})).forEach((u) => seen.add(u)));
-  const fromDate = kstDate(since);
+  // 고용노동부 게시판은 7일 전 글부터 보고, 이미 실은 글(최근 14일 일간 파일)은 뺍니다.
+  // 지난 수집 때 누리집 접속이 안 돼 놓친 글도 다음 수집에서 실립니다.
+  const fromDate = kstDate(new Date(Math.min(since.getTime(), now.getTime() - 7 * 86400e3)));
   const moel = {}, failed = [];
   for (const b of BOARDS) {
     try {
