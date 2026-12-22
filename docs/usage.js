@@ -234,13 +234,17 @@
         .then(function(buf){ NAMES = JSON.parse(new TextDecoder().decode(buf)) || {}; });
     }).catch(function(){ NAMES = {}; });
   }
+  // 시트가 숫자로만 된 번호(예: 026615)를 숫자로 바꿔 앞의 0이 빠지는 것을 되돌림
+  function vidOf(v){ return typeof v === 'number' ? String(v).padStart(6, '0') : String(v || ''); }
   function who(x){
+    x.vid = vidOf(x.vid);
     var n = x.vid && NAMES[x.vid];
     if(n) return n + ' (' + x.vid + ')';
     return x.name || ('방문자 ' + (x.vid || ''));
   }
   function whoLabel(s){   // 서버가 「방문자 72DF48」처럼 묶어 준 이름에 이름표를 붙임
-    var m = /^방문자 ([0-9A-F]{6})$/.exec(s || '');
+    var m = /^방문자 ([0-9A-F]{1,6})$/.exec(s || '');
+    if(m && m[1].length < 6){ m[1] = m[1].padStart(6, '0'); s = '방문자 ' + m[1]; }
     return m && NAMES[m[1]] ? NAMES[m[1]] + ' (' + m[1] + ')' : s;
   }
   function table(head, rows){

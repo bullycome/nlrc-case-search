@@ -46,7 +46,7 @@ function start_(r) {
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var sh = sheet_(SESS, SESS_HEAD), now = new Date();
-    sh.appendRow([s_(r.sid, 40), s_(r.vid, 20), s_(r.name, 40), now, now, 0, s_(r.dev, 80), r.unlocked ? 'Y' : '', s_(r.tab, 20), tt_(r.tt)]);
+    sh.appendRow([s_(r.sid, 40), txt_(r.vid), s_(r.name, 40), now, now, 0, s_(r.dev, 80), r.unlocked ? 'Y' : '', s_(r.tab, 20), tt_(r.tt)]);
     var row = sh.getLastRow();
     addEvents_(r, now);
     setLive_(r, now, false);
@@ -78,7 +78,7 @@ function addEvents_(r, now) {
   var rows = ev.map(function (x) {
     var at = x && x.at ? new Date(x.at) : now;
     if (isNaN(at) || Math.abs(at - now) > 24 * 3600 * 1000) at = now;
-    return [at, s_(r.sid, 40), s_(r.vid, 20), s_(r.name, 40), s_(x.k, 20), s_(x.v, 200), s_(x.tab, 20)];
+    return [at, s_(r.sid, 40), txt_(r.vid), s_(r.name, 40), s_(x.k, 20), s_(x.v, 200), s_(x.tab, 20)];
   });
   var sh = sheet_(EVT, EVT_HEAD);
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
@@ -157,6 +157,8 @@ function admin_(r) {
 }
 
 /* ---------- 도우미 ---------- */
+// 방문자 번호(16진수 6자리)가 026615처럼 숫자로만 되면 시트가 숫자로 바꿔 앞의 0을 지우므로 글자로 저장
+function txt_(v) { var t = s_(v, 20); return t && t[0] !== "'" ? "'" + t : t; }
 // 탭별 이용 시간(초) {탭 이름: 초} → "노동관계법령 12, 노동위원회 사례검색기 3" (분)
 function tt_(o) {
   if (!o || typeof o !== 'object') return '';
