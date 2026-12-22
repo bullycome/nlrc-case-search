@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec). 비어 있으면 탭이 나오지 않습니다.
-  var API = 'https://script.google.com/macros/s/AKfycbwbEg1TJWODDAsRLJOm5dVAqHuaMd2TBpS9pJwSkQ6lraW72-ZUt5AUt5oLtKVrGw/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbzBEX9GjIu9s0wn9kIXLsOX1gTnEParGMvRrL0Z48OkESYR-cUJJ2-uQw-vgy-hxCvp/exec';
   if (!API) return;
 
   var CATS = ['서식·양식', '판례·판정례', '행정해석·지침', '실무자료', '기타'];
