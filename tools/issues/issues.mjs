@@ -266,7 +266,7 @@ function saveWeekly(docs, candFile, draftFile) {
     const n = i + 1;
     if (!t.title || !t.summary || !t.why) errs.push(n + '번: title·summary·why 필요');
     const mo = (t.moel || []).map((u) => { if (!moelBy[u]) errs.push(n + '번: 후보에 없는 고용노동부 링크 ' + u); return moelBy[u]; }).filter(Boolean)
-      .map((r) => { const o = { title: r.title, date: r.date, url: r.url }; if (r.views != null) { o.views = r.views; o.viewsAt = c.viewsAt; } return o; });
+      .map((r) => { const o = { title: r.title, date: r.date, url: r.url }; if (r.views != null) { o.views = r.views; o.viewsAt = r.viewsAt || c.viewsAt; } return o; });
     const ar = (t.articles || []).map((k) => { if (!newsBy[k]) errs.push(n + '번: 후보에 없는 기사 ' + k); return newsBy[k]; }).filter(Boolean)
       .map((a) => ({ title: a.title, press: a.press, url: a.url, pubDate: a.pubDate }));
     if (!mo.length && !ar.length) errs.push(n + '번: 근거 링크가 없음');
