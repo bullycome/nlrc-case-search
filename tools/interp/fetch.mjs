@@ -7,6 +7,7 @@
 // 이미 받은 건은 다시 받지 않으므로, 끊기면 그대로 다시 돌리면 됩니다. 다음은 build.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
+import { parse } from './page.mjs';
 import { BOARD, parseList, parseView } from './moel.mjs';
 
 const [work, docs = 'docs'] = process.argv.slice(2);
@@ -35,30 +36,6 @@ async function pool(list, fn) {
   }));
   return bad;
 }
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', apos: "'" };
-export const text = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
-  .replace(/\s*\n\s*/g, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|h\d|li|table)>/gi, '\n').replace(/<\/t[dh]>\s*(?=<t[dh])/gi, ' | ')
-  .replace(/<img\b[^>]*>/gi, '[그림]').replace(/<[^>]+>/g, '')
-  .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m)
-  .replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-const ymd = s => { const m = /(\d{4})\. ?(\d{1,2})\. ?(\d{1,2})/.exec(s || ''); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : ''; };
-
-// 본문 화면 하나 → { id, title, head, date, no, note, parts:[[머리, 글]…] }
-export function parse(h, id) {
-  const top = /<div id="conTop"[\s\S]*?<h2>([\s\S]*?)<\/h2>([\s\S]*?)<div id="conScroll"/.exec(h);
-  if (!top) throw new Error('본문 없음 ' + id);
-  const head = text(top[2]).replace(/^\[|\]$/g, '');
-  let body = h.slice(top.index + top[0].length);
-  const s = body.search(/<h4\b/), note = text((/<div class="cont_subtit">([\s\S]*?)<\/div>/.exec(body.slice(0, s)) || [])[1] || '');
-  // 본문은 pgroup 안에 있고, 그 div 가 닫히는 데서 끝납니다
-  const g = body.lastIndexOf('<div', s); let depth = 0, end = body.length;
-  for (const m of body.slice(g).matchAll(/<(\/?)div\b[^>]*>/g)) { depth += m[1] ? -1 : 1; if (!depth) { end = g + m.index; break; } }
-  body = body.slice(s, end);
-  const parts = [...body.matchAll(/<h4\b[^>]*>([\s\S]*?)<\/h4>([\s\S]*?)(?=<h4\b|$)/g)].map(m => [text(m[1]).replace(/[【】]/g, ''), text(m[2])]).filter(p => p[1]);
-  if (!parts.length) throw new Error('내용 없음 ' + id);
-  return { id, title: text(top[1]), head, date: ymd(head), note, parts };
-}
-
 async function lists(url, re) {
   const ids = new Set(), one = async p => { const t = await get(`${url}&outmax=${ROWS}&pg=${p}`); for (const m of t.matchAll(re)) ids.add(m[1]); return t; };
   const total = +((/총 <span>([\d,]+)/.exec(await one(1)) || [])[1] || '0').replace(/,/g, '');

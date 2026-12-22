@@ -15,15 +15,35 @@
   var foot = $('foot');
   if (foot) foot.parentNode.insertBefore(w, foot); else document.body.appendChild(w);
 
+  // 위쪽 단추로 「행정해석」과 판례·결정례(prec.js)를 오갑니다. 판례 묶음은 prec/status.json 에 있는 것만 나옵니다.
+  var v = document.createElement('div'), PANES = { i: { el: v } }, NOW = 'i';
+  function frame() {
+    w.innerHTML = '<div class="ip-seg" id="ipSeg" role="tablist"></div>'; w.appendChild(v);
+    get('prec/status.json').then(function (r) { return r.json(); }).then(function (S) {
+      var K = ['p', 's', 'h'].filter(function (k) { return S[k]; }); if (!K.length) return;
+      K.forEach(function (k) { PANES[k] = { checked: S[k].checkedAt }; });
+      $('ipSeg').innerHTML = [['i', '행정해석']].concat(K.map(function (k) { return [k, S[k].title + ' ' + num(S[k].count)]; })).map(function (a) { return '<button type="button" role="tab" data-k="' + a[0] + '" aria-selected="' + (a[0] === NOW) + '">' + esc(a[1]) + '</button>'; }).join('');
+      $('ipSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) pane(b.dataset.k); });
+    }).catch(function () { });
+  }
+  function pane(k) {
+    NOW = k;
+    if (!PANES[k].el) { PANES[k].el = document.createElement('div'); w.appendChild(PANES[k].el); I ? go() : get('guides/intent.json').then(function (r) { return r.json(); }).then(function (x) { I = x; go(); }); }
+    function go() { PANES[k].on = window.NLRC_PREC.mount(PANES[k].el, k, I); }
+    Object.keys(PANES).forEach(function (j) { if (PANES[j].el) PANES[j].el.style.display = j === k ? '' : 'none'; });
+    $('ipSeg').querySelectorAll('[data-k]').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === k); });
+    if (onChecked) onChecked();
+  }
+
   // ---------- 자료 열기 ----------
   function say(t, retry) {
-    w.innerHTML = '<div class="lw-card gd-load" role="status">' + esc(t) + (retry ? '<br><button type="button" class="primary" id="ipRetry">다시 불러오기</button>' : '') + '</div>';
+    v.innerHTML = '<div class="lw-card gd-load" role="status">' + esc(t) + (retry ? '<br><button type="button" class="primary" id="ipRetry">다시 불러오기</button>' : '') + '</div>';
     if (retry) $('ipRetry').addEventListener('click', open);
   }
   // 관리자 확인: 「관리자」 버튼과 같은 비밀번호(stats.js). 새로고침하면 다시 묻습니다. 화면을 가리는 용도이고, 자료 파일 자체는 공개된 정부 자료입니다.
   var OPEN = false;
   function gate() {
-    if (OPEN || window.NLRC_ADMIN && window.NLRC_ADMIN.on()) { OPEN = true; return open(); }
+    if (OPEN || window.NLRC_ADMIN && window.NLRC_ADMIN.on()) { OPEN = true; return start(); }
     if ($('ipPw')) { $('ipPw').focus(); return; }
     w.innerHTML = '<form class="lw-card ip-gate" id="ipGate"><b>관리자 전용 화면입니다</b><div class="ip-row"><input type="password" id="ipPw" placeholder="관리자 비밀번호" autocomplete="off" aria-label="관리자 비밀번호"><button type="submit" class="primary">열기</button></div><div class="ip-err" id="ipErr" role="alert"></div></form>';
     $('ipGate').addEventListener('submit', function (e) {
@@ -32,13 +52,14 @@
       if (!a) { $('ipErr').textContent = '화면을 다 불러오지 못했습니다. 새로고침(F5) 후 다시 해 주세요.'; return; }
       b.disabled = true; $('ipErr').textContent = '확인 중입니다.';
       a.check($('ipPw').value).then(function (ok) {
-        if (ok) { OPEN = true; open(); return; }
+        if (ok) { OPEN = true; start(); return; }
         b.disabled = false; $('ipErr').textContent = '비밀번호가 맞지 않습니다.'; $('ipPw').select();
       }).catch(function () { b.disabled = false; $('ipErr').textContent = '확인하지 못했습니다. 다시 눌러 주세요.'; });
     });
     if (ON) $('ipPw').focus();
   }
   function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r; }); }
+  function start() { if (!v.parentNode) frame(); open(); }
   function open() {
     if (D || BUSY) return;
     BUSY = true; say('유권해석을 불러오는 중입니다.');
@@ -71,7 +92,7 @@
   function drawMain() {
     var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; };
     var cats = {}; D.items.forEach(function (x) { cats[x.cat] = (cats[x.cat] || 0) + 1; });
-    w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="ipQ" placeholder="찾는 내용이나 회시번호를 적어 보세요. 예: 1년 계약직 연차, 근로기준정책과-1234" aria-label="유권해석 검색"><button type="button" class="primary" id="ipGo">검색</button></div>' +
+    v.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="ipQ" placeholder="찾는 내용이나 회시번호를 적어 보세요. 예: 1년 계약직 연차, 근로기준정책과-1234" aria-label="유권해석 검색"><button type="button" class="primary" id="ipGo">검색</button></div>' +
       '<div class="gd-filters"><select id="ipSrc" aria-label="출처">' + opt('', '모든 출처') + Object.keys(D.sources).map(function (k) { return opt(D.sources[k].title, D.sources[k].title); }).join('') + '</select>' +
       '<select id="ipCat" aria-label="분야">' + opt('', '모든 분야') + Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).map(function (c) { return opt(c, c + ' (' + num(cats[c]) + ')'); }).join('') + '</select>' +
       '<select id="ipFrom" aria-label="회시일">' + opt('', '모든 날짜') + ['2024', '2020', '2015', '2010'].map(function (y) { return opt(y, y + '년부터'); }).join('') + '</select>' +
@@ -174,7 +195,7 @@
 
   window.NLRC_INTERP = {
     show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) gate(); },
-    checkedAt: function () { return CHECKED; },
+    checkedAt: function () { return NOW === 'i' ? CHECKED : PANES[NOW].checked; },
     onCheckedAt: function (f) { onChecked = f; }
   };
 })();
