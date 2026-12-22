@@ -148,7 +148,8 @@ for (const law of index.laws) {
       const p = parse(await compare(v));
       const hi = headInfo(p.newHead);
       const it = { lawId: law.id, name: law.name, lsId: v.lsId, lsiSeq: v.lsiSeq, ancYd: v.ancYd, ancNo: v.ancNo,
-        efDate: hi.efDate || '', kind: hi.kind || '', no: hi.no || '', oldHead: p.oldHead, newHead: p.newHead, rows: p.rows, prev: p.prev, next: p.next };
+        efDate: hi.efDate || '', kind: hi.kind || '', no: hi.no || '', oldHead: p.oldHead, newHead: p.newHead, rows: p.rows, prev: p.prev, next: p.next,
+        addedAt: cache.has(key) ? cache.get(key).addedAt : nowTs };   // 처음 담은 때(화면의 New 표시)
       if (recent(it) && it.rows.length) Object.assign(it, await reasonOf(v));
       report.added.push(law.name + ' ' + (hi.no || v.ancNo) + ' (' + (hi.ancDate || v.ancYd) + ')');
       console.error('대비표', law.name, p.newHead, '행', p.rows.length);

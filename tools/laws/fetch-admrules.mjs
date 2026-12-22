@@ -106,7 +106,8 @@ for (const r of picked) {
       articles, addenda: p.addenda, tables: []
     };
     fs.writeFileSync(path.join(outDir, id + '.json'), JSON.stringify(data));
-    out.laws.push({ id, name: r.name, kind, admRulSeq: r.seq, ancYd: m.prmlYd, ancNo: r.no, efYd: m.efYd, head: data.head, url, fetchedAt: now, checkedAt: nowTs, articles: articles.length, bytes: fs.statSync(path.join(outDir, id + '.json')).size });
+    const updatedAt = old ? old.updatedAt : nowTs;   // 새로 담았거나 바뀐 때(화면의 New 표시)
+    out.laws.push({ id, name: r.name, kind, admRulSeq: r.seq, ancYd: m.prmlYd, ancNo: r.no, efYd: m.efYd, head: data.head, url, fetchedAt: now, updatedAt, checkedAt: nowTs, articles: articles.length, bytes: fs.statSync(path.join(outDir, id + '.json')).size });
     report.changed.push({ name: r.name, head: data.head, prev: old ? old.head : null, articles: articles.length });
     console.error('받음', r.name, data.head, '조문', articles.length);
   } catch (e) {

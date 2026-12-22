@@ -101,7 +101,7 @@
     H1 = $('modeName');
     var asof = document.createElement('div'); asof.id = 'asofTop';
     document.querySelector('header').appendChild(asof);
-    fetch('status.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { STATUS = d; drawAsof(); }).catch(function () { });
+    NLRC_NEW.ready.then(function (d) { STATUS = d; drawAsof(); });
     var foot = $('foot');
     if (foot && window.MutationObserver) new MutationObserver(drawAsof).observe(foot, { childList: true, characterData: true, subtree: true });
 
@@ -190,6 +190,7 @@
     return IDXP;
   }
   function meta(id) { return IDX.laws.filter(function (x) { return x.id === id; })[0]; }
+  function newOf(ids) { return NLRC_NEW.any(ids.map(function (id) { return (meta(id) || {}).updatedAt; })); }  // 24시간 안에 새로 받은 법령
   function loadDoc(id) {
     if (DOCS[id]) return DOCS[id];
     var m = meta(id);
@@ -209,11 +210,11 @@
     IDX.groups.forEach(function (g) {
       var fams = g.laws.map(function (f) {
         var on = f.items.indexOf(CUR) >= 0;
-        return '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + '</div><div class="ks">' +
+        return '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + newOf(f.items) + '</div><div class="ks">' +
           f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || KN[m.kind]) + '</button>'; }).join('') + '</div></div>';
       }).join('');
       // 훈령·예규는 수가 많아 접어 둡니다(보고 있는 것이 그 안에 있으면 펼침).
-      if (g.adm) h += '<details class="lw-admg"' + (g.laws.some(function (f) { return f.items.indexOf(CUR) >= 0; }) ? ' open' : '') + '><summary><h4>' + esc(g.group) + ' (' + g.laws.length + ')</h4></summary>' + fams + '</details>';
+      if (g.adm) h += '<details class="lw-admg"' + (g.laws.some(function (f) { return f.items.indexOf(CUR) >= 0; }) ? ' open' : '') + '><summary><h4>' + esc(g.group) + ' (' + g.laws.length + ')' + newOf(g.laws.map(function (f) { return f.items[0]; })) + '</h4></summary>' + fams + '</details>';
       else h += '<h4>' + esc(g.group) + '</h4>' + fams;
     });
     h += '<div class="lw-meta" style="margin-top:12px">출처: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a> 현행 법령·행정규칙</div>';
@@ -234,7 +235,7 @@
     $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙)' + (na ? ', 고용노동부 훈령·예규 ' + na + '개' : '') + ', 조문 ' + arts.toLocaleString() + '개</span></div>' +
       '</div>' +
       '<div class="lw-card"><b>최근 시행된 법령</b>' + rows.map(function (x) {
-        return '<div class="lw-res" data-open="' + esc(x.id) + '"><div class="t"><span class="ln">' + esc(x.name) + '</span></div><div class="s">' + esc(x.head) + '</div></div>';
+        return '<div class="lw-res" data-open="' + esc(x.id) + '"><div class="t"><span class="ln">' + esc(x.name) + '</span>' + newOf([x.id]) + '</div><div class="s">' + esc(x.head) + '</div></div>';
       }).join('') + '</div>';
   }
 
@@ -336,7 +337,7 @@
     return loadDoc(id).then(function (d) {
       var chs = [], seen = {};
       d.articles.forEach(function (a) { var c = a.ch.split(' > ')[0]; if (c && !seen[c]) { seen[c] = 1; chs.push([c, a.k]); } });
-      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + '</h2><span class="hd">' + esc(d.head) + '</span></div>' +
+      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span></div>' +
         '<div class="lw-meta">조문 ' + d.articles.length + '개 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a> · 받은 날 ' + esc(d.fetchedAt) + '</div>' +
         (chs.length ? '<div class="lw-toc">' + chs.map(function (c) { return '<button type="button" data-go="' + esc(c[1]) + '">' + esc(c[0].replace(/\s*<[^>]*>\s*$/, '')) + '</button>'; }).join('') + '</div>' : '') +
         '</div><div class="lw-card">';
@@ -512,8 +513,8 @@
     var lt = L.terms.map(function (t) { return t.toLowerCase(); });
     var from = more ? SHOWN : 0, to = Math.min(L.res.length, from + 100);
     var h = L.res.slice(from, to).map(function (r) {
-      if (r.ad) return '<div class="lw-res" data-open="' + esc(r.d.id) + '"><div class="t"><span class="ln">' + esc(r.d.name) + '</span> ' + esc(r.ad.title) + '</div><div class="s">' + mark(esc(snippet(r.ad.text, lt)), L.terms) + '</div></div>';
-      return '<div class="lw-res" data-open="' + esc(r.d.id) + '" data-art="' + esc(r.a.k) + '"><div class="t"><span class="ln">' + esc(r.d.name) + '</span> ' + mark(esc(r.a.no + (r.a.title ? '(' + r.a.title + ')' : '')), L.terms) + '</div><div class="s">' + mark(esc(snippet(r.a.text, lt)), L.terms) + '</div></div>';
+      if (r.ad) return '<div class="lw-res" data-open="' + esc(r.d.id) + '"><div class="t"><span class="ln">' + esc(r.d.name) + '</span>' + newOf([r.d.id]) + ' ' + esc(r.ad.title) + '</div><div class="s">' + mark(esc(snippet(r.ad.text, lt)), L.terms) + '</div></div>';
+      return '<div class="lw-res" data-open="' + esc(r.d.id) + '" data-art="' + esc(r.a.k) + '"><div class="t"><span class="ln">' + esc(r.d.name) + '</span>' + newOf([r.d.id]) + ' ' + mark(esc(r.a.no + (r.a.title ? '(' + r.a.title + ')' : '')), L.terms) + '</div><div class="s">' + mark(esc(snippet(r.a.text, lt)), L.terms) + '</div></div>';
     }).join('');
     SHOWN = to;
     var moreBtn = SHOWN < L.res.length ? '<button type="button" class="lw-more">100건 더 보기 (' + (L.res.length - SHOWN).toLocaleString() + '건 남음)</button>' : '';
@@ -649,7 +650,7 @@
     if (!list.length) h += '<div class="lw-empty">이 기간에 개정된 내용이 없습니다.</div>';
     list.forEach(function (x) {
       var soon = x.efDate && x.efDate > today;
-      h += '<section class="lw-amd"><div class="lw-amdh"><b>' + esc(x.name) + '</b> <span>' + esc(x.no) + ' · ' + esc(x.kind) + '</span>' +
+      h += '<section class="lw-amd"><div class="lw-amdh"><b>' + esc(x.name) + '</b>' + NLRC_NEW.badge(x.addedAt) + ' <span>' + esc(x.no) + ' · ' + esc(x.kind) + '</span>' +
         '<span class="lw-dates">공포 ' + esc(dot(iso(x.ancYd))) + ' · 시행 ' + esc(dot(x.efDate)) + (soon ? ' <em class="lw-soon">시행 예정</em>' : '') + '</span>' +
         '<a href="' + esc(LAWURL + encodeURIComponent(x.name)) + '" target="_blank" rel="noopener">원문</a></div>' +
         cmpTable(x) + '</section>';

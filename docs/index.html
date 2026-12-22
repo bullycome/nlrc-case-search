@@ -60,6 +60,9 @@ tr.sel td{background:#f1f8f2 !important}
 th .ar{color:var(--muted);font-size:11px;margin-left:4px;font-weight:400}
 tbody tr:nth-child(even) td{background:#fbfcfa}
 tbody tr:hover td{background:#f3f7f2}
+tbody tr.new td{background:#fffbe3}
+tbody tr.new:hover td{background:#fff7cf}
+.new-b{display:inline-block;color:#d50000;font-size:11.5px;font-weight:800;line-height:1.3;letter-spacing:.2px;margin-left:2px;vertical-align:1px;white-space:nowrap}
 .tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;margin:1px 3px 1px 0;background:#eef1f6;white-space:nowrap}
 .res-red{background:var(--redbg);color:var(--red);font-weight:800}
 .res-green{background:var(--greenbg);color:var(--green);font-weight:800}
@@ -474,8 +477,8 @@ function render(){
     var links='';
     if(r.cho&&r.cho.n){links+=r.down?'<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(r.down)+'">초심 사건 보기 ('+esc(BYKEY[r.down].caseNo)+')</span></div>':'';links+='<div><span class="lk" data-cho="'+esc(r.key)+'">초심 원문 ↗</span></div>'}
     if(r.up.length)links+=r.up.map(function(u){return '<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(u)+'">재심 사건 보기 ('+esc(BYKEY[u].caseNo)+')</span></div>'}).join('');
-    return '<tr'+(SEL[r.key]?' class="sel"':'')+'><td class="ck"><input type="checkbox" data-ck="'+esc(r.key)+'"'+(SEL[r.key]?' checked':'')+'></td><td style="white-space:nowrap">'+esc(r.date)+(r.isMain?'<div class="src">게시일</div>':'')+'</td>'+
-    '<td style="white-space:nowrap">'+hl(r.caseNo,q)+'<div class="src">'+esc(r.src)+'</div>'+links+'</td>'+
+    var isNew=NLRC_NEW.isCase(r.key);return '<tr class="'+(isNew?'new':'')+(SEL[r.key]?' sel':'')+'"><td class="ck"><input type="checkbox" data-ck="'+esc(r.key)+'"'+(SEL[r.key]?' checked':'')+'></td><td style="white-space:nowrap">'+esc(r.date)+(r.isMain?'<div class="src">게시일</div>':'')+'</td>'+
+    '<td style="white-space:nowrap">'+hl(r.caseNo,q)+(isNew?NLRC_NEW.badge(new Date().toISOString()):'')+'<div class="src">'+esc(r.src)+'</div>'+links+'</td>'+
     '<td><span class="edit" data-edit="nature" data-key="'+esc(r.key)+'" title="눌러서 수정">'+esc(r.nature)+'</span></td>'+
     '<td style="white-space:nowrap">'+esc(r.comm)+'</td>'+
     '<td style="white-space:nowrap"><span class="tag '+winCls(r.win)+'">'+esc(r.win)+'</span>'+(r.result&&r.result!==r.win?'<div class="src">사건결과: '+esc(r.result)+'</div>':'')+(r.winNote?'<div class="src">'+esc(r.winNote)+'</div>':'')+'</td>'+
@@ -548,7 +551,7 @@ var saveT;function saveStore(){if(!KEY)return;clearTimeout(saveT);saveT=setTimeo
 async function start(){
   $('loading').style.display='flex';
   var s=await idbGet('store-enc');if(s&&s.salt===EMBED_SALT&&s.f>store.fetchedAt){try{var e2=JSON.parse(await decText(s.d,KEY));var ov=store.overrides;store=Object.assign(store,e2);store.overrides=Object.assign({},ov,e2.overrides||{})}catch(err){}}
-  store.main=[];idbSet('store',null);
+  store.main=[];idbSet('store',null);await NLRC_NEW.ready;
   refreshAll();$('loading').style.display='none';
 }
 $('lockForm').onsubmit=async function(ev){ev.preventDefault();var pw=$('pw').value;if(!pw)return;$('pwErr').textContent='확인 중입니다';$('pwBtn').disabled=true;
@@ -643,11 +646,12 @@ $('genOp').onclick=function(){var list=Object.keys(SEL).filter(function(k){retur
 $('copyOp').onclick=function(){var t=$('opText');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}this.textContent='복사했습니다';var b=this;setTimeout(function(){b.textContent='문단 복사'},1500)};
 $('clearSel').onclick=function(){SEL={};render()};
 </script>
-<script src="issues.js?v=20261222"></script>
+<script src="new.js?v=20261222"></script>
+<script src="issues.js?v=20261222n"></script>
 <script src="guides-search.js?v=20261222"></script>
-<script src="guides.js?v=20261222c"></script>
-<script src="share.js?v=20261222b"></script>
-<script src="laws.js?v=20261222d"></script>
+<script src="guides.js?v=20261222n"></script>
+<script src="share.js?v=20261222n"></script>
+<script src="laws.js?v=20261222n"></script>
 <script src="stats.js?v=20261221"></script>
 <script src="updates.js?v=20261221a"></script>
 

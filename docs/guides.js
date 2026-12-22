@@ -7,6 +7,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
+  var ADDED = {};                        // 자료 id → [올라온 시각, 원본 md5] (guides/added.json)
   var I = null, D = null, E = null, R = null, OFF = {}, SHOWN = 0, lastQ = '';
 
   var w = document.createElement('div');
@@ -29,8 +30,8 @@
     if (!window.KEY) { wait = setTimeout(function () { if (ON) open(); }, 300); return; }     // 앱이 아직 잠겨 있으면 풀릴 때까지 기다립니다
     BUSY = true;
     say('자료를 여는 중입니다. 몇 초 걸릴 수 있습니다.');
-    Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json')]).then(function (x) {
-      var buf = new Uint8Array(x[0]); I = x[1];
+    Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json'), get('guides/added.json', 'json').catch(function () { return {}; })]).then(function (x) {
+      var buf = new Uint8Array(x[0]); I = x[1]; ADDED = x[2];
       return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, window.KEY, buf.slice(12)).catch(function () { throw new Error('자료를 풀지 못했습니다. 새로고침(F5) 후 다시 열어 주세요.'); });
     }).then(function (p) {
       return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
@@ -137,11 +138,12 @@
   function where(d, u) { return paged(d) ? '파일 ' + u.p + (u.pe ? '~' + u.pe : '') + '쪽' : ''; }
   function source(d, u) { return d.by + ', 「' + d.title + '」' + (d.date ? ', ' + ymd(d.date) : '') + (where(d, u) ? ', ' + where(d, u) : '') + (cite(u).length ? ' (' + cite(u).slice(-1)[0] + ')' : ''); }
 
+  function isNew(d) { return NLRC_NEW.badge((ADDED[d.id] || [])[0]); }
   function card(r, n) {
     var u = r.x.u, d = r.x.d, L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), c = cite(u);
     var cut = L.slice(b.a, b.z).join('\n');
     var h = '<div class="gd-card" data-n="' + n + '"><h3 tabindex="0" role="button" aria-expanded="false">' + mk(u.title) + '</h3><div class="gd-src">' +
-      (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + esc(d.title) + (d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
+      (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + esc(d.title) + isNew(d) + (d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
       (u.path && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>';
     (u.w || []).forEach(function (i) {
       var k = I.cautions[i], a = [];
@@ -199,7 +201,7 @@
     var h = '';
     if (k === 'list') {
       h = '<h3>수록 자료 ' + D.docs.length + '종</h3><div class="gd-tbl"><table><thead><tr><th>분야</th><th>자료(누르면 그 자료에서만 찾기)</th><th>종류</th><th>발행</th><th>낸 곳</th><th>항목</th></tr></thead><tbody>' +
-        D.docs.map(function (d) { return '<tr><td>' + esc(d.cat) + '</td><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button></td><td>' + esc(d.kind) + '</td><td>' + (ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+        D.docs.map(function (d) { return '<tr><td>' + esc(d.cat) + '</td><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + '</td><td>' + (ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>'; }).join('') + '</tbody></table></div>';
     } else {
       h = '<h3>검색 지침</h3><ol>' + I.rules.map(function (r) { return '<li><b>' + esc(r[0]) + '.</b> ' + esc(r[1]) + '</li>'; }).join('') + '</ol>' +
         '<h3>개념 사전 ' + I.concepts.length + '개</h3><div class="gd-tbl"><table><thead><tr><th>개념</th><th>질문에 이런 말이 있으면</th><th>자료에서 함께 찾는 말</th></tr></thead><tbody>' +
