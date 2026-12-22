@@ -58,6 +58,7 @@
 
 - 화면: `docs/interp.js`, `docs/interp.css`(카드 모양은 `guides.css`). 검색 엔진과 개념 사전은 「자료 검색」의 `guides-search.js`, `guides/intent.json`을 같이 씁니다(둘 다 index.html에서 laws.js보다 먼저 불러옴).
 - 자료: `docs/interp/data.gz`. 공개된 정부 해석이라 법령 자료처럼 암호화하지 않습니다.
+- 고용노동부 홈페이지 「행정해석(질의회시)」 게시판(`tools/interp/moel.mjs`)도 넣습니다. 질의회시집에 같은 번호로 이미 실린 것은 빼고, 담당자 이름과 전화번호는 싣지 않습니다.
 - 출처: 국가법령정보센터 「중앙부처 1차 해석」(고용노동부)과 「법령해석례」(법제처, 이 앱의 노동관계법령을 참조법령으로 둔 것). 노동포털(labor.moel.go.kr) 질의회시와 같은 고용노동부 자료이며, 노동포털은 robots.txt로 자동 수집을 막아 두어 쓰지 않습니다.
 - 갱신
   1. `NODE_USE_ENV_PROXY=1 node tools/interp/fetch.mjs <작업 폴더> docs` (받은 건은 건너뛰므로 끊기면 다시 돌림)

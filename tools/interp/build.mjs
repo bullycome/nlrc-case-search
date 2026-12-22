@@ -10,7 +10,7 @@ import { createLinker, sq } from '../guides/link.mjs';
 const [work, docs = 'docs'] = process.argv.slice(2);
 if (!work) { console.error('쓰는 법: node tools/interp/build.mjs <작업 폴더> [docs]'); process.exit(1); }
 const read = f => JSON.parse(fs.readFileSync(f, 'utf8'));
-const M = read(path.join(work, 'm.json')), X = read(path.join(work, 'e.json'));
+const M = read(path.join(work, 'm.json')), X = read(path.join(work, 'e.json')), B = read(path.join(work, 'b.json'));
 const I = read(path.join(docs, 'guides/intent.json')), LK = createLinker(docs, I);
 const out = path.join(docs, 'interp/data.gz');
 const prev = fs.existsSync(out) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(out))) : null;
@@ -27,7 +27,7 @@ const CAT = [
   ['노동조합·교섭', /노동조합|노사관계법제|노조|근로시간면제|노사협의회|근로자 참여|^협력|노사협력정책|^노사/],
   ['기간제·파견·차별', /기간제|파견법|파견|고용차별|비정규직|차별개선/],
   ['모성보호·고용평등', /모성보호|여성고용|고용평등|남녀고용|평등|여원/],
-  ['고용보험·고용서비스', /고용보험|고용서비스|고용지원|실업|보험|직업|고관|^안정|외국인/],
+  ['고용보험·고용서비스', /고용보험|고용서비스|고용지원|실업|보험|직업|인적자원|고관|^안정|외국인/],
   ['근로기준·임금·근로시간', /근로기준|근기|임금|근로시간|근로개선|근로조건|근로감독|해지/]
 ];
 const pick = (...a) => { for (const s of a) if (s) for (const [c, r] of CAT) if (r.test(s)) return c; return ''; };
@@ -35,7 +35,7 @@ const LAWCAT = { '산업안전보건법': '산업안전보건', '중대재해 �
 const lawCat = names => { for (const n of names) { const v = LAWCAT[n]; if (v) return v; if (names[0] === '고용보험법') break; } return '고용보험·고용서비스'; };
 
 const DROP = new Set(['2700683', '2700685']);
-const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0 };
+const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0 };
 function add(x) {
   const k = x.s + sq(x.no + x.date + x.title + x.text);
   if (seen.has(k)) { count.dup++; return; }
@@ -68,14 +68,25 @@ for (const d of load('e', X.ids)) {
   const no = (/법제처 ?\d{2}-\d+/.exec(d.head) || [d.head.split(',')[0]])[0];
   add({ s: 'e', id: d.id, title: d.title, no, date: d.date, cat: lawCat([...d.title.matchAll(/「([^」]+?)(?: 시행(?:령|규칙))?」/g)].map(m => m[1].replace(/·/g, 'ㆍ')).filter(n => n in LAWCAT || X.by[d.id].includes(n)).slice(0, 1).concat(X.by[d.id])), text: body(d.parts) });
 }
+// 고용노동부 게시판: 질의회시집에 같은 번호로 실린 것(회시일 차이 31일 이내)은 넣지 않습니다. 부서 번호는 해마다 다시 시작해 날짜까지 봅니다.
+const key = s => s.replace(/[\s,]/g, '').replace(/[－–]/g, '-'), byNo = new Map();
+for (const x of items) if (x.no) byNo.set(key(x.no), [...(byNo.get(key(x.no)) || []), x.date]);
+for (const d of load('b', B.ids)) {
+  if ((byNo.get(key(d.no)) || []).some(t => Math.abs(Date.parse(t) - Date.parse(d.date)) <= 31 * 864e5)) { count.boardDup++; continue; }
+  const title = d.title.replace(/^\[auto\]\s*/, '');
+  let cat = pick(d.no, d.dept) || '기타';
+  if (cat === '퇴직급여' && /체당금|도산|사업가동기간|물량팀|집행권원|회생절차/.test(title)) cat = '근로기준·임금·근로시간';
+  add({ s: 'b', id: d.id, title, no: d.no, date: d.date, cat, text: d.text });
+}
 items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id);
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
-const checkedAt = [M.checkedAt, X.checkedAt].sort()[0], bad = [...M.bad, ...X.bad];
+const checkedAt = [M.checkedAt, X.checkedAt, B.checkedAt].sort()[0], bad = [...M.bad, ...X.bad, ...B.bad];
 if (M.ids.length < M.total) bad.push(`목록 ${M.total}건 중 ${M.ids.length}건만 읽음`);
 if (prev && items.length < prev.items.length * 0.98) { console.error(`수록 건수가 ${prev.items.length}건에서 ${items.length}건으로 줄어 저장하지 않습니다. 사이트 오류인지 확인하세요.`); process.exit(1); }
 const D = {
   sources: {
     m: { title: '고용노동부 질의회시', by: '고용노동부' },
+    b: { title: '고용노동부 홈페이지 행정해석', by: '고용노동부' },
     e: { title: '법제처 법령해석례', by: '법제처' },
     q: { title: '국민신문고 답변(고용노동부)', by: '고용노동부' }
   },
@@ -88,7 +99,7 @@ const changed = !prev || JSON.stringify(prev) !== json;
 if (changed) fs.writeFileSync(out, z);
 fs.writeFileSync(path.join(docs, 'interp/status.json'), JSON.stringify({ checkedAt, count: items.length }) + '\n');
 const tally = f => Object.fromEntries(Object.entries(items.reduce((o, x) => (o[f(x)] = (o[f(x)] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]));
-console.log('수록', items.length, '목록', M.ids.length, '+', X.ids.length, count, `${(z.length / 1e6).toFixed(1)}MB`);
+console.log('수록', items.length, '목록', M.ids.length, '+', X.ids.length, '+', B.ids.length, count, `${(z.length / 1e6).toFixed(1)}MB`);
 console.log(tally(x => D.sources[x.s].title)); console.log(tally(x => x.cat));
 console.log('주의 표시', Object.fromEntries(I.cautions.map((c, i) => [c.id, items.filter(x => x.w?.includes(i)).length])), '조문 연결', items.filter(x => x.a).length, '회시 뒤 개정', items.filter(x => x.a?.some(a => a[2])).length);
 const fresh = items.filter(x => x.at === now), ids = new Set(items.map(x => x.s + x.id));
