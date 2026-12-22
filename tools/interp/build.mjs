@@ -34,7 +34,8 @@ const pick = (...a) => { for (const s of a) if (s) for (const [c, r] of CAT) if 
 const LAWCAT = { '산업안전보건법': '산업안전보건', '중대재해 처벌 등에 관한 법률': '산업안전보건', '근로자퇴직급여 보장법': '퇴직급여', '근로복지기본법': '근로복지·우리사주', '공무원의 노동조합 설립 및 운영 등에 관한 법률': '공무원·교원 노사관계', '교원의 노동조합 설립 및 운영 등에 관한 법률': '공무원·교원 노사관계', '공무원직장협의회의 설립ㆍ운영에 관한 법률': '공무원·교원 노사관계', '노동조합 및 노동관계조정법': '노동조합·교섭', '노동위원회법': '노동조합·교섭', '근로자참여 및 협력증진에 관한 법률': '노동조합·교섭', '기간제 및 단시간근로자 보호 등에 관한 법률': '기간제·파견·차별', '파견근로자 보호 등에 관한 법률': '기간제·파견·차별', '남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률': '모성보호·고용평등', '근로기준법': '근로기준·임금·근로시간', '최저임금법': '근로기준·임금·근로시간', '임금채권보장법': '근로기준·임금·근로시간', '산업재해보상보험법': '산재보험', '고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률': '산재보험' };
 const lawCat = names => { for (const n of names) { const v = LAWCAT[n]; if (v) return v; if (names[0] === '고용보험법') break; } return '고용보험·고용서비스'; };
 
-const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0 };
+const DROP = new Set(['2700683', '2700685']);
+const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0 };
 function add(x) {
   const k = x.s + sq(x.no + x.date + x.title + x.text);
   if (seen.has(k)) { count.dup++; return; }
@@ -59,6 +60,8 @@ for (const d of load('m', M.ids)) {
   // 근로기준법 질의회시집에는 퇴직금·모성보호 회시가 섞여 있어 제목으로 한 번 더 나눕니다
   if (cat === '근로기준·임금·근로시간') cat = /퇴직금|퇴직연금|퇴직급여|중간정산/.test(d.title) ? '퇴직급여' : /육아|출산|임신|임산부|산전|생리휴가|성희롱|모성|수유/.test(d.title) ? '모성보호·고용평등' : cat;
   if (!cat || faq) { const r = LK.refs(d.title + '\n' + text)[0]; cat = r ? lawCat([LK.law(r[0]).name.replace(/ 시행(령|규칙)$/, '')]) : cat || '기타'; }
+  // 국민신문고 답변 가운데 노동관계법령과 이어지지 않는 「기타」(민원 절차·지원사업 안내 등)는 싣지 않습니다(DROP 은 「기타」로 보이던 때 함께 빼기로 한 2건)
+  if (faq && (cat === '기타' || DROP.has(d.id))) { count.faqEtc++; continue; }
   add({ s: faq ? 'q' : 'm', id: d.id, title: d.title, no, date: d.date, cat, src, text });
 }
 for (const d of load('e', X.ids)) {
