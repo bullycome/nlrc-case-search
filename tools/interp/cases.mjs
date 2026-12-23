@@ -52,7 +52,7 @@ function sanjae(h, id) {
   if (!m || t.length < 30) throw new Error('내용 없음 ' + id);
   const b = /^(\([가-힣]+\))\s*(.*)$/.exec(m[1]); if (b) { m[1] = b[2]; m[2] += b[1]; }
   const order = (/【주문】\n([\s\S]*?)(?=\n【|$)/.exec(t) || [])[1] || '', claim = (/【청구취지[^】]*】\n([\s\S]*?)(?=\n【|$)/.exec(t) || [])[1] || '';
-  return { id: 'c' + id, court: m[2], no: m[1], date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: (info['전심판결'] ? '【전심판결】\n' + info['전심판결'] + '\n' : '') + t };
+  return { id: 'c' + id.replace(/^사건\s*/, ''), court: m[2], no: m[1], date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: (info['전심판결'] ? '【전심판결】\n' + info['전심판결'] + '\n' : '') + t };
 }
 // ---------- 국가인권위원회 결정례 ----------
 const twice = s => text(text(s)).replace(/&#\d+;/g, m => text(m));
@@ -114,6 +114,7 @@ function save(k, title, by, rows) {
   if (!rows.length) return;
   const dir = path.join(docs, 'prec', k), idx = path.join(dir, 'index.gz');
   const prev = fs.existsSync(idx) ? JSON.parse(zlib.gunzipSync(fs.readFileSync(idx))) : null;
+  if (prev) prev.items.forEach(r => { if (r) r[0] = r[0].replace(/^c사건\s*/, 'c'); });
   if (prev && rows.length < prev.items.filter(Boolean).length * 0.98) { console.error(title, '건수가 줄어 저장하지 않습니다', prev.items.length, '→', rows.length); process.exitCode = 1; return; }
   fs.mkdirSync(path.join(dir, 't'), { recursive: true }); fs.mkdirSync(path.join(dir, 'w'), { recursive: true });
   const by_ = new Map(rows.map(x => [x.id, x])), at = new Map(prev ? prev.items.filter(Boolean).map(r => [r[0], r[10]]) : []);

@@ -24,7 +24,8 @@ const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', ls
 const chr = n => n > 127 && n < 160 ? new TextDecoder('windows-1252').decode(Uint8Array.of(n)) : String.fromCodePoint(n);
 export const text = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
   .replace(/\s*\n\s*/g, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|h\d|li|table)>/gi, '\n').replace(/<\/t[dh]>\s*(?=<t[dh])/gi, ' | ')
-  .replace(/<img\b[^>]*>/gi, '[그림]').replace(/<[^>]+>/g, '')
+  .replace(/<img\b[^>]*>/gi, '[그림]').replace(/<!--[\s\S]*?-->|<\/?[a-z!?][^>]*>/gi, '')   // 「<추가하는 부분>」처럼 글로 쓴 괄호는 남깁니다
+ 
   .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => e[0] === '#' ? chr(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m)
   .replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 export const ymd = s => { const m = /(\d{4})\. ?(\d{1,2})\. ?(\d{1,2})/.exec(s || ''); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : ''; };
