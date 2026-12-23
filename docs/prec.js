@@ -123,7 +123,7 @@
     // ---------- 목록 ----------
     function show(asked, note) {
       SHOWN = DROP = 0;
-      if (!LIST.length) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; return; }
+      if (!LIST.length) { return none(note); }
       $('out').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px" data-r="n">' + (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (asked && !$('sort').value ? '' : ', 최신순') + (note ? ' · ' + esc(note) : '') + '</div><div data-r="cards"></div><div class="gd-more" data-r="more"></div>';
       more();
     }
@@ -135,6 +135,7 @@
         '<div class="gd-tx cut">' + (x.sum && !r.body ? mk(x.sum.slice(0, 600)) : r.body ? '본문을 불러오는 중입니다.' : '요지가 실리지 않은 판결입니다. 「전문 보기」를 눌러 주세요.') + '</div>' +
         '<div class="gd-acts"><button type="button" data-act="open">전문 보기</button><button type="button" data-act="copy">원문·출처 복사</button></div></div>';
     }
+    function none(note) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; }
     function more() {
       var from = SHOWN, a = LIST.slice(from, from + PAGE), me = RUN;
       $('cards').insertAdjacentHTML('beforeend', a.map(function (r, i) { return card(r, from + i); }).join(''));
@@ -146,7 +147,7 @@
         text(r.x.i).then(function (t) {
           if (me !== RUN) return;
           var c = $('cards').querySelector('[data-n="' + (from + i) + '"]'), s = flat(r.x.title + t);
-          if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { c.remove(); DROP++; var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
+          if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { c.remove(); if (++DROP >= LIST.length) { LIST = []; return none(''); } var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
           var b = E.passage({ title: r.x.title, t: t }, SL), L = t.split('\n'), h = L.slice(b.a, b.z).join('\n'), p = 0;
           if (RE) { RE.lastIndex = 0; var m = RE.exec(h); p = m ? Math.max(0, m.index - 120) : 0; }
           c.querySelector('.gd-tx').innerHTML = '<span class="gd-note">본문 중</span> … ' + mk(h.slice(p, p + 500)) + ' …';
