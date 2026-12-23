@@ -2,7 +2,7 @@
 //   node tools/interp/cases.mjs <원문 폴더> [docs 폴더]
 // 원문 폴더(노무사님 컴퓨터에서 받아 묶은 것을 푼 모양)
 //   law/<판례번호>.html      국가법령정보센터 판례    law_ids.tsv    번호 <탭> 참조법령들(쉼표)
-//   sanjae/<id>.html         근로복지공단 산재판례    sanjae_ids.tsv id <탭> 유형들(쉼표) …
+//   sanjae/<id>.html         근로복지공단 산재판례(id 는 사건번호_법원)    sanjae_ids.tsv id <탭> 유형들(|) <탭> 선고일 <탭> 심급 <탭> 사건명
 //   inkwon/<결정번호>.html   국가인권위원회 결정례(진정사건인 진정·진인·진차·진기·진재만 씁니다)
 // 묶음: p 노동 판례(산재보험법만 걸린 것 제외), s 산재판례(산재보험법 판례 + 공단 산재판례), h 인권위 진정사례
 // 나오는 것(묶음마다): index.gz(목록·요지), t/<n>.gz(전문 25건씩), w/<n>.gz(본문 두 글자 색인), 그리고 docs/prec/status.json
@@ -18,11 +18,11 @@ const PER = 25, FILES = 256, SUM = 700, gz = o => zlib.gzipSync(typeof o === 'st
 const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) + '+09:00';
 const files = d => fs.existsSync(path.join(work, d)) ? fs.readdirSync(path.join(work, d)).filter(f => /\.html(\.gz)?$/.test(f) && !f.startsWith('._')).sort() : [];
 const read = (d, f) => { const b = fs.readFileSync(path.join(work, d, f)); return (f.endsWith('.gz') ? zlib.gunzipSync(b) : b).toString('utf8'); };
-const tsv = f => fs.existsSync(path.join(work, f)) ? new Map(fs.readFileSync(path.join(work, f), 'utf8').split('\n').filter(Boolean).map(l => l.split('\t')).map(c => [c[0], c.slice(1)])) : new Map();
+const tsv = f => fs.existsSync(path.join(work, f)) ? new Map(fs.readFileSync(path.join(work, f), 'utf8').normalize('NFC').split('\n').filter(Boolean).map(l => l.split('\t')).map(c => [c[0], c.slice(1)])) : new Map();
 const bad = [];
 const COURT = [[/행정법원|행법$/, '행정법원'], [/고등법원|고법$/, '고등법원'], [/지방법원|지법$/, '지방법원']];
 const flatCourt = s => s.replace(/\s/g, '').replace(/행정법원/g, '행법').replace(/고등법원/g, '고법').replace(/지방법원/g, '지법').replace(/\(.*?\)/g, '');
-const caseKey = (court, no) => flatCourt(court) + '|' + no.replace(/\s/g, '').split(',')[0];
+const caseKey = (court, no) => flatCourt(court) + '|' + no.replace(/\s|^\([가-힣]+\)/g, '').split(',')[0];
 
 // ---------- 국가법령정보센터 판례 ----------
 function law(h, id) {
@@ -48,10 +48,11 @@ function sanjae(h, id) {
   if (a < 0 || o < 0) throw new Error('본문 없음 ' + id);
   const end = body.indexOf('<button class="toTop"'); if (end < o) throw new Error('끝 표시 없음 ' + id);
   const t = text(body.slice(o, end).replace(/<span class="kakju_num">[\s\S]*?<\/span>/g, '').replace(/(data-kakju-num="\d+">)[\s\S]*?<\/span>/g, '$1</span>').replace(/<img\b[^>]*>/gi, '<p>[그림: 근로복지공단 원문에서 확인]</p>').replace(/<h1[^>]*>([\s\S]*?)<\/h1>/g, (_, x) => `<p>【${text(x)}】</p>`));
-  const m = /^사건(.+)_([^_]+)$/.exec(id);
+  const m = /^(?:사건)?\s*(.+)_([^_]+)$/.exec(id);
   if (!m || t.length < 30) throw new Error('내용 없음 ' + id);
+  const b = /^(\([가-힣]+\))\s*(.*)$/.exec(m[1]); if (b) { m[1] = b[2]; m[2] += b[1]; }
   const order = (/【주문】\n([\s\S]*?)(?=\n【|$)/.exec(t) || [])[1] || '', claim = (/【청구취지[^】]*】\n([\s\S]*?)(?=\n【|$)/.exec(t) || [])[1] || '';
-  return { id: 'c' + id, court: m[2], no: m[1], date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: t };
+  return { id: 'c' + id, court: m[2], no: m[1], date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: (info['전심판결'] ? '【전심판결】\n' + info['전심판결'] + '\n' : '') + t };
 }
 // ---------- 국가인권위원회 결정례 ----------
 const twice = s => text(text(s)).replace(/&#\d+;/g, m => text(m));
@@ -93,13 +94,14 @@ for (const x of load('law', law)) {
   }
   into.push(x); seen.set(k, x);
 }
-let same = 0;
-const typed = [...KINDS].map(([id, c]) => { const m = /^사건(.+)_([^_]+)$/.exec(id); return [m && caseKey(m[2], m[1]), list(c)]; });
+let same = 0, blank = 0;
+const typed = [...KINDS].map(([id, c]) => { const m = /^(?:사건)?\s*(.+)_([^_]+)$/.exec(id); return [m && caseKey(m[2], m[1]), list(c)]; });
 for (const [k, t] of typed) { const x = seen.get(k); if (x) { x.types = t; same++; } }
 for (const x of load('sanjae', sanjae)) {
+  if (x.text.replace(/^【전심판결】\n.*\n/, '').replace(/【[^】]*】|\s/g, '').length < 60) { blank++; continue; }   // 취하 등으로 판결 본문이 없는 글
   const had = seen.get(caseKey(x.court, x.no)); if (had && !had.date) had.date = x.date;   // 국가법령정보센터 것에 선고일이 없으면 공단 것으로 채웁니다
   if (had) continue;            // 국가법령정보센터에 같은 법원·사건번호가 있으면 그것 하나로
-  x.types = list(KINDS.get(x.id.slice(1))); x.tags = []; x.src = 'c'; S.push(x); seen.set(caseKey(x.court, x.no), x);
+  x.types = list(KINDS.get('사건' + x.id.slice(1)) || KINDS.get(x.id.slice(1))); x.tags = []; x.src = 'c'; S.push(x); seen.set(caseKey(x.court, x.no), x);
 }
 const H = load('inkwon', (h, id) => /-(진정|진인|진차|진기|진재)-/.test(id) ? inkwon(h, id) : null).filter(Boolean);
 for (const x of H) { x.tags = []; x.types = x.cat ? [x.cat.split('-')[0]] : []; x.src = 'h'; }
@@ -150,5 +152,6 @@ const at = fs.existsSync(path.join(work, 'checkedAt')) ? fs.readFileSync(path.jo
 for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at, addedAt: report[k].addedAt };
 if (Object.keys(report).length) fs.writeFileSync(st, JSON.stringify(old, null, 1) + '\n');
 console.log('두 번 올라와 하나로 합친 것', twin);
+console.log('본문이 없어 뺀 산재판례', blank);
 console.log('산재판례 목록 가운데 국가법령정보센터에도 있는 것', same, '읽지 못한 것', bad.length, bad.slice(0, 10));
 console.log('REPORT=' + JSON.stringify(report));

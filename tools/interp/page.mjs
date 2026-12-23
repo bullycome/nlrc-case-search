@@ -1,5 +1,13 @@
 // 국가법령정보센터 본문 화면(해석·판례)을 글로 바꿉니다. fetch.mjs, cases.mjs 가 같이 씁니다.
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', apos: "'" };
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', apos: "'",
+  rarr: '→', larr: '←', uarr: '↑', darr: '↓', harr: '↔', rArr: '⇒', lArr: '⇐', hArr: '⇔', times: '×', divide: '÷', hellip: '…', sim: '∼', ndash: '–',
+  mdash: '—', deg: '°', sup1: '¹', sup2: '²', sup3: '³', bull: '•', sdot: '⋅', Prime: '″', prime: '′', plusmn: '±', ge: '≥', le: '≤', ne: '≠', radic:
+  '√', sect: '§', para: '¶', copy: '©', reg: '®', ordm: 'º', ordf: 'ª', ouml: 'ö', uml: '¨', thorn: 'þ', asymp: '≈', equiv: '≡', infin: '∞', sum: '∑',
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', mu: 'μ', micro: 'µ', frac12: '½', frac14: '¼', frac34: '¾', laquo: '«', raquo: '»', sbquo: '‚',
+  bdquo: '„', dagger: '†', permil: '‰', euro: '€', yen: '¥', cent: '¢', pound: '£', acute: '´', cedil: '¸', iexcl: '¡', shy: '', ensp: ' ', emsp: ' ',
+  thinsp: ' ', zwnj: '', zwj: '', lrm: '', rlm: '', loz: '◊', spades: '♠', clubs: '♣', hearts: '♥', diams: '♦', there4: '∴', part: '∂', cap: '∩', cup:
+  '∪', sub: '⊂', sup: '⊃', isin: '∈', forall: '∀', exist: '∃', empty: '∅', minus: '−', lowast: '∗', prop: '∝', ang: '∠', and: '∧', or: '∨', int: '∫',
+  cong: '≅', omega: 'ω', Omega: 'Ω', pi: 'π', sigma: 'σ', tau: 'τ', phi: 'φ', theta: 'θ', lambda: 'λ' };
 // 128~159 번 기호는 브라우저처럼 windows-1252 로 읽습니다(예: &#133; → …)
 const chr = n => n > 127 && n < 160 ? new TextDecoder('windows-1252').decode(Uint8Array.of(n)) : String.fromCodePoint(n);
 export const text = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
