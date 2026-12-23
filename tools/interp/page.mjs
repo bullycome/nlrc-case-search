@@ -7,7 +7,19 @@ const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', ls
   bdquo: '„', dagger: '†', permil: '‰', euro: '€', yen: '¥', cent: '¢', pound: '£', acute: '´', cedil: '¸', iexcl: '¡', shy: '', ensp: ' ', emsp: ' ',
   thinsp: ' ', zwnj: '', zwj: '', lrm: '', rlm: '', loz: '◊', spades: '♠', clubs: '♣', hearts: '♥', diams: '♦', there4: '∴', part: '∂', cap: '∩', cup:
   '∪', sub: '⊂', sup: '⊃', isin: '∈', forall: '∀', exist: '∃', empty: '∅', minus: '−', lowast: '∗', prop: '∝', ang: '∠', and: '∧', or: '∨', int: '∫',
-  cong: '≅', omega: 'ω', Omega: 'Ω', pi: 'π', sigma: 'σ', tau: 'τ', phi: 'φ', theta: 'θ', lambda: 'λ' };
+  cong: '≅', omega: 'ω', Omega: 'Ω', pi: 'π', sigma: 'σ', tau: 'τ', phi: 'φ', theta: 'θ', lambda: 'λ',
+  AElig: 'Æ', Aacute: 'Á', Acirc: 'Â', Agrave: 'À', Alpha: 'Α', Aring: 'Å', Atilde: 'Ã', Auml: 'Ä', Beta: 'Β', Ccedil: 'Ç', Chi: 'Χ', Dagger: '‡',
+  Delta: 'Δ', ETH: 'Ð', Eacute: 'É', Ecirc: 'Ê', Egrave: 'È', Epsilon: 'Ε', Eta: 'Η', Euml: 'Ë', Gamma: 'Γ', Iacute: 'Í', Icirc: 'Î', Igrave: 'Ì',
+  Iota: 'Ι', Iuml: 'Ï', Kappa: 'Κ', Lambda: 'Λ', Mu: 'Μ', Ntilde: 'Ñ', Nu: 'Ν', OElig: 'Œ', Oacute: 'Ó', Ocirc: 'Ô', Ograve: 'Ò', Omicron: 'Ο',
+  Oslash: 'Ø', Otilde: 'Õ', Ouml: 'Ö', Phi: 'Φ', Pi: 'Π', Psi: 'Ψ', Rho: 'Ρ', Scaron: 'Š', Sigma: 'Σ', THORN: 'Þ', Tau: 'Τ', Theta: 'Θ', Uacute: 'Ú',
+  Ucirc: 'Û', Ugrave: 'Ù', Upsilon: 'Υ', Uuml: 'Ü', Xi: 'Ξ', Yacute: 'Ý', Yuml: 'Ÿ', Zeta: 'Ζ', aacute: 'á', acirc: 'â', aelig: 'æ', agrave: 'à',
+  alefsym: 'ℵ', aring: 'å', atilde: 'ã', auml: 'ä', brvbar: '¦', ccedil: 'ç', chi: 'χ', circ: 'ˆ', crarr: '↵', curren: '¤', dArr: '⇓', eacute: 'é',
+  ecirc: 'ê', egrave: 'è', epsilon: 'ε', eta: 'η', eth: 'ð', euml: 'ë', fnof: 'ƒ', frasl: '⁄', iacute: 'í', icirc: 'î', igrave: 'ì', image: 'ℑ', iota:
+  'ι', iquest: '¿', iuml: 'ï', kappa: 'κ', lang: '〈', lceil: '⌈', lfloor: '⌊', lsaquo: '‹', macr: '¯', nabla: '∇', ni: '∋', not: '¬', notin: '∉',
+  nsub: '⊄', ntilde: 'ñ', nu: 'ν', oacute: 'ó', ocirc: 'ô', oelig: 'œ', ograve: 'ò', oline: '‾', omicron: 'ο', oplus: '⊕', oslash: 'ø', otilde: 'õ',
+  otimes: '⊗', perp: '⊥', piv: 'ϖ', prod: '∏', psi: 'ψ', rang: '〉', rceil: '⌉', real: 'ℜ', rfloor: '⌋', rho: 'ρ', rsaquo: '›', scaron: 'š', sigmaf:
+  'ς', sube: '⊆', supe: '⊇', szlig: 'ß', thetasym: 'ϑ', tilde: '˜', trade: '™', uArr: '⇑', uacute: 'ú', ucirc: 'û', ugrave: 'ù', upsih: 'ϒ', upsilon:
+  'υ', uuml: 'ü', weierp: '℘', xi: 'ξ', yacute: 'ý', yuml: 'ÿ', zeta: 'ζ' };
 // 128~159 번 기호는 브라우저처럼 windows-1252 로 읽습니다(예: &#133; → …)
 const chr = n => n > 127 && n < 160 ? new TextDecoder('windows-1252').decode(Uint8Array.of(n)) : String.fromCodePoint(n);
 export const text = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
