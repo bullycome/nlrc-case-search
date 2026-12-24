@@ -10,7 +10,7 @@
   function hidden() { try { return +localStorage.getItem(KEY) > Date.now(); } catch (e) { return false; } }
   if (hidden()) return;
 
-  var css = '#updPop{position:fixed;inset:0;background:rgba(15,22,40,.45);display:flex;align-items:center;justify-content:center;z-index:160}' +
+  var css = '#updPop{position:fixed;inset:0;background:rgba(15,22,40,.45);display:flex;align-items:center;justify-content:center;z-index:265}' +
     '#updPop .ub{background:#fff;border-radius:14px;border-top:4px solid var(--brand,#0b7a33);width:520px;max-width:94vw;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 14px 40px rgba(0,0,0,.2)}' +
     '#updPop .uh{display:flex;align-items:center;padding:14px 18px 10px;border-bottom:1px solid var(--line,#dde3da)}' +
     '#updPop .uh b{font-size:17px}#updPop .uh .x{margin-left:auto;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:#888}' +
