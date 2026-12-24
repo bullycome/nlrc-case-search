@@ -187,9 +187,11 @@
       var d = all[0], adm = all[1], lk = all[2];
       if (all[3] && all[3].items) NOTICES = all[3].items;
       // 고용노동부 훈령·예규·고시(laws/admrul.json, tools/laws/fetch-admrules.mjs)는 목록 맨 뒤에 「훈령·예규」, 「고시」 두 묶음으로 붙입니다.
+      var moel = function (x) { return !x.org || x.org === '고용노동부'; };
       if (adm && adm.laws && adm.laws.length) {
         d.laws = d.laws.concat(adm.laws);
-        [['고용노동부 훈령·예규', function (x) { return x.kind === '훈령' || x.kind === '예규'; }], ['고용노동부 고시', function (x) { return x.kind === '고시'; }], ['고용노동부 공고', function (x) { return x.kind === '공고'; }]].forEach(function (g) {
+        [['고용노동부 훈령·예규', function (x) { return moel(x) && (x.kind === '훈령' || x.kind === '예규'); }], ['고용노동부 고시', function (x) { return moel(x) && x.kind === '고시'; }], ['고용노동부 공고', function (x) { return moel(x) && x.kind === '공고'; }],
+          ['관계 부처 고시·공고 (노동관계법령이 위임한 것)', function (x) { return !moel(x); }]].forEach(function (g) {
           var ls = adm.laws.filter(g[1]);
           if (ls.length) d.groups.push({ group: g[0], adm: true, laws: ls.map(function (x) { return { name: x.name, items: [x.id] }; }) });
         });
@@ -219,14 +221,14 @@
   function loadAll(ids) { return Promise.all(ids.map(loadDoc)); }
 
   // ---------- 왼쪽 목록 ----------
-  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규', '고시': '고시', '공고': '공고' };
+  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규', '고시': '고시', '공고': '공고', '기타': '규칙' };
   function drawSide() {
     var h = '';
     IDX.groups.forEach(function (g) {
       var fams = g.laws.map(function (f) {
         var on = f.items.indexOf(CUR) >= 0;
         return '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + newOf(f.items) + '</div><div class="ks">' +
-          f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || KN[m.kind]) + '</button>'; }).join('') + '</div></div>';
+          f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || ((m.org && m.org !== '고용노동부' ? m.org + ' ' : '') + (KN[m.kind] || m.kind))) + '</button>'; }).join('') + '</div></div>';
       }).join('');
       // 훈령·예규·고시는 수가 많아 접어 둡니다(보고 있는 것이 그 안에 있으면 펼침).
       if (g.adm) h += '<details class="lw-admg"' + (g.laws.some(function (f) { return f.items.indexOf(CUR) >= 0; }) ? ' open' : '') + '><summary><h4>' + esc(g.group) + ' (' + g.laws.length + ')' + newOf(g.laws.map(function (f) { return f.items[0]; })) + '</h4></summary>' + fams + '</details>';

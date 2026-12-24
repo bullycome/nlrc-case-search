@@ -81,7 +81,12 @@ const out = { source: '국가법령정보센터(https://www.law.go.kr) 현행 �
 const report = { checkedAt: nowTs, listed: 0, changed: [], unchanged: 0, failed: [] };
 
 const rows = await list();
-const picked = rows.filter(r => KINDS.includes(r.kind)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+const picked = rows.filter(r => KINDS.includes(r.kind));
+// 법령 조문이 위임한 행정규칙(admdeleg.json, fetch-admdelegates.mjs) 중 위 목록에 없는 것(다른 부처 소관 등)도 받습니다.
+const deleg = (() => { try { return JSON.parse(fs.readFileSync(path.join(outDir, 'admdeleg.json'), 'utf8')).rules || {}; } catch { return {}; } })();
+const have = new Set(rows.map(r => r.seq));
+for (const [seq, x] of Object.entries(deleg)) if (!have.has(seq)) picked.push({ seq, name: x.name, kind: '', no: '', date: '', ef: '', rvs: '', deleg: true });
+picked.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
 report.listed = picked.length;
 for (const r of picked) {
   try {
@@ -99,16 +104,20 @@ for (const r of picked) {
       if (!t) throw new Error('본문을 찾지 못함');
       articles = [{ k: '0-0', no: '본문', title: '', ch: '', text: t }];
     }
-    const kind = r.kind.replace('고용노동부', '');
+    // 종류·소관: 목록의 「고용노동부고시」 등, 위임 목록에서 온 것은 머리글 「[보건복지부고시 제…호, …]」에서 읽습니다.
+    const kf = r.kind || ((p.head.match(/\]\s*\[([^\s,\]]+)/) || [])[1] || '');
+    const km = kf.match(/^(.*?)(훈령|예규|고시|공고)$/);
+    const kind = km ? km[2] : '기타', org = km && km[1] ? km[1] : (kf || '');
+    if (r.deleg && !r.name) r.name = (html.match(/<h2[^>]*>\s*([^<]+?)\s*<\/h2>/) || [])[1] || m.name || r.seq;
     const url = BASE + '/LSW/admRulInfoP.do?admRulSeq=' + r.seq;
     const data = {
-      id, name: r.name, kind, admRulSeq: r.seq, admRulId: m.admRulId, ancYd: m.prmlYd, ancNo: r.no, efYd: m.efYd,
+      id, name: r.name, kind, org, admRulSeq: r.seq, admRulId: m.admRulId, ancYd: m.prmlYd, ancNo: r.no, efYd: m.efYd,
       head: p.head || `[시행 ${r.ef}] [${r.kind} ${r.no}, ${r.date}, ${r.rvs}]`, url, fetchedAt: now,
       articles, addenda: p.addenda, tables: []
     };
     fs.writeFileSync(path.join(outDir, id + '.json'), JSON.stringify(data));
     const updatedAt = old ? old.updatedAt : nowTs;   // 새로 담았거나 바뀐 때(화면의 New 표시)
-    out.laws.push({ id, name: r.name, kind, admRulSeq: r.seq, ancYd: m.prmlYd, ancNo: r.no, efYd: m.efYd, head: data.head, url, fetchedAt: now, updatedAt, checkedAt: nowTs, articles: articles.length, bytes: fs.statSync(path.join(outDir, id + '.json')).size });
+    out.laws.push({ id, name: r.name, kind, org, ...(r.deleg ? { deleg: true } : {}), admRulSeq: r.seq, ancYd: m.prmlYd, ancNo: r.no, efYd: m.efYd, head: data.head, url, fetchedAt: now, updatedAt, checkedAt: nowTs, articles: articles.length, bytes: fs.statSync(path.join(outDir, id + '.json')).size });
     report.changed.push({ name: r.name, head: data.head, prev: old ? old.head : null, articles: articles.length });
     console.error('받음', r.name, data.head, '조문', articles.length);
   } catch (e) {
