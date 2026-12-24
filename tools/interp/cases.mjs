@@ -95,6 +95,10 @@ for (const x of load('law', law)) {
   }
   into.push(x); seen.set(k, x);
 }
+// 국가법령정보센터 원문에 선고일이 없는 판결은 근로복지공단 상세 화면의 「판결선고」로 채웁니다(sanjae_dates.tsv: 산재 id, 판례번호, 판결선고 …)
+let filled = 0;
+const DATES = new Map([...tsv('sanjae_dates.tsv').values()].map(c => ['l' + c[0], ymd((c[1] || '').replace(/\s+/g, ' ').replace(/ \./g, '.'))]));
+for (const x of [...P, ...S]) if (!x.date && DATES.get(x.id)) { x.date = DATES.get(x.id); filled++; }
 let same = 0, blank = 0;
 const typed = [...KINDS].map(([id, c]) => { const m = /^(?:사건)?\s*(.+)_([^_]+)$/.exec(id); return [m && caseKey(m[2], m[1]), list(c)]; });
 for (const [k, t] of typed) { const x = seen.get(k); if (x) { x.types = t; same++; } }
@@ -155,6 +159,6 @@ const at = fs.existsSync(path.join(work, 'checkedAt')) ? fs.readFileSync(path.jo
 for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at, addedAt: report[k].addedAt, added: addCount(old[k] && old[k].added, now, report[k].nNew) };
 if (Object.keys(report).length) fs.writeFileSync(st, JSON.stringify(old, null, 1) + '\n');
 console.log('두 번 올라와 하나로 합친 것', twin);
-console.log('본문이 없어 뺀 산재판례', blank);
+console.log('근로복지공단 화면으로 선고일을 채운 것', filled, '본문이 없어 뺀 산재판례', blank);
 console.log('산재판례 목록 가운데 국가법령정보센터에도 있는 것', same, '읽지 못한 것', bad.length, bad.slice(0, 10));
 console.log('REPORT=' + JSON.stringify(report));
