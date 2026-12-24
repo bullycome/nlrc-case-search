@@ -21,6 +21,7 @@
   갱신: `fetch-laws.mjs` 다음에 `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-changes.mjs docs/laws`
 - 고용노동부 훈령·예규·고시·공고: `docs/laws/admrul.json`(목록), `docs/laws/A<행정규칙ID>.json`(본문). 국가법령정보센터 행정규칙 검색에서 소관부처 고용노동부, 종류 「고용노동부훈령」·「고용노동부예규」·「고용노동부고시」·「고용노동부공고」인 현행 규칙만 담습니다(국무총리훈령, 소속기관 훈령 제외).
   갱신: `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-admrules.mjs docs/laws`
+- 위임 행정규칙: `NODE_USE_ENV_PROXY=1 NLRC_TOOL_DIR=<jsdom 설치 폴더> node tools/laws/fetch-admdelegates.mjs docs/laws` 가 조문별 「위임행정규칙」 링크로 노동관계법령이 위임한 고시·공고 등(다른 부처 소관 포함)을 `docs/laws/admdeleg.json`에 모읍니다. `fetch-admrules.mjs` 앞에 돌리면 그 가운데 빠진 것을 함께 받아 「관계 부처 고시·공고」 묶음에 넣습니다.
 - 관련 공고(국가법령정보센터 행정규칙에 없고 고용노동부 누리집에만 올라오는 공고): `docs/laws/notices.json`에 손으로 적으면 해당 조문 아래 「관련 공고」로 보입니다. 예: 기간제법 시행령 제3조제3항제5호 근로소득 상위 25% 금액 공고(매년 5월경).
 - 연결 조문 링크: 조문 속 「법령명」 제N조, 같은 법 제N조, (시행령·시행규칙에서) 법 제N조·영 제N조, 그냥 제N조(그 법령)를 화면에서 링크로 바꿉니다. 누르면 그 조문이 작은 창으로 뜨고, DB에 없는 법령은 국가법령정보센터 조문 화면으로 엽니다.
   "대통령령으로", "고용노동부령으로" 같은 위임 문구는 국가법령정보센터가 본문에 걸어 둔 위임조문 링크를 `docs/laws/links.json`에 저장해 하위법령 조문으로 잇습니다.
