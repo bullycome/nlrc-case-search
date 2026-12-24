@@ -125,3 +125,5 @@ a.lw-ref.ext::after{content:"↗";font-size:10px;margin-left:1px}
 @media print{.lw-pop{display:none!important}}
 .lw-pop .plist{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .lw-pop .plist a.lw-ref{border-bottom:0;padding:3px 4px;border-radius:6px}
+.lw-notice{margin-top:6px;padding:6px 10px;background:#f4f8ff;border-left:3px solid #1450c8;border-radius:6px;font-size:13px;line-height:1.6}
+.lw-notice span{color:var(--muted);font-size:12px}

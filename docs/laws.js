@@ -42,6 +42,7 @@
   var DOCS = {};                         // id → 본문
   var BYNAME = {};                       // 법령명 → id
   var NNAME = {};                        // 띄어쓰기·가운뎃점을 맞춘 법령명 → id
+  var NOTICES = [];                      // 조문에 딸린 고용노동부 누리집 공고 (laws/notices.json, 손으로 관리)
   var DLINK = {};                        // 위임 링크 연결번호 → 하위법령 조문 (laws/links.json)
   var NAMERE = null;                     // 「」 없이 쓴 법령명(행정규칙 본문용)
   var CUR = null;                        // 보고 있는 법령 id
@@ -181,13 +182,14 @@
     var opt = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
     IDXP = Promise.all([
       fetch('laws/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); }),
-      opt('laws/admrul.json'), opt('laws/links.json')
+      opt('laws/admrul.json'), opt('laws/links.json'), opt('laws/notices.json')
     ]).then(function (all) {
       var d = all[0], adm = all[1], lk = all[2];
+      if (all[3] && all[3].items) NOTICES = all[3].items;
       // 고용노동부 훈령·예규·고시(laws/admrul.json, tools/laws/fetch-admrules.mjs)는 목록 맨 뒤에 「훈령·예규」, 「고시」 두 묶음으로 붙입니다.
       if (adm && adm.laws && adm.laws.length) {
         d.laws = d.laws.concat(adm.laws);
-        [['고용노동부 훈령·예규', function (x) { return x.kind !== '고시'; }], ['고용노동부 고시', function (x) { return x.kind === '고시'; }]].forEach(function (g) {
+        [['고용노동부 훈령·예규', function (x) { return x.kind === '훈령' || x.kind === '예규'; }], ['고용노동부 고시', function (x) { return x.kind === '고시'; }], ['고용노동부 공고', function (x) { return x.kind === '공고'; }]].forEach(function (g) {
           var ls = adm.laws.filter(g[1]);
           if (ls.length) d.groups.push({ group: g[0], adm: true, laws: ls.map(function (x) { return { name: x.name, items: [x.id] }; }) });
         });
@@ -217,7 +219,7 @@
   function loadAll(ids) { return Promise.all(ids.map(loadDoc)); }
 
   // ---------- 왼쪽 목록 ----------
-  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규', '고시': '고시' };
+  var KN = { '법률': '법', '시행령': '령', '시행규칙': '규칙', '훈령': '훈령', '예규': '예규', '고시': '고시', '공고': '공고' };
   function drawSide() {
     var h = '';
     IDX.groups.forEach(function (g) {
@@ -242,10 +244,10 @@
 
   // ---------- 첫 화면 ----------
   function showHome() {
-    var isAdm = function (x) { return x.kind === '훈령' || x.kind === '예규' || x.kind === '고시'; };
+    var isAdm = function (x) { return !!x.admRulSeq; };
     var na = IDX.laws.filter(isAdm).length, n = IDX.laws.length - na, arts = IDX.laws.reduce(function (s, x) { return s + (x.articles || 0); }, 0);
     var rows = IDX.laws.filter(function (x) { return !isAdm(x); }).sort(function (a, b) { return a.efYd < b.efYd ? 1 : -1; }).slice(0, 12);
-    $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙)' + (na ? ', 고용노동부 훈령·예규·고시 ' + na + '개' : '') + ', 조문 ' + arts.toLocaleString() + '개</span></div>' +
+    $('lwMain').innerHTML = '<div class="lw-card"><div class="lw-title"><h2>노동관계법령</h2><span class="hd">' + n + '개 법령(법률·시행령·시행규칙)' + (na ? ', 고용노동부 훈령·예규·고시·공고 ' + na + '개' : '') + ', 조문 ' + arts.toLocaleString() + '개</span></div>' +
       '</div>' +
       '<div class="lw-card"><b>최근 시행된 법령</b>' + rows.map(function (x) {
         return '<div class="lw-res" data-open="' + esc(x.id) + '"><div class="t"><span class="ln">' + esc(x.name) + '</span>' + newOf([x.id]) + '</div><div class="s">' + esc(x.head) + '</div></div>';
@@ -342,7 +344,15 @@
   function artHtml(d, a, terms, hit) {
     return '<div class="lw-art' + (hit ? ' hit' : '') + '" id="lwA-' + esc(a.k) + '"><div class="h"><b>' + esc(a.no) + (a.title ? '(' + esc(a.title) + ')' : '') + '</b>' +
       '<span class="tools"><button type="button" data-copy="' + esc(a.k) + '">복사</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
-      '<div class="tx">' + fmt(a.text, terms, d, a) + '</div></div>';
+      '<div class="tx">' + fmt(a.text, terms, d, a) + '</div>' + noticeHtml(d, a) + '</div>';
+  }
+  // 이 조문에 따라 고용노동부가 누리집에 공고하는 자료(국가법령정보센터 행정규칙에 없는 것)
+  function noticeHtml(d, a) {
+    var ns = NOTICES.filter(function (n) { return n.law === d.name && n.k === a.k; });
+    if (!ns.length) return '';
+    return '<div class="lw-notice">' + ns.map(function (n) {
+      return '<div><b>관련 공고</b> <a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a> <span>' + esc(n.org) + ' 누리집 · ' + esc(n.date) + (n.note ? ' · ' + esc(n.note) : '') + '</span></div>';
+    }).join('') + '</div>';
   }
   function openLaw(id, artKey, terms) {
     CUR = id; drawSide();
