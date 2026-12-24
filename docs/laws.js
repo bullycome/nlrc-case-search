@@ -364,6 +364,9 @@
       d.articles.forEach(function (a) { var c = a.ch.split(' > ')[0]; if (c && !seen[c]) { seen[c] = 1; chs.push([c, a.k]); } });
       var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span></div>' +
         '<div class="lw-meta">조문 ' + d.articles.length + '개 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a> · 받은 날 ' + esc(d.fetchedAt) + '</div>' +
+        // 본문이 첨부파일(PDF·HWP)로만 올라온 행정규칙(예: 최저임금 고시): 받은 글은 담당 부서 한 줄뿐이라 원문 첨부파일을 보라고 알립니다.
+        (d.admRulSeq && d.articles.length === 1 && d.articles[0].no === '본문' && d.articles[0].text.length < 120
+          ? '<div class="lw-notice"><b>본문은 첨부파일</b> 국가법령정보센터에 이 ' + esc(d.kind || '행정규칙') + '의 본문이 첨부파일로만 올라와 있어 여기에는 내용(금액 등)이 없습니다. <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a>에서 첨부파일을 열어 확인하세요.</div>' : '') +
         (chs.length ? '<div class="lw-toc">' + chs.map(function (c) { return '<button type="button" data-go="' + esc(c[1]) + '">' + esc(c[0].replace(/\s*<[^>]*>\s*$/, '')) + '</button>'; }).join('') + '</div>' : '') +
         '</div><div class="lw-card">';
       var prev = null;
