@@ -83,12 +83,15 @@ for (const d of load('b', B.ids)) {
 // 책자는 새로 나올 때만 바뀌므로 작업 폴더에 g.json 이 없으면 지난번 것을 그대로 둡니다.
 const num = s => (/(\d+)\D*$/.exec(s) || [])[1] || '', byNum = new Set(items.flatMap(x => x.no ? [num(x.no) + '|' + x.date] : []));
 const tail = x => key(x.no.split(', ').at(-1)) + '|' + x.text.replace(/[^가-힣A-Za-z\d]/g, '').slice(-60), byTail = new Set(items.map(tail));      // 회시일이 다르게 적혔을 뿐 글까지 같은 것
+// 책마다 번호나 날짜를 조금 다르게 적은 같은 글(질의 첫머리와 글 끝이 모두 같음)
+const plain = x => x.text.replace(/【[^】]*】/g, '').replace(/[^가-힣A-Za-z\d]/g, ''), twin = x => plain(x).slice(0, 50) + '|' + plain(x).slice(-50), twins = new Set(items.map(twin));
 const G = path.join(work, 'g.json');
 const books = fs.existsSync(G) ? read(G) : prev ? prev.items.filter(x => x.s === 'g') : [];
 for (const d of books.sort((a, b) => (/\((\d{4})/.exec(b.src) || [])[1] - (/\((\d{4})/.exec(a.src) || [])[1])) {      // 같은 회시가 두 책에 있으면 새 책의 것
   const nos = d.no.split(', '), last = nos.at(-1);
-  if (nos.some(n => (byNo.get(key(n)) || []).some(t => Math.abs(Date.parse(t) - Date.parse(d.date)) <= 31 * 864e5)) || byNum.has(num(last) + '|' + d.date) || byTail.has(tail(d))) { count.bookDup++; continue; }
+  if (nos.some(n => (byNo.get(key(n)) || []).some(t => Math.abs(Date.parse(t) - Date.parse(d.date)) <= 31 * 864e5)) || byNum.has(num(last) + '|' + d.date) || byTail.has(tail(d)) || twins.has(twin(d))) { count.bookDup++; continue; }
   byNo.set(key(last), [...(byNo.get(key(last)) || []), d.date]); byNum.add(num(last) + '|' + d.date);
+  twins.add(twin(d));
   add({ s: 'g', id: d.id, title: d.title, no: d.no, date: d.date, cat: d.cat, src: d.src, text: d.text });
 }
 items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id).localeCompare(b.id));

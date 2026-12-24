@@ -1,10 +1,11 @@
 """고용노동부 질의회시집(PDF) → 회시 한 건씩. build.mjs 가 읽는 <작업 폴더>/g.json 을 만듭니다.
 
-python3 tools/interp/books.py <줄 목록 폴더> <작업 폴더>
+python3 tools/interp/books.py <줄 목록 폴더> <작업 폴더> [docs/interp/data.gz]
   - 줄 목록은 tools/guides/extract.py 가 만드는 <작업 폴더>/lines 와 같은 꼴입니다([x0, y0, x1, y1, 글자 크기, 굵게, 글]).
   - 회시 끝에 오른쪽으로 붙은 「(부서-번호, 날짜)」 줄까지를 한 건으로 봅니다. 그 줄이 없거나 문자인식이 필요한 쪽은 넣지 않습니다.
   - 글은 고치지 않습니다. 머리말·쪽번호를 빼고, 줄 끝에서 끊긴 문장을 잇고, 책에 그려진 질의·회시 표지를 【질의】【회시】로 적습니다.
 """
+import gzip
 import json
 import os
 import re
@@ -21,12 +22,44 @@ BOOKS = {                                                                 # head
     'ret-qa-2022': dict(size=(11.4,), src='근로자퇴직급여 보장법 질의회시집(2022. 1.)', cat='퇴직급여', head=.115, foot=.92, side=.9, sizes=(11.4, 10.7)),
     'welfare-qa-2022': dict(size=(12.0,), src='근로복지기본법 질의회시집(2022. 2.)', cat='근로복지·우리사주', head=.1, foot=.905),
     'welfare-qa-2019': dict(size=(12.0,), src='근로복지기본법 질의회시집(2019. 8.)', cat='근로복지·우리사주', head=.125, foot=.905),
+    # gap: 질의·회시 표지가 그림이고 글자 크기도 같은 책. 제목 다음의 넓은 빈자리(표지 자리)로 회시의 시작을 찾습니다.
+    'fund-qa-2025': dict(src='사내 및 공동근로복지기금 질의회시집(2025. 10.)', cat='근로복지·우리사주', head=.09, foot=.925, side=.9, size=(13.7, 14), gap=.062, top=.105),
+    'wage-qa-2019': dict(src='임금채권보장법 질의회시집(2019. 1.)', cat='근로기준·임금·근로시간', head=.12, foot=.905, size=(11.4,), gap=.062, top=.147),
+    'ret-qa-2019': dict(src='근로자퇴직급여 보장법 질의회시집(2019. 1.)', cat='퇴직급여', head=.12, foot=.905, size=(11.4,), gap=.062, top=.147),
+}
+# 한글(HWP) 책: 문단 목록 {"t": [...]}. after: 표 안에 짜여 있어 질의·회시 표지가 그 칸의 첫 문단 뒤에 나오는 책
+HWP = {
+    '1294706234567_1': dict(src='기간제법 및 파견법 질의회시집(2010)', cat='기간제·파견·차별'),
+    '1274680139126_1': dict(src='직업능력개발사업 질의회시집(2009. 12.)', cat='고용보험·고용서비스'),
+    '1238633240738_1': dict(src='노동조합 및 노동관계조정법 질의회시 모음집(2009)', cat='노동조합·교섭'),
+    '1205730510962_1': dict(src='직업능력개발사업 질의회시 모음집(2008)', cat='고용보험·고용서비스'),
+    '1187059787477_1': dict(src='노동조합 및 노동관계조정법 질의회시집(2007)', cat='노동조합·교섭'),
+    '1175667638622_1': dict(src='근로자퇴직급여 보장법 행정해석모음집(2007. 3.)', cat='퇴직급여'),
+    '1174373898454_1': dict(src='고용평등 및 모성보호 질의회시집(2007)', cat='모성보호·고용평등', after=1),
+    '1173141048169_1': dict(src='근로기준법 질의회시집(2007)', cat='근로기준·임금·근로시간'),
+    '1176275548267_1': dict(src='임금채권보장법 행정해석모음집(2007)', cat='근로기준·임금·근로시간'),
+    '1170228951581_1': dict(src='퇴직연금 질의회시집(2006. 8.~11.)', cat='퇴직급여'),
+    '8008_1': dict(src='퇴직연금 질의회시집(2006. 7.)', cat='퇴직급여'),
+    '8007_1': dict(src='퇴직금 질의회시집(2006. 7.)', cat='퇴직급여'),
+    '7957_1': dict(src='퇴직연금 질의회시집(2006. 6.)', cat='퇴직급여'),
+    '7538_1': dict(src='근로자퇴직급여 보장법 질의회시집(2006. 3.)', cat='퇴직급여'),
+    '7538_2': dict(src='근로자퇴직급여 보장법 질의회시집(2006. 3.)', cat='퇴직급여'),
+    '7538_3': dict(src='근로자퇴직급여 보장법 질의회시집(2006. 3.)', cat='퇴직급여'),
+    '7118_1': dict(src='근로기준법 질의회시집(2005)', cat='근로기준·임금·근로시간'),
+    '7146_2': dict(src='고용보험법 질의회시집(1995-2005)', cat='고용보험·고용서비스'),
+    '6087_1': dict(src='고용평등 및 모성보호 질의회시집(2003. 12.)', cat='모성보호·고용평등', after=1),
+    '5969_1': dict(src='근로기준법 질의회시집(2003)', cat='근로기준·임금·근로시간'),
+    '5692_1': dict(src='임금채권보장법 질의회시집(2002)', cat='근로기준·임금·근로시간'),
+    '5767_1': dict(src='남녀고용평등법 질의회시집(2000. 12.)', cat='모성보호·고용평등', after=1),
+    '5707_1': dict(src='근로기준법 질의회시집(2000)', cat='근로기준·임금·근로시간'),
+    '5705_1': dict(src='근로기준법 질의회시집(2000)', cat='근로기준·임금·근로시간'),
+    '5704_1': dict(src='근로기준법 질의회시집(1999)', cat='근로기준·임금·근로시간'),
 }
 ONE = r"([가-힣][가-힣A-Za-z\s]*[-‒–—－]?\s*[\d\-‒–—]*\d)\s*[,.]\s*[‘’'`´ʼʻ]?(\d{2,4})\s*[.\-]\s*(\d{1,2})\s*[.\-]\s*(\d{1,2})\s*\.?"
 SIGN = re.compile(r'^[(（]\s*' + ONE + r'\s*[)）]\s*[.,]?$')
 LABEL = re.compile(r'^(?:[QA]\s*)?(질\s?의|회\s?시|회\s?신)$')
 BUL = str.maketrans({'\uf09f': '•', '\uf0a7': '▪', '\uf06f': '□', '\uf0b7': '•', '\u200b': '', '\xa0': ' ', '\xad': '', '\ufffd': ' ', '･': '·', '\ufeff': ''})
-START = re.compile(r'^(?:[-–‑‣▸▪•∙∘○◦ㅇ□■※*☞→◇◆▶➔⇒·]|[①-⑳㉠-㉯]|[(（〔\[<【]|\d{1,2}[.)]\s|[가-하][.)]\s|[‘’\'"“]?[\'‘ʼ]?\d{2}\.\s?\d{1,2}[.월])')
+START = re.compile(r'^(?:[-–‒‑‣▸▪•∙∘○◦ㅇ□■※*☞→◇◆▶➔⇒·]|[①-⑳㉠-㉯]|[(（〔\[<【]|\d{1,2}[.)]\s|[가-하][.)]\s|[‘’\'"“]?[\'‘ʼ]?\d{2}\.\s?\d{1,2}[.월])')
 
 
 def clean(t):
@@ -80,10 +113,22 @@ def cites(t):
     return re.sub(r'\s*[-‒–—－]\s*', '-', re.sub(r'\s+', ' ', re.sub(r'^(?:관련\s*)?행정해석\s*', '', m[1]))).strip(), f'{y}-{mo:02d}-{d:02d}'
 
 
+ANSWER = {'퇴직급여보장팀-814': '｢임금채권보장법｣ 제7조제2항제1호(구법', '근로복지과-511': '회시1)'}
+PLAIN = {'근로복지과-4327', '퇴직연금복지과-2164', '근로복지과-3075', '근로복지과-3949'}      # 질의·회시로 나뉘지 않은 행정해석 시달
+TAILS = set('으로 에서 하여 하고 하는 되는 한다 된다 이라 이며 이고 까지 부터 에게 에는 하지 하면 이나 라고 라는 으로서 으로써 입니다 습니다 합니다 됩니다 하였 있는'.split()) - {'있는'}
+
+
 class Joiner:
     """줄 끝에서 끊긴 문장 잇기. 줄 끝에 빈칸이 남아 있으면 띄어 쓰고, 없으면 낱말이 쓰인 횟수를 견줍니다."""
     def __init__(self, texts):
         self.word = Counter(w for t in texts for w in re.findall(r'[가-힣A-Za-z\d]+', t))
+
+        self.pair = None
+
+    def learn(self, docs):
+        T = [re.findall(r'[가-힣]+|[^가-힣\s]', l) and [re.findall(r'[가-힣]+', w) for w in l.split()] for x in docs for l in x.split('\n')]
+        self.tok = Counter(g for l in T for w in l for g in w)
+        self.pair_ = Counter((p[-1], q[0]) for l in T for p, q in zip(l, l[1:]) if p and q)
 
     def glue(self, a, b):
         if a.endswith(' '):
@@ -91,6 +136,10 @@ class Joiner:
         x, y = re.search(r'[가-힣]+$', a), re.match(r'[가-힣]+', b)
         if not x or not y:
             return a + ('' if re.search(r'[(「｢“‘\[·\-~]$', a) or re.match(r'[)」｣”’\],.·~]', b) or re.search(r'\d$', a) and re.match(r'[\d가-힣]', b) else '' if re.match(r'[가-힣]', b) and re.search(r'[」｣)\]”’A-Za-z]$', a) and re.match(r'(?:은|는|이|가|을|를|의|에|으로|로|와|과|상|및(?!\s)|도|만|에서|라|한다|함|인|호|항|조)', b) else ' ') + b
+        if self.pair is not None:                                         # 줄 끝 빈칸이 없는 자료: 이미 실린 해석에서 붙여 쓴 횟수와 띄어 쓴 횟수를 견줍니다
+            j, d = self.tok[x[0] + y[0]], self.pair[(x[0], y[0])]
+            sp = d > j if j or d else self.tok[y[0]] > 3 and (self.tok[x[0]] > 3 or len(x[0]) > 3) and len(y[0]) > 1 and y[0] not in TAILS
+            return a + (' ' if sp else '') + b
         w = self.word
         return a + ('' if w[x[0] + y[0]] >= min(w[x[0]], w[y[0]]) * .02 and w[x[0] + y[0]] > 0 or not w[x[0]] or not w[y[0]] else ' ') + b
 
@@ -141,8 +190,42 @@ def items(id_, b, pages, J):
                     bad.append(('질의·회시 경계 없음', cs, body[0][6])); continue
             else:
                 body = [r for r in body if r[1]]
+        if 'gap' in b:
+            ti = lambda r: b['size'][0] - .06 < r[4] < b['size'][-1] + .06 and r[6].strip()[:1] != '※'
+            k = max((i for i, r in enumerate(body) if ti(r)), default=None)
+            if k is not None and k + 1 < len(body):
+                f = k
+                while f and ti(body[f - 1]) and body[f - 1][0] == body[f][0]:
+                    f -= 1
+                if f and any(len(r[6].strip()) > 12 for r in body[:f]) and out:
+                    bad.append(('제목 앞의 글', cs, ' '.join(r[6].strip() for r in body[:f])[:120]))
+                cand = []
+                for i in range(k + 2, len(body)):
+                    x, y = body[i - 1], body[i]
+                    d = y[1] - x[1] if x[0] == y[0] else y[1] - b['top'] if y[1] - b['top'] > .05 else 0
+                    if d > (b['gap'] if x[0] == y[0] else 0):
+                        cand.append((d, i))
+                P, Q, A = body[k + 1][0], [0, 0, 0, 0, 0, '질의', 1, 0], [0, 0, 0, 0, 0, '회시', 1, 0]
+                at = ANSWER.get(cs[-1][0])                                # 눈으로 보고 적어 둔 회시의 첫머리
+                cand = [(1, i) for i in range(k + 1, len(body)) if body[i][6].strip().startswith(at)][:1] if at else cand
+                num = [i for i in range(k + 1, len(body)) if re.fullmatch(r'\s*\d(?:\s*,\s*\d)*\s*', body[i][6])]
+                if num and num[0] == k + 1 and len(num) > 1:              # 번호가 붙은 질의와 회시가 짝을 이루는 것: 같은 번호가 처음이면 질의, 다시 나오면 회시
+                    seen = set()
+                    for i in num:
+                        g = re.findall(r'\d', body[i][6])
+                        name = '회시' if set(g) <= seen else '질의'
+                        seen |= set(g)
+                        body[i] = [body[i][0], 0, 0, 0, 0, 0, f"{name} {','.join(g)}", 1, 0]
+                    body = body[f:]
+                elif cs[-1][0] in PLAIN:
+                    body = body[f:k + 1] + [[P, 0, 0, 0, 0, 0, '내용', 1, 0]] + body[k + 1:]
+                elif len(cand) == 1:
+                    a = cand[0][1]
+                    body = body[f:k + 1] + [[P] + Q] + body[k + 1:a] + [[body[a][0]] + A] + body[a:]
+                else:
+                    bad.append(('회시 시작을 찾지 못함(%d곳)' % len(cand), cs, body[f][6])); continue
         lab = [i for i, r in enumerate(body) if r[7] == 1]
-        if 'size' in b and 'sizes' not in b and lab:                      # 번호 없이 끝난 앞 회시가 붙어 있으면 마지막 제목부터 봅니다
+        if 'size' in b and 'sizes' not in b and 'gap' not in b and lab:                      # 번호 없이 끝난 앞 회시가 붙어 있으면 마지막 제목부터 봅니다
             ti = lambda r: not r[7] and b['size'][0] - .16 < r[4] < b['size'][-1] + .16
             last = max((i for i in lab if body[i][6] == '질의' and any(ti(r) for r in body[max(0, i - 25):i])), key=lambda i: max(j for j in range(i) if ti(body[j])), default=None)
             if last is not None:
@@ -154,7 +237,7 @@ def items(id_, b, pages, J):
                     bad.append(('번호 없는 회시', cs, ' '.join(r[6] for r in body[:before[0]] if ti(r))[:200]))
                     body = body[j:]
                     lab = [i for i, r in enumerate(body) if r[7] == 1]
-        if not lab or body[lab[0]][6] != '질의':
+        if not lab or body[lab[0]][6][:2] not in ('질의', '내용'):
             if out and body and not lab and out[-1]['rows'][-1][0] >= body[0][0] - 1 and len(body) > 1 or out and not body:
                 out[-1]['rows'] += out[-1]['end'] + body                  # 한 제목에 회시가 둘 이상인 것
                 out[-1]['end'], out[-1]['c'] = [ch[-1]], out[-1]['c'] + cs
@@ -213,16 +296,70 @@ def items(id_, b, pages, J):
     return res, bad, cut + Counter('*' + t.strip() for t in drop)
 
 
+HLABEL = re.compile(r'^\W*(?:[QA]\s*)?(질\s*의|회\s*시|회\s*신|답\s*변)(?:\s*(?:내\s*용|요\s*지))?\W*$')
+
+
+def hwp_items(id_, b, paras):
+    T, out, bad, cur = [clean(t).strip() for t in paras], [], [], []
+    for t in [t for t in T if t]:
+        c = cites(t if t[0] in '(（' else f'({t})') if len(t) < 70 else None
+        if not c or re.match(r'다|제\s?\d|법률|대통령령|개정|국행심', c[0]):
+            cur.append(t)
+            continue
+        ch, cur = cur, []
+        lab = [(i, HLABEL.match(x).group(1)[0]) for i, x in enumerate(ch) if HLABEL.match(x)]
+        if b.get('after'):                                                # 표지를 그 칸의 첫 문단 앞으로
+            for i, k in lab:
+                if i and not HLABEL.match(ch[i - 1]):
+                    ch[i - 1], ch[i] = ch[i], ch[i - 1]
+            lab = [(i, HLABEL.match(x).group(1)[0]) for i, x in enumerate(ch) if HLABEL.match(x)]
+        if out and lab:                                                   # 회시번호 뒤의 해설은 앞 회시에
+            n = 0
+            while n < lab[0][0] and re.match(r'※', ch[n]):
+                out[-1]['text'] += ('\n\n' if not n else '\n') + ch[n]
+                n += 1
+        qs = [j for j, (i, k) in enumerate(lab) if k == '질']
+        if not qs or not any(k != '질' for _, k in lab):
+            bad.append(('질의·회시 표지 없음', [c], ' '.join(ch[:2])[:80])); continue
+        j = next((j for j in reversed(qs) if not j or lab[j - 1][1] != '질'), qs[0])
+        if j:
+            bad.append(('번호 없는 회시', [c], ch[lab[0][0] - 1][:80] if lab[0][0] else ''))
+        q = lab[j][0]
+        head = [x for x in ch[:q] if not re.fullmatch(r'[\W\d]*', x)]
+        title = re.sub(r'^\W*\d{1,3}(?:-\d{1,3})?\s*\.\s*|^[◈□■○▣]\s*', '', head[-1]) if head else ''
+        if not title or len(title) > 130 or re.search(r'(?:다|음|함|임|됨)\.$', title) or CLOSE.search(title):
+            bad.append(('제목 확인 필요', [c], title[:90])); continue
+        text = ''
+        for x in ch[q:]:
+            m = HLABEL.match(x)
+            text += (('\n\n' if text else '') + ('【질의】' if m.group(1)[0] == '질' else '【회시】')) if m else '\n' + x
+        out.append(dict(id=f"{id_}:{len(out) + 1}:{c[0].split('-')[-1]}", title=re.sub(r'\s+', ' ', title), no=c[0], date=c[1], src=b['src'], cat=b['cat'], text=text, p=0, labels=[]))
+    return out, bad
+
+
+CLOSE = re.compile(r'^제\s?\d+\s?[장절조]|^[①-⑳]|^【')
+
+
 def main():
-    lines, work = sys.argv[1:3]
+    lines, work, data = (sys.argv + [''])[1:4]
     P = {k: json.load(open(os.path.join(lines, k + '.json'), encoding='utf8')) for k in BOOKS if os.path.exists(os.path.join(lines, k + '.json'))}
     J = Joiner([l[6] for p in P.values() for x in p for l in x['l']])
+    if data:
+        J.learn([x['title'] + '\n' + x['text'] for x in json.loads(gzip.open(data).read())['items'] if x['s'] != 'g'])
     every, report = [], {}
     for k, pages in P.items():
+        J.pair = J.pair_ if data and 'gap' in BOOKS[k] else None
         r, bad, cut = items(k, BOOKS[k], pages, J)
         every += r
         report[k] = dict(bad=bad, cut=cut.most_common())
         print(k, '회시', len(r), '제외', len(bad), Counter(x[0] for x in bad))
+    for k, b in HWP.items():
+        f = os.path.join(lines, k + '.json')
+        if os.path.exists(f):
+            r, bad = hwp_items(k, b, json.load(open(f, encoding='utf8'))[0]['t'])
+            every += r
+            report[k] = dict(bad=bad, cut=[])
+            print(k, b['src'], '회시', len(r), '제외', len(bad), Counter(x[0] for x in bad))
     json.dump(every, open(os.path.join(work, 'g.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=0)
     json.dump(report, open(os.path.join(work, 'g_report.json'), 'w', encoding='utf8'), ensure_ascii=False, indent=1)
 
