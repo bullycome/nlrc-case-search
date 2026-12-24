@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import zipfile
 from multiprocessing import Pool
 
 import pymupdf
@@ -122,7 +123,7 @@ def ocr(p, meta, key, work):
 def job(a):
     path, meta, work, i = a
     if not path.lower().endswith('.pdf'):
-        read = hwpx if path.lower().endswith('.hwpx') else hwp
+        read = hwpx if zipfile.is_zipfile(path) else hwp                    # 확장자가 hwpx 여도 속은 hwp 인 파일이 있음
         return meta['id'], 0, {'t': [x for x in read.paragraphs(path) if x.strip()]}
     with pymupdf.open(path) as d:
         p = d[i]

@@ -176,7 +176,7 @@
     for (var m; (m = R.re.exec(t));) { if (!m[0]) { R.re.lastIndex++; continue; } o += esc(t.slice(p, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; p = m.index + m[0].length; }
     return o + esc(t.slice(p));
   }
-  function ymd(s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '.' + (m[3] ? ' ' + +m[3] + '.' : '') : ''; }
+  function ymd(s) { if (/^\d{4}$/.test(s || '')) return s + '년'; var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '.' + (m[3] ? ' ' + +m[3] + '.' : '') : ''; }
   function paged(d) { return d.units.some(function (u) { return u.p > 1; }); }          // 한글 파일은 쪽을 알 수 없음
   function cite(u) {
     if (u.r) return u.r[1] ? [u.r[0] + ' 답변, ' + ymd(u.r[1])] : [];

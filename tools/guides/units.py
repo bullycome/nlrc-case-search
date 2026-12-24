@@ -88,7 +88,7 @@ def load(doc):
         else:
             for i, t in enumerate(p['t']):
                 t = clean(t)
-                if not t or not re.search(r'[가-힣A-Za-z\d]', t):
+                if not t or not re.search(r'[가-힣A-Za-z\d]', t) and not (doc.get('joinHead') and LONE.match(t)):
                     continue
                 if len(pages) > 1 and not cite_of(t) and (i < 2 or i >= len(p['t']) - 2):
                     if ocr_edge[key(t)] >= 4 or re.fullmatch(r'[\W\d_ㅣ]*\d{1,4}[\W_ㅣ]*', t):
@@ -98,6 +98,8 @@ def load(doc):
                 rows.append(dict(p=n, t=t, s=0, b=0, o=1 if p.get('ocr') else 0))
         if n - chap_at > 2:                                               # 머리말에 장 제목이 없는 쪽이 이어지면 지웁니다
             chap = ''
+        if doc.get('joinHead'):
+            rows = join_heads(rows)
         if doc.get('chapAt'):                                             # 쪽이 없는 한글 파일: 이 꼴의 줄이 나오면 장이 바뀐 것으로 봅니다(그 앞은 표지·차례)
             kept = []
             for r in rows:
@@ -122,6 +124,37 @@ def load(doc):
             r['h'], r['k'] = chap, part
             out.append(r)
     return out
+
+
+LONE = re.compile(r'^(?:([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ])|[\[【](?:별표|별지|붙임)\s?\d+(?:-\d+)?[\]】](?:\s*<신설>)?|(?:참고|붙임)\s?\d|<(?:부록|참고자료)>)$')
+
+
+def join_heads(rows):
+    """한글 파일에서 「Ⅰ」「[별표1]」과 제목이 다른 칸(줄)에 있는 것을 한 줄로 잇습니다. 제목이 앞 칸에 있으면 앞 줄과 잇습니다."""
+    out, i = [], 0
+    while i < len(rows):
+        m, nxt = LONE.match(rows[i]['t']), rows[i + 1]['t'] if i + 1 < len(rows) else ''
+        if not m:
+            out.append(rows[i])
+        elif re.match(r'[가-힣A-Za-z「]', nxt):
+            out.append(dict(rows[i], t=(m.group(1) + '. ' if m.group(1) else rows[i]['t'] + ' ') + nxt))
+            i += 1
+        elif m.group(1) and out and len(out[-1]['t']) < 45:
+            out[-1] = dict(out[-1], t=m.group(1) + '. ' + out[-1]['t'])
+        else:
+            out.append(rows[i])
+        i += 1
+    return out
+
+
+FORM = re.compile(r'시트$|양식$|서식|질의문답서$|조회서$|회신서$|신청서$|계약서$|체크리스트$|심각도 파악$|통지문$')
+
+
+def form_title(u):
+    """조사 서식에서는 칸 속의 말(「해당없음」 등)이 제목으로 잡히므로 장 이름을 제목으로 씁니다."""
+    t = u['title']
+    if u['path'] and (FORM.search(u['path']) or re.search(r'[□☐○◯]|\(\s*\)|^(?:해당\s?없음|있음|없음|text)|^[^가-힣]*$', t) or len(re.findall('[가-힣]', t)) < 3):
+        u['title'], u['path'] = u['path'], ''
 
 
 def cite_of(t):
@@ -433,6 +466,9 @@ def main():
         if d.get('noPath'):
             for u in us:
                 u['path'] = ''
+        if d.get('joinHead'):
+            for u in us:
+                form_title(u)
         us = [u for u in us if len(re.findall('[가-힣]', u['t'])) >= 25]            # 숫자뿐인 표 조각은 뺍니다
         for i, u in enumerate(us):
             u['id'] = f"{d['id']}:{i + 1}"
