@@ -88,15 +88,22 @@ const have = new Set(rows.map(r => r.seq));
 for (const [seq, x] of Object.entries(deleg)) if (!have.has(seq)) picked.push({ seq, name: x.name, kind: '', no: '', date: '', ef: '', rvs: '', deleg: true });
 picked.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
 report.listed = picked.length;
+const usedIds = new Set();
+// 예전 목록에서 두 행정규칙이 한 파일을 같이 쓰던 것은 다시 받습니다.
+const dupIds = new Set((prev?.laws || []).map(x => x.id).filter((x, i, arr) => arr.indexOf(x) !== i));
 for (const r of picked) {
   try {
     const old = [...prevById.values()].find(x => x.admRulSeq === r.seq);
-    if (!force && old && fs.existsSync(path.join(outDir, old.id + '.json'))) {
-      out.laws.push({ ...old, checkedAt: nowTs }); report.unchanged++; continue;
+    // 같은 파일 이름을 이미 다른 행정규칙이 쓰고 있으면(예전 판의 겹침) 다시 받습니다.
+    if (!force && old && !usedIds.has(old.id) && !dupIds.has(old.id) && fs.existsSync(path.join(outDir, old.id + '.json'))) {
+      usedIds.add(old.id); out.laws.push({ ...old, checkedAt: nowTs }); report.unchanged++; continue;
     }
     const { m, html } = await body(r.seq);
     if (!m.admRulId) throw new Error('행정규칙 정보를 찾지 못함');
-    const id = 'A' + m.admRulId;
+    // 파일 이름은 A<행정규칙ID>. 같은 ID를 쓰는 현행 행정규칙이 여럿이면(예: 연도별 최저임금 고시) 뒤의 것은 일련번호를 붙입니다.
+    let id = 'A' + m.admRulId;
+    if (usedIds.has(id)) id += '-' + r.seq;
+    usedIds.add(id);
     const p = parse(html, m);
     let articles = p.articles;
     if (!articles.length) {
