@@ -52,6 +52,7 @@ const kst = new Date(Date.now() + 9 * 3600e3).toISOString();
 const out = { source: '국가법령정보센터 조문별 위임 행정규칙', checkedAt: kst.slice(0, 19) + '+09:00', rules: {} };
 const report = { laws: 0, buttons: 0, rules: 0, empty: [], failed: [] };
 let streak = 0;
+const done = new Set();   // 위임 버튼을 다 확인한 법령
 for (const law of index.laws) {
   if (!law.lsiSeq) continue;
   try {
@@ -88,7 +89,7 @@ for (const law of index.laws) {
       }
       await sleep(400);
     }
-    streak = 0;
+    streak = 0; done.add(law.id);
     console.error('확인', law.name, '위임 버튼', btns.size);
   } catch (e) {
     report.failed.push({ name: law.name, error: String(e.message || e) });
@@ -97,6 +98,16 @@ for (const law of index.laws) {
   }
   await sleep(500);
 }
+// 이번에 받지 못한 법령의 위임 행정규칙은 이전 파일의 것을 그대로 둡니다(하루 접속 실패로 목록에서 빠지지 않게).
+const failedIds = new Set(index.laws.filter(l => l.lsiSeq && !done.has(l.id)).map(l => l.id));
+try {
+  const prev = JSON.parse(fs.readFileSync(path.join(dir, 'admdeleg.json'), 'utf8')).rules || {};
+  for (const [seq, x] of Object.entries(prev)) for (const f of x.from || []) {
+    if (!failedIds.has(f[0])) continue;
+    const r = out.rules[seq] || (out.rules[seq] = { name: x.name, from: [] });
+    if (!r.from.some(g => g[0] === f[0] && g[1] === f[1])) { r.from.push(f); report.kept = (report.kept || 0) + 1; }
+  }
+} catch { }
 report.rules = Object.keys(out.rules).length;
 // 하나도 못 받았으면 이전 파일을 그대로 둡니다.
 if (report.rules) fs.writeFileSync(path.join(dir, 'admdeleg.json'), JSON.stringify(out, null, 1));
