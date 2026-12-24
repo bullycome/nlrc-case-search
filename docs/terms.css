@@ -1,0 +1,22 @@
+/* 이용약관 창과 여는 단추 */
+#termsBtn{position:fixed;right:84px;bottom:14px;z-index:260;padding:6px 12px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--muted);border-radius:999px;font-size:12px;box-shadow:0 1px 3px rgba(20,30,60,.08)}
+#termsBtn:hover{color:var(--ink);background:#fff}
+@media (max-width:900px){#termsBtn{bottom:70px}}
+#lock .tm-agree{margin-top:6px;font-size:12px;line-height:1.6;color:var(--muted);word-break:keep-all}
+#lock .tm-link{display:inline;width:auto;padding:0;border:0;background:none;color:var(--acc);font-size:12px;font-weight:700;text-decoration:underline}
+#terms{padding:0;border:0;border-top:4px solid var(--brand);border-radius:14px;width:680px;max-width:94vw;max-height:86vh;overflow:hidden;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+#terms[open]{display:flex;flex-direction:column}
+#terms::backdrop{background:rgba(15,22,40,.45)}
+#terms .tm-h{display:flex;align-items:center;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+#terms .tm-h b{font-size:17px}
+#terms .tm-h .tm-x{margin-left:auto;padding:0 4px;border:0;background:none;font-size:22px;line-height:1;color:#888}
+#terms .tm-c{overflow:auto;padding:14px 20px;font-size:14px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere;outline-offset:-2px}
+#terms .tm-key{background:var(--accbg);border-radius:10px;padding:12px 16px}
+#terms .tm-key ul{margin:4px 0 0;padding-left:18px}
+#terms h4{margin:18px 0 4px;font-size:14.5px}
+#terms p{margin:4px 0}
+#terms ol,#terms ul{margin:4px 0;padding-left:22px}
+#terms li{margin:3px 0}
+#terms a{color:var(--acc)}
+#terms .tm-d{margin-top:16px;color:var(--muted)}
+#terms .tm-f{padding:10px 18px;border-top:1px solid var(--line);text-align:right}
