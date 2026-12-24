@@ -228,7 +228,7 @@
       var fams = g.laws.map(function (f) {
         var on = f.items.indexOf(CUR) >= 0;
         return '<div class="lw-fam' + (on ? ' on' : '') + '" data-id="' + esc(f.items[0]) + '"><div class="nm">' + esc(f.name) + newOf(f.items) + '</div><div class="ks">' +
-          f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || ((m.org && m.org !== '고용노동부' ? m.org + ' ' : '') + (KN[m.kind] || m.kind))) + '</button>'; }).join('') + '</div></div>';
+          f.items.map(function (id) { var m = meta(id); return '<button type="button" class="lw-k' + (id === CUR ? ' on' : '') + '" data-id="' + esc(id) + '"' + (m.short ? ' title="' + esc(m.name) + '"' : '') + '>' + esc(m.short || ((m.kind === '기타' ? (m.org || '규칙') : (m.org && m.org !== '고용노동부' ? m.org + ' ' : '') + (KN[m.kind] || m.kind)))) + '</button>'; }).join('') + '</div></div>';
       }).join('');
       // 훈령·예규·고시는 수가 많아 접어 둡니다(보고 있는 것이 그 안에 있으면 펼침).
       if (g.adm) h += '<details class="lw-admg"' + (g.laws.some(function (f) { return f.items.indexOf(CUR) >= 0; }) ? ' open' : '') + '><summary><h4>' + esc(g.group) + ' (' + g.laws.length + ')' + newOf(g.laws.map(function (f) { return f.items[0]; })) + '</h4></summary>' + fams + '</details>';

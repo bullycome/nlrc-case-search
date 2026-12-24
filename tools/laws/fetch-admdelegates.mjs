@@ -34,27 +34,23 @@ async function session(lsiSeq) {
   }
 }
 
-// 위임 행정규칙 화면에서 행정규칙 일련번호와 이름 읽기. 화면에 따라 링크 모양이 달라 몇 가지를 함께 봅니다.
+// 위임 행정규칙 화면에서 행정규칙 일련번호와 이름 읽기.
+//   <li> <a … title="이름…[시행 …] [통계청고시 제…호, …]" onclick="lumSearchContent('2100000243058', 'Y','0', …)"> <span class="tx">1. 이름</span> …
 function rulesIn(html) {
   const out = new Map();
-  const pats = [
-    /lawInfPop\('(\d{10,})'\)[^>]*>\s*([^<]+?)\s*</g,
-    /admRulSeq=(\d{10,})[^>]*>\s*([^<]+?)\s*</g,
-    /fncAdmRulPop\('(\d{10,})'[^)]*\)[^>]*>\s*([^<]+?)\s*</g,
-    /admRulInfoP\('(\d{10,})'[^)]*\)[^>]*>\s*([^<]+?)\s*</g
-  ];
-  for (const re of pats) for (const m of html.matchAll(re)) {
-    const name = clean(m[2]);
-    if (name && !out.has(m[1])) out.set(m[1], name);
+  for (const m of html.matchAll(/<a\b[^>]*onclick="lumSearchContent\('(\d{10,})'[^"]*"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const name = clean(((m[2].match(/<span class="tx">\s*\d+\.\s*([\s\S]*?)<\/span>/) || [])[1] || '')
+      .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+    if (!out.has(m[1]) || (name && !out.get(m[1]))) out.set(m[1], name);
   }
-  // 이름 없이 번호만 있는 경우
-  for (const m of html.matchAll(/admRulSeq["'=:\s]+["']?(\d{10,})/g)) if (!out.has(m[1])) out.set(m[1], '');
   return out;
 }
+// 목록이 여러 쪽이면(한 쪽에 10건) 쪽수: 「이동할 페이지 번호」 옆 <span>/3</span>
+const pagesIn = html => +((html.match(/<span>\/(\d+)<\/span>/) || [])[1] || 1);
 
 const kst = new Date(Date.now() + 9 * 3600e3).toISOString();
 const out = { source: '국가법령정보센터 조문별 위임 행정규칙', checkedAt: kst.slice(0, 19) + '+09:00', rules: {} };
-const report = { laws: 0, buttons: 0, rules: 0, failed: [] };
+const report = { laws: 0, buttons: 0, rules: 0, empty: [], failed: [] };
 let streak = 0;
 for (const law of index.laws) {
   if (!law.lsiSeq) continue;
@@ -74,7 +70,18 @@ for (const law of index.laws) {
       const h = await get(url, { headers: { Referer: s.ref, Cookie: s.cookie } });
       if (debugDir) fs.writeFileSync(path.join(debugDir, `${law.id}_${key}.html`), h);
       const k = (+b.joNo) + '-' + (+b.joBrNo);
-      for (const [seq, name] of rulesIn(h)) {
+      const found = rulesIn(h);
+      for (let pg = 2; pg <= pagesIn(h); pg++) {
+        await sleep(400);
+        const h2 = await get(BASE + '/LSW/conAdmrulByLsPop.do', {
+          method: 'POST', headers: { Referer: url, Cookie: s.cookie, 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ lsiSeq: law.lsiSeq, joNo: b.joNo, datClsCd: '010102', joBrNo: b.joBrNo, pageIndex: String(pg), chk: 'Y', lnkText: '', admRulPttninfSeq: '0', maxLnkJoNo: '0000' })
+        });
+        if (debugDir) fs.writeFileSync(path.join(debugDir, `${law.id}_${key}.p${pg}.html`), h2);
+        for (const [seq, name] of rulesIn(h2)) if (!found.has(seq)) found.set(seq, name);
+      }
+      if (!found.size) report.empty.push(law.name + ' ' + k);
+      for (const [seq, name] of found) {
         const r = out.rules[seq] || (out.rules[seq] = { name, from: [] });
         if (!r.name && name) r.name = name;
         if (!r.from.some(f => f[0] === law.id && f[1] === k)) r.from.push([law.id, k]);

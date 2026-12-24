@@ -68,7 +68,7 @@ function wholeText(html) {
   const i = t.indexOf('id="conScroll"');
   const seg = i >= 0 ? t.slice(i) : t;
   const j = seg.indexOf('id="arDivArea"');
-  return (j >= 0 ? seg.slice(0, j) : seg).replace(/<\/p>|<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, ' ')
+  return (j >= 0 ? seg.slice(0, j).replace(/<[^>]*$/, '') : seg).replace(/<\/p>|<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, ' ')
     .split('\n').map(clean).filter(Boolean).slice(1).join('\n');
 }
 
