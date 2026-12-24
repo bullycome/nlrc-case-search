@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { createLinker, sq } from '../guides/link.mjs';
+import { addCount } from './count.mjs';
 
 const [work, docs = 'docs'] = process.argv.slice(2);
 if (!work) { console.error('쓰는 법: node tools/interp/build.mjs <작업 폴더> [docs]'); process.exit(1); }
@@ -97,7 +98,9 @@ const json = JSON.stringify(D), z = zlib.gzipSync(json, { level: 9 });
 if (prev) delete prev.checkedAt;
 const changed = !prev || JSON.stringify(prev) !== json;
 if (changed) fs.writeFileSync(out, z);
-fs.writeFileSync(path.join(docs, 'interp/status.json'), JSON.stringify({ checkedAt, count: items.length }) + '\n');
+const st = path.join(docs, 'interp/status.json'), old = fs.existsSync(st) ? read(st) : {};
+const nNew = was ? items.filter(x => !was.has(x.s + x.id)).length : items.length;
+fs.writeFileSync(st, JSON.stringify({ checkedAt, count: items.length, added: addCount(old.added, now, nNew) }) + '\n');
 const tally = f => Object.fromEntries(Object.entries(items.reduce((o, x) => (o[f(x)] = (o[f(x)] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]));
 console.log('수록', items.length, '목록', M.ids.length, '+', X.ids.length, '+', B.ids.length, count, `${(z.length / 1e6).toFixed(1)}MB`);
 console.log(tally(x => D.sources[x.s].title)); console.log(tally(x => x.cat));
