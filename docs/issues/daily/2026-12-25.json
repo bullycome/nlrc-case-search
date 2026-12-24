@@ -1,0 +1,781 @@
+{
+ "date": "2026-12-25",
+ "from": "2026-12-24T01:50:10+09:00",
+ "to": "2026-12-25T01:50:17+09:00",
+ "checkedAt": "2026-12-25T01:50:17+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "인공지능(AI) 시대 일자리의 미래, 국민이 던진 1만 5천개의 질문",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20471",
+    "views": 866,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "노사협력정책과 박민정(044-202-7596), 안주형(044-202-7637)",
+    "summary": "「AI시대 새로운 사회계약을 위한 녹서」 국민참여창구(11.17~12.7) 운영 결과 15,598건(13,772명 참여)의 질문이 접수됐습니다. 가장 많은 질문은 재교육·직무전환(4,304건, 27.6%)이었고, 청년 일자리(2,720건, 17.4%), 중장년 고용안정(2,055건, 13.2%) 순이었습니다."
+   },
+   {
+    "title": "입주민과 함께 따뜻한 일터를 만들어 갑니다.",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20470",
+    "views": 623,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "고용차별개선과 김누리(044-202-7575),윤지현(044-202-7574), 황혜선(044-202-7577), 김경민(044-202-7569)",
+    "summary": "김영훈 장관이 12월 24일 경기 안양의 아파트를 찾아 경비·청소 노동자를 격려했습니다. 노동부는 내년 상반기 중 용역업체 활용 실태조사 결과를 토대로 용역노동자 고용안정·노동조건 보호 방안을 마련할 계획입니다."
+   },
+   {
+    "title": "(참고) 「(약칭)초광역특구법 관련 원포인트 사회적 대화」 제16차 실무협의체 개최",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20469",
+    "views": 1273,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "노동정책총괄과 이규영(044-202-7752)",
+    "summary": "12.23. 「초광역특구법 관련 원포인트 사회적 대화」 제16차 실무협의체에서 초광역특구 노동시간·건강권, 기간제 근로자 등 고용형태 의제를 논의했습니다. 제17차는 12.30.(수) 14:00 개최 예정입니다."
+   },
+   {
+    "title": "고용노동부 양성평등위원회, 성인지 관점의 인공지능(AI), 노동안전 정책 제언",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20468",
+    "views": 1572,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "양성평등정책담당관 한국희(044-202-7728), 윤선애(044-202-7867), 박찬영(044-202-7769)",
+    "summary": "노동부 양성평등위원회가 12월 23일 성인지 관점의 'AI 전환'·'노동안전' 정책 제언을 심의·의결했습니다. 인사노무 AI 활용 시 윤리적 원칙과 성별 통계 생산·제공, 산업안전 정책에 성인지 관점 반영 등이 담겼습니다."
+   },
+   {
+    "title": "취업 걸림돌, 이제 12개 기관이 한자리에서 함께 풉니다! 천안고용복지+센터 통합 고용서비스 출범식",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20466",
+    "views": 1228,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "고용서비스정책과 강정식, 배성희, 정호찬",
+    "summary": "천안 고용복지+센터에 천안시, 중장년내일센터 등 12개 유관기관이 참여하는 통합 고용서비스를 구축하고 12월 23일 출범식을 열었습니다. 일자리·복지·서민금융에 주거·가족·법률 상담까지 한곳에서 받을 수 있습니다."
+   },
+   {
+    "title": "상생의 노사문화, 일터를 넘어 모두의 성장으로 「’26년 노사문화 유공 등 정부포상 시상식」 개최",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20465",
+    "views": 1049,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "노사협력정책과 명진아(044-202-7591)",
+    "summary": "12월 23일 「2026년 노사문화 유공 등 정부포상 시상식」에서 세방전지㈜ 박정희 대표이사와 ㈜유유제약 이장훈 노조위원장이 은탑산업훈장을 받았습니다. 노사문화 유공, 지역노사민정협력 유공, 노사문화대상, 우리사주대상 4개 부문 포상이 이뤄졌습니다."
+   },
+   {
+    "title": "국민의 눈으로 중대재해를 예방합니다 “안전일터 포상금” 세부 기준 담은 고시 제정안 행정예고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20464",
+    "views": 5727,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "안전보건감독기획과 박대정(044-202-8929), 최진섭(044-202-8905), 윤서연(044-202-8908), 이혜민(044-202-8911)",
+    "summary": "「중대재해 예방을 위한 안전일터 포상금 지급 및 운영에 관한 규정」 제정안을 2026. 12. 23.부터 2027. 1. 12.까지 행정예고합니다(2027. 1. 28. 시행). 별표 1 안전보건규칙 위반은 50만원, 노동자 보호구 미착용은 5만원, 고의·중대한 법령 위반은 500만원이며 노동감독관이 위반을 확인·조치한 뒤 지급합니다."
+   },
+   {
+    "title": "고용노동 데이터, 어디에 무엇이 있을까? 500,349개 항목 담은 ‘데이터 지도’ 공개",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20463",
+    "views": 1292,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "지능정보화기획팀 이상보(044-202-7833), 황이현(044-202-7173)",
+    "summary": "고용노동부와 12개 산하기관 정보시스템의 메타데이터를 12월 23일 공공데이터포털(data.go.kr)에 공개했습니다. 전체 컬럼 789,570개 중 500,349개(63.4%)가 공개 대상입니다."
+   },
+   {
+    "title": "15년만의 퇴직급여법 전부개정 추진적립은 든든하게, 노동자의 선택은 더 넓게",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20462",
+    "views": 3287,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "퇴직연금복지과 이혜민(044-202-7657)",
+    "summary": "노동부와 최기상 의원이 12월 23일 근로자퇴직급여 보장법 전부개정안(12월 16일 최기상 의원 대표발의) 입법토론회를 공동 개최했습니다. 발제에서는 퇴직급여 사외 적립 의무화와 기금형 퇴직연금 활성화 등 제도 개편 방향이 제시됐습니다."
+   },
+   {
+    "title": "다시 활력 찾는 사회적기업... 신규 인증 전년 대비 46% 증가",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20461",
+    "views": 1090,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "사회적기업과 진신국(044-202-7430)",
+    "summary": "올해 사회적기업 309개소를 신규 인증해 전년(211개소)보다 46.4% 늘었고, 전체 인증 사회적기업은 3,874개소입니다. 고용노동부형 예비사회적기업은 146개소를 신규 지정해 전년(19개소)의 7.7배입니다."
+   },
+   {
+    "title": "민생대전환의 첫 걸음 일자리-서민금융-주거의 「3대 민생 프로젝트」 추진",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20460",
+    "views": 4409,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "고용정책총괄과 온남이(namohn@korea.kr)",
+    "summary": "정부가 12.22. 국무회의에서 일자리·서민금융·주거 「3대 민생 프로젝트」를 확정했습니다. '국민일자리 프로젝트'에 2027년 11.5조원을 투자해 239만명+α의 일자리·훈련 기회를 지원하고, 가치창출형 공공일자리를 150만명 규모로 제공합니다."
+   },
+   {
+    "title": "여러 부처에 흩어진 직업훈련·일경험·일자리,고용24에서 맞춤 추천부터 경력관리까지 한 번에!",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20459",
+    "views": 3055,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "고용서비스기반과 손홍기(044-202-7679), 김정훈(044-202-7675)",
+    "summary": "2027년 AI고용센터·국민역량플랫폼 구축 예산 141억원이 확정돼 내년 12월부터 시범 운영합니다. 고용24를 국민역량플랫폼으로 개편해 부처별 직업훈련·일경험·일자리 정보를 통합하고 AI가 맞춤 추천합니다."
+   },
+   {
+    "title": "(참고) 고용노동부, ㈜녹십자MS 육아휴직 불이익 의혹 직권조사 착수",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20458",
+    "views": 2420,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "고용문화개선정책과 정희성(044-202-7546)",
+    "summary": "㈜녹십자MS의 육아휴직 신청·사용 직원 불이익 의혹에 대해 경기지방고용노동청이 12월 22일부터 직권조사에 착수했습니다. 남녀고용평등법상 육아휴직 허용 의무·불리한 처우 금지 위반 여부를 조사하고, 위반이 확인되면 형사입건합니다."
+   },
+   {
+    "title": "중소기업 노동자 22만 명의 노후를 함께 준비하는 ‘푸른씨앗 ’ 적립금 2조원 돌파, 2027년 더 큰 도약 시작...",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20457",
+    "views": 2454,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "푸른씨앗확산TF 박정우(052-704-7393)",
+    "summary": "근로복지공단 중소기업퇴직연금기금 '푸른씨앗' 적립금이 출범 4년 만에 2조원을 넘었습니다(약 4만 7천개 사업장, 22만명 가입). 내년 1월부터 가입 대상이 50인 미만에서 100인 미만 사업장으로 확대됩니다."
+   },
+   {
+    "title": "직장 내 성희롱 성차별 피해 지원 강화, 민간고용평등상담실 9개소에서 19개소로 확대",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20456",
+    "views": 1826,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "고용문화개선정책과 정희성(044-202-7546)",
+    "summary": "2027년 민간 고용평등상담실을 9개소에서 19개소로 확대합니다. 운영기관은 12월 22일부터 내년 1월 11일까지 모집합니다."
+   },
+   {
+    "title": "“우수 훈련기관은 더 우대하고, 직업훈련 품질은 더 높인다”",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20455",
+    "views": 1451,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "인적자원개발과 이환준(044-202-7321)",
+    "summary": "노동부와 직업능력심사평가원이 베스트직업훈련기관(BHA) 16개소와 2027년도 업무협약을 체결했습니다. BHA의 최근 3년 평균 취업률은 73.1%로 일반훈련기관(53.8%)보다 19.3%p 높습니다."
+   },
+   {
+    "title": "「2026 중대재해 사고백서」 발간",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20454",
+    "views": 5635,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "중대산업재해수사과 이호준(044-202-8952), 고준혁(044-202-8954)",
+    "summary": "12월 22일 「중대재해 사고백서: 2026 함께 할 때 안전이 완성된다」를 발간했습니다(4년 차). 호텔 건축 현장 화재('25.2월)·도서관 건축 현장 붕괴('25.12월) 등 사례 분석과 중대재해처벌법 주요 판례 시사점을 담았습니다."
+   },
+   {
+    "title": "인공지능(AI)을 배우는 노동자에서, AI로 일하는 기업으로",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20453",
+    "views": 2873,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "기업지원부 강신영(052-714-8279)",
+    "summary": "한국산업인력공단이 「2027년도 사업주 직업능력개발훈련 사업계획」을 지난 15일 공고했습니다. AI 기초훈련(13만 명), 중소기업 인재키움 플러스 훈련(7만 2천 명) 등 AI 단계별 훈련을 지원합니다."
+   }
+  ],
+  "explain": [
+   {
+    "title": "(설명) 매일경제(온라인), \"국가자격시험 ‘AI 부정 의심’ 8,901명, 관세사 수석도 수사의뢰\" 기사 관련",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20473",
+    "views": 91,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "직업능력평가과 박만수(044-202-7290)",
+    "summary": "설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   },
+   {
+    "title": "(설명) 조선일보(온라인), \"산재 막겠다며 청년들에게 ‘안전 패트롤’ 시킨다는데.... 실효성 있을까\" 기사 관련",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20472",
+    "views": 116,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "산업안전정책과 강귀태(044-202-8816)",
+    "summary": "설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   },
+   {
+    "title": "(설명) SBS [단독], \"AI 비서 전화 ‘끊을 권리’··· 정부지침은 후퇴?\" 기사 관련",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20467",
+    "views": 546,
+    "viewsAt": "2026-12-25T01:50:17+09:00",
+    "contact": "직업건강증진팀 허관영(044-202-8893)",
+    "summary": "설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   }
+  ],
+  "policy": [
+   {
+    "title": "사전지정운용방법 승인상품 목록('26년 12월 기준)",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201308",
+    "dept": "퇴직연금복지과",
+    "views": 339,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "사전지정운용제도(디폴트옵션) FAQ(수정)",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201295",
+    "dept": "퇴직연금복지과",
+    "views": 414,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "2025년도 근로자 건강진단 실시결과",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201287",
+    "dept": "산업보건정책과",
+    "views": 504,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   }
+  ],
+  "notice": [
+   {
+    "title": "[공고] 2027년 노동센터 활성화 지원사업 참여기관 모집 공고",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201255",
+    "dept": "노무제공자지원과",
+    "views": 702,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년 취약노동자 일터개선 지원사업 참여기관 모집 공고",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201254",
+    "dept": "노무제공자지원과",
+    "views": 665,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년 고용노동부 디지털영상게시판 유지보수 용역 제안서 평가 및 협상 대상자 선정 결과 공고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201209",
+    "dept": "디지털소통팀",
+    "views": 683,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] [수정공지] 2027년 대·중소기업 안전보건 상생협력사업 공고(제조업 등)",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201207",
+    "dept": "산재예방지원과",
+    "views": 1383,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년 지역고용 인프라 확충사업 위탁기관 모집 공고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201196",
+    "dept": "지역산업고용정책과",
+    "views": 1285,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2028년도 시행 과정평가형 국가기술자격 종목 선정 공고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201160",
+    "dept": "직업능력평가과",
+    "views": 1124,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년도 시행 과정평가형 국가기술자격 훈련비미지원 교육·훈련과정 지정 공고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201159",
+    "dept": "직업능력평가과",
+    "views": 1413,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년 지역노사민정 상생협력 지원사업 공고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201157",
+    "dept": "노사협력정책과",
+    "views": 1305,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[기타] 2027년 대지급금 조력지원 공인노무사 공개모집(안)",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201127",
+    "dept": "퇴직연금복지과",
+    "views": 1802,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2026년 제4차 사회적기업 인증 공고",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201126",
+    "dept": "사회적기업과",
+    "views": 1215,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년 노동단체 및 노사관계 비영리법인 지원사업 공고",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201117",
+    "dept": "노사협력정책과",
+    "views": 1836,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[공고] 2027년 고용평등상담실 운영 희망단체 공모",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201096",
+    "dept": "고용문화개선정책과",
+    "views": 1740,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   }
+  ],
+  "lawmaking": [
+   {
+    "title": "[입법] 「산업안전보건기준에 관한 규칙」 일부개정령안 입법예고",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201229",
+    "dept": "산업안전정책과",
+    "views": 1144,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[입법] 「산업안전보건법 시행규칙」 일부개정령안 입법예고",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201227",
+    "dept": "산업안전정책과",
+    "views": 914,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[입법] 「산업안전보건법 시행령」 일부개정령안 입법예고",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201226",
+    "dept": "산업안전정책과",
+    "views": 1440,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[행정] 「중대재해 예방을 위한 안전일터 포상금 지급 및 운영에 관한 규정」 제정안 행정예고",
+    "date": "2026-12-23",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201164",
+    "dept": "안전보건감독기획과",
+    "views": 2385,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[행정] 「산재보상 대리인 선임신청을 할 수 있는 사람의 기준이 되는 월평균보수」 고시 제정안 행정예고",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201077",
+    "dept": "산재보상정책과",
+    "views": 1966,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[입법] 산업재해보상보험법 시행규칙 일부개정령안 입법예고",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201076",
+    "dept": "산재보상정책과",
+    "views": 2052,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[입법] 산업재해보상보험법 시행령 일부개정령안 입법예고",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201075",
+    "dept": "산재보상정책과",
+    "views": 2071,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   },
+   {
+    "title": "[입법] 산업재해보상보험법 시행령 일부개정령안 입법예고",
+    "date": "2026-12-22",
+    "url": "https://www.moel.go.kr/info/lawinfo/lawmaking/view.do?bbs_seq=20261201074",
+    "dept": "산재보상정책과",
+    "views": 2168,
+    "viewsAt": "2026-12-25T01:50:17+09:00"
+   }
+  ],
+  "revision": [],
+  "instruction": []
+ },
+ "news": {
+  "scanned": 381,
+  "topics": [
+   {
+    "title": "공공기관 2차 지방 이전 반발 계속…한은 노조 국정조사 요구·첫 총파업 추진",
+    "summary": "한국은행 노조가 세종 이전 추진 과정에 대한 국정조사를 요구하고 76년 만의 첫 총파업을 추진하며, 금융노조(농협·수협 등)와 문체부 산하기관 노조도 이전 철회를 촉구했습니다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "한은 노조, 세종 이전 추진 과정 국정조사 요구",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9FbTBvcG5pZ25rT3lvSjFUUjZWaHlRZ2pVellyQTZOdkpFVjI0dGd2Mm5acjJvWTJpM0tqR2xVbnp2dHE0TkJuS3VoR3VnZk1YcWFSZmprWm5DQ2vSAWBBVV95cUxNZWFFTlZndlVUYVhnS1dFdmw1WEFmbTBmakxLTV91M0Jmb0tLUG03bW9vM3BDdG8xd0lIWUUwYlhOdTZRM3FINlBTY3k2VU9hNXlYRlg3TmN1QlNNVS1VSkE?oc=5",
+      "pubDate": "2026-12-24T13:57:12+09:00"
+     },
+     {
+      "title": "한은 노조, 76년 만의 첫 총파업 추진…법적 검토·찬반투표 남아",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBCNEVobFdrQzZGN2Y3TzY4dWZVdmVJWXkzMkNqR19lVjM0WUs0clpZTmprbTZaa1MtVW84ZDAwWFJCR2hILU1lT1pseXVzdWdJNGZRbA?oc=5",
+      "pubDate": "2026-12-24T15:01:26+09:00"
+     },
+     {
+      "title": "한은 노조 ‘사상 첫 파업’ 실무 검토… 농협 이전에 농민단체도 반발",
+      "press": "서울신문",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE4xX3BLSFN2VjBRVnhKdFBza0ZUOXRNZFVFLUZLMnA4eXJmZEhXWTVTRTk3UXRHWDZLb2p6X2FLakhCTlBFSDZzMlpSZFRqa3hSdzdF?oc=5",
+      "pubDate": "2026-12-24T18:14:00+09:00"
+     },
+     {
+      "title": "한은노조 총파업 ‘사용자 없는 쟁의’ 법적 논란",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB6UkhnYkdLTVpKVTJoUnh0elY1dGY1aHRsUm1yQ01DaGFFeDd0cU9MdVIybGxoS3RlSzZYUWVqUmNZUGRicjhiVF9EN1lIWExDNzJzeS15R18?oc=5",
+      "pubDate": "2026-12-24T20:54:34+09:00"
+     },
+     {
+      "title": "금융노조, 농협·수협 지방 이전 백지화 촉구…총력 투쟁 예고",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBrMDFXQjR6cXBKOTA4ajBkRFhzMXN0TW5XeVlIdHBKaW5EUGFwTHRGNk1tZExNZDZwdTltWFFoY1VzbEVIcnduSWhmWmhYdnhBZHBReWJfeExXNE0?oc=5",
+      "pubDate": "2026-12-24T11:33:00+09:00"
+     },
+     {
+      "title": "농협·수협·새마을금고 노조 \"우리는 공공기관 아냐‥지방 이전은 업무 방해\"",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5VSUQtNVl6cFpYSVBmc1BxdHNrdE9VY3hvSGJ0T1MzdFlnNnp2NzBsbjAzTEF6bC15Ty0wMHpIdWZ5Z0lvQmROSklnREd2U2xmM3Buel9ES2k3T01pdlRodHpTN24xTlNod2Z3Q1M3bV81YUVRcFHSAXZBVV95cUxPVXBZV0tzQWhtbW91WUk3TEpXU0MxdXRFeGxURUJ3czlmYXhvT0FPUURmUVFsNG9oSUJBT2Qtc0tOdTFNS1Fib1dGYlA4WS1tc2RKVEVSWnNsV1N4Z2hjQ09Oc0wyV0I0cGVZR2V6RFo4Yy1fS0d3?oc=5",
+      "pubDate": "2026-12-24T14:40:06+09:00"
+     },
+     {
+      "title": "문체부 산하기관 노조, 공공기관 지방 이전에 반대 목소리",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE05bnlzcHdxaVg0aHF4b05rTURNRjBJanNqNDZ5MWYyZ2QxSVdfRDFWRlkzVVBNU3hweFpmM1Zib2twS3k2WWxydTBxdHptZGQzMm82bnBJVnNYcy1mdDJwR19HMlNKM3dfVlNUOWlrdTZpRm41bmFR0gF3QVVfeXFMTlJKdjM0RFF5dWYyQWZFZ2ZLSW5OeElUdi1IdENxZW9aNDRSNS1NNThiempDc3JHc19iekpkbXdIRFZTaTVfYWlUcTUyVklvT1VNZ1FrSnZTRVMxQlhyUjU4eC10TV9RbkdGNkJfb293NmIzeWxod2M?oc=5",
+      "pubDate": "2026-12-24T19:28:25+09:00"
+     },
+     {
+      "title": "문체부 산하 공공기관 노조들 “졸속·일방적 이전 전면 재검토하라”",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9hOEg4WUsxTW1lUzFmZ1h2UC1mQ2NaRUpXMGZISVF1VDhXVEpES1hraDVQRUdMcTdEa0pvMUJoSVYxMTdnTF84YnJvazVTMTNlUm4ta3gxeXRZQdIBX0FVX3lxTE9rdDVoYWg1SmpPMnc0dDdUcFh0UmoyakNBRHEyX0xuYTBCN3NGRDRJbFdiZFdmMW1lRm04WU9uNjE3dlRHV1BrRUtoQTRBdVJFNjN5cUZkZ3hSNWxlZ0lz?oc=5",
+      "pubDate": "2026-12-24T17:48:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "2026 노사문화 유공 정부포상…세방전지 대표·유유제약 노조위원장 은탑훈장",
+    "summary": "유유제약 노조위원장이 은탑산업훈장을, SK트리켐이 노사문화대상 대통령상을, 동아제약 천안공장이 장관상을 받았다는 보도입니다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "유유제약 이장훈 노조위원장, 노사문화 유공 은탑산업훈장 수훈",
+      "press": "MEDI:GATE NEWS",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE4xak5MdGZ3dU8wQXotY1NTcExTTEpjN1haakEtamFhSTZKSEVtYWpQU0VIOTZnaVVVeXQycXoyT2xBb0F0ZzN1b2duNGI0S2hGU3paU09Rdw?oc=5",
+      "pubDate": "2026-12-24T19:57:00+09:00"
+     },
+     {
+      "title": "유유제약 노조위원장, 은탑산업훈장 수훈… 18년 연속 무분규 공로",
+      "press": "비즈트리뷴",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9md2FQU0FfcXBaUnVLMFgzbldxSXFyTnRmY2NDTTV3MkxMbGJwSWxNTkZ6VWNYUWRJaHRkalFHTXFEOVdrb1c4VmlpUzJQd2JWMXVTckl1RnZ5dEVpWlFxUzdhdkJCLTNncVRTRFBMU1E?oc=5",
+      "pubDate": "2026-12-24T14:52:47+09:00"
+     },
+     {
+      "title": "SK트리켐, '2026 노사문화대상' 대통령상⋯안전·고용안정 상생 성과",
+      "press": "아이뉴스24",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE95YkpIbmhLR0oxYk9zR3hEeHdhRWVKSC1rbEk2aUpTOVhpX3drVXI1OWhRaENFdlk3bVF2eUpub01uMHNBVFpIY2kzRQ?oc=5",
+      "pubDate": "2026-12-24T10:05:58+09:00"
+     },
+     {
+      "title": "SK트리켐, 2026 노사문화대상 대통령상 수상",
+      "press": "이로운넷",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1vLVFleUJtMWhTTE42UlhJcDR0ZVJCT21XR0t2Z0ZMaXFQMmdsYnZQTmlqUFM2ckRYQTZDN3BmTzVZSzBZVy0tOU1GQVR3Z0lrVnhfY2gwVEc3V08wNFUzX1UyQkFWd2s?oc=5",
+      "pubDate": "2026-12-24T09:30:33+09:00"
+     },
+     {
+      "title": "동아제약 천안공장, 노사문화대상 고용부 장관상 수상",
+      "press": "뉴스웍스",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE42d0ktbnJwX3VVMzFJcXJEZG15dWcxeWtmVXBUcjhzRl9oSDhFMWRwNTd3b3VabDFLMmlRZWhHTjEtaGxHdktjUEw2bWtRLWI1YVBteDVkU3N3aGQyN2VOUElVUFZUc2l2UGdULXlpRdIBc0FVX3lxTE8zRDE4Tk9KTHlzMkcxX25mMlhET0dvaW5WTUNtMW9ZdVlkQXA4MTdjV0FIZXBtZlpZbGV2eEhLYUxudVJubENuLUNZWXVsRHgydFlWeHcxQUJFbEpaY2xzOXAxaW54SURISkVxRm45RWg2cDA?oc=5",
+      "pubDate": "2026-12-24T15:23:03+09:00"
+     },
+     {
+      "title": "50여 년 무분규 이어온 동아제약 천안공장…노사문화대상 장관상",
+      "press": "더글로벌기빙뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE5obVRHNFM2Wlhpa21WV3IzZnJiOHNadDVCWjFzOUdGUl9uX202SF9UbHozdnQtM093bUQ0Wk92VU5OdnNDaVlGcXo5VEQ4TmxZNURkbw?oc=5",
+      "pubDate": "2026-12-24T18:12:00+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20465"
+    ]
+   },
+   {
+    "title": "노동장관, 아파트 경비·청소 노동자 격려…내년 상반기 보호대책 마련",
+    "summary": "김영훈 장관이 경비·청소 노동자를 만나 용역업체가 바뀌어도 고용이 유지되도록 '쪼개기 계약' 방지 등 보호대책을 내년 상반기 마련하겠다고 밝혔습니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "노동장관, 경비·청소노동자 격려…\"내년 상반기 보호방안 마련\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE12dVNXUGczSWZONDEyU3A4VkxqUjRyR2l0cFdVR1k5MWxtaHJnbzAzeC1vN25oSEtRSk1OdWhKbHgyMkZQS0xjS3pXZmIwZTRXQnV3MVU3R0dtZEXSAWBBVV95cUxPT1g1WjZtSjlqZVJ4ZVFwdWtZQ3BFRXVYZnNNcnU3UC1STWQxMXF4QnNYVWVJMDFqNmtLbEc2bmliQ0RCN2REMHBsV3UzMnBOUnhIN0NrcGRsVXY0Z0NHd1o?oc=5",
+      "pubDate": "2026-12-24T09:00:03+09:00"
+     },
+     {
+      "title": "김영훈 노동장관, 경비·청소 노동자 격려…내년 상반기 보호 대책 마련",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1nbWNnaWZvSWRRVkVRcnk1Vm5OZU1KaEowQjhfNTBTaTU3cVcxaEhwT192Smp6d3NZdURxYk1YZS1vaVVzM0dNZjNTM2JGaEFub0lEYnBZQVZhRTg?oc=5",
+      "pubDate": "2026-12-24T09:26:00+09:00"
+     },
+     {
+      "title": "용역업체 바뀌어도 '고용안정'…노동부, 내년 상반기 대책 마련",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1peDJxeWNScy1lUkZvWi1PdWI2d191Rk13aFZzbWlBdFY2OVhVRmxhaTFwUG9zOHc2U3F5Tk9OQklPV0pIY0dDOTFTYUpEQjdnaHFITWNuZzNuYTJRdGdlTdIBeEFVX3lxTE5SSUpINTNXSDU2eTU3VWxzSEg3bUN2RzRSbm5EenBFRmhsN3pCZndGLV9YWFI5THFHaVljaHpaRGd1NGs3Smp6WnJsSXlVZDdjWEFsdUhtdzBfaXVMc2d2VFF0WXlBRm8tN3o4bld0T21GWFFzcm8tRA?oc=5",
+      "pubDate": "2026-12-24T09:00:00+09:00"
+     },
+     {
+      "title": "아파트 경비·청소 노동자 '쪼개기 계약' 막는다…내년 상반기 보호대책 마련",
+      "press": "아주경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9QUUk5R1NvdXgtMUlsdDRhQmU5UmRpeXpXUlZ3dHprNXNjd1YtOWlkTG8wMkdIeWthVnNTTTdFNzZEUjNOeFB4RFh5eHMtOWZzMU1xeE9iRWp4dw?oc=5",
+      "pubDate": "2026-12-24T09:00:00+09:00"
+     },
+     {
+      "title": "노동부 장관, 아파트 경비·청소노동자 격려‥고용안정 방안 등 논의",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1QQzVFYlRJa0gtREdNTF9lRE1vZ0w4UVdGRjA3SUVQN3RuTkwtaTAxM0owTHM3c0FEWlFfY2VfWXNZZ05VUDdkVWxuV1RIY0JzRUV1ZDRUeVRFS0JDcXRyQk15a3ZBWWRrZHROMmdMTlpaN2NxcGdpVdIBeEFVX3lxTE9vZEJ2bnIwZTVVYWV0Q29yZVQwOTRyQzh4Ym9QcXp2YVVoemtOcGk4eVZxQkN0VjRPRThhN3hpWTQ2WmhJdVYtR3FwU1k0UUZjalFWQ3BzNDFHdVM5SFB5a2ozSU42MXJmUGFkZ1hUbXk5THNYVWoxQg?oc=5",
+      "pubDate": "2026-12-24T10:50:45+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20470"
+    ]
+   },
+   {
+    "title": "AI 녹서 국민 질문 1만5598건, 1위는 '직무전환 교육'",
+    "summary": "AI 시대 일자리에 관한 국민 질문 1만5598건 가운데 직무전환 교육 보장이 1위였고 청년 첫 일자리도 관심이 컸습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "AI 시대 달라질 일자리, 국민 궁금증 1위는…“직무전환 교육 보장됩니까?”",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBoa1hEanl2RUxhNklkMVlGRkUzRUR6Tm1jS2FVeUttY0tISHF0el9nRG5qUlZvR01oM1JfWkJVUjRLSlplWWc5VEg4YzZPWi0zR1Q3WE9MbXFtb25YSEZV?oc=5",
+      "pubDate": "2026-12-24T21:30:00+09:00"
+     },
+     {
+      "title": "“AI로 일자리 사라지면 직무전환 교육은?” AI 녹서 국민 질문 1위",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1sa3FnZzN5LW5CUVBVOHU0d2o1NEpaU0ZQR1hNY0ZjM19yUkdaR0tyeFdaVjRJS1dEbGZvbjg0QnYtQllId05mZ0FPVU5zbTJIVzdVZW5XdzVwNnl6eVBB0gFfQVVfeXFMTWxrcWdnM3ktbkJRUFU4dTR3ajU0SlpTRlBHWE1jRmMzX3JSR1pHS3J4V1pWNElLV0RsZm9uODRCdi1CWUh3TmZnQU9VTnNtMkhXN1Vlbld3NXA2eXp5UEE?oc=5",
+      "pubDate": "2026-12-24T10:14:00+09:00"
+     },
+     {
+      "title": "고용노동부, AI 시대 국민 질문 1위는 ‘직무전환 교육’...청년 첫 일자리도 관심",
+      "press": "CWN",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBzNGR2dktULW9FNnNBMWlMZVpkQW9oQjUtcE8teWgxUTJySTZ5c2FVeVI4N2pqQ3MxY3ZtSnhaVndzbFFuUU5rMW5KaloydXpHY05nRlN5WkRybGZRUFdUOXNB?oc=5",
+      "pubDate": "2026-12-24T09:33:25+09:00"
+     },
+     {
+      "title": "AI 시대 일자리 질문 1만5598건…1위는 '직무전환 교육'",
+      "press": "컨슈머타임스",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBKOWxpM05ZYWZsWjBWZ2NnZTZ6V0cyelpFVF9oS3hmZjVGMXo4d0NzWTVmLTkxdHNzb2lJYmFFR0pYYzBSZG9yaDdFNDJiX09QT1ljT0hZckZHZzk2bzVSaVpwbl9JRkUwbmc?oc=5",
+      "pubDate": "2026-12-24T09:17:47+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20471"
+    ]
+   },
+   {
+    "title": "이해욱 DL 회장, '심야 소집' 25일 만에 이사회서 사과…노조 28일 고소 예정",
+    "summary": "이해욱 DL 회장이 이사회에서 사과했으나 DL이앤씨 노조는 이에 반발해 28일 고소장 제출과 집회를 예고했습니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "'갑질' 이해욱 DL 회장, 이사회서 사과…노조, 경찰 고소 예정(종합)",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE8zQnRtWGUtalJ6V3BlZ3ZWcUFVWmtrTzQ5bVpzdDZRRjUyQy1uRkV3ZE5TZFB3QVphMmFwNmtfS3lNOFQ0Q3ZMY3F4a09LbXZMOWlacmpHWkcxMUXSAWBBVV95cUxNR09LSXctU2M3RTBNNy11YW1CZjdPUFktelB5azlrTHRwdjlGcFJMYWNMVy1KSFRCdWU4emVZSlpnMUhRME5hX3p0c1JsSjdybG5FN3pSRGJ4TnluZnZFTUg?oc=5",
+      "pubDate": "2026-12-24T19:15:56+09:00"
+     },
+     {
+      "title": "이해욱 DL 회장, 이사회서 ‘갑질’ 사과… 노조, 경찰 고소 예정",
+      "press": "국제신문",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOWDlpbEw1YThUcEpyUEVQNHlSMldjU0JJazBBQjZZV1E4VlpfMFNCVFBmTDU5U1puVlctNXc3SF9qdVpMVnFNQnJ6dW9mbTRaak4wMU9WQ0kzOW8zSE9Xa0I0WmJlOWpWbjhnRFE0VTJVOE5XMXRiUWdkLTZRTmUxWlE5WlJkM0lDSzEzOV93?oc=5",
+      "pubDate": "2026-12-24T19:39:00+09:00"
+     },
+     {
+      "title": "‘심야 소집’ 이해욱 DL회장, 25일 만에 이사회서 사과",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFAzaVhUMjFEd1pwcUlEbTVYZER3bkdROUNLY3RnYmlZUUl4TGFrY1BKaGRZRDQ1QUU5Q3ZpcGstQUtvdVVrcnNBV2xyY2k2TW51akxTWENVOTdGM09NOUhV0gFfQVVfeXFMUDNpWFQyMUR3WnBxSURtNVhkRHduR1E5Q0tjdGdiaVlRSXhMYWtjUEpoZFlENDVBRTlDdmlway1BS291VWtyc0FXbHJjaTZNbnVqTFNYQ1U5N0YzT005SFU?oc=5",
+      "pubDate": "2026-12-24T14:44:00+09:00"
+     },
+     {
+      "title": "DL이앤씨노조, 28일 이해욱 회장 고소장 제출 예정",
+      "press": "연합인포맥스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5qNGJrMW5kNHpxYlpfYVc2c2lRaGVFRTJTV2tzMUZvSGlBeVdBUVQ0LXNtTHhydnRLZ2FYbDVaVExMdDBxb00wZG5OTzhEb1NvU0FLeWhhb2pMbW9tcUtsQXNkUUtOa3o2V1lWQXNEamg?oc=5",
+      "pubDate": "2026-12-24T17:32:02+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, 이해욱 이사회 사과에 반발…28일 집회·고소 예고",
+      "press": "서울경제TV",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5qSTJMZEE4N1pTaTM2V3FpcEhJcmFnTzZDaDZOc1ljazJCaC1FQWZUV1JwMU1pajlEaEVqNDNESzc1WmlhMkgxUklKU1k2SndObng5QlNhaEdCaVlEQkdnajlTSnQ?oc=5",
+      "pubDate": "2026-12-24T21:10:34+09:00"
+     }
+    ]
+   },
+   {
+    "title": "조폐공사, 공공기관 최초 원·하청 단체협약 체결",
+    "summary": "한국조폐공사가 자회사 노조와 5개월 교섭 끝에 원·하청 단체협약을 맺었고, 안전·휴게 개선 내용이 담겼다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "조폐공사, 공공기관 최초 원·하청 단체협약 체결···상생 노사문화 확대",
+      "press": "팍스경제TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5WblA5aUMtek1mbXplZ2FpakZkSVJZR3VGOTV6SDFQM3Q1T1ZMUmRoX2gwVHFXYU5XMnY5VjJmbk9ZRlZMZ1FFanRMeWN4WEswcU9HZVhOdkRIRDg1MlVPbTBCamNNZms?oc=5",
+      "pubDate": "2026-12-24T21:09:20+09:00"
+     },
+     {
+      "title": "조폐공사, 자회사 노조와 원·하청 단체협약 체결…공공기관 첫 사례",
+      "press": "데일리한국",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB6OV80LUt4cnRPVlI3MmJvc0p4SC0wS29lT0FtMTdiamhveThIVW51RFplbXhZU0FLMU1YRWViN1JCYmswRFE2bFhGUkhXZ2d0UFhNc0QwT2pBZUJERGtYYU9VdWNFV1dST2xJVmI5UdIBc0FVX3lxTE9ZNUh2azY2UmdPSnlPeHVXTy1GcGZUc0pIcXJpc3NrUUJpaXY3Z3BUd2wxRksxVGswaWZBTjJja0JLeWpWMHgtTjFTQnZUMU9HUWU2YTdLMVgwSUJJekkzMFhiZUxsbFRUdkRfWHZkaVQxWTg?oc=5",
+      "pubDate": "2026-12-24T18:23:20+09:00"
+     },
+     {
+      "title": "한국조폐공사, 공공기관 최초 원·하청 상생 단체협약",
+      "press": "디트NEWS24",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFB3bm10V1ZPLXNvMFpmOF9xQ0V0ZmcyN1l1dEZfXzFnN01BVUV5NTZKRHg2TkNMNW9tdGc2cXItZHp5Y0prX3RUOGx1NFpCaWh5R19uLVRIeWhuSzB6eEJsb1FVaXlRdmpXeXpB?oc=5",
+      "pubDate": "2026-12-24T14:33:06+09:00"
+     },
+     {
+      "title": "조폐공사, 자회사 노조와 5개월 교섭 끝 협약…안전·휴게 개선",
+      "press": "중앙이코노미뉴스",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBvTU1SMm90N004SGRkOHdUYXRrMHRjTEQySVh0YWFjeVUtSTdkeFQ2b1dRaXUzeHZFRnFVUnNtRGJkLWJwTzdpMXBZeXRfd2tValNlbG9oNjc4a1R0NkZabWRjYlh3Skw5Mk9KcmNUSlVIUQ?oc=5",
+      "pubDate": "2026-12-24T15:14:12+09:00"
+     }
+    ]
+   },
+   {
+    "title": "코레일 노사, 2026년 임단협 체결…임금 3.5% 인상",
+    "summary": "코레일 노사가 총파업 없이 임금 3.5% 인상으로 2026년도 임금·단체협약을 체결했습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "코레일 노사, 3.5% 인상으로 2026년도 임금·단체협약 체결",
+      "press": "이뉴스투데이",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBBSDBaSFZyWVJpeHYwdS1OLURwVy1LdlB2MmZiZjlWMS1kNy1YNEJqeTdCcXJOMVIwMzNOVm1rMkZkN0RiMDF6MHEzVDhMcVYxZ1F2M01FYVo5WmJ0bkMwRklaUzZJVGFLTjdKZ3lGa2HSAXRBVV95cUxPY013dVZOVlpWTlJGcDdjd1NzZldYUkZ6TEJxWFFZZWpJTmNQdjVWUG1xVFhTa29wWm9MelVQYzh3RlZDX1hjSDJEWHRRNjNaSEZ0RFc0VXhwNXVzeUFlT0ZfUlRzLTU1M2V2UVFOZndGcmZwNw?oc=5",
+      "pubDate": "2026-12-24T22:01:39+09:00"
+     },
+     {
+      "title": "총파업 피한 코레일 노사, 임단협 최종 체결…임금 3.5% 인상",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxObWk4SkxOcmxBdkNBQ29DRDNGVEY2US1LbTl0SEs5N2tidXZsQ1BrX2JBeUtqQV95N0ZQeDlETnJNamo2TXhJdWEwLWJzY013ZUl6SVVSR0dfRHU3VjQ1OGJ6ek1pZGNtZzcyWmxTVFFnRUdrbkNYV1c0TlVDc3g5aQ?oc=5",
+      "pubDate": "2026-12-24T15:02:52+09:00"
+     },
+     {
+      "title": "코레일 노사, 2026년 임단협 체결…임금 3.5% 인상",
+      "press": "전기신문",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5SNnAzV29mN2ZSdDhLenZjRXdvdkZ1LWZ6d1M4bWJZWE9yV3FaczhhNHNLeG5OQkF6QVc0OUVTQ2twTi1GUnlFTE9ySGhPb3dZOFVQRnBPcGpETENTSG5qczNvQWZVWE1OcGRwZdIBcEFVX3lxTE1IOW5RVlBrUVdySnIzUVFBYUNKa2Fna2JmM2FabDFfT2V4WFh0RTNaZUdyaUJNSHh4QzFfQ1dMTHBSdnQtQXFHTFZEN3lLTEdSZjFlWVFuTVRYVlBnM2wzREpnelhfbUlLd0pHNUY3c1E?oc=5",
+      "pubDate": "2026-12-24T13:59:45+09:00"
+     }
+    ]
+   },
+   {
+    "title": "삼성SDS 노조, 창사 41년 만에 첫 임금교섭 요구",
+    "summary": "삼성SDS 노조가 첫 임금교섭을 요구했고, 쟁점은 성과급 기준과 투명성이라는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "삼성SDS 노조, 창사 이래 첫 임금교섭 요구…쟁점은 '성과급 투명성'",
+      "press": "메디컬투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1uaHFUbDVJOG1LMnpFQzN2Ujh1YmFSMXB0UGI0N2dOT3lVN1lvcFZpc2g3cFY5c3BrOXVuZkQ4UW9ZQm51T2pzdE1QWms5b3EzQ3RrOHNnN3BSU3hWZmV3UEw4NFdzVVFVSXVMdQ?oc=5",
+      "pubDate": "2026-12-24T19:36:56+09:00"
+     },
+     {
+      "title": "[초점] 삼성SDS, 창사 41년 만 첫 임금교섭…노사 소통 시험대",
+      "press": "뉴스워치",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5OQmFSVUhJV3dMeEJFWVM2NFZJSXZLMElRenhEN0I3Yk8yRzMwXy1ZaXczTm5leEI0ZTlkME5UZDZpazlxbWpydGhtVU5hc1lwX1F6dVppUUpSUWZ2YWJsT2NrLWN0NVRK?oc=5",
+      "pubDate": "2026-12-24T12:16:22+09:00"
+     },
+     {
+      "title": "삼성SDS 노조, 41년 만에 첫 임금교섭 요구…쟁점은 '성과급 기준'",
+      "press": "블로터",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE56WHdBSGx6d09aVnNWcjBQTHB1Z1FFQnBWcUFQTzFQcWM5YWx5LUw5UTB5WlZmejNiUWZ2Ums2VnV3eE1sSkxoVWlueG1tbTdjOU5rWks5X1JUUjAtbG45aXRpSll0WDJV0gFsQVVfeXFMUEFNWDhrQ21lQUtUM2J0TlZpa0FkNGNvdnlzejdWZ2kycnNVX0VGOVZmd25GR3ROU0VHdU5oTjlwUVlOZThEM1U3Sm56Tmt6cjFwd2ZPa2MzQm1NZXZfd3ZxMzVBUldvOUNmY0xT?oc=5",
+      "pubDate": "2026-12-24T11:30:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "장애인 고용부담금 부담기초액 월 134만2000원으로 인상",
+    "summary": "내년 장애인 고용부담금 부담기초액이 1인당 월 134만2000원으로 오르고, 민간 의무고용률은 3.3%가 된다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "장애인 고용부담금 한 명당 월 134만 2,000원…민간 의무고용률 3.3%로 올라",
+      "press": "CBC뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9teDRiaWJyWUk4bTJwbW1LNW1YazJmdGpmUjhjb191TUh3UHNrdHpIaFY4eUY0WTF3YTdKZURZWUtRbkd6Zlh0QWFJU2VmZDFxVEJxVTFEa3I0eFltMHRLbllzd3lueC12?oc=5",
+      "pubDate": "2026-12-24T14:18:52+09:00"
+     },
+     {
+      "title": "내년도 장애인 고용부담금 부담기초액 134만2000원으로 인상",
+      "press": "에이블뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1vb3pqelo4WDRxTWFqSkI5dDZ4QXR2UTlRQ3BFVVpDM1pMSzNGX3BJYWNsTHdRMWNUVmlUOEdKTkp1U0h4cHItakFycXBDTGt6OW9NMGJBVTFTY3VoTlNDeUVsU1ZacFZLUk9DOFF30gFyQVVfeXFMT3pDNlcwaF93RHdJaFRKSFRjLThhS0FGY1JKaFEtVlE2R2IyT2x6cGlrbmJoWUdQTEdsNHh4TlNscVR5UHhPSEZYcVNCOUFRY1U2WWdKM194R0l4OFNIWEpUQjRSaUJXWU56VFlvRm10WHJR?oc=5",
+      "pubDate": "2026-12-24T10:57:39+09:00"
+     },
+     {
+      "title": "부탄 부담금 면제 연장⋯장애인고용부담금 3.6% 인상",
+      "press": "이투데이",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9BWGJNX29nVjFmQnIxRHg1YWZ6S1FHaDR5cnJ1NUFnZndXVklVZkxJa1N1ZnJraWpNRmtHcVhORUxKZ3prT2FwUnY2eVhGbHl6ckhrYXRvU21zT1NQaGJVdmVpT0t4RDVJSDRrR3Z3?oc=5",
+      "pubDate": "2026-12-24T10:07:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "네이버, 직장 내 괴롭힘 징계 임원이 협업상 수상 조직 대표자로…직원 반발",
+    "summary": "직장 내 괴롭힘으로 징계받은 임원이 사내 협업상 수상 조직 대표자로 올라 내부 반발이 일었다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "네이버, 직장 내 괴롭힘 징계 임원 ‘협업상’ 대표자로…내부 반발",
+      "press": "매일일보",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9DRVBGZkdmSFoxb0tCME9ObDB4UTNyS0R0Z1JlV2hoaVl2LTdjakVOOUFPWWgwSXpyQkhRMFlOVVozb0gzbWYtR0hCTElDcXprT2I2dFZjWEdkZDNvVlcxUjU3RVE?oc=5",
+      "pubDate": "2026-12-24T19:26:01+09:00"
+     },
+     {
+      "title": "네이버 괴롭힘 징계 임원, 수상 조직 대표자 등재에 직원들 반발",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFB6OVRDM2h5WDJPZURpdVpFUjhZTl83N2oxUk1Mb2FtaE1qb3d2THJoY0k0VEFKYjd5bjB4SFlQdzVaZWFWbG16SmRxbw?oc=5",
+      "pubDate": "2026-12-24T18:32:05+09:00"
+     },
+     {
+      "title": "직내괴 징계 임원이 협업상 수상조직 대표자로…네이버 '시끌'",
+      "press": "매일경제 마켓",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5RRmotWDBmaGJLU0N4TDhUMkR6YmZTUXYxRWZJZzRzVWtUa3RaaFJXQlgzd3Rtb3lXUG1HQ3FpSXc5MFJ6b2lwSk9lb0w4d0ZxTEE?oc=5",
+      "pubDate": "2026-12-24T17:53:14+09:00"
+     }
+    ]
+   },
+   {
+    "title": "65세 정년연장, 2029년부터 단계적 연장 입법 착수에 경영계 우려",
+    "summary": "노사 합의가 불발된 가운데 여당이 2029년부터 단계적 정년연장 입법에 착수했고, 경영계는 신규채용 감소를 우려했습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "2029년부터 단계적 연장…노사 합의 불발에 與 입법 착수[정년 65세 시대①]",
+      "press": "뉴스통",
+      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOcHVJOU1tdnpfQTNZMmp0dExkRWVyT1dhQXI0VldfSXNhNWkxb3M0WGoySFVFWUJXazF6angxYlI1UlIwS3RCa2tTYzU1WC1Sb3djeWpjM0ZITFdQblVFV3VPZ3hxTXVDakVnTmVFTVl5RXBjemdCWGs5QkZpal9OaEdQTmpKUjRVYXZxbUgxcHkzaTY4Z01DSm9iWEVUUnhXTGFxbklWSTBhSGZIRzVGcEwwNEZLTHJO?oc=5",
+      "pubDate": "2026-12-24T10:41:15+09:00"
+     },
+     {
+      "title": "'65세 정년연장' 경영계 우려 확산 \"신규채용 줄 것… 임금체계 개선 필요\" [해 넘기는 경제법안]",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE81T1psNERhTjRaYzk4MTJDa0YzNm4yTDRHTHNneVYwSE9oUXZvVTBkb0xUaDktVlQ3bGJBUm5tcmpzdHhLOTU3UTM5THk1amY4SzBxMnQxNkdYdw?oc=5",
+      "pubDate": "2026-12-24T18:21:33+09:00"
+     },
+     {
+      "title": "상생고용추진단, 청와대발 ‘정년연장 신호’일까",
+      "press": "매일노동뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBTMVp5OGVCeERJQmh1UXVGSUZXMkltRlIwVzN3MmJPclg1VlBROVBSdE1qSEJYSWVoYVR2cUF0NFJlOWotTXY5RHNJNjl3SGJaMWV0c1R6c201dDJoelAydTlDR2FYcU13Nk5mU2dHWEU?oc=5",
+      "pubDate": "2026-12-24T20:14:24+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": [
+  {
+   "source": "고용노동부 훈령·예규·고시",
+   "error": "fetch failed"
+  }
+ ]
+}
