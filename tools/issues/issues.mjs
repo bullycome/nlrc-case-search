@@ -152,6 +152,11 @@ function updateIndex(docs, patch) {
   idx.daily = dailyFiles(docs).map((f) => f.slice(0, 10)).reverse();
   const wd = path.join(docs, 'issues', 'weekly');
   idx.weekly = fs.existsSync(wd) ? fs.readdirSync(wd).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10)).sort().reverse() : [];
+  // 접속 첫 화면 「업데이트 안내」(docs/updates.js)가 읽는 날짜별 건수: 뉴스 주제, 묶은 기사, 고용노동부 게시판 글. 최근 14일 치만 둡니다.
+  idx.counts = Object.fromEntries(idx.daily.slice(0, 14).map((day) => {
+    const d = readJson(path.join(docs, 'issues', 'daily', day + '.json'), {}), topics = (d.news && d.news.topics) || [];
+    return [day, { topics: topics.length, articles: topics.reduce((n, t) => n + t.articles.length, 0), moel: Object.values(d.moel || {}).flat().length }];
+  }));
   Object.assign(idx, patch);
   writeJson(p, idx);
   return idx;
