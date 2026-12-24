@@ -36,7 +36,7 @@ const LAWCAT = { '산업안전보건법': '산업안전보건', '중대재해 �
 const lawCat = names => { for (const n of names) { const v = LAWCAT[n]; if (v) return v; if (names[0] === '고용보험법') break; } return '고용보험·고용서비스'; };
 
 const DROP = new Set(['2700683', '2700685']);
-const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0 };
+const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0 };
 function add(x) {
   const k = x.s + sq(x.no + x.date + x.title + x.text);
   if (seen.has(k)) { count.dup++; return; }
@@ -79,7 +79,19 @@ for (const d of load('b', B.ids)) {
   if (cat === '퇴직급여' && /체당금|도산|사업가동기간|물량팀|집행권원|회생절차/.test(title)) cat = '근로기준·임금·근로시간';
   add({ s: 'b', id: d.id, title, no: d.no, date: d.date, cat, text: d.text });
 }
-items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id);
+// 고용노동부 질의회시집(책자, books.py 가 만든 g.json): 이미 실린 회시(같은 번호·31일 이내, 또는 부서 이름이 달라도 번호와 회시일이 같은 것)는 넣지 않습니다.
+// 책자는 새로 나올 때만 바뀌므로 작업 폴더에 g.json 이 없으면 지난번 것을 그대로 둡니다.
+const num = s => (/(\d+)\D*$/.exec(s) || [])[1] || '', byNum = new Set(items.flatMap(x => x.no ? [num(x.no) + '|' + x.date] : []));
+const tail = x => key(x.no.split(', ').at(-1)) + '|' + x.text.replace(/[^가-힣A-Za-z\d]/g, '').slice(-60), byTail = new Set(items.map(tail));      // 회시일이 다르게 적혔을 뿐 글까지 같은 것
+const G = path.join(work, 'g.json');
+const books = fs.existsSync(G) ? read(G) : prev ? prev.items.filter(x => x.s === 'g') : [];
+for (const d of books.sort((a, b) => (/\((\d{4})/.exec(b.src) || [])[1] - (/\((\d{4})/.exec(a.src) || [])[1])) {      // 같은 회시가 두 책에 있으면 새 책의 것
+  const nos = d.no.split(', '), last = nos.at(-1);
+  if (nos.some(n => (byNo.get(key(n)) || []).some(t => Math.abs(Date.parse(t) - Date.parse(d.date)) <= 31 * 864e5)) || byNum.has(num(last) + '|' + d.date) || byTail.has(tail(d))) { count.bookDup++; continue; }
+  byNo.set(key(last), [...(byNo.get(key(last)) || []), d.date]); byNum.add(num(last) + '|' + d.date);
+  add({ s: 'g', id: d.id, title: d.title, no: d.no, date: d.date, cat: d.cat, src: d.src, text: d.text });
+}
+items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id).localeCompare(b.id));
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
 const checkedAt = [M.checkedAt, X.checkedAt, B.checkedAt].sort()[0], bad = [...M.bad, ...X.bad, ...B.bad];
 if (M.ids.length < M.total) bad.push(`목록 ${M.total}건 중 ${M.ids.length}건만 읽음`);
@@ -88,6 +100,7 @@ const D = {
   sources: {
     m: { title: '고용노동부 질의회시', by: '고용노동부' },
     b: { title: '고용노동부 홈페이지 행정해석', by: '고용노동부' },
+    g: { title: '고용노동부 질의회시집(책자)', by: '고용노동부' },
     e: { title: '법제처 법령해석례', by: '법제처' },
     q: { title: '국민신문고 답변(고용노동부)', by: '고용노동부' }
   },
