@@ -113,4 +113,6 @@
 ## 업데이트 안내 팝업
 비밀번호로 화면이 열린 뒤 「업데이트 안내」 창을 한 번 띄웁니다(`docs/updates.js`). 내용은 `docs/updates.json`이고, 최근 7일 안의 항목이 없으면 띄우지 않습니다. 「오늘 하루 보지 않음」을 체크하고 닫으면 그 브라우저에서 24시간 동안 띄우지 않습니다.
 - 항목 추가: `node tools/add-update.mjs <기능|자료> "내용" [YYYY-MM-DD]` (같은 날 같은 내용은 한 번만, 90일 지난 항목은 정리)
+- 뉴스·판례·해석 건수는 `add-update.mjs`로 적지 않습니다. 갱신 도구가 날짜별 건수를 적고 팝업이 그 기록으로 한 줄씩 만듭니다(0건인 날은 나오지 않음).
+  - 뉴스: `issues/index.json`의 `counts`(`issues.mjs save-daily`) / 판례·결정례: `prec/status.json`의 `added`(`cases.mjs`) / 해석: `interp/status.json`의 `added`(`build.mjs`)
 - 관리자 화면(접속 통계 등)에 관한 변경은 적지 않습니다.
