@@ -93,7 +93,7 @@
 }
 .gd-load{text-align:center;padding:36px 20px;color:var(--muted);font-size:14px}
 .gd-load button{margin-top:12px}
-/* 결과: 왼쪽 목차, 오른쪽 내용. 틀(ip-split)은 interp.css 에 있고, 글자 크기는 「판례, 해석」 탭과 맞춥니다. */
+/* 결과: 왼쪽 목차, 오른쪽 내용. 틀(ip-split)은 interp.css 에 있고, 글자 크기는 「행정해석, 판례 검색」 탭과 맞춥니다. */
 #guideWrap .panel{padding:14px 20px 12px}
 #guideWrap .gd-get{margin-top:10px;padding-top:8px;line-height:1.9}
 #guideWrap #gdDoc{width:230px}
