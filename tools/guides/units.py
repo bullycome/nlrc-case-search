@@ -23,7 +23,7 @@ MAXLEN, MINLEN = 1900, 160
 Q = "['’‘ʼ`´\"]"
 CITE = re.compile(r"[(（<\[{]?\s*(?:행정해석\s*)?([가-힣A-Za-z][^()（）<>\[\]]{1,28}?\s?\d*\s?[-‒–—~]\s?\d{1,5}(?:호)?)\s*[,.:;]?\s*" + Q +
                   r"{0,2}\s?(\d{2,4})\s?[.\-/년]\s?(\d{1,2})\s?[.\-/월]\s?(\d{1,2})\s?[.일]?\s?[)）>\]}]?\s*[.,]?\s*(?:참[조고])?[)）]?$")
-MARK_Q = re.compile(r'^[\W\dQA]*\s*(질\s?의|질의\s?내용|질의\s?요지)\s*\]?(?:$|\s{1,})')
+MARK_Q = re.compile(r'^(?:Q\s?문$|[\W\dQA]*\s*(질\s?의|질의\s?내용|질의\s?요지)\s*\]?(?:$|\s{1,}))')
 MARK_A = re.compile(r'^[^가-힣(「｢]{0,6}(회\s?시|회\s?신|답\s?변|답)\s*(내용)?\s*\]?(?:$|\s{1,})')
 LEADER = re.compile(r'(?:[·․.‥…⋅∙‧]\s?){5,}|(?:[시이지의]{12,})')
 CHAP = re.compile(r'^(?:제\s?\d+\s?[장편부절]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+[.\s]|[IVX]+\.|PART|Part)\s*\S')
@@ -37,7 +37,7 @@ def clean(t):
     t = t.translate(BUL)
     t = re.sub(r'^(?:\d{1,3}\s+)?근로기준법 질의회시집(?:\s+|$)', '', t)                  # 제목 줄에 붙은 머리말
     t = re.sub(r'[\uE000-\uF8FF\U000F0000-\U0010FFFF\x00-\x08\x0b-\x1f]', '', t)
-    return re.sub(r'[ \t\u3000]{2,}', '  ', t).strip()
+    return re.sub(r"^[Oo] (?=[가-힣(「‘'“\d])", 'ㅇ ', re.sub(r'[ \t\u3000]{2,}', '  ', t).strip())
 
 
 SPACER, FLAGS = None, False
@@ -74,6 +74,11 @@ def load(doc):
                 ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3], l[4], l[7], 0])
             if not doc.get('byChar') and n not in range(*doc.get('cols', (0, 0))):
                 ls = F.tables(ls, p.get('v', []), p.get('h', []), SPACER, FLAGS, lambda t: cite_of(t) or MARK_Q.match(t) or MARK_A.match(t) and len(t) < 12)
+            for l in ls:                                                  # 두 줄 제목 옆 가운데에 놓인 번호는 첫 줄 앞으로
+                if l[5] and re.fullmatch(r'\d{1,3}', l[3]):
+                    side = sorted(r[0] for r in ls if l[2] <= r[1] < l[2] + .12 and r[6] > l[0] and r[0] < l[6])
+                    if len(side) == 2 and side[0] < l[0] < side[1]:
+                        l[0] = side[0]
             ls.sort(key=lambda l: (l[0], l[1]))
             if n in range(*doc.get('cols', (0, 0))):                      # 법·시행령 2단 대조표: 왼쪽 단을 다 읽고 오른쪽 단으로
                 ls.sort(key=lambda l: l[1] > .503)
