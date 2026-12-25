@@ -40,6 +40,7 @@ const NOFIX = { 16920: ['임금근로시간과-319', '2023-02-16'], 16758: ['근
 const DROP = new Set(['2700683', '2700685']);
 const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0, givenDup: 0 };
 function add(x) {
+  if (x.s === 'e') x.title = x.title.replace(/^민원인\s*-\s*/, '');      // 노무사님 요청: 법제처 제목 앞의 질의자 표시 「민원인 - 」는 싣지 않음
   const k = x.s + sq(x.no + x.date + x.title + x.text);
   if (seen.has(k)) { count.dup++; return; }
   seen.set(k, 1);
