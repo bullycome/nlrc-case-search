@@ -7,7 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   function ymd(s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '.' + (m[3] ? ' ' + +m[3] + '.' : '') : ''; }
-  var D = null, I = null, E = null, ALL = [], LIST = [], RE = null, BASE = [], HOW = 'date', lastQ = '', ON = false, BUSY = false, onChecked = null, CHECKED = '';
+  var D = null, I = null, E = null, ALL = [], LIST = [], RE = null, BASE = [], HOW = 'date', lastQ = '', ON = false, BUSY = false, CF = window.NLRC_CONFLICT, onChecked = null, CHECKED = '';
 
   var w = document.createElement('div');
   w.className = 'wrap'; w.id = 'interpWrap';
@@ -50,7 +50,8 @@
     Promise.all([
       get('interp/data.gz').then(function (r) { return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); }),
       get('guides/intent.json').then(function (r) { return r.json(); }),
-      get('interp/status.json').then(function (r) { return r.json(); }).catch(function () { return {}; })
+      get('interp/status.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      CF && CF.load()
     ]).then(function (x) {
       I = x[1]; prepare(x[0]); D = x[0]; CHECKED = x[2].checkedAt || ''; BUSY = false;
       drawMain(); if (onChecked) onChecked();
@@ -102,7 +103,8 @@
     else {
       // 회시번호처럼 숫자가 든 말이 번호와 맞으면 그것부터 보여 줍니다
       var k = flat(q), no = /\d{2,}/.test(k) ? ALL.filter(function (r) { return pass(r) && r.x.u.x.no && flat(r.x.u.x.no).indexOf(k) >= 0; }) : [];
-      if (no.length) BASE = no;
+      // 번호가 똑같은 것을 앞에
+      if (no.length) { var same = function (r) { return r.x.u.x.no.split(/,\s*/).some(function (n) { return flat(n) === k; }); }; BASE = no.filter(same).concat(no.filter(function (r) { return !same(r); })); }
       else {
         var R = E.search(q, f); BASE = R.list.filter(pass); slots = R.slots || [];
         BASE.forEach(function (r) { r.slots = slots; });
@@ -140,18 +142,13 @@
   }
   function lawLink(a) { var L = D.laws[a[0]], t = L && L.a[a[1]]; return t ? '<a href="#law=' + esc(a[0]) + '&amp;a=' + esc(a[1]) + '">「' + esc(L.name) + '」 ' + esc(t[0]) + (t[1] ? '(' + esc(t[1]) + ')' : '') + '</a>' : ''; }
   function cite(x) { return [x.no, x.date && ymd(x.date)].filter(Boolean).join(', '); }
-  function row(r) { var x = r.x.u.x; return '<span class="t">' + mk(x.title) + '</span><span class="c">' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + (HOW === 'reg' ? window.NLRC_PREC.regDay(regAt(x)) : '') + NLRC_NEW.badge(x.at) + (x.w ? ' <i>주의</i>' : '') + '</span>'; }
+  function row(r) { var x = r.x.u.x; return '<span class="t">' + mk(x.title) + '</span><span class="c">' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + (HOW === 'reg' ? window.NLRC_PREC.regDay(regAt(x)) : '') + NLRC_NEW.badge(x.at) + (CF && CF.has(what(x)) ? ' <i>주의</i>' : '') + '</span>'; }
+  function what(x) { return { set: 'i', id: x.id, no: x.no, date: x.date, title: x.title, text: x.text }; }
   function card(r, n) {
     var u = r.x.u, x = u.x, s = D.sources[x.s];
     var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
       window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src]]);
-    (x.w || []).forEach(function (i) {
-      var k = I.cautions[i], a = [];
-      if (k.url) a.push('<a href="' + esc(encodeURI(k.url)) + '" target="_blank" rel="noopener">판례 보기</a>');
-      if (k.url2) a.push('<a href="' + esc(k.url2[1]) + '" target="_blank" rel="noopener">' + esc(k.url2[0]) + '</a>');
-      if (k.law) a.push('<a href="#law=' + esc(k.law[0]) + '&amp;a=' + esc(k.law[1]) + '">현행 조문</a>');
-      h += '<div class="gd-warn"><b>주의: ' + esc(k.id) + '</b><br>' + esc(k.note) + (a.length ? ' ' + a.join(' · ') : '') + '</div>';
-    });
+    if (CF) h += CF.box(what(x));
     var refs = (x.a || []).map(lawLink).filter(Boolean).join(', ');
     h += '<div class="gd-tx">' + window.NLRC_PREC.doc(u.t, mk) + '</div>' + (refs ? '<div class="gd-note">인용 조문(현행) ' + refs + '</div>' : '');
     var nt = [], am = (x.a || []).filter(function (a) { return a[2]; });
@@ -174,7 +171,19 @@
     }
   }
 
+  // 다른 자료의 「앱에서 보기」: 묶음 k(i 행정해석, p·s·h 판례)를 열고 번호 no 로 찾습니다
+  function goTo(k, no) {
+    var n = 0, box = function () { return k === 'i' ? $('ipQ') : PANES[k] && PANES[k].el && PANES[k].el.querySelector('[data-r=q]'); };
+    (function f() {
+      if (NOW !== k && PANES[k]) pane(k);
+      var q = NOW === k && box(); if (!q) { if (n++ < 200) setTimeout(f, 100); return; }
+      (k === 'i' ? v : PANES[k].el).querySelectorAll('.gd-filters select').forEach(function (s) { s.value = ''; });
+      q.value = no; (k === 'i' ? $('ipGo') : PANES[k].el.querySelector('[data-r=go]')).click(); w.scrollIntoView({ block: 'start' });
+    })();
+  }
+
   window.NLRC_INTERP = {
+    go: goTo,
     show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) start(); },
     checkedAt: function () { return NOW === 'i' ? CHECKED : PANES[NOW].checked; },
     onCheckedAt: function (f) { onChecked = f; }

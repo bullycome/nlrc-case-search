@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="laws.css?v=20261224a">
 <link rel="stylesheet" href="issues.css?v=20261222b">
 <link rel="stylesheet" href="guides.css?v=20261225h">
-<link rel="stylesheet" href="interp.css?v=20261225h">
+<link rel="stylesheet" href="interp.css?v=20261225i">
 <link rel="stylesheet" href="share.css?v=20261222u">
 <link rel="stylesheet" href="terms.css?v=20261224t">
 <style>
@@ -530,6 +530,9 @@ function qMatch(r){if(QI.win&&r.win.indexOf(QI.win)!==0)return false;if(QI.comm&
   return QI.groups.every(function(g){return g.some(function(t){return r.hay.indexOf(t)>=0})})}
 function qLabel(){if(!$('q').value.trim()){$('qhint').textContent='';return}var p=[];QI.groups.forEach(function(g){p.push(g.length>1?g[0]+'(+'+(g.length-1)+'개 유사어)':g[0])});if(QI.win)p.push('판정결과 '+QI.win);if(QI.comm)p.push(QI.comm);if(QI.year)p.push(QI.year+'년');if(QI.recent)p.push('최근 2년');
   $('qhint').textContent='검색 해석: '+(p.join(' · ')||'조건 없음')+(sortKey==='_rel'?' · 관련도순 정렬':'')}
+// 충돌 표시(conflict.js): 재심에서 취소된 초심, 법원이 취소한 재심판정, 변경된 판례를 따르거나 인용한 대목
+function cfOf(r){return {set:'n',id:r.key,court:r.comm,no:r.caseNo,date:r.date,title:'',text:r.sahang+'\n'+r.yoji,over:r.up.map(function(u){return BYKEY[u]}).filter(function(u){return /^초심(일부)?취소/.test(u.result)}).map(function(u){
+  var s=u.sahang.replace(/\s+/g,' ').trim();return {t:'이 초심 판정이 중앙노동위원회 재심에서 '+(u.result==='초심일부취소'?'일부 취소됨':'취소됨'),meSay:'판정결과 '+r.win,by:'중앙노동위원회 '+u.caseNo+', '+u.date.split('-').map(Number).join('. ')+'. 판정, 사건결과: '+u.result,q:s?[s.length>300?s.slice(0,300)+' …':s]:[],qn:'판정사항',a:[],x:''}})}}
 function winCls(w){return /^인정/.test(w)?'res-red':/^(기각|각하)/.test(w)?'res-green':'res-u'}
 function render(){
   var list=filtered(),q=Q;
@@ -540,13 +543,13 @@ function render(){
     var links='';
     if(r.cho&&r.cho.n){links+=r.down?'<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(r.down)+'">초심 사건 보기 ('+esc(BYKEY[r.down].caseNo)+')</span></div>':'';links+='<div><span class="lk" data-cho="'+esc(r.key)+'">초심 원문 ↗</span></div>'}
     if(r.up.length)links+=r.up.map(function(u){return '<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(u)+'">재심 사건 보기 ('+esc(BYKEY[u].caseNo)+')</span></div>'}).join('');
-    var isNew=NLRC_NEW.isCase(r.key);return '<tr class="'+(isNew?'new':'')+(SEL[r.key]?' sel':'')+'"><td class="ck"><input type="checkbox" data-ck="'+esc(r.key)+'"'+(SEL[r.key]?' checked':'')+'></td><td style="white-space:nowrap">'+esc(r.date)+(r.isMain?'<div class="src">게시일</div>':'')+'</td>'+
-    '<td style="white-space:nowrap">'+hl(r.caseNo,q)+(isNew?NLRC_NEW.badge(new Date().toISOString()):'')+'<div class="src">'+esc(r.src)+'</div>'+links+'</td>'+
+    var isNew=NLRC_NEW.isCase(r.key),cf=window.NLRC_CONFLICT?NLRC_CONFLICT.box(cfOf(r)):'';return '<tr class="'+(isNew?'new':'')+(SEL[r.key]?' sel':'')+'"><td class="ck"><input type="checkbox" data-ck="'+esc(r.key)+'"'+(SEL[r.key]?' checked':'')+'></td><td style="white-space:nowrap">'+esc(r.date)+(r.isMain?'<div class="src">게시일</div>':'')+'</td>'+
+    '<td style="white-space:nowrap">'+hl(r.caseNo,q)+(isNew?NLRC_NEW.badge(new Date().toISOString()):'')+(cf?'<div class="cf-m">주의</div>':'')+'<div class="src">'+esc(r.src)+'</div>'+links+'</td>'+
     '<td><span class="edit" data-edit="nature" data-key="'+esc(r.key)+'" title="눌러서 수정">'+esc(r.nature)+'</span></td>'+
     '<td style="white-space:nowrap">'+esc(r.comm)+'</td>'+
     '<td style="white-space:nowrap"><span class="tag '+winCls(r.win)+'">'+esc(r.win)+'</span>'+(r.result&&r.result!==r.win?'<div class="src">사건결과: '+esc(r.result)+'</div>':'')+(r.winNote?'<div class="src">'+esc(r.winNote)+'</div>':'')+'</td>'+
     '<td><div class="src" style="margin-bottom:2px">'+esc(r.top)+'</div><span class="tag cat">'+esc(catLabel(r.cat))+'</span><div class="src">'+esc(r.sub.join(', '))+(r.htypes.length?' / 괴롭힘 유형: '+esc(r.htypes.join(', ')):'')+'</div></td>'+
-    '<td class="sum">'+keyMark(r.summary,q,r)+'</td>'+
+    '<td class="sum">'+keyMark(r.summary,q,r)+cf+'</td>'+
     '<td>'+r.disc.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</td>'+
     '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
   var p='<span class="muted">'+list.length.toLocaleString()+'건 중 '+(list.length?((page-1)*PER+1).toLocaleString()+'–'+Math.min(page*PER,list.length).toLocaleString():0)+'</span> <button data-pg="1">≪</button><button data-pg="'+(page-1)+'">‹</button> <span>'+page+' / '+pages+'</span> <button data-pg="'+(page+1)+'">›</button><button data-pg="'+pages+'">≫</button> <select id="per">'+[25,50,100,200].map(function(n){return '<option'+(n===PER?' selected':'')+'>'+n+'</option>'}).join('')+'</select>건씩';
@@ -615,7 +618,7 @@ async function start(){
   $('loading').style.display='flex';
   var s=await idbGet('store-enc');if(s&&s.salt===EMBED_SALT&&s.f>store.fetchedAt){try{var e2=JSON.parse(await decText(s.d,KEY));var ov=store.overrides;store=Object.assign(store,e2);store.overrides=Object.assign({},ov,e2.overrides||{})}catch(err){}}
   store.main=[];idbSet('store',null);await NLRC_NEW.ready;
-  refreshAll();$('loading').style.display='none';
+  refreshAll();$('loading').style.display='none';if(window.NLRC_CONFLICT)NLRC_CONFLICT.load().then(render);
 }
 $('lockForm').onsubmit=async function(ev){ev.preventDefault();var pw=$('pw').value;if(!pw)return;$('pwErr').textContent='확인 중입니다';$('pwBtn').disabled=true;
   try{if(!EMBED_ENC){$('pwErr').textContent='사건 데이터를 받는 중입니다';try{EMBED_ENC=await DATA_P}catch(e){$('pwErr').textContent='사건 데이터를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요.';return}$('pwErr').textContent='확인 중입니다'}var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';$('pwErr').textContent='';await start()}
@@ -713,9 +716,10 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="new.js?v=20261222cnt"></script>
 <script src="issues.js?v=20261222bn"></script>
 <script src="guides-search.js?v=20261222x"></script>
-<script src="prec.js?v=20261225h"></script>
-<script src="interp.js?v=20261225f"></script>
-<script src="guides.js?v=20261225h"></script>
+<script src="conflict.js?v=20261225i"></script>
+<script src="prec.js?v=20261225i"></script>
+<script src="interp.js?v=20261225i"></script>
+<script src="guides.js?v=20261225i"></script>
 <script src="share.js?v=20261222x"></script>
 <script src="laws.js?v=20261224d"></script>
 <script src="stats.js?v=20261222c"></script>

@@ -61,3 +61,19 @@
   #interpWrap .new-line{margin-left:0}
   #interpWrap .lw-top input[type=search]{flex:1 1 180px;min-width:0}
 }
+/* 「주의: 충돌되는 내용」 상자(conflict.js). 모든 탭이 같이 씁니다 */
+.cf{margin:12px 0 4px;border:1px solid #e7b983;border-radius:10px;background:#fffaf3;overflow:hidden;font-size:12.5px;line-height:1.65;color:var(--ink);white-space:normal;word-break:break-word}
+.cf-h{padding:6px 14px;background:#fbe6cb;color:#7a3d06;font-size:13px;font-weight:800}
+.cf-i{padding:10px 14px}
+.cf-i+.cf-i,.cf details{border-top:1px solid #f0d6b4}
+.cf-t{display:block;margin-bottom:5px;font-size:13px;font-weight:800;color:#8a4507}
+.cf-r{display:flex;gap:10px;margin-top:4px}
+.cf-r>span{flex:none;width:58px;color:var(--muted);font-weight:700}
+.cf-r>div{flex:1;min-width:0}
+.cf-x{margin-top:6px;color:#5d5a55;font-size:12px}
+.cf-a{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.cf-a a,.cf-a button{padding:0;border:0;background:none;color:var(--brand);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.cf summary{padding:7px 14px;cursor:pointer;font-weight:700;color:#7a3d06}
+.cf details .cf-i{border-top:1px solid #f0d6b4}
+td .cf{min-width:260px;margin-top:8px}
+.cf-m{color:#a4540b;font-size:12px;font-weight:700}
