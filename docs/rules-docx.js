@@ -28,7 +28,7 @@
     return '<w:hyperlink r:id="rIdL' + i + '">' + h + '</w:hyperlink>';
   }
   function para(h, p) {
-    return '<w:p><w:pPr>' + (p.keep ? '<w:keepNext/>' : '') + '<w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:before="' + (p.before || 0) + '" w:after="' + (p.after === undefined ? 20 : p.after) + '" w:line="' + (p.line || 264) + '" w:lineRule="auto"/>' + (p.ind ? '<w:ind w:left="' + p.ind + '"/>' : '') + (p.center ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + h + '</w:p>';
+    return '<w:p><w:pPr>' + '<w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:before="' + (p.before || 0) + '" w:after="' + (p.after === undefined ? 20 : p.after) + '" w:line="' + (p.line || 264) + '" w:lineRule="auto"/>' + (p.ind ? '<w:ind w:left="' + p.ind + '"/>' : '') + (p.center ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + h + '</w:p>';
   }
   function isBlock(n) { return n.nodeType === 1 && (/^(DIV|P)$/.test(n.tagName) || n.matches('.ru-jo,.ru-v>b,.ru-todo>b')); }
   // 칸 안의 글을 문단으로. p: 칸 전체에 줄 문단 모양
@@ -59,15 +59,15 @@
   function row(h, head) { return '<w:tr><w:trPr><w:cantSplit/>' + (head ? '<w:tblHeader/>' : '') + '</w:trPr>' + h + '</w:tr>'; }
   // 묶음(신설·개정·해당 시)마다 표 하나. 쪽이 넘어가면 칸 제목과 묶음 제목이 다시 나옵니다
   function table(t) {
-    var head = row([].map.call(t.tHead.rows[0].cells, function (c, i) { return cell(COL[i], para(run(c.textContent, { b: true, color: 'FFFFFF' }), { center: true, keep: true }), { fill: '2F6B43' }); }).join(''), true);
+    var head = row([].map.call(t.tHead.rows[0].cells, function (c, i) { return cell(COL[i], para(run(c.textContent, { b: true, color: 'FFFFFF' }), { center: true }), { fill: '2F6B43' }); }).join(''), true);
     return [].map.call(t.tBodies, function (b) {
       var g = b.rows[0].cells[0], R = [].slice.call(b.rows, 1);
       var title = run(g.firstChild.nodeValue, { b: true, size: 10 }) + run(g.querySelector('b').textContent + '   ', { b: true, size: 10, color: GREEN }) + run(g.querySelector('span').textContent, { size: 8, color: GRAY });
       return '<w:tbl><w:tblPr><w:tblW w:w="' + ALL + '" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function (k) { return edge(k, LINE, 4); }).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + COL.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
-        head + row(cell(ALL, para(title, { keep: R.length > 0 }), { span: 3, fill: 'EAF3EA' }), R.length > 0) + R.map(function (r) {
-          // 상세 칸은 바로 위 조문과 같은 쪽에 놓이도록 위 줄에 '다음 문단과 함께'를 줍니다
+        head + row(cell(ALL, para(title, {}), { span: 3, fill: 'EAF3EA' }), R.length > 0) + R.map(function (r) {
+          // '다음 단락과 함께'(keepNext)는 쓰지 않습니다. 워드가 줄마다 왼쪽에 검은 점을 보여 줍니다
           if (r.className === 'ru-box') return row(cell(ALL, blocks(r.cells[0], { size: 8.5 }, { ind: 60 }).join(''), { span: 3, fill: 'F6F8F4', edge: '<w:tcBorders>' + edge('left', GREEN, 24) + '</w:tcBorders>' }));
-          return row([].map.call(r.cells, function (c, i) { return cell(COL[i], blocks(c, {}, { keep: true }).join('')); }).join(''));
+          return row([].map.call(r.cells, function (c, i) { return cell(COL[i], blocks(c, {}, {}).join('')); }).join(''));
         }).join('') + '</w:tbl>' + para('', { line: 160, after: 0 });
     }).join('');
   }
