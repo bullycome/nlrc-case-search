@@ -76,7 +76,7 @@
 
   function curTab(){
     var on = document.querySelector('#sideNav .sn-item.on');
-    var t = on ? (on.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    var t = on ? (on.getAttribute('title') || on.textContent || '').replace(/\s+/g, ' ').trim() : '';
     // 시트는 탭 이름을 ", "로 이어 적으므로 이름 안의 쉼표는 가운뎃점으로 바꿔 보냅니다(행정해석·판례 검색).
     if(t) return t.replace(/,\s*/g, '·').slice(0, 20);
     var h = location.hash;

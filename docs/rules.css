@@ -8,12 +8,15 @@
 .ru-dev{flex:none;white-space:nowrap;display:inline-block;padding:2px 9px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:700}
 .ru-pick{position:relative;display:flex;gap:8px;cursor:pointer}
 .ru-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.ru-ph{flex:1 1 0;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--muted);background:#fff}
+.ru-ph{flex:1 1 0;min-width:0;padding:14px 14px;border:1.5px dashed #e0b400;border-radius:10px;font-size:15px;font-weight:700;color:var(--ink);background:#fffbdc;display:flex;align-items:center;gap:9px}
+.ru-ph svg{flex:none;color:#a87f00}
+.ru-pick:hover .ru-ph,.ru-pick.over .ru-ph{background:#fff6bd;border-color:#c79b00}
 .ru-pb{flex:none;display:flex;align-items:center;padding:12px 16px;border-radius:10px;background:var(--acc);color:#fff;font-size:14px;font-weight:700}
 .ru-pick:hover .ru-pb{background:#08561f}
 .ru-pick input:focus-visible~.ru-pb{outline:3px solid #ffd54a;outline-offset:2px}
 .ru-pick input:disabled,.ru-pick input:disabled~span{cursor:default;opacity:.6}
 .ru-pick input:disabled{opacity:0}
+@media (max-width:600px){.ru-pick{flex-direction:column}.ru-ph{flex:none}.ru-pb{justify-content:center}}
 .ru-form small{display:block;margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.6}
 .ru-msg{color:var(--red);font-size:13px;margin-top:6px}
 .ru-msg:empty{display:none}
@@ -171,10 +174,16 @@
   .ru-bub h3{font-size:17px}
 }
 
-/* 왼쪽 메뉴의 새 기능 표시. 접혀 있을 때는 아이콘 위에, 펼치면 이름 옆에 나옵니다 */
-.sn-new{padding:1px 6px;border-radius:999px;background:#e02424;color:#fff;font-size:10.5px;font-weight:800;line-height:1.5;letter-spacing:.2px}
-#sideNav .lb .sn-new{margin-left:6px}
+/* 왼쪽 메뉴의 표시. Open(새로 연 기능): 빨간 바탕에 흰 글자, New(24시간 안에 올라온 자료): 더 작은 빨간 글자만.
+   접혀 있을 때는 아이콘 위에, 펼치면 이름 옆에 나옵니다 */
+.sn-open{padding:1px 7px;border-radius:999px;background:#e02424;color:#fff;font-size:11px;font-weight:800;line-height:1.5;letter-spacing:.2px}
+.sn-new{color:#e02424;font-size:10px;font-weight:800;line-height:1.3}
+#sideNav .lb .sn-open,#sideNav .lb .sn-new{margin-left:5px}
+#sideNav .lb .sn-new{vertical-align:3px}
+#sideNav .on .sn-new{padding:0 3px;border-radius:4px;background:#fff}
 #sideNav .ic{position:relative}
-#sideNav .ic .sn-new{position:absolute;top:-10px;left:5px;padding:0 4px;font-size:8.5px;box-shadow:0 0 0 1.5px #fff}
-@media (min-width:901px){#sideNav:hover .ic .sn-new,#sideNav:has(:focus-visible) .ic .sn-new{display:none}}
-@media (max-width:900px){#sideNav .lb .sn-new{display:none}#sideNav .ic .sn-new{top:-4px;left:12px}}
+#sideNav .ic .sn-open,#sideNav .ic .sn-new{position:absolute;top:-10px;left:4px}
+#sideNav .ic .sn-open{padding:0 4px;font-size:9px;box-shadow:0 0 0 1.5px #fff}
+#sideNav .ic .sn-new{top:-9px;left:11px;font-size:8.5px;padding:0 1px;border-radius:3px;background:#fff}
+@media (min-width:901px){#sideNav:hover .ic>span,#sideNav:has(:focus-visible) .ic>span{display:none}}
+@media (max-width:900px){#sideNav .lb .sn-open,#sideNav .lb .sn-new{display:none}#sideNav .ic .sn-open,#sideNav .ic .sn-new{top:-4px;left:12px}}
