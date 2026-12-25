@@ -3,10 +3,6 @@
 #interpWrap .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;margin-bottom:14px}
 .ip-term{display:inline-block;margin:0 6px 4px 0;padding:3px 11px;border-radius:999px;border:1px solid #b5d9bd;background:#eef7f0;font-size:12.5px;line-height:1.6}
 @media (max-width:640px){#interpWrap .panel{padding:13px 14px}}
-.ip-gate{text-align:center;padding:36px 20px}
-.ip-row{display:flex;justify-content:center;gap:8px;margin-top:14px}
-.ip-row input{width:240px;min-width:0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
-.ip-err{min-height:22px;margin-top:8px;font-size:13px;color:var(--red)}
 .ip-seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .ip-seg:empty{display:none}
 .ip-seg button{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}

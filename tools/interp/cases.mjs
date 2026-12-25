@@ -53,7 +53,7 @@ function sanjae(h, id) {
   if (!m || t.length < 30) throw new Error('내용 없음 ' + id);
   const b = /^(\([가-힣]+\))\s*(.*)$/.exec(m[1]); if (b) { m[1] = b[2]; m[2] += b[1]; }
   const order = (/【주문】\n([\s\S]*?)(?=\n【|$)/.exec(t) || [])[1] || '', claim = (/【청구취지[^】]*】\n([\s\S]*?)(?=\n【|$)/.exec(t) || [])[1] || '';
-  return { id: 'c' + id.replace(/^사건\s*/, ''), court: m[2], no: m[1], date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: (info['전심판결'] ? '【전심판결】\n' + info['전심판결'] + '\n' : '') + t };
+  return { id: 'c' + id.replace(/^사건\s*/, ''), court: m[2], no: m[1], rawDate: info['판결선고'] || info['선고일'] || '', date: ymd(info['판결선고']) || ymd(info['선고일']) || '', kind: '판결', title: info['사건명'] || '', sum: [order && '주문: ' + order, claim && '청구취지: ' + claim].filter(Boolean).join('\n'), text: (info['전심판결'] ? '【전심판결】\n' + info['전심판결'] + '\n' : '') + t };
 }
 // ---------- 국가인권위원회 결정례 ----------
 const twice = s => text(text(s)).replace(/&#\d+;/g, m => text(m));
@@ -97,13 +97,29 @@ for (const x of load('law', law)) {
 }
 // 국가법령정보센터 원문에 선고일이 없는 판결은 근로복지공단 상세 화면의 「판결선고」로 채웁니다(sanjae_dates.tsv: 산재 id, 판례번호, 판결선고 …)
 let filled = 0;
-const DATES = new Map([...tsv('sanjae_dates.tsv').values()].map(c => ['l' + c[0], ymd((c[1] || '').replace(/\s+/g, ' ').replace(/ \./g, '.'))]));
-for (const x of [...P, ...S]) if (!x.date && DATES.get(x.id)) { x.date = DATES.get(x.id); filled++; }
+// 공단 화면에 잘못 적힌 날짜는 sanjae_date_fix.tsv 대로 바로잡거나(근거가 있는 것만) 비웁니다. 공단이 화면 값을 고치면 그 줄은 쓰지 않습니다.
+// 표에 없어도 날짜가 아니거나 사건번호 연도보다 빠르면 비워 둡니다.
+const FIX = new Map(fs.readFileSync(new URL('./sanjae_date_fix.tsv', import.meta.url), 'utf8').split('\n').slice(1).filter(Boolean).map(l => l.split('\t')).map(c => [c[0], c]));
+const iso = s => /^\s*(\d{4})\. (\d{2})\. (\d{2})\s*$/.exec(s || '')?.slice(1).join('-') || '';
+const caseYear = no => { const m = /(?:^|\D)(\d{4}|\d{2})[가-힣]/.exec(no); return m ? +m[1] + (m[1].length > 2 ? 0 : +m[1] > 50 ? 1900 : 2000) : 0; };
+const real = (d, no) => { const t = new Date(d + 'T00:00:00Z'); return !isNaN(t) && t.toISOString().slice(0, 10) === d && t <= new Date() && +d.slice(0, 4) >= caseYear(no); };
+const odd = [], fixed = [];
+function setDate(x, id, raw) {
+  const f = FIX.get(id), use = f && f[1].trim() === raw.trim(), d = use ? f[2] : iso(raw);
+  x.date = d && real(d, x.no) ? d : '';
+  if (!x.date) odd.push(x.no + ' ' + raw);
+  if (!use) return;
+  fixed.push(x.no);
+  x.text = `【선고일 안내】\n근로복지공단 화면에는 「${raw.trim()}」로 적혀 있어 ${d ? '앱에서 바로잡았습니다' : '선고일을 비워 두었습니다'}. ${f[3]}. 인용하기 전에 판결문을 확인하세요.\n`.replace(/\.\. /g, '. ') + x.text;
+}
+const DATES = new Map([...tsv('sanjae_dates.tsv')].map(([id, c]) => ['l' + c[0], [id, c[1] || '']]));
+for (const x of [...P, ...S]) if (!x.date && DATES.has(x.id)) { setDate(x, ...DATES.get(x.id)); if (x.date) filled++; }
 let same = 0, blank = 0;
 const typed = [...KINDS].map(([id, c]) => { const m = /^(?:사건)?\s*(.+)_([^_]+)$/.exec(id); return [m && caseKey(m[2], m[1]), list(c)]; });
 for (const [k, t] of typed) { const x = seen.get(k); if (x) { x.types = t; same++; } }
 for (const x of load('sanjae', sanjae)) {
   if (x.text.replace(/^【전심판결】\n.*\n/, '').replace(/【[^】]*】|\s/g, '').length < 60) { blank++; continue; }   // 취하 등으로 판결 본문이 없는 글
+  if (FIX.has(x.id.slice(1))) setDate(x, x.id.slice(1), x.rawDate);
   const had = seen.get(caseKey(x.court, x.no)); if (had && !had.date) had.date = x.date;   // 국가법령정보센터 것에 선고일이 없으면 공단 것으로 채웁니다
   if (had) continue;            // 국가법령정보센터에 같은 법원·사건번호가 있으면 그것 하나로
   x.types = list(KINDS.get('사건' + x.id.slice(1)) || KINDS.get(x.id.slice(1))); x.tags = []; x.src = 'c'; S.push(x); seen.set(caseKey(x.court, x.no), x);
@@ -159,6 +175,6 @@ const at = fs.existsSync(path.join(work, 'checkedAt')) ? fs.readFileSync(path.jo
 for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at, addedAt: report[k].addedAt, added: addCount(old[k] && old[k].added, now, report[k].nNew) };
 if (Object.keys(report).length) fs.writeFileSync(st, JSON.stringify(old, null, 1) + '\n');
 console.log('두 번 올라와 하나로 합친 것', twin);
-console.log('근로복지공단 화면으로 선고일을 채운 것', filled, '본문이 없어 뺀 산재판례', blank);
+console.log('근로복지공단 화면으로 선고일을 채운 것', filled, '날짜를 비워 둔 것', odd.length, '표대로 고치거나 비운 것', fixed.length, '표에 있으나 쓰지 않은 것', [...FIX.keys()].filter(k => !fixed.includes(k.split('_')[0])), '본문이 없어 뺀 산재판례', blank);
 console.log('산재판례 목록 가운데 국가법령정보센터에도 있는 것', same, '읽지 못한 것', bad.length, bad.slice(0, 10));
 console.log('REPORT=' + JSON.stringify(report));
