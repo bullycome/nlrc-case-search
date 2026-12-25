@@ -106,8 +106,9 @@
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
     nav.id = 'sideNav';
+    // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다
     nav.innerHTML = ORDER.map(function (m) {
-      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label + '</span></button>';
+      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label.replace(/(\(.*\)| 시스템)$/, '<span class="lx">$1</span>') + '</span></button>';
     }).join('');
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
