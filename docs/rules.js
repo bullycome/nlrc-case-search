@@ -151,12 +151,12 @@
     var a = '', b = '';
     if (w.g !== 'fix') a = '<div class="ru-none1">-</div>';
     else a = '<b class="ru-jo">' + esc(w.name || '조 번호 없음') + '</b>';
-    if (w.title) b = '<b class="ru-jo">' + (w.g === 'fix' && w.title !== w.name ? diff(w.name, w.title)[1] : esc(w.title)) + '</b>';
+    if (w.title) b = '<b class="ru-jo">' + (w.g === 'fix' && w.title !== w.name ? diff(w.name, w.title)[1] : w.g === 'fix' ? esc(w.title) : mk(w.title, 'n')) + '</b>';
     var changed = w.lines.some(function (l) { return !l.skip && l.o !== l.t; });
     if (w.g === 'fix' && !changed) { w.lines.forEach(function (l) { a += line(l.skip ? esc(l.skip) : l.m0, l.skip ? '(생략)' : esc(l.o)); }); b = ''; }
     else w.lines.forEach(function (l) {
       if (l.skip) { a += line(esc(l.skip), '(생략)'); b += line(esc(l.skip), '(현행과 같음)'); return; }
-      if (w.g !== 'fix') { b += '<div class="ru-l' + (/^\d/.test(l.t) ? ' ho' : '') + '">' + esc(l.t) + '</div>'; return; }
+      if (w.g !== 'fix') { b += '<div class="ru-l' + (/^\d/.test(l.t) ? ' ho' : '') + '">' + mk(l.t, 'n') + '</div>'; return; }
       if (l.add) { a += line('', mk('<신설>', 'd')); b += line(l.m, mk(l.t, 'n')); return; }
       if (!l.t) { a += line(l.m0, mk(l.o, 'd')); b += line(l.m0, mk('<삭제>', 'n')); return; }
       if (l.o === l.t) { a += line(l.m0, esc(l.o)); b += line(l.m, '(현행과 같음)'); return; }
@@ -195,7 +195,7 @@
     }).join('') + '</table>';
   }
   function modeNote(R) { return R.mode === 'title' ? '파일에 「제○조」 번호가 글자로 들어 있지 않아(자동 번호) 조 제목으로 표시했습니다. 원본에서 제목으로 찾아 주세요.' : R.mode === 'para' ? '조문 구분을 찾지 못해 문단 순서로 표시했습니다. 취업규칙이 맞는지, 글이 제대로 읽혔는지 확인해 주세요. 결과가 부정확할 수 있습니다.' : ''; }
-  var USE = '개정안은 예시입니다. 조·항 번호와 「제○조」처럼 다른 조를 가리키는 번호, 빈칸(○○, 00)은 회사 규칙에 맞게 고쳐 쓰세요. 밑줄은 바뀐 부분입니다.';
+  var USE = '개정안은 예시입니다. 조·항 번호와 「제○조」처럼 다른 조를 가리키는 번호, 빈칸(○○, 00)은 회사 규칙에 맞게 고쳐 쓰세요. 파란색 밑줄은 새로 넣거나 바뀐 부분입니다.';
   function limit(R) { return '정해 둔 기준과 문구를 대조한 결과입니다. 표시가 없다고 적법하다는 뜻은 아니며, 상시 근로자 수(5명·10명·30명)와 단체협약, 다른 규정(급여규정, 안전보건관리규정 등)에 따라 결론이 달라질 수 있습니다. 필수기재사항은 「표준취업규칙(2026. 2., 고용노동부)」 일반 근로자용의 [필수] 항목과 근로기준법 제93조를, 법 기준은 ' + ymd(R.basis) + ' 현행 법령을 따랐습니다.'; }
   function show(f) {
     var R = f.R, n = { X: 0, U: 0, Q: 0 }, ok = R.must.filter(function (m) { return m.st === '있음'; }), warn = modeNote(R);
@@ -300,6 +300,7 @@
     text.push(limit(f.R));
     box.querySelectorAll('table').forEach(function (t) { t.setAttribute('border', '1'); t.style.cssText = 'border-collapse:collapse;width:100%'; });
     box.querySelectorAll('td,th').forEach(function (c) { c.style.cssText = 'border:1px solid #999;padding:5px;vertical-align:top;font-size:10pt'; });
+    box.querySelectorAll('u').forEach(function (u) { u.style.color = u.className === 'n' ? '#1450c8' : '#c62828'; });
     var t = text.join('\n'), h = box.innerHTML;
     if (window.ClipboardItem && navigator.clipboard.write) return navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([t], { type: 'text/plain' }) })]);
     return navigator.clipboard.writeText(t);
