@@ -83,7 +83,7 @@
       '<select id="ipFrom" aria-label="회시일">' + opt('', '모든 날짜') + ['2024', '2020', '2015', '2010'].map(function (y) { return opt(y, y + '년부터'); }).join('') + '</select>' +
       '<span class="new-line" id="ipNew">' + NLRC_NEW.count([['판례·해석', D.items.filter(function (x) { return NLRC_NEW.is(x.at); }).length, '건']]) + '</span></div>' +
       '<div class="gd-get" id="ipGet" style="display:none"></div>' +
-      '<div class="lw-hint">회시 당시 법령을 기준으로 한 해석이며, 폐지되거나 변경된 해석도 들어 있습니다. 인용하기 전에 현행 조문과 이후 판례·해석 변경을 확인하세요. 처음 화면에는 고용노동부 질의회시가 먼저 나오고, 법제처 해석은 「모든 출처」에서 골라 볼 수 있습니다. 원문: 법제처 국가법령정보센터 공개 자료</div>' +
+      '<div class="lw-hint">회시 당시 법령을 기준으로 한 해석이며, 폐지되거나 변경된 해석도 들어 있습니다. 인용하기 전에 현행 조문과 이후 판례·해석 변경을 확인하세요. 처음 화면에는 고용노동부 질의회시가 먼저 나오고, 법제처 해석은 「모든 출처」에서 골라 볼 수 있습니다. 「자료 검색」에 올린 책자의 회시는 그 탭에서 찾습니다. 원문: 법제처 국가법령정보센터 공개 자료</div>' +
       '</div><div id="ipOut"></div>';
     $('ipGo').addEventListener('click', run);
     $('ipQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
@@ -94,6 +94,7 @@
     if (ON) $('ipQ').focus();
   }
   var flat = function (s) { return String(s || '').toLowerCase().replace(/[\s\-‐‑–—_.,()]/g, ''); };
+  function all(x) { return [x.no].concat(x.n || []).filter(Boolean).join(', '); }      // 같은 내용이라 합친 해석의 번호까지
   function run() {
     var q = $('ipQ').value.trim(), f = { kind: $('ipSrc').value, cat: $('ipCat').value, from: $('ipFrom').value }, g = $('ipGet'), slots = [];
     var pass = function (r) { var x = r.x; return !(f.kind && x.d.kind !== f.kind || f.cat && x.d.cat !== f.cat || f.from && (x.u.x.date || '') < f.from); };
@@ -102,9 +103,9 @@
     if (!q) BASE = ALL.filter(pass);
     else {
       // 회시번호처럼 숫자가 든 말이 번호와 맞으면 그것부터 보여 줍니다
-      var k = flat(q), no = /\d{2,}/.test(k) ? ALL.filter(function (r) { return pass(r) && r.x.u.x.no && flat(r.x.u.x.no).indexOf(k) >= 0; }) : [];
+      var k = flat(q), no = /\d{2,}/.test(k) ? ALL.filter(function (r) { var n = all(r.x.u.x); return pass(r) && n && flat(n).indexOf(k) >= 0; }) : [];
       // 번호가 똑같은 것을 앞에
-      if (no.length) { var same = function (r) { return r.x.u.x.no.split(/,\s*/).some(function (n) { return flat(n) === k; }); }; BASE = no.filter(same).concat(no.filter(function (r) { return !same(r); })); }
+      if (no.length) { var same = function (r) { return all(r.x.u.x).split(/,\s*/).some(function (n) { return flat(n) === k; }); }; BASE = no.filter(same).concat(no.filter(function (r) { return !same(r); })); }
       else {
         var R = E.search(q, f); BASE = R.list.filter(pass); slots = R.slots || [];
         BASE.forEach(function (r) { r.slots = slots; });
@@ -126,10 +127,12 @@
     // 처음 화면은 고용노동부 질의회시부터 최신순으로, 그다음에 법제처 해석례와 국민신문고 답변
     var first = !lastQ && HOW === 'date' && !$('ipSrc').value, moel = function (r) { return 'mgu'.indexOf(r.x.u.x.s) >= 0; };
     if (first) LIST = LIST.filter(moel).concat(LIST.filter(function (r) { return !moel(r); }));
-    if (!LIST.length) { $('ipOut').innerHTML = '<div class="lw-card lw-empty">맞는 유권해석이 없습니다. 말을 줄이거나 출처·분야·날짜 조건을 풀어 보세요.</div>'; return; }
-    $('ipOut').innerHTML = P.sorter('ipSort', '회시일', HOW, !!lastQ, (lastQ ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (first ? ' · 고용노동부 질의회시부터' : '')) + '<div id="ipCards"></div>';
+    if (!LIST.length) { $('ipOut').innerHTML = '<div class="lw-card lw-empty">맞는 유권해석이 없습니다. 말을 줄이거나 출처·분야·날짜 조건을 풀어 보세요.' + toGuide() + '</div>'; return; }
+    $('ipOut').innerHTML = P.sorter('ipSort', '회시일', HOW, !!lastQ, (lastQ ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (first ? ' · 고용노동부 질의회시부터' : '')) + (lastQ ? '<div class="ip-also">' + toGuide().replace('<br>', '') + '</div>' : '') + '<div id="ipCards"></div>';
     P.split($('ipCards'), { list: function () { return LIST; }, row: row, pane: card });
   }
+  // 책자에 실린 회시·지침은 「자료 검색」에만 있습니다
+  function toGuide() { return lastQ && window.NLRC_GUIDES ? '<br><button type="button" class="gd-chip plain" data-to-guide>「자료 검색」에서 「' + esc(lastQ) + '」 찾기</button>' : ''; }
   function markRe(words) {
     if (!words.length) return null;
     return new RegExp(words.map(function (t) { return t.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[\\s·ㆍ․･\\-]*'); }).join('|'), 'gi');
@@ -147,8 +150,9 @@
   function card(r, n) {
     var u = r.x.u, x = u.x, s = D.sources[x.s];
     var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
-      window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src]]);
+      window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src], ['같은 회시', (x.d || []).map(function (a) { return a[0] + (a[1] ? ' (회시일 ' + ymd(a[1]) + '로 표기)' : ''); }).join(', ')], ['같은 내용의 다른 번호', (x.n || []).join(', ')]]);
     if (CF) h += CF.box(what(x));
+    h += (window.NLRC_GUIDES ? window.NLRC_GUIDES.related(what(x)) : '');
     var refs = (x.a || []).map(lawLink).filter(Boolean).join(', ');
     h += '<div class="gd-tx">' + window.NLRC_PREC.doc(u.t, mk) + '</div>' + (refs ? '<div class="gd-note">인용 조문(현행) ' + refs + '</div>' : '');
     var nt = [], am = (x.a || []).filter(function (a) { return a[2]; });
@@ -160,6 +164,7 @@
   }
   function onCard(e) {
     if (e.target.closest('a')) return;
+    if (e.target.closest('[data-to-guide]')) return window.NLRC_GUIDES.search(lastQ);
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act;
     if (act === 'src') return window.NLRC_PREC.toggleSource(b);
