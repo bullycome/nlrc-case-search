@@ -1,9 +1,9 @@
-// 왼쪽 탭 「취업규칙 검토 시스템」(beta). rules-check.js, rules-model.js, rules-draft.js, rules-sample.js 뒤, laws.js 보다 먼저 불러야 합니다.
+// 왼쪽 탭 「취업규칙 검토 시스템」(beta). rules-check.js, rules-model.js, rules-draft.js, rules-sample.js, rules-guide.js 뒤, laws.js 보다 먼저 불러야 합니다.
 // 올린 취업규칙은 노무사님 구글 드라이브의 비공개 폴더에 저장하고(tools/share/Code.gs 의 ruleup 요청), 검토는 이 브라우저 안에서만 합니다.
 (function () {
   'use strict';
-  var CHK = window.NLRC_RULES_CHECK, DRAFT = window.NLRC_RULES_DRAFT, SAMPLE = window.NLRC_RULES_SAMPLE, SHR = window.NLRC_SHARE;
-  if (!CHK || !DRAFT) return;
+  var CHK = window.NLRC_RULES_CHECK, GUIDE = window.NLRC_RULES_GUIDE, DRAFT = window.NLRC_RULES_DRAFT, SAMPLE = window.NLRC_RULES_SAMPLE, SHR = window.NLRC_SHARE;
+  if (!CHK || !DRAFT || !GUIDE) return;
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'doc'], MAX = 20 * 1024 * 1024;
   var FILES = [], busy = false, SEQ = 0;
   var $ = function (id) { return document.getElementById(id); };
@@ -22,12 +22,15 @@
   function draw() {
     w.innerHTML = '<form class="lw-card ru-form" id="ruForm"><div class="ru-h"><h2>취업규칙 검토 <small>(표준취업규칙, 법령, 유권해석 대조)</small></h2><span class="ru-dev">beta</span></div>' +
       '<div class="ru-row"><input type="file" id="ruFile" required aria-label="취업규칙 파일" accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><button type="submit" class="primary" id="ruSend">올리기</button></div>' +
-      '<small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트. 20MB까지.</small><div class="ru-msg" id="ruMsg" role="status"></div></form><div id="ruList"></div>' + example() +
+      '<small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트. 20MB까지.</small><div class="ru-msg" id="ruMsg" role="status"></div>' +
+      '<div class="ru-own"><label for="ruOwn">추가 검토 지침 <span class="ru-dim">(선택)</span></label><textarea id="ruOwn" rows="4" maxlength="6000" placeholder="원하는 지침을 한 줄에 하나씩 적어 주세요.\n예) 정년은 65세로 한다.\n예) 수습기간은 3개월 이내로 한다.\n예) 겸업을 금지한다.">' + esc(own()) + '</textarea>' +
+      '<small>적은 지침도 취업규칙과 대조해 검토결과 표 맨 위에 보여 줍니다. 지침의 핵심어와 숫자가 있는지를 보는 방식이라, 한 줄에 한 가지씩 짧게 적을수록 정확합니다.</small></div></form><div id="ruList"></div>' + example() +
       '<div class="lw-card ru-how"><h3>검토 방법</h3><ol><li><b>필수기재사항</b>: 고용노동부 「표준취업규칙(2026. 2.)」 일반 근로자용에서 [필수]로 표시된 조문과 근로기준법 제93조를 기준으로 빠진 내용을 찾습니다.</li>' +
       '<li><b>위법 여부</b>: 근로기준법, 남녀고용평등법 등 현행 법령과 이 사이트의 행정해석·판례·지침에서 뽑은 기준에 조항별 문구와 숫자를 대조합니다. 기준은 ' + ymd(CHK.basis) + ' 현행 법령에 맞춰 두었습니다.</li></ol>' +
       '<p><b>개정안</b>: 빠진 조항에는 표준취업규칙의 예시 조문을 넣고, 문제 조항은 해당 문구만 바꿉니다. 표준취업규칙이 나온 뒤 바뀐 법은 현행 법령에 맞춰 고쳐 두었습니다.</p>' +
       '<p>AI가 판단하지 않고 정해 둔 기준에만 맞춰 봅니다. 기준에 없는 내용이나 특이하게 적힌 문장은 놓칠 수 있으므로, 표시가 없다고 적법하다는 뜻은 아닙니다.</p></div>';
     $('ruForm').addEventListener('submit', send);
+    $('ruOwn').addEventListener('input', function () { try { localStorage.setItem(OWN, this.value); } catch (e) { } });     // 다음에도 쓰도록 이 브라우저에 남김
     list();
   }
   // 결과물 예시: 가상의 취업규칙을 올린 파일과 똑같이 검토해 그 결과의 일부를 보여 줍니다
@@ -42,11 +45,13 @@
       '<div class="ru-exb">' + table(pick, 'ex') + '</div>' +
       '<div class="ru-exf"><p class="ru-dim">가상의 취업규칙(조문 ' + EX.R.count + '개)을 이 시스템으로 실제 검토한 결과 ' + (n('add') + n('fix')) + '건 중 ' + pick.length + '건입니다.</p><button type="button" class="primary" data-ex="all">예시 결과 전체 보기</button></div></section>';
   }
+  var OWN = 'nlrc-rules-guide';
+  function own() { var t = $('ruOwn'); if (t) return t.value; try { return localStorage.getItem(OWN) || ''; } catch (e) { return ''; } }
   function list() {
     var el = $('ruList'); if (!el) return;
     el.innerHTML = FILES.map(function (f) {
       return '<div class="lw-card ru-item" data-id="' + f.id + '"><div><b>' + esc(f.name) + '</b> <span class="ru-dim">' + size(f.size) + '</span>' +
-        (f.saved === 'no' ? '<div class="ru-st no">파일을 저장하지 못했습니다. ' + esc(f.err) + ' <button type="button" class="ru-re" data-act="save">다시 저장</button></div>' : '') +
+        (f.saved === 'no' ? '<div class="ru-st no">파일 업로드가 실패했습니다. ' + esc(f.err) + ' <button type="button" class="ru-re" data-act="save">다시 올리기</button></div>' : '') +
         (f.msg ? '<div class="ru-msg" role="alert">' + esc(f.msg) + '</div>' : '') + '</div><button type="button" class="primary" data-act="check"' + (f.run ? ' disabled' : '') + '>' + (f.run ? '검토하는 중' : f.R ? '검토결과 다시 보기' : '검토') + '</button></div>';
     }).join('');
   }
@@ -59,7 +64,7 @@
     var s = ''; for (var i = 0; i < f.u8.length; i += 32768) s += String.fromCharCode.apply(null, f.u8.subarray(i, i + 32768));
     return call({ t: 'ruleup', file: f.name, data: btoa(s) }).then(function () { f.saved = 'ok'; }, function (e) {
       if (/알 수 없는 요청/.test(e.message)) return;                          // Code.gs 가 옛 버전이면 저장하지 않고 검토만
-      f.saved = 'no'; f.err = e.message;
+      f.saved = 'no'; f.err = String(e.message).replace('저장하지 못했습니다', '올리지 못했습니다');
     }).then(list);
   }
   function send(e) {
@@ -73,7 +78,7 @@
     busy = true; $('ruSend').disabled = true; say('ruMsg', '');
     f.arrayBuffer().then(function (b) {
       var x = { id: ++SEQ, name: f.name, size: f.size, ext: ext, u8: new Uint8Array(b), saved: '', err: '' };
-      FILES.unshift(x); $('ruForm').reset();
+      FILES.unshift(x); $('ruFile').value = '';
       return save(x);
     }).catch(function () { say('ruMsg', '파일을 읽지 못했습니다.'); }).then(function () { busy = false; var b = $('ruSend'); if (b) b.disabled = false; });
   }
@@ -98,10 +103,12 @@
   var CUR = null, ROWS = [];                                                  // 열려 있는 파일과 표의 줄
   var LV = { X: ['위법 소지', 'x'], U: ['개정법 미반영', 'u'], Q: ['확인 필요', 'q'] };
   var KIND = { i: '행정해석', p: '대법원', h: '인권위', g: '지침·자료', s: '표준취업규칙' };
-  var GROUP = [['add', '1. 신설이 필요한 조항', '필수기재사항 또는 법정 제도에 관한 규정이 누락됨'], ['fix', '2. 개정이 필요한 조항', '법령 위반 소지, 개정 법령 미반영 또는 확인을 요하는 규정이 있음'], ['cond', '3. 해당하는 경우 신설할 조항', '해당 제도를 시행하는 경우에 한하여 기재를 요함']];
+  var GROUP = [['mine', '추가 지침 검토', '이용자가 적은 지침과 대조한 결과임'], ['add', '1. 신설이 필요한 조항', '필수기재사항 또는 법정 제도에 관한 규정이 누락됨'], ['fix', '2. 개정이 필요한 조항', '법령 위반 소지, 개정 법령 미반영 또는 확인을 요하는 규정이 있음'], ['cond', '3. 해당하는 경우 신설할 조항', '해당 제도를 시행하는 경우에 한하여 기재를 요함']];
   function refName(k) { var r = CHK.refOf(k); return KIND[r.kind] + ' ' + r.no + (r.date ? ' (' + ymd(r.date) + ')' : '') + ' ' + r.title; }
   function stdOf(m) { return m.n ? '표준취업규칙 제' + m.n + '조' : ''; }
   function ho93(m) { return m.l ? '근로기준법 제93조제' + (m.l === '9의2' ? '9호의2' : m.l + '호') : ''; }
+  // 추가 지침의 결과 이름과 색
+  var OWNS = { none: ['지침 미반영', 'q'], part: ['지침 일부 미반영', 'q'], diff: ['지침과 불일치', 'q'], ok: ['지침 확인', 'n'], ask: ['대조 불가', 'n'] };
   // 줄의 근거를 짧게: 법 조문은 이름만, 표준취업규칙은 조 번호
   function basisOf(w) {
     var o = [];
@@ -147,9 +154,10 @@
   function cells(w) {
     var a = '', b = '';
     // 대상 취업규칙: 표시를 넣지 않고 원문 그대로
-    if (w.g === 'fix') a = (w.head ? '<b class="ru-jo">' + esc(w.head) + '</b>' : '<div class="ru-dim">' + esc(w.name || '조 번호 없음') + '</div>') + w.org.map(function (l) { return '<div class="ru-l' + (l.ho ? ' ho' : '') + '">' + esc(l.t) + '</div>'; }).join('');
+    var has = w.g === 'fix' || w.org.length;
+    if (has) a = (w.head ? '<b class="ru-jo">' + esc(w.head) + '</b>' : '<div class="ru-dim">' + esc(w.name || '조 번호 없음') + '</div>') + w.org.map(function (l) { return '<div class="ru-l' + (l.ho ? ' ho' : '') + '">' + esc(l.t) + '</div>'; }).join('');
     else a = '<div class="ru-none1">-</div>';
-    if (w.g !== 'fix') b = (w.title ? '<b class="ru-jo">' + mk(w.title) + '</b>' : '') + w.lines.map(function (l) { return '<div class="ru-l' + (/^\d/.test(l.t) ? ' ho' : '') + '">' + mk(l.t) + '</div>'; }).join('');
+    if (!has) b = (w.title ? '<b class="ru-jo">' + mk(w.title) + '</b>' : '') + w.lines.map(function (l) { return '<div class="ru-l' + (/^\d/.test(l.t) ? ' ho' : '') + '">' + mk(l.t) + '</div>'; }).join('');
     else if (w.title !== w.name || w.lines.some(function (l) { return !l.skip && l.o !== l.t; })) {
       b = '<b class="ru-jo">' + (w.title !== w.name ? diff(w.name, w.title) : esc(w.title)) + '</b>' + w.lines.map(function (l) {
         if (l.skip) return line(esc(l.skip), '(현행과 같음)');
@@ -162,7 +170,7 @@
   function badge(t, c) { return '<span class="ru-b ' + c + '">' + t + '</span>'; }
   // 검토결과 칸. full 이면(PDF, 복사) 이유와 근거를 모두 적습니다
   function verdict(w, full) {
-    var o = w.must.map(function (m) {
+    var o = (w.own ? '<div class="ru-v">' + badge(OWNS[w.own.st][0], OWNS[w.own.st][1]) + '<b>' + esc(w.own.s) + '</b><div>' + esc(w.own.why) + '</div></div>' : '') + w.must.map(function (m) {
       var why = m.st === '일부' ? '미기재 사항: ' + m.lack.join(', ') : m.st === '해당 시' ? m.c + ' 기재를 요함.' : '「' + m.t + '」에 관한 규정이 확인되지 아니함.';
       return '<div class="ru-v">' + (m.st === '일부' ? badge('필수기재사항 일부 누락', 'q') : m.st === '해당 시' ? badge('해당 시 필요', 'n') : badge('필수기재사항 누락', 'x')) + '<b>' + esc(m.t) + '</b><div>' + esc(why) + '</div>' + (full && m.note ? '<div class="ru-dim">' + esc(m.note) + '</div>' : '') + '</div>';
     }).join('') + w.finds.map(function (x) { return '<div class="ru-v">' + badge(LV[x.lv][0], LV[x.lv][1]) + '<b>' + esc(x.t) + '</b>' + (full ? '<div>' + esc(x.why) + '</div>' : '') + '</div>'; }).join('');
@@ -170,7 +178,7 @@
       var laws = [], ref = [], std = w.must.map(function (m) { return w.src && w.must.length === 1 ? w.src : stdOf(m); }).filter(Boolean);
       w.must.forEach(function (m) { if (m.l && laws.indexOf('근기 93-0') < 0) laws.push('근기 93-0'); });
       w.finds.forEach(function (x) { x.law.forEach(function (s) { if (laws.indexOf(s) < 0) laws.push(s); }); x.ref.forEach(function (k) { if (ref.indexOf(k) < 0) ref.push(k); }); });
-      o += '<div class="ru-bs">근거: ' + std.map(esc).concat(laws.map(function (s) { var l = CHK.lawOf(s); return '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>'; }), ref.map(function (k) { return esc(refName(k)); })).join(', ') + '</div>';
+      if (std.length + laws.length + ref.length) o += '<div class="ru-bs">근거: ' + std.map(esc).concat(laws.map(function (s) { var l = CHK.lawOf(s); return '<a href="' + esc(l.url) + '">' + esc(l.label) + '</a>'; }), ref.map(function (k) { return esc(refName(k)); })).join(', ') + '</div>';
       if (w.note) o += '<div class="ru-dim">' + esc(w.note) + '</div>';
     } else { var b = basisOf(w); if (b.length) o += '<div class="ru-bs">' + b.map(esc).join(', ') + '</div>'; }
     return o;
@@ -181,7 +189,7 @@
     var groups = how === 'ex' ? rows.map(function (r) { return ['', '', '', [r]]; }) : GROUP;   // 예시는 고른 차례대로
     return '<table class="ru-tb"><colgroup><col class="c1"><col class="c2"><col class="c3"></colgroup><thead><tr><th scope="col">대상 취업규칙</th><th scope="col">개정안</th><th scope="col">검토결과</th></tr></thead>' + groups.map(function (g) {
       var L = g[3] || rows.filter(function (w) { return w.g === g[0]; });
-      if (!L.length && g[0] === 'cond') return '';
+      if (!L.length && (g[0] === 'cond' || g[0] === 'mine')) return '';
       return '<tbody' + (how ? '' : ' id="ruG_' + g[0] + '"') + '>' + (how === 'ex' ? '' : '<tr class="ru-g"><th colspan="3" scope="colgroup">' + g[1] + ' <b>' + L.length + '</b><span>' + (L.length ? g[2] : g[0] === 'add' ? '누락된 필수기재사항이 확인되지 아니함' : '검토 기준에 저촉되는 조항이 확인되지 아니함') + '</span></th></tr>') +
         L.map(function (w) {
           var c = cells(w), id = '';
@@ -195,13 +203,13 @@
   function limit(R) { return '본 검토결과는 정해진 기준과 취업규칙의 문구를 대조한 것으로, 지적사항이 없다는 것이 적법함을 의미하지 아니함. 상시 근로자 수(5명·10명·30명), 단체협약 및 별도 규정(급여규정, 안전보건관리규정 등)에 따라 결론이 달라질 수 있음. 필수기재사항은 「표준취업규칙(2026. 2., 고용노동부)」 일반 근로자용의 [필수] 항목과 근로기준법 제93조를, 법령 기준은 ' + ymd(R.basis) + ' 현행 법령을 적용함.'; }
   function show(f) {
     var R = f.R, n = { X: 0, U: 0, Q: 0 }, ok = R.must.filter(function (m) { return m.st === '있음'; }), warn = modeNote(R);
-    CUR = f; ROWS = rowsOf(R);
+    CUR = f; ROWS = (f === EX ? [] : GUIDE.build(own(), R)).concat(rowsOf(R));
     R.find.forEach(function (x) { n[x.lv]++; });
     var cnt = function (g) { return ROWS.filter(function (w) { return w.g === g; }).length; };
     var sum = function (to, k, t, c) { return k ? '<a href="#' + to + '" data-go="' + to + '" class="' + (c || '') + '"><b>' + k + '</b>' + t + '</a>' : '<span><b>0</b>' + t + '</span>'; };
     dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div><button type="button" class="primary" data-act="pdf">검토결과 내려받기(PDF)</button><button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
       '<div class="ru-body" tabindex="0"><div class="ru-pad">' + (warn ? '<div class="ru-warn">' + esc(warn) + '</div>' : '') + '<div class="ru-warn" id="ruStale" hidden></div>' +
-      '<div class="ru-sum">' + sum('ruG_add', cnt('add'), '신설이 필요한 조항') + sum('ruG_fix', cnt('fix'), '개정이 필요한 조항') + sum('ruL_X', n.X, '위법 소지', 'x') + sum('ruL_U', n.U, '개정법 미반영') + sum('ruL_Q', n.Q, '확인 필요') + '</div><p class="ru-dim">' + USE + '</p></div>' +
+      '<div class="ru-sum' + (cnt('mine') ? ' six' : '') + '">' + (cnt('mine') ? sum('ruG_mine', cnt('mine'), '추가 지침') : '') + sum('ruG_add', cnt('add'), '신설이 필요한 조항') + sum('ruG_fix', cnt('fix'), '개정이 필요한 조항') + sum('ruL_X', n.X, '위법 소지', 'x') + sum('ruL_U', n.U, '개정법 미반영') + sum('ruL_Q', n.Q, '확인 필요') + '</div><p class="ru-dim">' + USE + '</p></div>' +
       table(ROWS, '') +
       '<div class="ru-pad"><details><summary>기재된 필수기재사항 ' + ok.length + '개 보기</summary><ul class="ru-must">' + ok.map(function (m) { return '<li><b>' + esc(m.t) + '</b> <span class="ru-dim">' + esc([stdOf(m), ho93(m)].filter(Boolean).join(', ')) + '</span><div>' + esc(m.at) + '</div></li>'; }).join('') + '</ul></details><p class="ru-dim">' + esc(limit(R)) + '</p></div></div>';
     if (!dlg.open) dlg.showModal();
@@ -214,7 +222,8 @@
       ref.map(function (k) { var r = CHK.refOf(k); return r.kind === 's' ? '<span class="ru-ref">' + esc(refName(k)) + '</span>' : '<button type="button" data-ref="' + esc(k) + '"' + (r.kind === 'g' ? '' : ' aria-expanded="false"') + '>' + esc(refName(k)) + '</button>'; }).join('');
   }
   function detail(w) {
-    det.innerHTML = '<div class="ru-top"><div><h2 id="ruDT">' + esc(w.name || w.title || w.finds[0].t) + '</h2><div class="ru-dim">검토결과 상세</div></div><button type="button" data-act="close">닫기</button></div><div class="ru-body ru-pad" tabindex="0">' +
+    det.innerHTML = '<div class="ru-top"><div><h2 id="ruDT">' + esc(w.name || w.title || (w.own ? w.own.s : w.finds[0].t)) + '</h2><div class="ru-dim">검토결과 상세</div></div><button type="button" data-act="close">닫기</button></div><div class="ru-body ru-pad" tabindex="0">' +
+      (w.own ? '<article class="ru-f">' + badge(OWNS[w.own.st][0], OWNS[w.own.st][1]) + '<h3>' + esc(w.own.s) + '</h3><p>' + esc(w.own.why) + '</p>' + w.todo.map(function (x) { return x.fix ? '<p><b>개정 방향</b> ' + esc(x.fix) + '</p>' : ''; }).join('') + '<p class="ru-dim">이용자가 적은 지침의 핵심어와 숫자를 취업규칙의 문구와 대조한 결과임. 문맥상 의미는 판단하지 아니하므로 원문의 확인을 요함.</p></article>' : '') +
       w.must.map(function (m) {
         return '<article class="ru-f q">' + (m.st === '일부' ? badge('필수기재사항 일부 누락', 'q') : m.st === '해당 시' ? badge('해당 시 필요', 'n') : badge('필수기재사항 누락', 'x')) + '<h3>' + esc(m.t) + '</h3><p>' +
           (m.st === '일부' ? '해당 조항에 다음 사항이 기재되어 있지 아니함: ' + esc(m.lack.join(', ')) + '.' : m.st === '해당 시' ? esc(m.c) + ' 기재를 요함.' : '해당 사항에 관한 규정이 확인되지 아니함.') + (m.n ? ' 「표준취업규칙(2026. 2.)」상 [필수] 기재사항임.' : ' 근로기준법 제93조에 따른 취업규칙 기재사항임.') + ' 별도 규정에서 정한 경우에는 해당 규정의 확인을 요함.</p>' + (m.note ? '<p>' + esc(m.note) + '</p>' : '') +

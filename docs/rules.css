@@ -81,6 +81,11 @@
 .ru-b.u{background:#e4eeff;color:#1450c8}
 .ru-more{margin-top:8px;padding:4px 12px;font-size:12.5px}
 
+.ru-sum.six{grid-template-columns:repeat(6,1fr)}
+.ru-own{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.ru-own label{display:block;margin-bottom:6px;font-size:14.5px;font-weight:700}
+.ru-own textarea{display:block;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;line-height:1.65;resize:vertical;background:#fff}
+
 /* 첫 화면의 검토결과 예시 */
 .ru-ex{padding:0;overflow:hidden;border:1.5px solid var(--brand2)}
 .ru-exh{padding:18px 20px 14px;background:var(--accbg)}
@@ -108,7 +113,7 @@
 
 @media (max-width:760px){#ruDlg{width:100vw;height:100dvh;border-radius:0;margin:0}}
 @media (max-width:600px){
-  .ru-sum{grid-template-columns:repeat(3,1fr)}
+  .ru-sum,.ru-sum.six{grid-template-columns:repeat(3,1fr)}
   .ru-top,.ru-pad{padding-left:14px;padding-right:14px}
   #ruDlg .ru-top{flex-wrap:wrap}
   #ruDlg .ru-top>div{flex-basis:100%}

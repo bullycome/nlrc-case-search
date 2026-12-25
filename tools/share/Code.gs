@@ -145,7 +145,7 @@ function rules_(r) {
       var age = now - x[0]; if (age < 3600e3) hour++; if (age < 86400e3) dayBytes += Number(x[2]) || 0;
     });
   }
-  if (hour >= LIMIT.hour || dayBytes >= LIMIT.dayBytes) fail_('지금은 접수가 많아 저장하지 못했습니다. 검토는 할 수 있습니다.');
+  if (hour >= LIMIT.hour || dayBytes >= LIMIT.dayBytes) fail_('지금은 접수가 많아 올리지 못했습니다. 검토는 할 수 있습니다.');
   var bytes = bytes_(r.data, ext), f;
   locked_(function () {
     var p = PropertiesService.getScriptProperties(), id = p.getProperty('DIR_취업규칙'), dir = null;
