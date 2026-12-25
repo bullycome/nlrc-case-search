@@ -124,6 +124,7 @@
 - 방문자는 같은 브라우저를 기간마다 한 번만 셉니다(localStorage). 현재 접속자는 열려 있는 탭이 2분 칸마다 보내는 신호 수입니다.
 - 관리자 비밀번호는 코드에 PBKDF2 값으로만 들어 있습니다. 카운터 값은 공개 API로 누구나 읽을 수 있으므로, 비밀번호는 화면을 가리는 용도입니다.
 - 비밀번호를 바꾸려면: `node -e 'console.log(require("crypto").pbkdf2Sync("새비밀번호","nlrc-admin-v1",150000,32,"sha256").toString("hex"))'` 결과를 `stats.js`의 `HASH`에 넣습니다.
+- 접속 차단·허용: 관리자 팝업의 「접속 관리」. 화면은 `docs/usage.js`, 저장은 `tools/usage-log/Code.gs`(「접속관리」 시트). 사용법과 한계는 `tools/usage-log/README.md`
 
 ## 이용 기록(누가·무엇을 이용했나)
 
