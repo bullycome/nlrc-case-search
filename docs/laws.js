@@ -64,21 +64,23 @@
   // 브라우저 탭 이름은 어느 화면에서나 같습니다.
   var TAB_TITLE = '홍익 업무도우미';
   var MODES = { case: { label: '노동위원회 판정례', h1: '노동위원회 판정례' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
-  // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
+  // 「최근 노동이슈」 탭은 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
   if (ISS) MODES.issue = { label: '최근 노동이슈', h1: '최근 노동이슈' };
-  // 네 번째 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
+  // 「자료 검색」 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
   var GUI = window.NLRC_GUIDES || null;
   if (GUI) MODES.guide = { label: '자료 검색(노동부 매뉴얼 등)', h1: '자료 검색(노동부 매뉴얼 등)' };
   // 「행정해석, 판례 검색」 탭은 interp.js 가 화면을 만들고 window.NLRC_INTERP 로 알려 줍니다.
   var ITP = window.NLRC_INTERP || null;
   if (ITP) MODES.interp = { label: '행정해석, 판례 검색', h1: '행정해석, 판례 검색' };
-  // 다음 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
+  // 「업무자료 공유」 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
   var SHR = window.NLRC_SHARE || null;
   if (SHR) MODES.share = { label: '업무자료 공유', h1: '업무자료 공유' };
-  // 「취업규칙 검토」(개발 중, 관리자만)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
+  // 「취업규칙 검토 시스템」(개발 중, 관리자만)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
   var RUL = window.NLRC_RULES || null;
-  if (RUL) MODES.rules = { label: '취업규칙 검토', h1: '취업규칙 검토' };
+  if (RUL) MODES.rules = { label: '취업규칙 검토 시스템', h1: '취업규칙 검토 시스템' };
+  // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
+  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
   // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -104,7 +106,7 @@
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
     nav.id = 'sideNav';
-    nav.innerHTML = Object.keys(MODES).map(function (m) {
+    nav.innerHTML = ORDER.map(function (m) {
       return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label + '</span></button>';
     }).join('');
     document.body.insertBefore(nav, document.body.firstChild);

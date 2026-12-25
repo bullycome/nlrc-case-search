@@ -1,4 +1,4 @@
-// 왼쪽 탭 「취업규칙 검토」(개발 중, 관리자만). rules-check.js 뒤, laws.js 보다 먼저 불러야 합니다.
+// 왼쪽 탭 「취업규칙 검토 시스템」(개발 중, 관리자만). rules-check.js 뒤, laws.js 보다 먼저 불러야 합니다.
 // 올린 취업규칙은 노무사님 구글 드라이브의 비공개 폴더에 저장하고(tools/share/Code.gs 의 rules 요청), 검토는 이 브라우저 안에서만 합니다.
 (function () {
   'use strict';
@@ -18,7 +18,7 @@
 
   // ---------- 관리자 비밀번호 ----------
   function gate() {
-    w.innerHTML = '<form class="lw-card ru-gate" id="ruGate"><span class="ru-dev">개발 중</span><h2>취업규칙 검토</h2><p>개발 중인 기능이라 관리자만 들어갈 수 있습니다.</p>' +
+    w.innerHTML = '<form class="lw-card ru-gate" id="ruGate"><span class="ru-dev">개발 중</span><h2>취업규칙 검토 시스템</h2><p>개발 중인 기능이라 관리자만 들어갈 수 있습니다.</p>' +
       '<div class="ru-row"><input type="password" id="ruPw" placeholder="관리자 비밀번호" autocomplete="off" aria-label="관리자 비밀번호"><button type="submit" class="primary">들어가기</button></div><div class="ru-msg" id="ruPwMsg" role="status"></div></form>';
     $('ruGate').addEventListener('submit', function (e) {
       e.preventDefault();

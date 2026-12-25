@@ -233,7 +233,7 @@
   }
 
   /* ---------- 탭별 이용 ---------- */
-  var TABS_FALLBACK = [['case','노동위원회 판정례'],['law','노동관계법령'],['issue','최근 노동이슈'],['guide','자료 검색(노동부 매뉴얼 등)'],['interp','행정해석, 판례 검색'],['share','업무자료 공유'],['rules','취업규칙 검토']];
+  var TABS_FALLBACK = [['interp','행정해석, 판례 검색'],['case','노동위원회 판정례'],['guide','자료 검색(노동부 매뉴얼 등)'],['rules','취업규칙 검토 시스템'],['issue','최근 노동이슈'],['law','노동관계법령'],['share','업무자료 공유']];
   var NO_SEARCH = { issue:1 };
   var tabPeriod = 'd';
   function tabList(){
