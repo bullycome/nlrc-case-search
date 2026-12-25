@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 export const BOARD = 'https://www.moel.go.kr/info/publicdata/qnrinfo/';
 const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', middot: '·', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”', apos: "'" };
+// 게시판 본문에는 태그와 부호가 두 번 바뀌어 글자로 남은 것(<BR>, &nbsp;, &lt;1&gt;)이 있어 한 번 더 풉니다. <질의> 같은 본문 제목은 태그가 아니므로 그대로 둡니다.
+export const clean = t => /<br\s*\/?>|&(#\d+|[a-z]+);/i.test(t) ? plain(t) : t;
 const plain = h => h.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|li)>/gi, '\n').replace(/<\/?[a-z][^>]*>/gi, '')
   .replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m)
   .replace(/\r/g, '').replace(/[ \t\u00a0]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();

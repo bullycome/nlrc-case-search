@@ -122,7 +122,7 @@
     var P = window.NLRC_PREC;
     LIST = P.order(BASE, HOW, function (r) { var x = r.x.u.x; return { date: x.date, at: regAt(x) }; });
     // 처음 화면은 고용노동부 질의회시부터 최신순으로, 그다음에 법제처 해석례와 국민신문고 답변
-    var first = !lastQ && HOW === 'date' && !$('ipSrc').value, moel = function (r) { return 'mbgu'.indexOf(r.x.u.x.s) >= 0; };
+    var first = !lastQ && HOW === 'date' && !$('ipSrc').value, moel = function (r) { return 'mgu'.indexOf(r.x.u.x.s) >= 0; };
     if (first) LIST = LIST.filter(moel).concat(LIST.filter(function (r) { return !moel(r); }));
     if (!LIST.length) { $('ipOut').innerHTML = '<div class="lw-card lw-empty">맞는 유권해석이 없습니다. 말을 줄이거나 출처·분야·날짜 조건을 풀어 보세요.</div>'; return; }
     $('ipOut').innerHTML = P.sorter('ipSort', '회시일', HOW, !!lastQ, (lastQ ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (first ? ' · 고용노동부 질의회시부터' : '')) + '<div id="ipCards"></div>';
@@ -141,26 +141,9 @@
   function lawLink(a) { var L = D.laws[a[0]], t = L && L.a[a[1]]; return t ? '<a href="#law=' + esc(a[0]) + '&amp;a=' + esc(a[1]) + '">「' + esc(L.name) + '」 ' + esc(t[0]) + (t[1] ? '(' + esc(t[1]) + ')' : '') + '</a>' : ''; }
   function cite(x) { return [x.no, x.date && ymd(x.date)].filter(Boolean).join(', '); }
   function row(r) { var x = r.x.u.x; return '<span class="t">' + mk(x.title) + '</span><span class="c">' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + (HOW === 'reg' ? window.NLRC_PREC.regDay(regAt(x)) : '') + NLRC_NEW.badge(x.at) + (x.w ? ' <i>주의</i>' : '') + '</span>'; }
-  // 오른쪽에 먼저 보여 줄 대목(원문 그대로): 질의 앞부분과, 회시에서 찾은 말이 모인 곳. 찾은 말이 없으면 회시의 맺음 부분입니다.
-  function brief(u, r) {
-    var P = u.t.split(/\n(?=【)/), cut = function (t, n) { return t.length > n ? t.slice(0, n) + ' …' : t; };
-    var q = P.filter(function (t) { return /^【질의/.test(t); })[0] || '', a = P.filter(function (t) { return /^【(회시|회답)/.test(t); })[0] || '';
-    if (!a) q = '';
-    var L = (a || u.t).split('\n').filter(function (t) { return t.trim(); }), head = /^【[^】]*】\s*$/.test(L[0]) ? L.shift() + '\n' : '', from = 0, body = L.join('\n');
-    if (body.length > 700) {
-      if (r.slots && r.slots.length) { var b = E.passage({ title: u.title, t: L.join('\n') }, r.slots); from = b.a; L = L.slice(b.a, b.z); }
-      else {
-        for (var i = L.length - 1; i > 0; i--) if (/^[^가-힣]*(따라서|그러므로|그렇다면|귀 질의|귀하의 질의|귀 문의)/.test(L[i])) { from = i; break; }
-        if (!from) from = Math.max(0, L.length - 2);
-        L = L.slice(from);
-      }
-      body = (from ? '… ' : '') + cut(L.join('\n'), 900);
-    }
-    return mk((q ? cut(q.trim(), 700) + '\n\n' : '') + head + body);
-  }
   function card(r, n) {
     var u = r.x.u, x = u.x, s = D.sources[x.s];
-    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
+    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
       window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src]]);
     (x.w || []).forEach(function (i) {
       var k = I.cautions[i], a = [];
@@ -169,7 +152,8 @@
       if (k.law) a.push('<a href="#law=' + esc(k.law[0]) + '&amp;a=' + esc(k.law[1]) + '">현행 조문</a>');
       h += '<div class="gd-warn"><b>주의: ' + esc(k.id) + '</b><br>' + esc(k.note) + (a.length ? ' ' + a.join(' · ') : '') + '</div>';
     });
-    h += '<div class="gd-tx cut">' + brief(u, r) + '</div>';
+    var refs = (x.a || []).map(lawLink).filter(Boolean).join(', ');
+    h += '<div class="gd-tx">' + window.NLRC_PREC.doc(u.t, mk) + '</div>' + (refs ? '<div class="gd-note">인용 조문(현행) ' + refs + '</div>' : '');
     var nt = [], am = (x.a || []).filter(function (a) { return a[2]; });
     if (x.v) nt.push('<span class="am">「' + x.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 해석</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');
     if (am.length) nt.push('<span class="am">회시 뒤에 개정된 조문</span> ' + am.map(function (a) { return lawLink(a) + ' ' + ymd(a[2]); }).join(', '));
@@ -188,14 +172,6 @@
       setTimeout(function () { b.textContent = '원문·출처 복사'; }, 1600);
       return;
     }
-    var tx = c.querySelector('.gd-tx'), on = tx.classList.contains('cut');
-    c.querySelector('[data-act=open]').textContent = on ? '접기' : '전체 보기';
-    if (on) {
-      c._cut = tx.innerHTML;
-      var refs = (x.a || []).map(lawLink).filter(Boolean).join(', ');
-      tx.innerHTML = mk(u.t) + (refs ? '\n\n<span class="gd-note">인용 조문(현행) ' + refs + '</span>' : '');
-    } else tx.innerHTML = c._cut;
-    tx.classList.toggle('cut', !on);
   }
 
   window.NLRC_INTERP = {
