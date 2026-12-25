@@ -84,6 +84,7 @@
   '.st-tile{border:1px solid var(--line,#e2e6df);border-radius:10px;padding:10px 12px}'+
   '.st-tile .k{font-size:12px;color:var(--muted,#6f706c)}'+
   '.st-tile .v{font-size:24px;font-weight:800;line-height:1.3}'+
+  '.st-tile.uniq{border-color:#b9d7c1}'+
   '.st-tile.live{border-color:var(--brand2,#24a042);background:var(--greenbg,#e6f4ec)}'+
   '.st-tile.live .v::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--brand2,#24a042);margin-right:7px;vertical-align:middle}'+
   '.st-box table.st-days{width:100%;min-width:0;border-collapse:collapse;font-size:12.5px;margin-bottom:10px}'+
@@ -189,20 +190,26 @@
     body.appendChild(el('h3', null, '접속자 통계'));
     var g = el('div', {'class':'st-grid'});
     g.appendChild(tile('live', '현재 접속자', 'stLive'));
-    g.appendChild(tile('', '오늘 방문자', 'stDay'));
-    g.appendChild(tile('', '이번 주 방문자 (월요일부터)', 'stWeek'));
-    g.appendChild(tile('', '전체 방문자', 'stTotal'));
+    g.appendChild(tile('uniq', '오늘 순 이용자', 'stUDay'));
+    g.appendChild(tile('uniq', '이번 주 순 이용자', 'stUWeek'));
+    g.appendChild(tile('uniq', '전체 순 이용자', 'stUTotal'));
+    g.appendChild(tile('', '오늘 앱 이용 횟수', 'stUn'));
+    g.appendChild(tile('', '오늘 방문 브라우저', 'stDay'));
+    g.appendChild(tile('', '이번 주 방문 브라우저', 'stWeek'));
+    g.appendChild(tile('', '전체 방문 브라우저', 'stTotal'));
     body.appendChild(g);
     var tb = el('table', {'class':'st-days'});
-    var hr = el('tr'); ['날짜','방문자','앱 이용 횟수'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+    var hr = el('tr'); ['날짜','순 이용자','앱 이용 횟수','방문 브라우저'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
     var th = el('thead'); th.appendChild(hr); tb.appendChild(th);
     var tbd = el('tbody', {id:'stDays'}); tb.appendChild(tbd);
     body.appendChild(tb);
     body.appendChild(tabSection());
     body.appendChild(el('div', {'class':'st-note'},
+      '순 이용자는 비밀번호를 넣고 들어온 사람을 기간(하루·이번 주·전체)마다 한 번만 센 수입니다(같은 사람이 여러 번 들어와도 1명, 2026. 12. 25.부터 집계). '+
+      '다만 사람이 아니라 브라우저 단위라서, 한 사람이 PC와 휴대폰을 모두 쓰거나 브라우저 기록을 지우면 2명으로 셉니다. '+
+      '방문 브라우저는 비밀번호를 넣지 않고 첫 화면만 연 경우와 카카오톡 등의 링크 미리보기까지 포함한 수입니다. '+
       '앱 이용 횟수는 비밀번호를 넣고 화면을 연 횟수입니다. 이용 시간은 화면을 보며 조작한 시간만 셉니다(다른 창에 가 있거나 5분 넘게 아무 조작이 없으면 빼고 1분 단위로 더함). '+
       '검색 수는 검색어를 입력하고 20초 동안 고치지 않은 것만 셉니다. 탭별 집계는 이 기능을 넣은 뒤부터 쌓입니다. '+
-      '방문자는 같은 브라우저를 기간(하루·이번 주·전체)마다 한 번만 셉니다. 브라우저 기록을 지우거나 다른 기기·브라우저로 오면 새 방문자로 셉니다. '+
       '현재 접속자는 최근 1~2분 사이 이 페이지를 열어 두고 있던 탭 수입니다(관리자 본인 포함, 30초마다 갱신). 날짜는 한국 시간 기준입니다.'));
     var foot = el('div', {'class':'st-foot'});
     var when = el('span', {id:'stWhen'});
@@ -291,6 +298,8 @@
     refreshLive();
     get('uv-w-'+weekStart(now)).then(function(v){ setText('stWeek', fmt(v)); }, function(){ setText('stWeek', '확인 실패'); });
     get('uv-total').then(function(v){ setText('stTotal', fmt(v)); }, function(){ setText('stTotal', '확인 실패'); });
+    get('ul-w-'+weekStart(now)).then(function(v){ setText('stUWeek', fmt(v)); }, function(){ setText('stUWeek', '확인 실패'); });
+    get('ul-all').then(function(v){ setText('stUTotal', fmt(v)); }, function(){ setText('stUTotal', '확인 실패'); });
     var tbd = document.getElementById('stDays'); if(!tbd) return;
     tbd.textContent = '';
     var jobs = [];
@@ -298,12 +307,14 @@
       (function(d){
         var tr = el('tr');
         tr.appendChild(el('td', null, d.slice(5).replace('-','.')+(d===dayKey(now)?' (오늘)':'')));
-        var a = el('td', null, '…'), b = el('td', null, '…');
-        tr.appendChild(a); tr.appendChild(b); tbd.appendChild(tr);
+        var u = el('td', null, '…'), b = el('td', null, '…'), a = el('td', null, '…');
+        tr.appendChild(u); tr.appendChild(b); tr.appendChild(a); tbd.appendChild(tr);
         var today = (d===dayKey(now));
+        jobs.push(get('ul-d-'+d).then(function(v){ u.textContent = fmt(v); if(today) setText('stUDay', fmt(v)); },
+          function(){ u.textContent = '–'; if(today) setText('stUDay', '확인 실패'); }));
         jobs.push(get('uv-d-'+d).then(function(v){ a.textContent = fmt(v); if(today) setText('stDay', fmt(v)); },
           function(){ a.textContent = '–'; if(today) setText('stDay', '확인 실패'); }));
-        jobs.push(get('un-d-'+d).then(function(v){ b.textContent = fmt(v); }, function(){ b.textContent = '–'; }));
+        jobs.push(get('un-d-'+d).then(function(v){ b.textContent = fmt(v); if(today) setText('stUn', fmt(v)); }, function(){ b.textContent = '–'; }));
       })(dayKey(now - i*86400000));
     }
     Promise.all(jobs).then(function(){
