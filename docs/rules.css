@@ -7,6 +7,7 @@
 .ru-h{display:flex;gap:10px;align-items:center}
 .ru-h{margin-bottom:12px}
 .ru-h h2{word-break:keep-all}
+.ru-form .ru-h small{display:inline;margin:0;font-size:calc(18px - 1.5pt);line-height:inherit;color:#555}
 .ru-dev{flex:none;white-space:nowrap;display:inline-block;padding:2px 9px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:700}
 .ru-row{display:flex;flex-wrap:wrap;gap:8px}
 .ru-row input{flex:1 1 220px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
