@@ -107,6 +107,13 @@
   '.st-pane{max-height:46vh;overflow:auto;border:1px solid var(--line,#e2e6df);border-radius:10px;padding:2px 8px;margin-bottom:6px}'+
   '.st-box .st-wide td,.st-box .st-wide th{text-align:left;white-space:normal}'+
   '.st-box .st-wide th{position:sticky;top:0;background:#fff}'+
+  '.st-acl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 2px;font-size:13px}'+
+  '.st-aclask{flex-basis:100%;line-height:1.7}.st-aclask label{display:block;margin:2px 0 6px}'+
+  '.st-box .st-acl button,.st-box .st-act button{padding:4px 11px;font-size:12.5px}'+
+  '.st-box .st-act{white-space:nowrap}.st-act button+button{margin-left:4px}'+
+  '.st-box input.st-nm{width:108px;padding:4px 7px;margin:0;font-size:12.5px;text-align:left;letter-spacing:0;border-radius:7px}'+
+  '.st-box .st-acl input[type=checkbox]{width:auto;margin:0 4px 0 0;vertical-align:middle}'+
+  '.st-box .st-days td.st-no{color:var(--red,#c62828);font-weight:700}.st-box .st-days td.st-wait{color:#a15c00;font-weight:700}'+
   '@media (max-width:900px){#stAdminBtn{bottom:70px}}';
 
   var modal, box, body, timer = null, unlocked = false, adminPw = '';
