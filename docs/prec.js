@@ -257,6 +257,7 @@
         '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
         source([['출처', origin(x)], [key === 'h' ? '분류' : '재해 유형', x.types.join(', ')], ['참조법령', x.tags.join(', ')]]) +
         (CF ? CF.box({ set: key, id: x.id, court: x.court, no: x.no, date: x.date, title: x.title, text: r.tx || '', w: CF.wOf(x.id) }) : '') +
+        (r.tx != null && window.NLRC_GUIDES && key !== 'h' ? window.NLRC_GUIDES.related({ set: key, no: x.no, date: x.date, text: r.tx }) : '') +
         '<div class="gd-tx">' + (r.tx != null ? doc(r.tx, mk, true) : '<p class="gd-note" role="status">' + (r.bad ? '전문을 불러오지 못했습니다. 인터넷 연결을 확인하고 왼쪽 제목을 다시 눌러 주세요.' : '전문을 불러오는 중입니다.') + '</p>' + (x.sum ? doc(x.sum, mk, true) : '')) + '</div></div>';
     }
     function none(note) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; }

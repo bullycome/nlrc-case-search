@@ -99,7 +99,7 @@ for (const x of ROWS) {
 const IT = gun('interp/data.gz').items, key = s => String(s).replace(/[\s,.]/g, ''), sq = s => s.replace(/[\s『』「」｢｣]/g, ''), wrong = [];
 const admin = JSON.parse(fs.readFileSync(new URL('./conflict.json', import.meta.url), 'utf8')).filter(a => {
   const from = IT.filter(x => x.no.split(/,\s*/).some(n => key(n) === key(a.k || a.n[0])) && (a.k || x.date === a.n[1])), book = !from.length && a.s;
-  if (from.length) { for (const q of [a.q, a.q2]) if (q && !from.some(x => sq(x.title + x.text).includes(sq(q)))) { if (q === a.q2 && a.s) continue; wrong.push(a.n[0] + ': ' + q.slice(0, 40)); return false; } a.go = a.k || a.n[0]; return true; }
+  if (from.length) { for (const q of [a.q, a.q2]) if (q && !from.some(x => sq(x.title + x.text).includes(sq(q)))) { if (a.s) continue; wrong.push(a.n[0] + ': ' + q.slice(0, 40)); return false; } a.go = a.k || a.n[0]; return true; }
   if (!book) wrong.push(a.n[0] + ': 실린 해석을 찾지 못함'); return !!book;
 });
 

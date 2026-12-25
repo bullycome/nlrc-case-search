@@ -77,3 +77,16 @@
 .cf details .cf-i{border-top:1px solid #f0d6b4}
 td .cf{min-width:260px;margin-top:8px}
 .cf-m{color:#a4540b;font-size:12px;font-weight:700}
+
+/* 관련 자료(guides.js 의 related) */
+.gr{margin:12px 0 4px;padding:10px 14px;border:1px solid #cfe0d3;border-radius:10px;background:#f6faf7;font-size:12.5px;line-height:1.6}
+.gr[hidden]{display:none}
+.gr-h{color:var(--brand);font-size:13px;font-weight:800}
+.gr-h span,.gr li span{color:var(--muted);font-size:12px;font-weight:400}
+.gr-t{margin-top:6px;font-weight:700}
+.gr ul{margin:4px 0 0;padding:0;list-style:none}
+.gr li{padding:3px 0}
+.gr li button{display:block;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-weight:700;text-align:left;text-decoration:underline;cursor:pointer}
+.gr summary{margin-top:6px;cursor:pointer;font-weight:700}
+.ip-also{margin:0 0 8px}
+.ip-also:empty{display:none}

@@ -24,19 +24,24 @@
   function get(u, kind) {
     return fetch(u, { cache: 'no-cache' }).catch(function () { throw new Error('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }).then(function (r) { if (!r.ok) throw new Error('자료를 불러오지 못했습니다(' + r.status + ').'); return r[kind](); });
   }
+  // 자료를 받아 풉니다. 이 탭을 열 때와 「판례, 해석」 본문의 관련 자료(related)가 같이 쓰며 한 번만 받습니다
+  var DATA = null;
+  function data() {
+    return DATA = DATA || Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json'), get('guides/added.json', 'json').catch(function () { return {}; }), CF && CF.load()]).then(function (x) {
+      var buf = new Uint8Array(x[0]); I = x[1]; ADDED = x[2];
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, window.KEY, buf.slice(12)).catch(function () { throw new Error('자료를 풀지 못했습니다. 새로고침(F5) 후 다시 열어 주세요.'); });
+    }).then(function (p) {
+      return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+    }).then(function (d) { BASE = d.docs; return d; }, function (e) { DATA = null; throw e; });
+  }
   function open() {
     if (D || BUSY) return;
     clearTimeout(wait);
     if (!window.KEY) { wait = setTimeout(function () { if (ON) open(); }, 300); return; }     // 앱이 아직 잠겨 있으면 풀릴 때까지 기다립니다
     BUSY = true;
     say('자료를 여는 중입니다. 몇 초 걸릴 수 있습니다.');
-    Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json'), get('guides/added.json', 'json').catch(function () { return {}; }), CF && CF.load()]).then(function (x) {
-      var buf = new Uint8Array(x[0]); I = x[1]; ADDED = x[2];
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, window.KEY, buf.slice(12)).catch(function () { throw new Error('자료를 풀지 못했습니다. 새로고침(F5) 후 다시 열어 주세요.'); });
-    }).then(function (p) {
-      return new Response(new Blob([p]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
-    }).then(function (d) {
-      D = d; BASE = d.docs; BUSY = false;
+    data().then(function (d) {
+      D = d; BUSY = false;
       E = window.NLRC_GUIDE_SEARCH.create(D, I);
       drawMain();
       addShared();
@@ -180,7 +185,7 @@
     return new RegExp(words.map(function (t) { return t.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[\\s·ㆍ․･\\-]*'); }).join('|'), 'gi');
   }
   function mk(t) {
-    if (!R.re) return esc(t);
+    if (!R || !R.re) return esc(t);
     var o = '', p = 0; R.re.lastIndex = 0;
     for (var m; (m = R.re.exec(t));) { if (!m[0]) { R.re.lastIndex++; continue; } o += esc(t.slice(p, m.index)) + '<mark>' + esc(m[0]) + '</mark>'; p = m.index + m[0].length; }
     return o + esc(t.slice(p));
@@ -370,7 +375,73 @@
     $('gdInfo').innerHTML = '<div class="lw-card gd-guide">' + h + '</div>';
   }
 
+  // ---------- 「판례, 해석」 본문의 관련 자료 ----------
+  // 사건번호나 회시번호(날짜까지)가 자료에 적혀 있는 것만 잇습니다. 주제가 비슷해 보인다는 추정은 하지 않습니다.
+  var IX = null, CASENO = /(?<!\d)(?:19|20|42)?\d{2}(?:구합|구단|가합|가단|가소|카합|고단|고합|고정|재누|재나|재다|헌[가나다라마바사]|[가-힣])\d{1,7}(?!\d)/g;
+  var flat = function (s) { return String(s || '').replace(/[^0-9a-zA-Z가-힣]/g, ''); };
+  var caseKey = function (s) { return s.replace(/^19(?=\d\d[가-힣])/, ''); };
+  // 글에 적힌 회시번호들 [번호, 날짜]. 부서 번호는 해마다 다시 시작하므로 날짜가 바로 뒤에 적힌 것만
+  function replies(t) {
+    var o = [], m; t = t.replace(/[‐-―−‒]/g, '-'); var re = /([가-힣]{2,14}(?:\([가-힣]{1,8}\))?)\s*-?\s*((?:\d{5}\s*-\s*)?\d{1,5})\s*[,(]?\s*[’‘'ʼ]?((?:19|20)?\d{2})\s*[.\-년]\s*(\d{1,2})\s*[.\-월]\s*(\d{1,2})(?!\d)/g;
+    while ((m = re.exec(t))) o.push([flat(m[1] + m[2]), (m[3].length === 2 ? (+m[3] > 50 ? '19' : '20') + m[3] : m[3]) + '-' + ('0' + m[4]).slice(-2) + '-' + ('0' + m[5]).slice(-2), m[1] + ('-' + m[2]).replace(/^-(\d{5})\s*-/, ' $1-')]);
+    return o;
+  }
+  function near(a, b) { return Math.abs(Date.parse(a) - Date.parse(b)) <= 31 * 864e5; }
+  function index(d) {
+    if (IX) return IX;
+    IX = { c: new Map(), r: new Map() };
+    var put = function (m, k, v) { var l = m.get(k); if (!l) m.set(k, [v]); else if (l[l.length - 1].u !== v.u) l.push(v); };
+    d.docs.forEach(function (doc) {
+      doc.units.forEach(function (u) {
+        if (u.j) put(IX.c, caseKey(u.j[2].split(/[,\s]/)[0]), { d: doc, u: u, own: 1 });
+        (u.c || []).forEach(function (c) { c[0].split(/,\s*/).forEach(function (n) { put(IX.r, flat(n), { d: doc, u: u, at: c[1], own: 1 }); }); });
+        (u.t.match(CASENO) || []).forEach(function (n) { put(IX.c, caseKey(n), { d: doc, u: u }); });
+        replies(u.t).forEach(function (r) { put(IX.r, r[0], { d: doc, u: u, at: r[1] }); });
+      });
+    });
+    return IX;
+  }
+  // x { set, no, date, text } → { own: 이 판결·회시를 실은 자료, cited: 본문에 인용된 판결·회시를 실은 자료 } 의 [[자료, 항목, 번호], …]
+  function find(d, x) {
+    var X = index(d), seen = new Set(), own = [], cited = [], mine = {};
+    var add = function (to, l, n, at) { (l || []).slice().sort(function (a, b) { return (b.own || 0) - (a.own || 0) || (b.d.date || '').localeCompare(a.d.date || ''); }).forEach(function (v) { if (seen.has(v.u) || at && !(v.at && near(v.at, at))) return; seen.add(v.u); to.push([v.d, v.u, n]); }); };
+    if (x.set === 'i') { String(x.no || '').split(/,\s*/).forEach(function (n) { mine[flat(n)] = 1; if (n && x.date) add(own, X.r.get(flat(n)), n, x.date); }); }
+    else (String(x.no || '').match(CASENO) || []).forEach(function (n) { mine[caseKey(n)] = 1; add(own, X.c.get(caseKey(n)), n); });
+    var once = {};
+    (String(x.text || '').match(CASENO) || []).forEach(function (n) { var k = caseKey(n); if (mine[k] || once[k]) return; once[k] = 1; add(cited, (X.c.get(k) || []).filter(function (v) { return v.own; }), n); });
+    if (x.set === 'i') replies(String(x.text || '')).forEach(function (r) { if (mine[r[0]] || once[r[0]]) return; once[r[0]] = 1; add(cited, (X.r.get(r[0]) || []).filter(function (v) { return v.own; }), r[2], r[1]); });
+    return { own: own, cited: cited };
+  }
+  // 상자 자리를 먼저 두고, 자료를 받아 찾으면 채웁니다. 없으면 자리도 지웁니다
+  var SLOT = 0, LINK = {};
+  function related(x) {
+    if (!window.KEY) return '';
+    var id = 'gdRel' + ++SLOT;
+    data().then(function (d) {
+      var r = find(d, x), el = $(id); if (!el) return;
+      if (!r.own.length && !r.cited.length) return el.remove();
+      var n = 0;
+      var li = function (v, tell) { var k = id + '-' + n++; LINK[k] = v; return '<li><button type="button" data-gd-open="' + k + '">' + esc(v[1].title) + '</button><span>' + esc('「' + v[0].title + '」' + (v[0].date ? ', ' + ymd(v[0].date) : '') + (where(v[0], v[1]) ? ', ' + where(v[0], v[1]) : '') + (tell ? ' · ' + v[2] : '')) + '</span></li>'; };
+      var list = function (l, max, tell, more) { return '<ul>' + l.slice(0, max).map(function (v) { return li(v, tell); }).join('') + '</ul>' + (l.length > max ? '<details><summary>' + more + ' ' + num(l.length - max) + '건 더 보기</summary><ul>' + l.slice(max, 60).map(function (v) { return li(v, tell); }).join('') + '</ul></details>' : ''); };
+      el.innerHTML = '<div class="gr-h">관련 자료 <span>「자료 검색」의 매뉴얼·지침·질의회시집</span></div>' +
+        (r.own.length ? '<div class="gr-t">' + (x.set === 'i' ? '이 회시가' : '이 사건이') + ' 실리거나 인용된 자료 ' + num(r.own.length) + '건</div>' + list(r.own, 4, false, '자료') : '') +
+        (r.cited.length ? '<details class="gr-c"' + (r.own.length ? '' : ' open') + '><summary>본문에 인용된 판례·해석을 실은 자료 ' + num(r.cited.length) + '건</summary>' + list(r.cited, 5, true, '자료') + '</details>' : '');
+      el.hidden = false;
+    }).catch(function () { var el = $(id); if (el) el.remove(); });
+    return '<div class="gr" id="' + id + '" hidden></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-gd-open]'), v = b && LINK[b.dataset.gdOpen]; if (!v) return;
+    original({ x: { d: v[0], u: v[1] } });
+  });
+  // 「자료 검색」 탭으로 옮겨 같은 말로 찾습니다
+  function search(q) {
+    location.hash = '#guide'; var n = 0;
+    (function f() { var b = ON && $('gdQ'); if (!b) { if (n++ < 200) setTimeout(f, 150); return; } b.value = q; run(true); })();
+  }
+
   window.NLRC_GUIDES = {
+    related: related, search: search,
     show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) { open(); addShared(); } }
   };
 })();
