@@ -69,7 +69,8 @@ function wholeText(html) {
   const seg = i >= 0 ? t.slice(i) : t;
   const j = seg.indexOf('id="arDivArea"');
   return (j >= 0 ? seg.slice(0, j).replace(/<[^>]*$/, '') : seg).replace(/<\/p>|<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, ' ')
-    .split('\n').map(clean).filter(Boolean).slice(1).join('\n');
+    .split('\n').map(clean).filter(Boolean).slice(1).join('\n')
+    .replace(/\n?<[a-zA-Z]*\s*$/, '');   // 끝에 남는 "<div" 찌꺼기
 }
 
 const idxFile = path.join(outDir, 'admrul.json');
