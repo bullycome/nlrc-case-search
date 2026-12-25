@@ -24,7 +24,7 @@
   function get(u, kind) {
     return fetch(u, { cache: 'no-cache' }).catch(function () { throw new Error('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }).then(function (r) { if (!r.ok) throw new Error('자료를 불러오지 못했습니다(' + r.status + ').'); return r[kind](); });
   }
-  // 자료를 받아 풉니다. 이 탭을 열 때와 「판례, 해석」 본문의 관련 자료(related)가 같이 쓰며 한 번만 받습니다
+  // 자료를 받아 풉니다. 이 탭을 열 때와 「행정해석, 판례 검색」 본문의 관련 자료(related)가 같이 쓰며 한 번만 받습니다
   var DATA = null;
   function data() {
     return DATA = DATA || Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json'), get('guides/added.json', 'json').catch(function () { return {}; }), CF && CF.load()]).then(function (x) {
@@ -143,7 +143,7 @@
     $('gdOut').innerHTML = '<div class="gd-sort" role="radiogroup" aria-label="정렬"><span>검색 결과 ' + num(R.total) + '건</span>' + rd('', '정확도순') + rd('new', '최신순') + '</div><div id="gdCards"></div>';
     cards(old);
   }
-  // 왼쪽 목차, 오른쪽 내용. 틀은 「판례, 해석」 탭(prec.js)과 같이 씁니다. old: 공유 자료가 뒤늦게 붙어 다시 찾을 때 보던 자리
+  // 왼쪽 목차, 오른쪽 내용. 틀은 「행정해석, 판례 검색」 탭(prec.js)과 같이 씁니다. old: 공유 자료가 뒤늦게 붙어 다시 찾을 때 보던 자리
   function cards(old) {
     VIEW = window.NLRC_PREC.split($('gdCards'), { list: function () { return R.list; }, row: row, pane: card });
     if (!old) return;
@@ -199,7 +199,7 @@
   }
   // 인터넷 질의회신은 인사말과 질의 요지를 건너뛴 답변 내용부터 보여 줍니다. 찾은 말이 그보다 뒤에 있으면 그 대목을 이어서 보여 줍니다
   var AN = '<div class="dc-h a"><b>답변내용</b></div>';
-  // 본문 모양은 「판례, 해석」 탭(prec.js 의 doc)과 같습니다. 글은 바꾸지 않습니다
+  // 본문 모양은 「행정해석, 판례 검색」 탭(prec.js 의 doc)과 같습니다. 글은 바꾸지 않습니다
   function doc(t) { return window.NLRC_PREC.doc(t, mk, 'wrap'); }
   // 위에 제목으로 이미 보인 첫 줄(들)은 본문에서 되풀이하지 않습니다
   function untitled(u, t) {
@@ -418,7 +418,7 @@
     $('gdInfo').innerHTML = '<div class="lw-card gd-guide">' + h + '</div>';
   }
 
-  // ---------- 「판례, 해석」 본문의 관련 자료 ----------
+  // ---------- 「행정해석, 판례 검색」 본문의 관련 자료 ----------
   // 사건번호나 회시번호(날짜까지)가 자료에 적혀 있는 것만 잇습니다. 주제가 비슷해 보인다는 추정은 하지 않습니다.
   var IX = null, CASENO = /(?<!\d)(?:19|20|42)?\d{2}(?:구합|구단|가합|가단|가소|카합|고단|고합|고정|재누|재나|재다|헌[가나다라마바사]|[가-힣])\d{1,7}(?!\d)/g;
   var flat = function (s) { return String(s || '').replace(/[^0-9a-zA-Z가-힣]/g, ''); };

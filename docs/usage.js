@@ -75,9 +75,10 @@
   function curTab(){
     var on = document.querySelector('#sideNav .sn-item.on');
     var t = on ? (on.textContent || '').replace(/\s+/g, ' ').trim() : '';
-    if(t) return t.slice(0, 20);
+    // 시트는 탭 이름을 ", "로 이어 적으므로 이름 안의 쉼표는 가운뎃점으로 바꿔 보냅니다(행정해석·판례 검색).
+    if(t) return t.replace(/,\s*/g, '·').slice(0, 20);
     var h = location.hash;
-    return /^#law/.test(h) ? '노동관계법령' : /^#issue/.test(h) ? '최근 노동이슈' : '노동위원회 사례검색기';
+    return /^#law/.test(h) ? '노동관계법령' : /^#issue/.test(h) ? '최근 노동이슈' : '노동위원회 판정례';
   }
 
   /* ---------- 보내기 ---------- */

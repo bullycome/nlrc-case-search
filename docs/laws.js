@@ -62,16 +62,16 @@
   // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
   // 브라우저 탭 이름은 어느 화면에서나 같습니다.
   var TAB_TITLE = '홍익 업무도우미';
-  var MODES = { case: { label: '노동위원회 사례검색기', h1: '노동위원회 사례 검색기' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
+  var MODES = { case: { label: '노동위원회 판정례', h1: '노동위원회 판정례' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
   // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
   if (ISS) MODES.issue = { label: '최근 노동이슈', h1: '최근 노동이슈' };
   // 네 번째 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
   var GUI = window.NLRC_GUIDES || null;
   if (GUI) MODES.guide = { label: '자료 검색(노동부 매뉴얼 등)', h1: '자료 검색(노동부 매뉴얼 등)' };
-  // 「판례, 해석」 탭은 interp.js 가 화면을 만들고 window.NLRC_INTERP 로 알려 줍니다.
+  // 「행정해석, 판례 검색」 탭은 interp.js 가 화면을 만들고 window.NLRC_INTERP 로 알려 줍니다.
   var ITP = window.NLRC_INTERP || null;
-  if (ITP) MODES.interp = { label: '판례, 해석', h1: '판례, 해석' };
+  if (ITP) MODES.interp = { label: '행정해석, 판례 검색', h1: '행정해석, 판례 검색' };
   // 다음 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
   var SHR = window.NLRC_SHARE || null;
   if (SHR) MODES.share = { label: '업무자료 공유', h1: '업무자료 공유' };

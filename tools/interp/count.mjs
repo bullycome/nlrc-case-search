@@ -6,7 +6,7 @@ export function addCount(was, now, n) {
   if (n > 0) out[day] = (out[day] || 0) + n;
   return out;
 }
-// 최근 3일에 올라온 시각별 건수: { "2026-12-25T01:55:00+09:00": 357 }. 「판례, 해석」 위쪽 단추의 「New +건수」(24시간)가 읽습니다.
+// 최근 3일에 올라온 시각별 건수: { "2026-12-25T01:55:00+09:00": 357 }. 「행정해석, 판례 검색」 위쪽 단추의 「New +건수」(24시간)가 읽습니다.
 export function recent(ats, now) {
   const from = Date.parse(now) - 3 * 864e5, out = {};
   for (const t of ats) if (t && Date.parse(t) >= from) out[t] = (out[t] || 0) + 1;
