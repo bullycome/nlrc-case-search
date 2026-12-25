@@ -19,8 +19,7 @@
 .gd-get .law{margin-right:12px;white-space:nowrap}
 .gd-ex{margin-top:12px;font-size:13px;color:var(--muted)}
 .gd-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 20px;margin-bottom:10px}
-.gd-card h3{margin:0;font-size:15.5px;line-height:1.5;font-weight:800;cursor:pointer}
-.gd-card h3:hover{color:var(--brand)}
+.gd-card h3{margin:0;font-size:15.5px;line-height:1.5;font-weight:800}
 .gd-src{margin-top:4px;font-size:12.5px;color:var(--muted);line-height:1.7}
 .gd-sh{display:inline-block;padding:0 8px;border-radius:999px;background:var(--accbg,#e8f3ea);color:var(--brand);font-size:11.5px;font-weight:700}
 .gd-src b{color:var(--ink);font-weight:700}
@@ -85,3 +84,16 @@
 }
 .gd-load{text-align:center;padding:36px 20px;color:var(--muted);font-size:14px}
 .gd-load button{margin-top:12px}
+/* 결과: 왼쪽 목차, 오른쪽 내용. 틀(ip-split)은 interp.css 에 있고, 글자 크기는 「판례, 해석」 탭과 맞춥니다. */
+#guideWrap .panel{padding:14px 20px 12px}
+#guideWrap .gd-get{margin-top:10px;padding-top:8px;line-height:1.9}
+#guideWrap #gdDoc{width:230px}
+#guideWrap .gd-filters .sp{align-items:center}
+#guideWrap .new-line{margin:0}
+.gd-tip{color:var(--muted);font-size:12px}
+#guideWrap .ip-pane .gd-card h3{font-size:14.5px}
+#guideWrap .ip-pane .gd-tx{font-size:12.7px;line-height:1.75}
+#guideWrap .ip-pane .gd-warn{font-size:12.5px}
+#gdView .tx{font-size:13px;line-height:1.75}
+#guideWrap .ip-item .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){#guideWrap .panel{padding:13px 14px}#guideWrap #gdDoc{width:auto}}
