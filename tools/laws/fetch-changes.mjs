@@ -133,7 +133,14 @@ function headInfo(h) {
 
 const items = [];
 const report = { checkedAt: nowTs, cutoff, added: [], failed: [] };
-for (const law of index.laws) {
+// 실행 직후 첫 연결이 자리 잡기 전에 앞쪽 법령들이 연달아 실패하는 일이 있어(12-23~25),
+// 먼저 사이트에 한 번 접속해 두고(최대 5번 재시도), 실패한 법령은 끝에서 30초 쉬었다가 한 번 더 받습니다.
+for (let i = 0; i < 5; i++) {
+  try { const r = await fetch(BASE + '/LSW/main.html', { signal: AbortSignal.timeout(30000) }); await r.text(); break; }
+  catch (e) { console.error('첫 접속 재시도', i + 1, e.message || e); await sleep(5000 * (i + 1)); }
+}
+async function doLaw(law, last) {
+  const failedBefore = report.failed.length;
   try {
     await session(law.lsiSeq);
     const start = { lsiSeq: law.lsiSeq, lsId: (law.id.match(/^\d+/) || [''])[0], ancYd: law.ancYd, ancNo: law.ancNo };
@@ -163,11 +170,22 @@ for (const law of index.laws) {
     // 1년 안이 아닌 개정이 두 번 이어지면 멈춥니다(시행일을 늦춘 개정이 사이에 있을 수 있어 한 번은 더 봅니다)
     for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); let x; try { x = await get(p); } catch (e) { report.failed.push({ name: law.name + ' (이전 개정 ' + p.ancNo + ')', error: String(e.message || e) }); break; } chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
     for (const x of chain) if (recent(x) && x.rows.length && !items.some(y => y.lsId === x.lsId && y.ancNo === x.ancNo)) { x.lawId = law.id; x.name = law.name; items.push(x); }
+    return true;
   } catch (e) {
-    report.failed.push({ name: law.name, error: String(e.message || e) });
     console.error('실패', law.name, e.message || e);
+    if (!last) { report.failed.length = failedBefore; return false; }   // 첫 번째 실패는 기록하지 않고 다시 받습니다
+    report.failed.push({ name: law.name, error: String(e.message || e) });
     for (const x of prev?.items || []) if (x.lawId === law.id && recent(x)) items.push(x);
+    return false;
   }
+}
+const retry = [];
+for (const law of index.laws) if (!(await doLaw(law, false))) retry.push(law);
+if (retry.length) {
+  console.error('다시 받기', retry.length, '건 (30초 뒤)');
+  await sleep(30000);
+  for (const law of retry) await doLaw(law, true);
+  report.retried = retry.map(l => l.name);
 }
 items.sort((a, b) => (b.ancYd + b.ancNo).localeCompare(a.ancYd + a.ancNo));
 fs.writeFileSync(outFile, JSON.stringify({ source: '국가법령정보센터(https://www.law.go.kr) 신구조문대비표', checkedAt: nowTs, cutoff: cutoffDate, items }));
