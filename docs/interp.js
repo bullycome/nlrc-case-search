@@ -40,24 +40,6 @@
     v.innerHTML = '<div class="lw-card gd-load" role="status">' + esc(t) + (retry ? '<br><button type="button" class="primary" id="ipRetry">다시 불러오기</button>' : '') + '</div>';
     if (retry) $('ipRetry').addEventListener('click', open);
   }
-  // 관리자 확인: 「관리자」 버튼과 같은 비밀번호(stats.js). 새로고침하면 다시 묻습니다. 화면을 가리는 용도이고, 자료 파일 자체는 공개된 정부 자료입니다.
-  var OPEN = false;
-  function gate() {
-    if (OPEN || window.NLRC_ADMIN && window.NLRC_ADMIN.on()) { OPEN = true; return start(); }
-    if ($('ipPw')) { $('ipPw').focus(); return; }
-    w.innerHTML = '<form class="lw-card ip-gate" id="ipGate"><b>관리자 전용 화면입니다</b><div class="ip-row"><input type="password" id="ipPw" placeholder="관리자 비밀번호" autocomplete="off" aria-label="관리자 비밀번호"><button type="submit" class="primary">열기</button></div><div class="ip-err" id="ipErr" role="alert"></div></form>';
-    $('ipGate').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var a = window.NLRC_ADMIN, b = e.target.querySelector('button');
-      if (!a) { $('ipErr').textContent = '화면을 다 불러오지 못했습니다. 새로고침(F5) 후 다시 해 주세요.'; return; }
-      b.disabled = true; $('ipErr').textContent = '확인 중입니다.';
-      a.check($('ipPw').value).then(function (ok) {
-        if (ok) { OPEN = true; start(); return; }
-        b.disabled = false; $('ipErr').textContent = '비밀번호가 맞지 않습니다.'; $('ipPw').select();
-      }).catch(function () { b.disabled = false; $('ipErr').textContent = '확인하지 못했습니다. 다시 눌러 주세요.'; });
-    });
-    if (ON) $('ipPw').focus();
-  }
   function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r; }); }
   function start() { if (!v.parentNode) frame(); open(); }
   function open() {
@@ -195,7 +177,7 @@
   }
 
   window.NLRC_INTERP = {
-    show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) gate(); },
+    show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) start(); },
     checkedAt: function () { return NOW === 'i' ? CHECKED : PANES[NOW].checked; },
     onCheckedAt: function (f) { onChecked = f; }
   };
