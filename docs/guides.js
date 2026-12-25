@@ -1,14 +1,13 @@
-// 네 번째 왼쪽 탭 「자료 검색(노동부 매뉴얼 등)」. laws.js 보다 먼저 불러야 합니다.
+// 네 번째 왼쪽 탭 「자료 검색(노동부 매뉴얼 등)」. prec.js 뒤에, laws.js 보다 먼저 불러야 합니다.
 // 자료(guides/data.bin)는 사건 데이터(data.txt)와 같은 열쇠로 암호화되어 있어, 앱 첫 화면에서 비밀번호를 넣으면 따로 묻지 않고 풀립니다.
 // 탭을 처음 열 때 한 번만 받습니다. 검색은 guides-search.js, 규칙은 guides/intent.json, 자료 만들기는 tools/guides (README 참고)
 (function () {
   'use strict';
-  var PAGE = 15;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   var ADDED = {};                        // 자료 id → [올라온 시각, 원본 md5] (guides/added.json)
-  var I = null, D = null, BASE = null, E = null, R = null, OFF = {}, SHOWN = 0, lastQ = '', SORT = '';        // SORT: '' 정확도순, 'new' 최신순
+  var I = null, D = null, BASE = null, E = null, R = null, OFF = {}, VIEW = null, lastQ = '', SORT = '';        // SORT: '' 정확도순, 'new' 최신순
 
   var w = document.createElement('div');
   w.className = 'wrap'; w.id = 'guideWrap';
@@ -85,8 +84,8 @@
       '<select id="gdKind" aria-label="종류"></select>' +
       '<select id="gdFrom" aria-label="날짜">' + opt('', '모든 날짜') + opt('2024', '2024년부터') + opt('2020', '2020년부터') + opt('2015', '2015년부터') + '</select>' +
       '<select id="gdDoc" aria-label="자료"></select>' +
-      '<span class="sp"><button type="button" id="gdList">수록 자료</button><button type="button" id="gdRule">검색 지침</button></span></div>' +
-      '<div class="gd-get" id="gdGet" style="display:none"></div><div id="gdShare" role="status"></div><div class="new-line" id="gdNew"></div></div>' +
+      '<span class="sp"><span class="new-line" id="gdNew"></span><button type="button" id="gdList">수록 자료</button><button type="button" id="gdRule">검색 지침</button></span></div>' +
+      '<div class="gd-get" id="gdGet" style="display:none"></div><div id="gdShare" role="status"></div></div>' +
       '<div id="gdInfo"></div><div id="gdOut"></div>';
     fillKinds(); fillDocs(); drawNew(); shareMsg(SMSG);
     $('gdGo').addEventListener('click', function () { run(true); });
@@ -102,7 +101,7 @@
     $('gdOut').addEventListener('click', onCard);
     $('gdOut').addEventListener('change', function (e) {
       if (e.target.name !== 'gdSort') return;
-      SORT = e.target.value; order(); SHOWN = 0; $('gdCards').innerHTML = ''; more();
+      SORT = e.target.value; order(); cards();
     });
     $('gdInfo').addEventListener('click', function (e) {
       var b = e.target.closest('[data-doc]'); if (!b) return;
@@ -123,21 +122,31 @@
     var q = $('gdQ').value.trim();
     if (!q) { lastQ = ''; $('gdGet').style.display = 'none'; home(); return; }
     if (fresh || q !== lastQ) OFF = {};
-    lastQ = q; var had = keep ? SHOWN : 0; $('gdInfo').innerHTML = ''; INFO = '';
+    lastQ = q; var old = keep && VIEW ? { n: $('gdCards').querySelectorAll('.ip-item').length, u: picked() } : null; $('gdInfo').innerHTML = ''; INFO = '';
     R = E.search(q, { off: OFF, cat: $('gdCat').value, kind: $('gdKind').value, from: $('gdFrom').value, doc: $('gdDoc').value });
     R.words = E.terms(R.slots);
     R.re = markRe(R.words);
     drawGet();
-    SHOWN = 0;
+    VIEW = null;
     if (!R.list.length) {
       $('gdOut').innerHTML = '<div class="lw-card lw-empty">' + (R.parsed.slots.length ? '이 조건에 맞는 자료가 없습니다. 요소를 하나 빼거나 분야·날짜 조건을 풀어 보세요.' : '질문에서 찾을 말을 고르지 못했습니다. 제도 이름이나 상황을 조금 더 적어 주세요.') + '</div>';
       return;
     }
     R.exact = R.list; order();
     var rd = function (v, t) { return '<label><input type="radio" name="gdSort" value="' + v + '"' + (SORT === v ? ' checked' : '') + '>' + t + '</label>'; };
-    $('gdOut').innerHTML = '<div class="gd-sort" role="radiogroup" aria-label="정렬"><span>검색 결과 ' + num(R.total) + '건</span>' + rd('', '정확도순') + rd('new', '최신순') + '</div><div id="gdCards"></div><div class="gd-more" id="gdMore"></div>';
-    do more(); while (SHOWN < had && SHOWN < R.list.length);
+    $('gdOut').innerHTML = '<div class="gd-sort" role="radiogroup" aria-label="정렬"><span>검색 결과 ' + num(R.total) + '건</span>' + rd('', '정확도순') + rd('new', '최신순') + '</div><div id="gdCards"></div>';
+    cards(old);
   }
+  // 왼쪽 목차, 오른쪽 내용. 틀은 「판례, 해석」 탭(prec.js)과 같이 씁니다. old: 공유 자료가 뒤늦게 붙어 다시 찾을 때 보던 자리
+  function cards(old) {
+    VIEW = window.NLRC_PREC.split($('gdCards'), { list: function () { return R.list; }, row: row, pane: card });
+    if (!old) return;
+    for (var n = 0; n < old.n; n += 15) VIEW.fill(old.n);
+    if (!old.u) return;
+    var i = R.list.findIndex(function (r) { return r.x.u === old.u; }), b = $('gdCards').querySelector('.ip-item[data-i="' + i + '"]');
+    if (b && !b.hasAttribute('aria-current')) b.click();
+  }
+  function picked() { var b = $('gdCards') && $('gdCards').querySelector('.ip-item[aria-current]'); return b ? PICK : null; }
   // 최신순은 회시일(없으면 자료 발행일, 공유 자료는 올린 날)이 늦은 것부터. 날짜가 없으면 맨 뒤, 같은 날짜끼리는 정확도순
   function dateOf(r) { return r.x.date || (r.x.d.shared ? r.x.d.at : r.x.d.date) || ''; }
   function order() { R.list = SORT ? R.exact.slice().sort(function (a, b) { return dateOf(b).slice(0, 10).localeCompare(dateOf(a).slice(0, 10)); }) : R.exact; }
@@ -151,7 +160,7 @@
     h += '<div><b>이렇게 이해했습니다</b>' + P.slots.map(function (s) {
       var f = Object.keys(s.find).slice(0, 8).join(', ');
       return '<button type="button" class="gd-chip' + (OFF[s.key] ? ' off' : '') + '" data-key="' + esc(s.key) + '" title="함께 찾는 말: ' + esc(f) + '" aria-pressed="' + !OFF[s.key] + '">' + esc(s.label) + '</button>';
-    }).join('') + (P.asks.length ? '<span class="ask">묻는 것: ' + P.asks.map(function (a) { return esc(a.label); }).join(', ') + '</span>' : '') + '</div>';
+    }).join('') + (P.asks.length ? '<span class="ask">묻는 것: ' + P.asks.map(function (a) { return esc(a.label); }).join(', ') + '</span>' : '') + (P.slots.length > 1 ? ' <span class="gd-tip">잘못 이해한 요소는 눌러서 빼세요.</span>' : '') + '</div>';
     if (P.none.length) h += '<div class="gd-miss">자료에 나오지 않는 말: ' + P.none.map(esc).join(', ') + '</div>';
     P.slots.forEach(function (s) {
       if (OFF[s.key]) return;
@@ -161,7 +170,6 @@
       });
     });
     if (laws.length) h += '<div><b>현행 조문</b>' + laws.slice(0, 6).join('') + '</div>';
-    if (P.slots.length > 1) h += '<div class="lw-hint" style="margin-top:0">잘못 이해한 요소는 눌러서 빼세요.</div>';
     g.innerHTML = h;
   }
 
@@ -204,13 +212,33 @@
     var n = D.docs.filter(function (d) { return NLRC_NEW.is(addedAt(d)); }), s = n.filter(function (d) { return d.shared; }).length;
     $('gdNew').innerHTML = NLRC_NEW.count([['자료', n.length - s, '종'], ['공유 자료', s, '건']]);
   }
+  function named(d, u) {
+    var c = cite(u), t = d.shared ? ymd(d.at) + ' 공유' : d.date ? ymd(d.date) : '';
+    return { cite: c.length ? c.slice(-1)[0] : '', doc: (d.shared && d.title === u.title ? '이용자 공유 자료' : d.title) + (t ? ', ' + t : '') };
+  }
+  function row(r) {
+    var u = r.x.u, d = r.x.d, m = named(d, u);
+    return '<span class="t">' + mk(u.title) + '</span><span class="c">' + esc(m.cite || m.doc) + isNew(d) + ((u.w || []).length ? ' <i>주의</i>' : '') + '</span>';
+  }
+  // 오른쪽에 먼저 보여 줄 대목(원문 그대로): 찾은 말이 모인 곳에서 시작해 900자쯤까지. 짧은 글은 다 보여 줍니다
+  function brief(u, r) {
+    var L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), a = b.a, z = b.z, n = L.slice(a, z).join('\n').length;
+    if (u.q) return { h: answer(u, b) };
+    if (u.t.length <= 1100) return { h: mk(u.t), all: true };
+    while (z < L.length && n + L[z].length <= 900) n += L[z++].length + 1;
+    while (z === L.length && a > 0 && n + L[a - 1].length <= 900) n += L[--a].length + 1;
+    return { h: (a > 0 ? '… ' : '') + mk(L.slice(a, z).join('\n')) + (z < L.length ? ' …' : '') };
+  }
+  var PICK = null;                       // 오른쪽에 열려 있는 항목
   function card(r, n) {
-    var u = r.x.u, d = r.x.d, L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), c = cite(u);
-    var cut = L.slice(b.a, b.z).join('\n');
+    var u = r.x.u, d = r.x.d, m = named(d, u), t = brief(u, r);
+    PICK = u;
     var pt = whole(d, u).length;
-    var h = '<div class="gd-card" data-n="' + n + '"><h3 tabindex="0" role="button" aria-expanded="false">' + mk(u.title) + '</h3><div class="gd-src">' +
-      (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + (c.length ? '<b>' + esc(c.slice(-1)[0]) + '</b> · ' : '') + (d.shared && d.title === u.title ? '' : esc(d.title)) + isNew(d) + (d.by && d.by !== '고용노동부' ? ' · ' + esc(d.by) : '') + (d.shared ? ' · ' + ymd(d.at) + ' 공유' : '') + (d.date ? ' · ' + ymd(d.date) + ' 발행' : '') + (where(d, u) ? ' · ' + where(d, u) : '') +
-      (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>';
+    var same = t.all && pt === 1 && !u.o && !(u.a || []).length;          // 이미 전문이 다 보이면 「전체 보기」를 두지 않습니다
+    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(u.title) + '</h3><div class="gd-src">' + (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + '<b>' + esc(m.cite || m.doc) + '</b>' + isNew(d) +
+      (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>' +
+      '<div class="gd-acts">' + (same ? '' : '<button type="button" data-act="open">전체 보기</button>') + '<button type="button" data-act="src">원문 보기</button><button type="button" data-act="from" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
+      window.NLRC_PREC.source([['자료', d.title], [d.shared ? '올린 사람' : '낸 곳', d.by], ['분야', d.cat], ['종류', d.kind], [d.shared ? '공유일' : '발행', d.shared ? ymd(d.at) : ymd(d.date) || '표시 없음'], ['위치', where(d, u)]]);
     (u.w || []).forEach(function (i) {
       var k = I.cautions[i], a = [];
       if (k.url) a.push('<a href="' + esc(encodeURI(k.url)) + '" target="_blank" rel="noopener">판례 보기</a>');
@@ -218,7 +246,7 @@
       if (k.law) a.push(lawLink(k.law[0], k.law[1], false) || '<a href="#law=' + esc(k.law[0]) + '&amp;a=' + esc(k.law[1]) + '">현행 조문</a>');
       h += '<div class="gd-warn"><b>주의: ' + esc(k.id) + '</b><br>' + esc(k.note) + (a.length ? ' ' + a.join(' · ') : '') + '</div>';
     });
-    h += '<div class="gd-tx cut">' + (u.q ? answer(u, b) : (b.a > 0 ? '… ' : '') + mk(cut) + (b.z < L.length ? ' …' : '')) + '</div>';
+    h += '<div class="gd-tx cut">' + t.h + '</div>';
     var am = (u.a || []).filter(function (x) { return x[2]; }), nt = [];
     if (u.v) nt.push('<span class="am">「' + u.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 자료</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');
     if (am.length) nt.push('<span class="am">자료 날짜 뒤에 개정된 조문</span> ' + am.map(function (x) { return lawLink(x[0], x[1], true) + ' ' + ymd(x[2]); }).join(', '));
@@ -228,21 +256,15 @@
     if (pt > 1) nt.push('긴 판결을 ' + pt + '부분으로 나눈 것 중 ' + u.k + '번째입니다. 「전체 보기」를 누르면 이어서 보입니다.');
     if (r.also) nt.push('같은 회시 수록: ' + r.also.map(function (a) { return esc(a.d.title) + (where(a.d, a.u) ? ' ' + where(a.d, a.u) : ''); }).join(', '));
     if (nt.length) h += '<div class="gd-note">' + nt.join('<br>') + '</div>';
-    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="src">원문 보기</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div></div>';
-  }
-  function more() {
-    var a = R.list.slice(SHOWN, SHOWN + PAGE), h = a.map(function (r, i) { return card(r, SHOWN + i); }).join('');
-    $('gdCards').insertAdjacentHTML('beforeend', h);
-    SHOWN += a.length;
-    $('gdMore').innerHTML = SHOWN < R.list.length ? '<button type="button" data-act="more">더 보기(' + num(R.list.length - SHOWN) + '건 남음)</button>' : '';
+    return h + '</div>';
   }
   function onCard(e) {
     var x = e.target.closest('[data-ex]');
     if (x) { $('gdQ').value = x.dataset.ex; run(true); return; }
     if (e.target.closest('a')) return;
-    var b = e.target.closest('[data-act],.gd-card h3'); if (!b) return;
-    var act = b.dataset.act || 'open';
-    if (act === 'more') return more();
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act;
+    if (act === 'from') return window.NLRC_PREC.toggleSource(b);
     var c = b.closest('.gd-card'), r = R.list[+c.dataset.n], u = r.x.u, d = r.x.d;
     if (act === 'file') return window.NLRC_SHARE.download(b, d.shared);
     if (act === 'src') return original(r);
@@ -253,7 +275,6 @@
       return;
     }
     var tx = c.querySelector('.gd-tx'), on = tx.classList.contains('cut'), bt = c.querySelector('[data-act=open]');
-    c.querySelector('h3').setAttribute('aria-expanded', on);
     bt.textContent = on ? '접기' : '전체 보기';
     if (on) {
       if (!c._cut) c._cut = tx.innerHTML;
@@ -262,7 +283,6 @@
     } else tx.innerHTML = c._cut;
     tx.classList.toggle('cut', !on);
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('.gd-card h3')) e.target.click(); });
 
   // ---------- 원문 보기: 자료를 처음부터 끝까지 이어 읽는 창. 찾은 대목에서 열고 앞뒤를 더 불러옵니다 ----------
   var V = null, STEP = 6;
