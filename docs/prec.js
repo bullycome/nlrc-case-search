@@ -68,35 +68,50 @@
   var HQ = '질\\s*의(?:\\s*(?:요지|내용|사항))?', HA = '(?:질의\\s*)?(?:회\\s*[시신답]|답\\s*변)(?:\\s*(?:요지|내용|사항))?';
   var HB = new RegExp('^\\s*(?:【\\s*([^】]+?)\\s*】|[\\[<〈＜〔]\\s*((?:' + HQ + '|' + HA + '|검토\\s*의견)[\\s.]*\\d*)\\s*[\\]>〉＞〕]|[□■]\\s*((?:' + HQ + '|' + HA + '|검토\\s*의견)[\\s.]*\\d*))\\s*$');
   var IS_A = new RegExp('^' + HA), IS_Q = new RegExp('^' + HQ);
-  function head(l) { var m = HB.exec(l), t = m && (m[1] || m[2] || m[3]); return t ? { t: t, k: IS_A.test(t) ? 'a' : IS_Q.test(t) ? 'q' : 'x' } : null; }
+  // PDF 에서 뽑은 글(자료 검색)은 「질의」「A 회시」「주 문」처럼 제목만 적힌 줄이 제목입니다
+  var HP = new RegExp('^\\s*((?:[QA]\\s+)?(?:' + HQ + '|' + HA + ')\\s*\\d*|주\\s*문|이\\s*유)\\s*$');
+  function head(l, wrap) { var m = HB.exec(l), t = m ? m[1] || m[2] || m[3] : wrap && (HP.exec(l) || [])[1]; var b = t && t.replace(/^[QA]\s+/, ''); return t ? { t: t, k: IS_A.test(b) ? 'a' : IS_Q.test(b) ? 'q' : 'x' } : null; }
   // 본문 → [{ h: 제목 또는 null, L: [줄] }]
-  function parts(t) {
+  function parts(t, wrap) {
     var P = [{ h: null, L: [] }];
-    t.split('\n').forEach(function (l) { var h = head(l); if (h) P.push({ h: h, raw: l, L: [] }); else P[P.length - 1].L.push(l); });
+    t.split('\n').forEach(function (l) { var h = head(l, wrap); if (h) P.push({ h: h, raw: l, L: [] }); else P[P.length - 1].L.push(l); });
     return P.filter(function (p) { return p.h || p.L.some(function (l) { return l.trim(); }); });
   }
   // 줄 앞 표시와 그 순위(작을수록 위 단계). 「○○시」 같은 가린 이름이나 「1.5배」는 표시가 아닙니다
   var MARK = [[1, /^[□■❏◆▣▶◾](?=\s*[^\s□■])/], [2, /^\d{1,2}(?:-\d{1,2})?\.(?=\s*[^\s\d.])/], [3, /^[가나다라마바사아자차카타파하]\.(?=\s)/], [4, /^(?:[○〇◦❍●•∙](?=\s*[^\s○〇◦●△×])|ㅇ(?=\s*[^\sㅇ]))/], [5, /^(?:\d{1,2}\)|\(\d{1,2}\)|[①-⑳](?!\s*[ㆍ,~]))(?=\s*\S)/], [6, /^(?:[-‒–－⇒](?=\s*[^\s\d-])|[-‒–－⇒](?=\s+\S))/], [7, /^(?:\*{1,3}|※|[ㆍ·](?=\s*[^\sㆍ·]))/]];
   function mark(s) { for (var i = 0; i < MARK.length; i++) { var m = MARK[i][1].exec(s); if (m) return [MARK[i][0], m[0]]; } return null; }
+  // 문장이 끝나지 않은 줄의 다음 줄은 같은 문단입니다. 띄어쓰기를 알 수 없어 붙이지 않고 줄바꿈 그대로 한 문단에 둡니다
+  function unwrap(L) {
+    var o = [];
+    L.forEach(function (l) {
+      var s = l.trim(), p = o[o.length - 1];
+      if (p && s && p !== '…' && s !== '…' && !mark(s) && !WHOLE.test(s) && !WHOLE.test(p) && p.split('\n').pop().length > 18 && !/(?:[.?!:;。]|[다음함임됨])[)\]」”"’']*$/.test(p)) o[o.length - 1] = p + '\n' + s;
+      else o.push(s);
+    });
+    return o;
+  }
+  var WHOLE = /^(?:【[^】]+】|\[[^\]]+\]|[<＜〈《〔][^>＞〉》〕]+[>＞〉》〕])$/;
   // mk: 찾은 말 칠하기(글자 → html). plain: 판결문처럼 번호만 있는 글은 들여쓰지 않고 짧은 번호 제목만 굵게
-  function lines(L, mk, plain) {
+  function lines(L, mk, plain, wrap) {
     var up = [], o = '', gap = false;
     L.forEach(function (l) {
       var s = l.trim(); if (!s) { gap = true; return; }
       var m = mark(s), n = 0, c = gap ? ' g' : ''; gap = false;
       if (!m) {
         up = [5];                                              // 표시 없는 문단 아래의 「-」는 한 단계 들여씁니다
-        if (/^(?:【[^】]+】|\[[^\]]+\]|[<＜〈《〔][^>＞〉》〕]+[>＞〉》〕])$/.test(s) && s.length < 50) c += ' b';
+        if (WHOLE.test(s) && s.length < 50 || wrap && /^[Ⅰ-Ⅻ]\s*\./.test(s) && s.length < 60) c += ' b';
         o += '<p class="dc-p' + c + '">' + mk(s) + '</p>'; return;
       }
       if (!plain) { while (up.length && up[up.length - 1] >= m[0]) up.pop(); n = Math.min(up.length, 4); up.push(m[0]); }
-      else if ((m[0] === 2 || m[0] === 3) && s.length < 45 && !/[.다]$/.test(s)) c += ' b';
+      if ((plain || wrap && s.indexOf('\n') < 0) && (m[0] === 2 || m[0] === 3) && s.length < 45 && !/[.다]$/.test(s)) c += ' b';
       o += '<div class="dc-l l' + n + (m[0] === 7 ? ' s' : '') + c + '"><span>' + esc(m[1]) + '</span><div>' + mk(s.slice(m[1].length).trim()) + '</div></div>';
     });
     return o;
   }
-  function doc(t, mk, plain) {
-    return parts(t).map(function (p) { return (p.h ? '<div class="dc-h ' + p.h.k + '"><b>' + mk(p.h.t) + '</b></div>' : '') + '<div class="dc-b">' + lines(p.L, mk, plain) + '</div>'; }).join('');
+  // how: true 판결문, 'wrap' PDF 에서 뽑아 줄마다 끊긴 글(자료 검색)
+  function doc(t, mk, how) {
+    var wrap = how === 'wrap', plain = how === true;
+    return parts(t, wrap).map(function (p) { return (p.h ? '<div class="dc-h ' + p.h.k + '"><b>' + mk(p.h.t) + '</b></div>' : '') + '<div class="dc-b">' + lines(wrap ? unwrap(p.L) : p.L, mk, plain, wrap) + '</div>'; }).join('');
   }
 
   // 정렬 단추. 검색어가 없으면 최신선고일순이 기본, 검색하면 정확도순이 기본입니다. 행정해석(interp.js)도 같이 씁니다.

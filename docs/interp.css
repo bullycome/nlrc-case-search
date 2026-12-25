@@ -29,9 +29,9 @@
 .ip-list .gd-more{margin-top:10px;text-align:center}
 #interpWrap .panel{padding:14px 20px 12px}
 #interpWrap .new-line{margin:0 0 0 auto}
-#interpWrap .ip-pane .gd-card h3{font-size:17px;font-weight:800;line-height:1.45;cursor:auto;color:var(--ink)}
-#interpWrap .ip-pane .gd-src{padding-bottom:10px;border-bottom:2px solid var(--brand)}
-#interpWrap .gd-tx{font-size:12.7px;line-height:1.8;white-space:normal;color:var(--ink)}
+.ip-pane .gd-card h3{font-size:17px;font-weight:800;line-height:1.45;cursor:auto;color:var(--ink)}
+.ip-pane .gd-src{padding-bottom:10px;border-bottom:2px solid var(--brand)}
+#interpWrap .gd-tx,#guideWrap .gd-tx{font-size:12.7px;line-height:1.8;white-space:normal;color:var(--ink)}
 /* 본문을 지침서처럼(prec.js 의 doc): 질의·회시 제목 띠, 단계별 들여쓰기 */
 .dc-h{display:flex;align-items:center;gap:10px;margin:22px 0 8px}
 .dc-h:first-child{margin-top:14px}

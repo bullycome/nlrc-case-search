@@ -192,14 +192,23 @@
     return u.c && u.c.length ? u.c.map(function (c) { return c[0] + ', ' + ymd(c[1]); }) : [];
   }
   // 인터넷 질의회신은 인사말과 질의 요지를 건너뛴 답변 내용부터 보여 줍니다. 찾은 말이 그보다 뒤에 있으면 그 대목을 이어서 보여 줍니다
+  var AN = '<div class="dc-h a"><b>답변내용</b></div>';
+  // 본문 모양은 「판례, 해석」 탭(prec.js 의 doc)과 같습니다. 글은 바꾸지 않습니다
+  function doc(t) { return window.NLRC_PREC.doc(t, mk, 'wrap'); }
+  // 위에 제목으로 이미 보인 첫 줄(들)은 본문에서 되풀이하지 않습니다
+  function untitled(u, t) {
+    var f = function (s) { return s.replace(/\s/g, ''); }, L = t.split('\n'), h = f(u.title), a = '';
+    for (var i = 0; i < Math.min(4, L.length - 1); i++) { a += f(L[i]); if (a === h) return L.slice(i + 1).join('\n'); if (h.indexOf(a) !== 0) break; }
+    return t;
+  }
   function answer(u, b) {
     var L = u.t.split('\n').slice(0, u.q), a = 0, n = 0, z;
     while (a < L.length - 1 && /^(?:\d+\s*\.\s*)?(?:안녕|귀하(?:께서|의\s*민원|가\s))/.test(L[a])) a++;
     for (z = a; z < L.length && (z === a || n + L[z].length <= 700); z++) n += L[z].length;
-    var h = '<b class="gd-an">답변내용</b>\n' + mk(L.slice(a, z).join('\n'));
-    if (b.a >= z) h += '\n…\n' + mk(L.slice(b.a, b.z).join('\n')) + (b.z < L.length ? ' …' : '');
-    else if (z < L.length) h += ' …';
-    return h;
+    var t = L.slice(a, z).join('\n');
+    if (b.a >= z) t += '\n…\n' + L.slice(b.a, b.z).join('\n') + (b.z < L.length ? '\n…' : '');
+    else if (z < L.length) t += '\n…';
+    return AN + doc(t);
   }
   function where(d, u) { return paged(d) ? '파일 ' + u.p + (u.pe ? '~' + u.pe : '') + '쪽' : ''; }
   function source(d, u) { if (d.shared) return '이용자 공유 자료, 「' + d.title + '」' + (d.by ? ', 올린 사람 ' + d.by : '') + ', ' + ymd(d.at) + ' 공유' + (where(d, u) ? ', ' + where(d, u) : ''); return d.by + ', 「' + d.title + '」' + (d.date ? ', ' + ymd(d.date) : '') + (where(d, u) ? ', ' + where(d, u) : '') + (cite(u).length ? ' (' + cite(u).slice(-1)[0] + ')' : ''); }
@@ -224,10 +233,11 @@
   function brief(u, r) {
     var L = u.t.split('\n'), b = r.best || E.passage(u, R.slots), a = b.a, z = b.z, n = L.slice(a, z).join('\n').length;
     if (u.q) return { h: answer(u, b) };
-    if (u.t.length <= 1100) return { h: mk(u.t), all: true };
+    if (u.t.length <= 1100) return { h: doc(untitled(u, u.t)), all: true };
     while (z < L.length && n + L[z].length <= 900) n += L[z++].length + 1;
     while (z === L.length && a > 0 && n + L[a - 1].length <= 900) n += L[--a].length + 1;
-    return { h: (a > 0 ? '… ' : '') + mk(L.slice(a, z).join('\n')) + (z < L.length ? ' …' : '') };
+    var t = L.slice(a, z).join('\n');
+    return { h: doc((a > 0 ? '…\n' + t : untitled(u, t)) + (z < L.length ? '\n…' : '')) };
   }
   var PICK = null;                       // 오른쪽에 열려 있는 항목
   function card(r, n) {
@@ -279,7 +289,7 @@
     if (on) {
       if (!c._cut) c._cut = tx.innerHTML;
       var refs = (u.a || []).map(function (a) { return lawLink(a[0], a[1], true); }).join(', ');
-      tx.innerHTML = (u.q ? '<b class="gd-an">답변내용</b>\n' : '') + whole(d, u).map(function (x) { return mk(x.t); }).join('\n') + (u.o ? '\n\n<span class="gd-note">스캔본을 문자인식한 글이라 오탈자가 있을 수 있습니다. 인용할 때는 원본 ' + esc(where(d, u)) + '을 확인하세요.</span>' : '') + (refs ? '\n\n<span class="gd-note">인용 조문(현행) ' + refs + '</span>' : '');
+      tx.innerHTML = (u.q ? AN : '') + doc(untitled(u, whole(d, u).map(function (x) { return x.t; }).join('\n'))) + (u.o ? '<div class="gd-note">스캔본을 문자인식한 글이라 오탈자가 있을 수 있습니다. 인용할 때는 원본 ' + esc(where(d, u)) + '을 확인하세요.</div>' : '') + (refs ? '<div class="gd-note">인용 조문(현행) ' + refs + '</div>' : '');
     } else tx.innerHTML = c._cut;
     tx.classList.toggle('cut', !on);
   }
