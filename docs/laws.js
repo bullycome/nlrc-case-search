@@ -42,6 +42,7 @@
   var DOCS = {};                         // id → 본문
   var BYNAME = {};                       // 법령명 → id
   var NNAME = {};                        // 띄어쓰기·가운뎃점을 맞춘 법령명 → id
+  var ATTACH = {};                       // 첨부파일로만 올라온 행정규칙 본문을 옮긴 것 (laws/attach.json)
   var NOTICES = [];                      // 조문에 딸린 고용노동부 누리집 공고 (laws/notices.json, 손으로 관리)
   var DLINK = {};                        // 위임 링크 연결번호 → 하위법령 조문 (laws/links.json)
   var NAMERE = null;                     // 「」 없이 쓴 법령명(행정규칙 본문용)
@@ -183,10 +184,11 @@
     var opt = function (u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
     IDXP = Promise.all([
       fetch('laws/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); }),
-      opt('laws/admrul.json'), opt('laws/links.json'), opt('laws/notices.json')
+      opt('laws/admrul.json'), opt('laws/links.json'), opt('laws/notices.json'), opt('laws/attach.json')
     ]).then(function (all) {
       var d = all[0], adm = all[1], lk = all[2];
       if (all[3] && all[3].items) NOTICES = all[3].items;
+      if (all[4] && all[4].items) ATTACH = all[4].items;
       // 고용노동부 훈령·예규·고시(laws/admrul.json, tools/laws/fetch-admrules.mjs)는 목록 맨 뒤에 「훈령·예규」, 「고시」 두 묶음으로 붙입니다.
       var moel = function (x) { return !x.org || x.org === '고용노동부'; };
       if (adm && adm.laws && adm.laws.length) {
@@ -357,6 +359,11 @@
       return '<div><b>관련 공고</b> <a href="' + esc(n.url) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a> <span>' + esc(n.org) + ' 누리집 · ' + esc(n.date) + (n.note ? ' · ' + esc(n.note) : '') + '</span></div>';
     }).join('') + '</div>';
   }
+  // 첨부파일에서 옮긴 본문: 어느 파일에서 어떻게 옮겼고 무엇과 대조했는지 함께 보여 줍니다.
+  function attachHtml(t, d) {
+    return '<div class="lw-notice"><b>첨부파일 본문</b> 국가법령정보센터에 본문이 첨부파일로만 올라와 있어, 첨부파일 「' + esc(t.file) + '」의 ' + esc(t.how) + '를 그대로 옮겼습니다' + (t.ocr ? ' (스캔본 글자 인식)' : ' (스캔본 아님, 글자 인식 안 씀)') + '. <span>대조: ' + esc(t.checked) + '</span> <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a></div>' +
+      '<div class="lw-attach">' + esc(t.text) + '</div>';
+  }
   function openLaw(id, artKey, terms) {
     CUR = id; drawSide();
     $('lwMain').innerHTML = '<div class="lw-card lw-empty">법령 본문을 불러오는 중입니다.</div>';
@@ -366,8 +373,10 @@
       var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span></div>' +
         '<div class="lw-meta">조문 ' + d.articles.length + '개 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a> · 받은 날 ' + esc(d.fetchedAt) + '</div>' +
         // 본문이 첨부파일(PDF·HWP)로만 올라온 행정규칙(예: 최저임금 고시): 받은 글은 담당 부서 한 줄뿐이라 원문 첨부파일을 보라고 알립니다.
+        (/폐지\]\s*$/.test(d.head || '') ? '<div class="lw-notice lw-repeal"><b>폐지 고시</b> 이 고시는 다른 고시를 폐지하는 고시입니다. 시행일(' + esc((d.head.match(/시행\s*([\d.\s]+?)\.?\]/) || ['', ''])[1]) + '.)부터 폐지 대상 고시는 효력을 잃습니다.</div>' : '') +
+        (ATTACH[id] && ATTACH[id].admRulSeq === d.admRulSeq ? attachHtml(ATTACH[id], d) :
         (d.admRulSeq && d.articles.length === 1 && d.articles[0].no === '본문' && d.articles[0].text.length < 120
-          ? '<div class="lw-notice"><b>본문은 첨부파일</b> 국가법령정보센터에 이 ' + esc(d.kind || '행정규칙') + '의 본문이 첨부파일로만 올라와 있어 여기에는 내용(금액 등)이 없습니다. <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a>에서 첨부파일을 열어 확인하세요.</div>' : '') +
+          ? '<div class="lw-notice"><b>본문은 첨부파일</b> 국가법령정보센터에 이 ' + esc(d.kind || '행정규칙') + '의 본문이 첨부파일로만 올라와 있어 여기에는 내용(금액 등)이 없습니다. <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a>에서 첨부파일을 열어 확인하세요.</div>' : '')) +
         (chs.length ? '<div class="lw-toc">' + chs.map(function (c) { return '<button type="button" data-go="' + esc(c[1]) + '">' + esc(c[0].replace(/\s*<[^>]*>\s*$/, '')) + '</button>'; }).join('') + '</div>' : '') +
         '</div><div class="lw-card">';
       var prev = null;
@@ -692,7 +701,7 @@
   function fromHash() {
     var h = location.hash;
     if (!/^#law/.test(h)) return;
-    var m = h.match(/^#law=([0-9A-Z]+)(?:&a=(\d+-\d+))?/);
+    var m = h.match(/^#law=([0-9A-Z-]+)(?:&a=(\d+-\d+))?/);
     if (m) loadIndex().then(function () { if (meta(m[1])) openLaw(m[1], m[2] || null); });
   }
 
