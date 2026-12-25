@@ -1,0 +1,290 @@
+{
+ "date": "2026-12-26",
+ "from": "2026-12-25T01:50:17+09:00",
+ "to": "2026-12-26T01:50:19+09:00",
+ "checkedAt": "2026-12-26T01:50:19+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [],
+  "explain": [],
+  "policy": [],
+  "notice": [],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": [
+   {
+    "title": "[고시] 예술인의 실업인정대상기간 중 발생한 1일 평균소득에서 제외하는 금액 고시",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201249",
+    "dept": "고용지원실업급여과",
+    "no": "고용노동부고시 제호",
+    "views": 490,
+    "viewsAt": "2026-12-26T01:50:19+09:00"
+   },
+   {
+    "title": "[고시] 고용노동부 기록관리표 개정 고시",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201237",
+    "dept": "서무계",
+    "no": "고용노동부고시 제2026-86호",
+    "views": 327,
+    "viewsAt": "2026-12-26T01:50:19+09:00"
+   }
+  ]
+ },
+ "news": {
+  "scanned": 131,
+  "topics": [
+   {
+    "title": "공공기관 2차 지방 이전 반발 지속…금융권 노조 총파업·법적 대응 예고",
+    "summary": "금융노조와 농협·수협 등 협동조합 노조, 교직원공제회·문체부 산하기관 노조가 지방 이전 철회를 요구하고, 금융권 노조는 총파업·법적 대응을 예고했습니다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "반발 수위 높인 금융권 노조…총파업·법적 대응 예고",
+      "press": "JTBC",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9LODlkT21kWXBoakZ3UFJXS3FuRDFQRXpxMG03cjFkMGpQa1NFS19MVW9sY3d4SmJLVTRTT0FIRno5dklrbUM2QTdGMURHTFhBQWc?oc=5",
+      "pubDate": "2026-12-25T02:11:46+09:00"
+     },
+     {
+      "title": "지방 이전 공공기관, 파업 저울질...교섭대상 될까?",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5TYnBGLXhsTExNdmV1eXlxclVncFZZR3VqblpxNWNuQzVFakdpV0Nma1NQMDdqS3pDa2lRRm1JMVpBTkVsQVBFZ2lYU3lpeVRhY1JzUHlZUk1aeXRXLTRpWng1eDNnLS1lTVVucHRsLUE3c05NTFE?oc=5",
+      "pubDate": "2026-12-25T23:32:00+09:00"
+     },
+     {
+      "title": "공공기관 이전 반발 지속...성탄 연휴 직후 본격화",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE94M1I2aE9fdHVBTnU2X3lsTGxjWThtT0txMlBQZU96LVBmY0JnQUlVdi1KYm8xM3dsYW9jdVRsc1NjQUJJLTdoa1Y1MUFRZjRiaTdwUVVYOWViT3hLeEE?oc=5",
+      "pubDate": "2026-12-25T13:21:00+09:00"
+     },
+     {
+      "title": "2차 공공기관 이전 ‘첩첩산중’…여야 맞불에 노조 반발까지",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1PNmxtSVBxTlJMNHpvRFhRVll0bk5fa3ZIVW44YTVza25RbnUzVGVfeE93d2xuVUoyWVJMaW9VZE5yOGptMXFabXNlZGk1ckN5a3YyVy1LSTg?oc=5",
+      "pubDate": "2026-12-25T19:10:00+09:00"
+     },
+     {
+      "title": "“민간 협동조합까지 강제 이전”…금융노조, 정부에 전면 철회 요구",
+      "press": "디지털데일리",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1JbUZEU21CX1lIcl9YbG9UYzIwWmRjNVJMZEhSUUZFOThST1pPM3ZQNjl1TURZaU9lMm9RQW0ydEJYcWl3WHBBQzhoeFl4ZXVpVUdjREJib2Uwc1pfakNMZDBrNHM?oc=5",
+      "pubDate": "2026-12-25T17:46:53+09:00"
+     },
+     {
+      "title": "농협·수협 등 협동조합 노조 공동 대응…예보 노조도 지방이전 철회 촉구",
+      "press": "공감신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1ZcnNtZlR5dmlnMXZrcGVFSnphYWhaaFExakhxWEJDalRrN2xXenNpZ01uQ1NSTVRUdEdDTFY2cGVlVGVUQXZrU0xLQWZvU2dzQTk2NnplSjZaNUt3ZWlscS1saTBFUUdm?oc=5",
+      "pubDate": "2026-12-25T07:42:59+09:00"
+     },
+     {
+      "title": "교직원공제회 노조, 지방이전 강력 반대…사측과 공동 대응",
+      "press": "BBS불교방송",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9wdU1KbWtydkIzZnFBR2liejM4RjhacTl3YS1fYklVajV1N1B2aGJpQ0pjVV9UMlRHd1dRWmNBa3UwXzRGM0dMRnV1ZVBYeFlpODR5a1dWbGlicGRkR2doal9GSFE0OXNHd01J?oc=5",
+      "pubDate": "2026-12-25T08:28:32+09:00"
+     },
+     {
+      "title": "문체부 산하 20개 공공기관 노조, 제2차 지방 이전 계획 전면 재검토 촉구",
+      "press": "www.wtu.kr",
+      "url": "https://news.google.com/rss/articles/CBMiO0FVX3lxTFBpQ05uS2g1UFNWTXZvTHU5cmZ4a2d1YjVVNUlFNkFTVU5lNXFKVDJGY1VISmgwTGdub1g4?oc=5",
+      "pubDate": "2026-12-25T16:40:00+09:00"
+     },
+     {
+      "title": "한은 노조 \"'중앙은행 독립성 보장 명문화' 개헌 요구\"",
+      "press": "연합인포맥스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9uejhOWWpGS0VPcnA5Y1dzM1JSdXdFemJHa0NPM2EyS3M4aWRMcDVIQWlmY3piTDl5cTZRUWxnN2w2MEVZcnd0ZTAwRXhkZVpGdTZQMmw3NmNZR1M2NkhSUU5XbVdkOTN5SlYta3JOWXk?oc=5",
+      "pubDate": "2026-12-25T15:02:46+09:00"
+     }
+    ]
+   },
+   {
+    "title": "민주당, 한은 노조의 세종 이전 반대 비판",
+    "summary": "여당(더불어민주당)이 한은 노조의 세종 이전 반대를 두고 \"지키려는 게 독립성인가 소재지인가\", \"서울에 머물 권리 아냐\"라고 비판했다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "민주 “한은 노조, 지키려는 게 독립성인가 소재지인가”…세종 이전 반대 비판",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1QOTRyTnRkN2FFQTBMUkh5ODNDZlp3eUpuX3VlUGJRZzRvTWJFb3p1TnRDMnBiRzlaX01hdzJsZ3JLNldLRi1QUkotNV9JNEpocTVOUFluc1lsMnRVOXBhN1VrX3BhVnBSMjJ3ZHJjeEN0QlVh?oc=5",
+      "pubDate": "2026-12-25T17:41:00+09:00"
+     },
+     {
+      "title": "지방 이전에 \"죽창 들겠다\"는 한은 노조…민주당 \"서울에 머물 권리 아냐\"",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNUWlsUWl1S2lEQmsxX1ZfcXlFUENpWmtNLWVLcUhCZHFBanBKT0F6Vnk2TkhQSW5Eak1kWHc2VFRGczlFZ1p6VjBKaGZwQTBuVklQR29JQmdNaFF0SnJOQkpVc2w5YTNKMDFJUHNKVmJPLUJORmlVVzdNNzhjdm5vNA?oc=5",
+      "pubDate": "2026-12-25T16:16:23+09:00"
+     },
+     {
+      "title": "與, 한은 노조에 “무엇을 지키려 죽창 드나…지방에 대한 천박한 인식”",
+      "press": "주간조선",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5nLVpsR19GWVV0OFRiU1JzOXpCdFpQS09XT3BDbUpQZmh2bjJUb2FOcXFGcF9vUXVtUjYtZE1QbXQ1cGpQbjVON2NxMmhmOXl1MFBrYk15Q2lEOWNBS1hod3Q2dzAwVkhWQ2JV?oc=5",
+      "pubDate": "2026-12-25T20:15:05+09:00"
+     },
+     {
+      "title": "한국은행 노조 국정조사 요구 움직임…李 대통령 “기득권의 저항이나 부당한 압력에 주저하지 말고”",
+      "press": "대전인터넷신문",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE9TWE8zYmMwZ0ZWYk5zRWd0b29aR1AwNE5MQVpLODBMa0l0VE9sU2ZjNEpxOXlROUROcktPc1VJT094aHBHNmhTWEZDQU4?oc=5",
+      "pubDate": "2026-12-25T09:11:38+09:00"
+     }
+    ]
+   },
+   {
+    "title": "성탄절 전후 건설·조선 현장 사망사고 잇따라",
+    "summary": "성탄절 한화오션 거제조선소에서 40대 노동자가 추락해 숨졌고, 성탄절 전날 GS건설 안산 현장에서 자재에 깔린 60대 덤프기사가 숨졌습니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "성탄절 거제조선소 덮친 비극…한화오션서 40대 노동자 추락사",
+      "press": "거제신문",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE56T3l3V0YxZkZMeVdJY1BJV0dWb1NCdDVkc2V2MFFzX3k4NjBHWDRhNmpSWDQ1QlFKN21Oa1pONHN5aXp1elYydFZFZVhKdE4zMjZMN3kzSjZnT21VbldxcnJ6TTZpcFQ0MUFOb3F3?oc=5",
+      "pubDate": "2026-12-25T22:20:40+09:00"
+     },
+     {
+      "title": "정부 안전관리 평가 무색하게…GS건설 성탄절 전날 중대재해",
+      "press": "녹색경제신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5tOW42SW1memlaWXpKaEhXYnQ3RTJ5ei1laXdENi1ucFhEMlpwMkJCLWRYZ0RZVktTQThEeUh2NlRWM1FkSnNWbkxMWDRGTFBwcVZIZkhrMUEzc3l1N1JLWC1xOG1nMW1F?oc=5",
+      "pubDate": "2026-12-25T10:23:02+09:00"
+     },
+     {
+      "title": "GS건설 안산 현장 '중대재해'…자재에 깔려 1명 사망",
+      "press": "국민기자뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1MV2hRN0dYUXBkZU5sNWVoLWZSaUZLcFZZdWk1RkE3MjhJVjVxVTdHWkNoakJaMTYwZDE5UVAtTGY1UnpEdHBFX1JmdHJydjN4Qjg0VlFxOGRLZGZmMHIyRnQtVEJRTUXSAWdBVV95cUxNTFdoUTdHWFFwZGVObDVlaC1mUmlGS3BWWXVpNUZBNzI4SVY1cVU3R1pDaGpCWjE2MGQxOVFQLUxmNVJ6RHRwRV9SZnRycnYzeEI4NFZRcThkS2RmZjByMkZ0LVRCUU1F?oc=5",
+      "pubDate": "2026-12-25T04:08:22+09:00"
+     },
+     {
+      "title": "안산 아파트 현장 자재 깔려…60대 덤프기사 숨져",
+      "press": "OBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBTcjhrYjc5aGdtaFhiSFhFVGRGa05GWVZpQUNpYVBSSkg4WVZNdU1STmp3aFBHZDBPWF9xTzF1emY2M1FFMDdrSmRVTlJ4TUY5RE1KMDBmQmpIb2JSUE1oeXhPaDVnVnl5dVE?oc=5",
+      "pubDate": "2026-12-25T13:36:51+09:00"
+     },
+     {
+      "title": "[이슈&논란] \"두 달 새 건설현장 6명 숨졌다\" 5개사 중대재해…DL이앤씨·태영건설·현대엔지니어링·일성건설·GS건설 '빨간불'",
+      "press": "뉴스스페이스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBCTGUxeDh1c2cxZzVUVmVuNFVWQ1Vlcy1JY3Fucy1BM0s4MmZDRVFkR29fUzBZNHVFOXZmOWZCTzBEcFM3VEsxTi1PbXUzdGxnbHZGWjg3b09tVDE2RmVJRQ?oc=5",
+      "pubDate": "2026-12-25T08:29:42+09:00"
+     }
+    ]
+   },
+   {
+    "title": "이해욱 DL 회장 이사회 사과에 노조 \"피해자 없는 사과\"…28일 고소 예정",
+    "summary": "이해욱 DL 회장이 이사회에서 사과했으나 노조는 \"피해자 없는 사과\"라며 직원에 대한 직접 사과를 촉구했고, 28일 200여 명이 모여 집회를 열고 고소장을 접수한다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "DL이앤씨 노조, 이해욱 회장 사과에 \"피해자 없는 사과\"...28일 200여명 모여 집회, 고소장 접수",
+      "press": "JTBC",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE92NTR5YUFucVQyQWw3Q3pEMVllNGVpWmQ3ekNSMWQ0OGk0a1R6YjBJeENzZUJCeHV2QU1aaDNtdDBsUEt6SHNENmJBY0xNSll1TDBaWQ?oc=5",
+      "pubDate": "2026-12-25T11:02:00+09:00"
+     },
+     {
+      "title": "이해욱 DL 회장, 25일 만에 이사회서 사과…건설기업노조, 직원에 직접 사과 촉구",
+      "press": "공감신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE40dXREUmxRTWc1RldzMDR0amN3V09oUlByalBpcXpvd2VYcDFCTkY2aEVPOElacVdKeERuZk1qRjJLeHJ2dFRCNEhKb3Y3bnNfbkdSclAyRFp1bkF5aXhWMlRHRk5Xa2FY?oc=5",
+      "pubDate": "2026-12-25T07:46:03+09:00"
+     },
+     {
+      "title": "‘갑질 논란’ 이해욱 DL 회장, 이사회서 사과…노조 “직원에 사과하라”",
+      "press": "부산일보",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5PNWhCRkQ5azJJUGN4NHc0dmxLUFVjYURER2JFb0xobW93ajlhWWpwSFgtbS1BOTNVVHNJVUc5TG5jdGNHbmdOem5YanlyQy1wUmd5Q1ZBUjF4ejZNZXBQVkhfMjZNWU1ldnFJeHM0QzFFQVpS?oc=5",
+      "pubDate": "2026-12-25T10:09:07+09:00"
+     },
+     {
+      "title": "'갑질' 이해욱 DL 회장, 이사회서 사과‥노조, 경찰 고소 예정",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5JamtyM2VYT1A1VHlaMkhNc3pGV09xUzl6MVg5WmJ1TUp3bDhkNWFhXzgtcHBoaElZdGNrZklzMU5pOWZMYUt0aVMzaGRlSlpGYXVOTGVScFVqV0RPdHFxTmRSbTFoM1ZmVVQ5TkpmbDc5aVYxRzFRN9IBeEFVX3lxTE9GOTJVNmVrNGJ1R2lHZGVoMjVDd182M1gtN3Ztcjdhby1wZ09wcFR3NzNHN3Jra0xsWTd6NmNOa0xzRnJBcFNQSTZNcGVLOXZmVGE3X3pjSTZqX21kd2xQQnR1dDBjdm9zMjEtYTRycjNTNzlZT1Vzeg?oc=5",
+      "pubDate": "2026-12-25T09:45:31+09:00"
+     }
+    ]
+   },
+   {
+    "title": "노동장관 \"정년연장 대상 연 11만명\"…당정, 청년 고용 상생 대책 착수",
+    "summary": "김영훈 장관이 정년연장 대상은 연 11만 명이고 청년 80%는 정년과 무관한 일자리라고 밝혔고, 당정은 청년 고용 우려에 상생 대책 마련에 착수했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "노동장관 \"정년연장 대상 연 11만명…청년 80%는 정년과 무관한 일자리\"",
+      "press": "이로운넷",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5HZ3VOREVya1E3ZkYzUm9Ja1hRZXlZWUxOSlA2OE1Yb0ZGNkZsRFpBWWN2bXptTkUzUktnU3VFaUt0aGdJaU5SVS1PZkZ5RE1adnllbjVZaWlCTnhaZXZRVFY4ZDlyQQ?oc=5",
+      "pubDate": "2026-12-25T20:05:50+09:00"
+     },
+     {
+      "title": "법정 정년 65세 추진에 청년 고용 우려…당정 상생 대책 착수",
+      "press": "센머니",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE03VHlha2tfZlI2ZEptcTYwQUhCaUk1emtJcW1oNmpzSUZ6NEE0cFlIeE8xVmxYb3dpOV9UeGFRXzRoNTlCbVdvU0JyRG4tS2FULXZselJ3b3VRSERNUFozX3VWdVVFMkNkQWo0aQ?oc=5",
+      "pubDate": "2026-12-25T07:15:00+09:00"
+     },
+     {
+      "title": "근로자 1542만명 속한 35개 산업 ‘승계 공백’…정년 연장만으론 못 메운다",
+      "press": "더파워",
+      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1nV1kzMnNDdTN3bGdiRFdkU0k2VUhzT3NyVG9GZmprMk9HWFpBMDAzR0UydTF1LWpyVlhZMHIzM0dONVJpWHk1RC1SZEdhdWxNdlhZaHZtelc5cmhydmNmNDZmQWlmRDJwVVJCcmNseXluZGVNNTRLaVRCQ05SUQ?oc=5",
+      "pubDate": "2026-12-25T09:15:00+09:00"
+     },
+     {
+      "title": "[정년연장의 역설上] 은행권 인사적체 '눈덩이'···인력운영 재검토 불가피",
+      "press": "서울파이낸스",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9PWnZiMTcyTVpIb2UzMDA2Sy1fb0kwbWdHSXFqRXN2ZHRtX0FxOHVfLUZmUldvSldfSUl0Wm9GU21BTS00eWFNaHdteElLTFpES3dwUWI0MDZOMXpaa3lxbHF2UmdlVk1zZ3c?oc=5",
+      "pubDate": "2026-12-25T08:30:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "홈플러스 직원, 성탄절에도 밀린 월급 못 받아",
+    "summary": "월급이 밀린 홈플러스 직원들이 성탄절에도 체불 임금을 받지 못하고 퇴사가 이어진다는 보도입니다.",
+    "outlets": 2,
+    "articles": [
+     {
+      "title": "성탄절에도 밀린 월급 못 받았다… 홈플러스 직원들의 ‘눈물의 퇴사’",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE91SldMNFlxN1p1dmRFSkNIdTJEQzRBZkZYYTM3Q3hqaVNwRnBGbzR6c2Z6WG5hY2ZqSkVPai1pWkJGTVJIam05SnFSa2lLLWxwS3BIeHpLU1FiVjExNXVMcU05aXZ6OXRlUEJKVmRn0gFzQVVfeXFMTnpVMnl1dFVBUWFfSWpETGdMMldiMHNRRWE0Q0NFdWhZc3N2cnlNWDNYVkNYUkRkM2JiQ0E3OTVENXppWnYycFhSb0VaNVRvdmVTQzl6QXB3WVdMRTc5V09QUWZ4OWF5ZE5zazBNa01xc2M1dw?oc=5",
+      "pubDate": "2026-12-25T10:00:00+09:00"
+     },
+     {
+      "title": "“직원 월급도 밀렸는데”…김수현 측, 홈플러스에 광고료 10억4500만원 청구",
+      "press": "한경매거진",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1vLWVDMHFsRTJpSWU3bHVkckFsSERfNXJxSlVXaGRKS29wbVNxYW84ZHZMZ2k2ZUdpZlNnb21TWHE3aHhTeHpKVE4tYUNxVWJuRExfc3hXU3djUnJOVVdzbmRWbjZ4blFFMl83aw?oc=5",
+      "pubDate": "2026-12-25T11:51:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "5인 미만 사업장 405만 명, 성탄절도 유급휴일 아냐",
+    "summary": "5인 미만 사업장 노동자 405만 명에게는 성탄절이 유급휴일이 아니라는 보도입니다.",
+    "outlets": 1,
+    "articles": [
+     {
+      "title": "‘빨간날’인데 유급휴일 아니다…5인 미만 사업장 405만명의 성탄절",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1ERGx3SjJ1bHVZQ3pmUmozMHNCX3JZN09JWEJCZ1dibXc0NURWUmllaEdxZ3J6WGU4WUxSYkh2eG41NGlTQm5uaWRodFNnZFJCV1lNTzE3STJ5a0hCMkNnaG1IU3V1LW96cGRJ?oc=5",
+      "pubDate": "2026-12-25T17:50:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "근로복지공단, 129명 규모 추진단 가동…산재 처리 120일 목표",
+    "summary": "근로복지공단이 129명 규모 추진단을 꾸려 산재 처리 기간을 120일로 줄이고 사회보험 사각지대를 좁히겠다고 밝혔습니다.",
+    "outlets": 1,
+    "articles": [
+     {
+      "title": "근로복지공단, 129명 규모 추진단 가동…\"산재 처리 120일로, 사회보험 사각지대 좁힌다\"",
+      "press": "이로운넷",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1oLWlXR2k2TUQ1ZTM1RllWek9fWnJCOFA3ci02U240MzZwLThla2lYRFNtRnIxcm9NNnlSNjBJTTdyMXhUQUI4ZkltY2piZHdybmJnOWlvaVd1RWFUREdhY3FUb1FKUQ?oc=5",
+      "pubDate": "2026-12-25T20:05:19+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": [
+  {
+   "source": "고용노동부 공지사항",
+   "error": "fetch failed"
+  }
+ ]
+}
