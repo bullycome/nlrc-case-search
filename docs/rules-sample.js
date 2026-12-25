@@ -15,6 +15,6 @@
     return BAD[k] || MODEL[k];
   }).concat(MORE).map(function (m, i) { return '제' + (i + 1) + '조(' + m[0] + ')\n' + m[1].join('\n'); }).join('\n');
   // pick: 화면에 먼저 보일 줄(지적 id)
-  var api = { name: '예시 취업규칙(가상)', text: text, pick: ['배우자출산일수', '감급비율', '배우자유산'] };
+  var api = { name: '예시 취업규칙(가상)', text: text, pick: ['배우자출산일수'] };
   if (node) module.exports = api; else root.NLRC_RULES_SAMPLE = api;
 })(this);

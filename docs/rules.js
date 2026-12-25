@@ -34,10 +34,11 @@
     tour(); list();
   }
   // 결과물 예시: 가상의 취업규칙을 올린 파일과 똑같이 검토해 그 결과의 일부를 보여 줍니다
+  var DOWN = '<button type="button" class="primary" data-act="pdf">검토결과 내려받기(PDF)</button><button type="button" class="primary" data-act="docx">수정용 파일 내려받기(워드)</button>';
   var EX = null, TOUR = true;                                                 // TOUR: 예시 위의 그림 설명(어두운 배경과 말풍선)
   var TIP = [['올린 취업규칙', '문제가 있는 조항을 <em>원문 그대로</em> 보여 줍니다'], ['취업규칙 개정안 제안', '법에 맞게 고친 문구를 제안합니다. <em>파란색 밑줄</em>이 바뀐 부분입니다'], ['개정 사유와 근거 제시', '법령·행정해석·판례를 근거로 듭니다. <em>「자세히」</em>를 누르면 이유와 원문이 나옵니다']];
   function tip(i, c) { return '<div class="ru-tip ' + (c || '') + '"><i>' + (i + 1) + '</i><b>' + TIP[i][0] + '</b><span>' + TIP[i][1] + '</span></div>'; }
-  // 첫 줄의 세 칸을 밝히고 바로 아래에 말풍선을 답니다. 좁은 화면에서는 칸마다 그 아래에 답니다
+  // 첫 줄의 세 칸과 내려받기 단추를 밝히고 바로 아래에 말풍선을 답니다. 좁은 화면에서는 칸마다 그 아래에 답니다
   function tour() {
     var ex = $('ruEx'); if (!ex) return;
     ex.classList.toggle('on', TOUR);
@@ -50,8 +51,8 @@
     [].forEach.call(tr.cells, function (c, i) { c.classList.add('lit'); c.insertAdjacentHTML('beforeend', tip(i, 'in')); });
     row.className = 'ru-tips'; row.innerHTML = TIP.map(function (t, i) { return '<td>' + tip(i) + '</td>'; }).join('');
     tr.insertAdjacentElement('afterend', row);
-    var all = ex.querySelector('[data-ex=all]'); all.classList.add('lit');
-    all.insertAdjacentHTML('beforebegin', '<div class="ru-tip side"><i>4</i><b>PDF·워드로 내려받기</b><span>전체 결과를 열어 파일로 받을 수 있습니다</span></div>');
+    var dl = ex.querySelector('.ru-exdl'); dl.classList.add('lit');
+    dl.insertAdjacentHTML('beforebegin', '<div class="ru-tip side"><i>4</i><b>파일로 내려받기</b><span>보관용 <em>PDF</em>, 고쳐 쓰는 <em>워드</em></span></div>');
   }
   function example() {
     if (!SAMPLE) return '';
@@ -59,9 +60,9 @@
     var pick = SAMPLE.pick.map(function (k) { return EX.rows.filter(function (r) { return r.finds.some(function (x) { return x.id === k; }); })[0]; }).filter(Boolean);
     var n = function (g) { return EX.rows.filter(function (r) { return r.g === g; }).length; };
     return '<section class="lw-card ru-ex" id="ruEx"><div class="ru-exh"><button type="button" class="ru-extour" data-ex="tour"></button><span class="ru-extag">검토결과 예시</span><h3>취업규칙을 올리면, 조문별 개정안과 근거까지 한 표로 정리됩니다</h3>' +
-      '<ul><li><b>문제 조항</b>을 원문 그대로 찾아 보여 주고</li><li><b>고친 문구</b>를 파란색 밑줄로 제시하고</li><li><b>법령·행정해석·판례</b> 근거를 함께 적습니다</li></ul></div>' +
+      '</div><div class="ru-exbar"><b>취업규칙 검토결과</b><span class="ru-exdl">' + DOWN + '</span></div>' +          // 실제 결과 창의 머리와 같은 모습
       '<div class="ru-exb">' + table(pick, 'ex') + '</div>' +
-      '<div class="ru-exf"><p class="ru-dim">가상의 취업규칙(조문 ' + EX.R.count + '개)을 이 시스템으로 실제 검토한 결과 ' + (n('add') + n('fix')) + '건 중 ' + pick.length + '건입니다.</p><button type="button" class="primary" data-ex="all">예시 결과 전체 보기</button></div></section>';
+      '<div class="ru-exf"><p class="ru-dim">가상의 취업규칙(조문 ' + EX.R.count + '개)을 이 시스템으로 실제 검토한 결과 ' + (n('add') + n('fix')) + '건 중 ' + pick.length + '건입니다.</p><button type="button" data-ex="all">예시 결과 전체 보기</button></div></section>';
   }
   var OWN = 'nlrc-rules-guide';
   function own() { var t = $('ruOwn'); if (t) return t.value; try { return localStorage.getItem(OWN) || ''; } catch (e) { return ''; } }
@@ -104,6 +105,7 @@
     var x = e.target.closest('#ruEx button');
     if (x && x.dataset.ex === 'tour') { TOUR = !TOUR; return tour(); }
     if (TOUR && e.target.closest('#ruEx .ru-exb')) { TOUR = false; tour(); }              // 표를 누르면 설명을 걷고 표를 씁니다
+    if (x && TOOL[x.dataset.act]) { CUR = EX; ROWS = EX.rows; return down(EX, x, x.dataset.act); }
     if (x) return x.dataset.ex ? show(EX) : press(x, EX.rows);
     var b = e.target.closest('[data-act]'), c = b && b.closest('[data-id]'); if (!c) return;
     var f = FILES.filter(function (x) { return x.id === +c.dataset.id; })[0]; if (!f) return;
@@ -242,7 +244,7 @@
     R.find.forEach(function (x) { n[x.lv]++; });
     var cnt = function (g) { return ROWS.filter(function (w) { return w.g === g; }).length; };
     var sum = function (to, k, t, c) { return k ? '<a href="#' + to + '" data-go="' + to + '" class="' + (c || '') + '"><b>' + k + '</b>' + t + '</a>' : '<span><b>0</b>' + t + '</span>'; };
-    dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div><button type="button" class="primary" data-act="pdf">검토결과 내려받기(PDF)</button><button type="button" class="primary" data-act="docx">수정용 파일 내려받기(워드)</button><button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
+    dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div>' + DOWN + '<button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
       '<div class="ru-body" tabindex="0"><div class="ru-pad">' + (warn ? '<div class="ru-warn">' + esc(warn) + '</div>' : '') + '<div class="ru-warn" id="ruStale" hidden></div>' +
       '<div class="ru-sum' + (cnt('mine') ? ' six' : '') + '">' + (cnt('mine') ? sum('ruG_mine', cnt('mine'), '추가 지침') : '') + sum('ruG_add', cnt('add'), '신설이 필요한 조항') + sum('ruG_fix', cnt('fix'), '개정이 필요한 조항') + sum('ruL_X', n.X, '위법 소지', 'x') + sum('ruL_U', n.U, '개정법 미반영') + sum('ruL_Q', n.Q, '확인 필요') + '</div><p class="ru-dim">' + USE + '</p></div>' +
       table(ROWS, '') +
