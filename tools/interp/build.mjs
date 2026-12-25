@@ -41,7 +41,7 @@ const lawCat = names => { for (const n of names) { const v = LAWCAT[n]; if (v) r
 // 2018. 4. ~ 2023. 6. 질의회시집의 회시인데 국가법령정보센터에는 본문에 인용된 옛 해석의 번호·날짜가 회시번호로 적힌 것(노무사님이 주신 자료의 번호로 바로잡음)
 const NOFIX = { 16920: ['임금근로시간과-319', '2023-02-16'], 16758: ['근로기준정책과-1662', '2020-04-22'], 16740: ['근로기준정책과-7921', '2018-11-30'], 16640: ['근로기준정책과-2983', '2021-09-24'] };
 const DROP = new Set(['2700683', '2700685']);
-const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0, givenDup: 0 };
+const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0 };
 function add(x) {
   // 제목이 「질의회신(…)」이면 괄호 안 제목만(노무사님 요청). 「<폐기> 」 표시는 남깁니다
   x.title = x.title.replace(/^(<폐기>\s*)?질의(?:에 대한)?\s*(?:회신|회시)\s*[(<](.*)[)>]$/s, (m, a, t) => (a || '') + t.trim());
@@ -103,21 +103,23 @@ for (const d of books.sort((a, b) => (/\((\d{4})/.exec(b.src) || [])[1] - (/\((\
   twins.add(twin(d));
   add({ s: 'g', id: d.id, title: d.title, no: d.no, date: d.date, cat: d.cat, src: d.src, text: d.text });
 }
-// 노무사님이 주신 정리본의 회시(u.json: [{id:'u-…',title,no,date,text,cat?}]). 같은 번호가 이미 있으면(31일 이내) 넣지 않습니다. 한 회시를 둘로 나눠 실은 것은 둘 다 둡니다.
+// 노무사님이 주신 정리본의 회시(u.json: [{id:'u-…',title,no,date,text,cat?,s?,src?}]). 이미 실린 것과 대조해 겹치지 않는 것만 담은 파일입니다.
+// 나중에 공식 자료로 같은 회시가 들어오면 아래 dedupe 가 번호와 글을 견줘 하나로 합칩니다(번호만 같고 내용이 다른 회시가 있어 번호로만 빼지 않음).
 // 작업 폴더에 u.json 이 없으면 이미 실린 것을 그대로 둡니다.
-const U = path.join(work, 'u.json'), hadNo = new Map(byNo);
+const U = path.join(work, 'u.json');
 for (const d of fs.existsSync(U) ? read(U) : prev ? prev.items.filter(x => /^u-/.test(x.id)) : []) {
-  if (d.no.split(', ').some(n => (hadNo.get(key(n)) || []).some(t => Math.abs(Date.parse(t) - Date.parse(d.date)) <= 31 * 864e5))) { count.givenDup++; continue; }
   let cat = d.cat || pick(d.no);
   if (!d.cat && cat === '근로기준·임금·근로시간' && /퇴직금|퇴직연금|퇴직급여/.test(d.title)) cat = '퇴직급여';
   if (!cat) { const r = LK.refs(d.title + '\n' + d.text)[0]; cat = r ? lawCat([LK.law(r[0]).name.replace(/ 시행(령|규칙)$/, '')]) : '기타'; }
-  add({ s: /^법제처/.test(d.no) ? 'e' : 'u', id: d.id, title: d.title, no: d.no, date: d.date, cat, src: '추가 등록 자료', text: d.text });
+  add({ s: d.s || (/^법제처/.test(d.no) ? 'e' : 'u'), id: d.id, title: d.title, no: d.no, date: d.date, cat, src: d.src || '추가 등록 자료', text: d.text, ...(d.n && { n: d.n }), ...(d.d && { d: d.d }) });
 }
 items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id).localeCompare(b.id));
 // 「자료 검색」에 올린 책(tools/guides/docs.json)의 회시는 그 탭에서만 찾습니다(노무사님 요청). 국가법령정보센터·홈페이지에서 받은 질의회시는 책에 실렸더라도 둡니다.
 { const G = new Set(read(new URL('../guides/docs.json', import.meta.url)).docs.map(d => d.id)), n = items.length; items.splice(0, n, ...items.filter(x => x.s !== 'g' || !G.has(String(x.id).split(':')[0]))); count.inGuides = n - items.length; }
 // 번호와 내용이 같은 것은 하나만
 { const r = dedupe(items); count.same = r.gone.length; count.sameAsk = r.ask.length; items.splice(0, items.length, ...r.items); }
+// 정리본에 다른 번호로 실려 있던 같은 글: 그 번호로도 찾아지게 합니다(alias.json: { 실린 해석의 출처+일련번호: [번호, …] })
+{ const T = read(new URL('./alias.json', import.meta.url)); for (const x of items) { const n = T[x.s + x.id]; if (n) x.n = [...(x.n || []), ...n]; if (x.n) x.n = [...new Set(x.n)].filter(v => v !== x.no); if (x.n && !x.n.length) delete x.n; if (x.d) x.d = [...new Map(x.d.map(v => [v.join('|'), v])).values()]; } }
 count.retitled = retitle(items).length;
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
 const checkedAt = [M.checkedAt, X.checkedAt, B.checkedAt].sort()[0], bad = [...M.bad, ...X.bad, ...B.bad];
@@ -129,7 +131,9 @@ const D = {
     // g(책자)·u(추가 등록)는 화면에서 「고용노동부 질의회시」 하나로 보입니다(노무사님 요청). 어디에서 온 것인지는 src 에 남습니다
     g: { title: '고용노동부 질의회시', by: '고용노동부' },
     u: { title: '고용노동부 질의회시', by: '고용노동부' },
+    k: { title: '근로복지공단 질의회시', by: '근로복지공단' },
     e: { title: '법제처 법령해석례', by: '법제처' },
+    x: { title: '다른 부처 회신', by: '담당 부처' },
     q: { title: '국민신문고 답변(고용노동부)', by: '고용노동부' }
   },
   laws: LK.table([...used]), items
