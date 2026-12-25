@@ -138,7 +138,7 @@
     var o = [];
     function put(t) { if (t && o.indexOf(t) < 0) o.push(t); }
     w.must.forEach(function (m) { put(w.src && w.must.length === 1 ? w.src : stdOf(m)); put(ho93(m)); });
-    w.finds.forEach(function (x) { x.law.forEach(function (s) { put(CHK.lawOf(s).label); }); });
+    w.finds.forEach(function (x) { x.law.forEach(function (s) { put(CHK.lawOf(s).label); }); if (!x.law.length && x.ref[0]) put(refName(x.ref[0])); });   // 조문이 없는 지적은 행정해석·결정례를
     return o;
   }
   // 표의 줄: { g 묶음, name 지금 조, title 고친 조, head·org 원문의 조 제목과 글, lines 개정안의 줄, finds, must, src, note, todo 문구로 고치지 못한 지적 }
