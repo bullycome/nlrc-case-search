@@ -80,7 +80,9 @@
 - 갱신
   1. `NODE_USE_ENV_PROXY=1 node tools/interp/fetch.mjs <작업 폴더> docs` (받은 건은 건너뛰므로 끊기면 다시 돌림)
   2. `node tools/interp/build.mjs <작업 폴더> docs` (내용이 바뀐 때만 `data.gz`를 다시 쓰고, 확인 시각은 `docs/interp/status.json`에 적음)
-  - 매주 일요일 새벽 예약 작업이 이 두 단계를 돌립니다. 받은 원문은 프로젝트 공유 폴더에 묶어 두어 새 해석만 받습니다.
+  3. `node tools/interp/conflict.mjs` (해석이나 판례가 바뀌면 `docs/conflict.gz`를 다시 만듦. 읽지 않은 판례 변경이나 원문과 다른 인용이 있으면 알리고 종료 코드 1)
+  - 매주 일요일 예약 작업이 이 단계들을 돌립니다. 받은 원문은 프로젝트 공유 폴더에 묶어 두어 새 해석만 받습니다.
+- 주의 상자: 「노동위 사례」「자료 검색」「판례, 해석」의 목록에 「주의」를 달고, 내용 위 상자에 이 자료의 문장과 바뀐 근거를 함께 보입니다. 화면 `docs/conflict.js`, 자료 `docs/conflict.gz`, 만들기 `tools/interp/conflict.mjs`. 판결의 변경·파기·취소와 해석의 변경·폐기가 원문에 적힌 것만 쓰고, 두 자료가 서로 어긋나 보인다는 추정은 넣지 않습니다. 전원합의체 판결은 다수의견의 문장만 씁니다(【참조판례】의 (변경)은 반대의견이 바꾸자고 한 판결에도 붙음). 행정해석 변경은 사람이 확인해 `tools/interp/conflict.json`에 적습니다.
 - 조문 연결·개정 표시·주의 표시는 「자료 검색」과 같은 규칙(`tools/guides/link.mjs`, `intent.json`의 cautions)입니다. 법령이 바뀐 뒤 2를 다시 돌리면 갱신됩니다.
 
 ## 업무자료 공유

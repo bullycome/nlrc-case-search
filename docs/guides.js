@@ -7,6 +7,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   var ADDED = {};                        // 자료 id → [올라온 시각, 원본 md5] (guides/added.json)
+  var CF = window.NLRC_CONFLICT;
   var I = null, D = null, BASE = null, E = null, R = null, OFF = {}, VIEW = null, lastQ = '', SORT = '';        // SORT: '' 정확도순, 'new' 최신순
 
   var w = document.createElement('div');
@@ -29,7 +30,7 @@
     if (!window.KEY) { wait = setTimeout(function () { if (ON) open(); }, 300); return; }     // 앱이 아직 잠겨 있으면 풀릴 때까지 기다립니다
     BUSY = true;
     say('자료를 여는 중입니다. 몇 초 걸릴 수 있습니다.');
-    Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json'), get('guides/added.json', 'json').catch(function () { return {}; })]).then(function (x) {
+    Promise.all([get('guides/data.bin', 'arrayBuffer'), get('guides/intent.json', 'json'), get('guides/added.json', 'json').catch(function () { return {}; }), CF && CF.load()]).then(function (x) {
       var buf = new Uint8Array(x[0]); I = x[1]; ADDED = x[2];
       return crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, window.KEY, buf.slice(12)).catch(function () { throw new Error('자료를 풀지 못했습니다. 새로고침(F5) 후 다시 열어 주세요.'); });
     }).then(function (p) {
@@ -225,9 +226,11 @@
     var c = cite(u), t = d.shared ? ymd(d.at) + ' 공유' : d.date ? ymd(d.date) : '';
     return { cite: c.length ? c.slice(-1)[0] : '', doc: (d.shared && d.title === u.title ? '이용자 공유 자료' : d.title) + (t ? ', ' + t : '') };
   }
+  // 충돌 표시(conflict.js)에 넘길 것. 공유 자료는 쓴 날짜를 알 수 없어, 인용한 판례·해석이 바뀐 것만 봅니다
+  function what(x) { var u = x.u, d = x.d, c = u.c && u.c.length ? u.c[u.c.length - 1] : null; return { set: 'g', doc: d.id, id: '', court: u.j ? u.j[0] : '', no: u.j ? u.j[2] : c ? c[0] : '', date: u.j ? u.j[1] : c ? c[1] : d.shared || !d.date ? '' : d.date.length < 7 ? d.date.slice(0, 4) + '-12-31' : d.date.length < 10 ? d.date + '-28' : d.date, unknown: d.shared, title: u.title, text: u.t }; }
   function row(r) {
     var u = r.x.u, d = r.x.d, m = named(d, u);
-    return '<span class="t">' + mk(u.title) + '</span><span class="c">' + esc(m.cite || m.doc) + isNew(d) + ((u.w || []).length ? ' <i>주의</i>' : '') + '</span>';
+    return '<span class="t">' + mk(u.title) + '</span><span class="c">' + esc(m.cite || m.doc) + isNew(d) + (CF && CF.has(what(r.x)) ? ' <i>주의</i>' : '') + '</span>';
   }
   // 오른쪽에 먼저 보여 줄 대목(원문 그대로): 찾은 말이 모인 곳에서 시작해 900자쯤까지. 짧은 글은 다 보여 줍니다
   function brief(u, r) {
@@ -249,13 +252,7 @@
       (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>' +
       '<div class="gd-acts">' + (same ? '' : '<button type="button" data-act="open">전체 보기</button>') + '<button type="button" data-act="src">원문 보기</button><button type="button" data-act="from" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
       window.NLRC_PREC.source([['자료', d.title], [d.shared ? '올린 사람' : '낸 곳', d.by], ['분야', d.cat], ['종류', d.kind], [d.shared ? '공유일' : '발행', d.shared ? ymd(d.at) : ymd(d.date) || '표시 없음'], ['위치', where(d, u)]]);
-    (u.w || []).forEach(function (i) {
-      var k = I.cautions[i], a = [];
-      if (k.url) a.push('<a href="' + esc(encodeURI(k.url)) + '" target="_blank" rel="noopener">판례 보기</a>');
-      if (k.url2) a.push('<a href="' + esc(k.url2[1]) + '" target="_blank" rel="noopener">' + esc(k.url2[0]) + '</a>');
-      if (k.law) a.push(lawLink(k.law[0], k.law[1], false) || '<a href="#law=' + esc(k.law[0]) + '&amp;a=' + esc(k.law[1]) + '">현행 조문</a>');
-      h += '<div class="gd-warn"><b>주의: ' + esc(k.id) + '</b><br>' + esc(k.note) + (a.length ? ' ' + a.join(' · ') : '') + '</div>';
-    });
+    if (CF) h += CF.box(what(r.x));
     h += '<div class="gd-tx cut">' + t.h + '</div>';
     var am = (u.a || []).filter(function (x) { return x[2]; }), nt = [];
     if (u.v) nt.push('<span class="am">「' + u.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 자료</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');

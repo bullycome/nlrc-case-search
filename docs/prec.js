@@ -3,7 +3,7 @@
 // 찾는 순서: 사건번호 → 제목·요지에서 찾은 말이 모두 맞은 것 → 본문에 찾은 말이 모두 있는 것 → 일부만 맞은 것
 (function () {
   'use strict';
-  var PAGE = 30;
+  var PAGE = 30, CF = window.NLRC_CONFLICT;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   var ymd = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '. ' + +m[3] + '.' : ''; };
@@ -138,7 +138,8 @@
     }
     function load() {
       say('자료를 불러오는 중입니다.');
-      get(dir + 'index.gz', 'json').then(function (d) {
+      Promise.all([get(dir + 'index.gz', 'json'), CF && CF.load()]).then(function (z) {
+        var d = z[0];
         d.items.forEach(function (r, i) {
           if (!r) return;
           ALL.push({ i: i, id: r[0], court: r[1], no: r[2], date: r[3], title: r[4], sum: r[5], level: r[6], tags: r[7].map(function (t) { return d.tags[t]; }), types: r[8].map(function (t) { return d.types[t]; }), kind: r[9], at: r[10] });
@@ -247,7 +248,7 @@
     }
     function cite(x) { return x.id[0] === 'h' ? '국가인권위원회 ' + (x.date ? ymd(x.date) + ' ' : '') + x.no + ' 결정' : x.court + ' ' + (x.date ? ymd(x.date) + ' 선고 ' : '') + x.no + ' ' + (x.kind.split(' : ')[0] || '판결'); }
     function origin(x) { return x.id[0] === 'l' ? '국가법령정보센터' : x.id[0] === 'c' ? '근로복지공단 산재판례' : '국가인권위원회 결정례'; }
-    function row(r) { var x = r.x; return '<span class="t">' + (mk(x.title) || '(사건명 없음)') + '</span><span class="c">' + esc(cite(x)) + (HOW === 'reg' ? regDay(x.at) : '') + window.NLRC_NEW.badge(x.at) + '</span>'; }
+    function row(r) { var x = r.x; return '<span class="t">' + (mk(x.title) || '(사건명 없음)') + '</span><span class="c">' + esc(cite(x)) + (HOW === 'reg' ? regDay(x.at) : '') + window.NLRC_NEW.badge(x.at) + (CF && CF.marked(x.id) ? ' <i>주의</i>' : '') + '</span>'; }
     function card(r, n) {
       var x = r.x, me = RUN;
       // 전문은 볼 때 받습니다. 받는 동안은 요지를 보여 줍니다
@@ -255,6 +256,7 @@
       return '<div class="gd-card" data-n="' + n + '"><h3>' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + (x.date ? '' : ' · 선고일 표시 없음') + '</div>' +
         '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
         source([['출처', origin(x)], [key === 'h' ? '분류' : '재해 유형', x.types.join(', ')], ['참조법령', x.tags.join(', ')]]) +
+        (CF ? CF.box({ set: key, id: x.id, court: x.court, no: x.no, date: x.date, title: x.title, text: r.tx || '', w: CF.wOf(x.id) }) : '') +
         '<div class="gd-tx">' + (r.tx != null ? doc(r.tx, mk, true) : '<p class="gd-note" role="status">' + (r.bad ? '전문을 불러오지 못했습니다. 인터넷 연결을 확인하고 왼쪽 제목을 다시 눌러 주세요.' : '전문을 불러오는 중입니다.') + '</p>' + (x.sum ? doc(x.sum, mk, true) : '')) + '</div></div>';
     }
     function none(note) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; }
