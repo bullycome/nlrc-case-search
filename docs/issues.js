@@ -91,7 +91,7 @@
     var m = d.moel || {};
     var h = '<div class="lw-card is-head"><div class="is-h"><b>' + fDay(d.date) + ' 노동이슈</b>' +
       '<span class="is-rng">수집 범위 ' + esc(fTs(d.from)) + ' ~ ' + esc(fTs(d.to)) + '</span></div>' +
-      '<div class="is-note">같은 기간 노동 관련 기사 ' + num((d.news && d.news.scanned) || 0) + '건(구글 뉴스 검색·매일노동뉴스 RSS) 가운데 고른 주요 기사와, 고용노동부 누리집에 이 기간 새로 올라온 글입니다. 요약은 원문(기사 제목, 보도자료 본문)에 적힌 내용만 옮겼고, 제목을 누르면 원문이 열립니다.</div></div>';
+      '</div>';
     var tp = (d.news && d.news.topics) || [];
     h += '<section class="lw-card is-sec"><h3>노동 뉴스 하이라이트 <span class="n">' + tp.length + '건</span></h3>' +
       '<div class="is-note">같은 주제를 다룬 기사를 묶어 보도가 많은 주제부터 실었습니다. 요약은 아래 기사 제목에 나온 내용만 옮겼습니다. 언론사별 기사 조회수는 공개되지 않아 쓰지 않습니다.</div>' +
