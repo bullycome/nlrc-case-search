@@ -44,8 +44,8 @@
 .gd-tbl th{position:sticky;top:0;background:#f3f6f2}
 .gd-tbl td:first-child{font-weight:700;min-width:110px}
 .gd-tbl button{border:0;background:none;padding:0;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
-.gd-view{position:fixed;inset:0;background:rgba(15,22,40,.45);display:none;align-items:center;justify-content:center;z-index:158;padding:20px}
-.gd-view .bx{background:#fff;border-radius:var(--r);width:min(920px,100%);height:100%;max-height:1100px;display:flex;flex-direction:column;overflow:hidden}
+.gd-view{position:fixed;inset:0;background:rgba(15,22,40,.45);display:none;align-items:center;justify-content:center;z-index:1200;padding:20px}
+.gd-view .bx{background:#fff;border-radius:var(--r);width:min(980px,100%);height:100%;max-height:1400px;display:flex;flex-direction:column;overflow:hidden}
 .gd-view .hd{display:flex;gap:12px;align-items:flex-start;padding:14px 18px 8px}
 .gd-view .tt{flex:1;min-width:0;font-size:15.5px;line-height:1.5}
 .gd-view .tt div{font-size:12.5px;color:var(--muted)}
@@ -60,9 +60,18 @@
 .gd-view .pg{font-size:12px;color:var(--muted)}
 .gd-view .pg b{color:var(--brand)}
 .gd-view h4{margin:4px 0 0;font-size:14.5px;line-height:1.5}
-.gd-view .tx{margin-top:4px;font-size:14px;line-height:1.8;white-space:pre-wrap;word-break:break-word}
+.gd-view .tx{margin-top:6px;font-size:14.5px;line-height:1.8;word-break:break-word}
 .gd-view mark{background:#fff2a8;color:inherit;padding:0 1px;border-radius:2px}
 .gd-view .mo{display:block;margin:10px auto;padding:7px 18px;font-size:13px;border-radius:999px}
+.gd-view .bd.pdf{background:#e9ecf0;padding:10px}
+.gd-view .zm{display:inline-flex;gap:4px}
+.gp{margin:0 auto}
+.gp-p{position:relative;background:#fff;margin:0 auto 10px;box-shadow:0 1px 4px rgba(15,22,40,.22);overflow:hidden}
+.gp-p canvas{display:block;width:100%;height:100%}
+.gp-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px}
+.gp-p canvas~.gp-n{display:none}
+.gp-p.bad .gp-n::after{content:" (그리지 못했습니다)"}
+.gp-m{position:absolute;background:rgba(255,226,74,.3);border-left:3px solid var(--brand);mix-blend-mode:multiply;pointer-events:none}
 .gd-view .end{padding:14px;text-align:center;font-size:12.5px;color:var(--muted)}
 @media (max-width:640px){
   .gd-view{padding:0}

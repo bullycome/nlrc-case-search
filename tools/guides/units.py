@@ -14,6 +14,8 @@ import sys
 from collections import Counter
 from statistics import median
 
+import flow as F
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = sys.argv[1]
 MAXLEN, MINLEN = 1900, 160
@@ -38,10 +40,13 @@ def clean(t):
     return re.sub(r'[ \t\u3000]{2,}', '  ', t).strip()
 
 
+SPACER, FLAGS = None, False
+
+
 def load(doc):
     """→ [{p:쪽, t:글, s:글자 크기 비율(1=본문), b:굵게, h:장 제목, o:문자인식}]"""
     pages = json.load(open(os.path.join(WORK, 'lines', doc['id'] + '.json'), encoding='utf8'))
-    sizes = [l[4] for p in pages for l in p.get('l', []) for _ in range(len(l[6]) // 10 + 1)]
+    sizes = [l[4] for p in pages for l in p.get('l', []) if not p.get('ocr') or all(q.get('ocr') or not q.get('l') for q in pages) for _ in range(len(l[6]) // 10 + 1)]
     body = median(sizes) if sizes else 1
     key = lambda t: re.sub(r'[\d\s\W]', '', t)
     edge = Counter(k for p in pages for k in {key(l[6]) for l in p.get('l', []) if l[1] < .14 or l[3] > .9} if k)
@@ -64,27 +69,34 @@ def load(doc):
                     if CHAP.match(m) or re.match(r'^\d+\.\s', m):
                         chap, chap_at = m, n
                     continue
-                if (l[1] < .08 or l[3] > .9) and re.fullmatch(r'[-\s|｜]*\d{1,4}[-\s|｜]*', t):
+                if (l[1] < .08 or l[3] > .9) and re.fullmatch(r'[-–—\s|｜]*\d{1,4}[-–—\s|｜]*', t):
                     continue
-                ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3], l[4]])
+                ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3], l[4], l[7], 0])
+            if not doc.get('byChar') and n not in range(*doc.get('cols', (0, 0))):
+                ls = F.tables(ls, p.get('v', []), p.get('h', []), SPACER, FLAGS, lambda t: cite_of(t) or MARK_Q.match(t) or MARK_A.match(t) and len(t) < 12)
             ls.sort(key=lambda l: (l[0], l[1]))
             if n in range(*doc.get('cols', (0, 0))):                      # 법·시행령 2단 대조표: 왼쪽 단을 다 읽고 오른쪽 단으로
                 ls.sort(key=lambda l: l[1] > .503)
             for l in ls:                                                  # 같은 높이의 조각(표의 칸 등)을 한 줄로
                 r = rows[-1] if rows else None
-                if r and abs(l[0] - r[0]) < .007 and l[1] >= r[2] - .02:
+                if r and (r[9] == 1 or l[9] == 1):
+                    rows.append(l)
+                elif r and abs(l[0] - r[0]) < .007 and l[1] >= r[2] - .02:
                     r[3] += ('  ' if l[1] - r[2] > .03 else ' ') + l[3]
-                    r[2] = l[2]
+                    r[9] = 2 if l[1] - r[2] > .03 else r[9]                # 떨어진 조각을 한 줄로 모음(줄 없는 표 등)
+                    r[2], r[8], r[6] = l[2], l[8], max(r[6], l[6])
                     r[4] = max(r[4], l[4]) if len(r[3]) < 60 else r[4]
                     r[7] = max(r[7], l[7])
                 elif r and abs(l[0] - r[0]) < .012 and re.fullmatch(r'[\d\-.ⅠⅡⅢⅣⅤQA]{1,6}', r[3]) and l[1] >= r[2] - .02:
                     r[3] += ' ' + l[3]
-                    r[2] = l[2]
+                    r[2], r[8] = l[2], l[8]
                     r[4] = max(r[4], l[4])
                 else:
                     rows.append(l)
             big = median([r[4] for r in rows]) if len(rows) > 12 else 1    # 쪽마다 본문 크기가 다른 자료가 있어 그 쪽의 본문에 맞춥니다
-            rows = [dict(p=n, t=r[3], s=r[4] / max(1, big), b=r[5], z=r[7], x=r[2]) for r in rows]
+            rows = [dict(p=n, t=r[3], s=1 if r[9] == 1 else r[4] / max(1, big), b=r[5], z=r[7], x=r[2], x0=r[1], x1=r[2], y0=r[0], y1=r[6], sp=r[8], **({'tb': 1} if r[9] == 1 else {'mc': 1} if r[9] == 2 else {})) for r in rows]
+            if p.get('ocr'):                                              # 그림에서 읽은 글자 크기는 들쭉날쭉해 제목을 가리는 데 쓰지 않습니다
+                rows = [dict(r, s=1 if r.get('tb') else 0, b=0, o=1) for r in rows if re.search(r'[가-힣A-Za-z\d]', r['t'])]
         else:
             for i, t in enumerate(p['t']):
                 t = clean(t)
@@ -179,9 +191,12 @@ def is_title(r):
 
 
 def unit(rows, title='', cites=None, path=''):
-    u = {'p': rows[0]['p'], 't': '\n'.join(r['t'] for r in rows), 'title': re.sub(r'\s+', ' ', title).strip()[:160], 'path': path or rows[0]['h']}
+    ps = F.flow(rows, SPACER, FLAGS)
+    u = {'p': rows[0]['p'], 't': '\n'.join(x[0] for x in ps), 'title': re.sub(r'\s+', ' ', title).strip()[:160], 'path': path or rows[0]['h']}
     if rows[-1]['p'] != u['p']:
         u['pe'] = rows[-1]['p']
+    if all(x[1] for x in ps):                                             # 줄(문단)마다 원본의 자리: 「원본 자료 보기」가 찾은 대목으로 옮겨 갈 때 씁니다
+        u['b'] = [[x[1][0] - u['p'], *(round(v * 1000) for v in x[1][1:])] for x in ps]
     if cites:
         u['c'] = [[c['no'], c['d']] for c in cites]
     if any(r.get('o') for r in rows):
@@ -457,10 +472,48 @@ def code_units(rows):
     return out
 
 
+def locate(us, f):
+    """한글 파일 자료: PDF로 옮긴 원본(<id>.pos.json, 줄마다 [쪽, 위, 아래, 왼쪽, 오른쪽, 빈칸 뺀 글])에서 문단이 시작하는 자리를 찾습니다. 차례대로 찾고, 못 찾은 문단은 비워 둡니다."""
+    if not os.path.exists(f):
+        return
+    L = json.load(open(f, encoding='utf8'))
+    text, start = '', []
+    for l in L:
+        start.append(len(text))
+        text += l[5]
+    from bisect import bisect_right
+    at = 0
+    for u in us:
+        box = []
+        for t in u['t'].split('\n'):
+            k = re.sub(r'[\s|]', '', t)
+            i = -1
+            if len(k) >= 5:
+                i = text.find(k[:22], max(0, at - 1500), at + 5000)
+                if i < 0:
+                    i = text.find(k[:9], at, at + 2500)
+                if i < 0 and len(k) >= 16 and text.count(k[:24]) == 1:     # 멀리 떨어졌으면 자료에 한 번만 나오는 글일 때만
+                    i = text.find(k[:24])
+            if i < 0:
+                box.append(None)
+                continue
+            a, z = bisect_right(start, i) - 1, bisect_right(start, i + len(k) - 1) - 1
+            same = [l for l in L[a:z + 1] if l[0] == L[a][0]]
+            box.append([L[a][0] - u['p'], *(round(v * 1000) for v in (min(l[1] for l in same), max(l[2] for l in same), min(l[3] for l in same), max(l[4] for l in same)))])
+            at = i + 1
+        if any(box):
+            u['b'] = box
+
+
 def main():
     meta = json.load(open(os.path.join(HERE, 'docs.json'), encoding='utf8'))
     res = []
+    global SPACER, FLAGS
+    raw = {d['id']: json.load(open(os.path.join(WORK, 'lines', d['id'] + '.json'), encoding='utf8')) for d in meta['docs']}
+    SPACER = F.Spacer(clean(t) for ps in raw.values() for p in ps for t in ([l[6] for l in p['l']] if 'l' in p and not p.get('ocr') else p.get('t', ()) if not p.get('ocr') else ()))
     for d in meta['docs']:
+        ends = [l[7] for p in raw[d['id']] if not p.get('ocr') for l in p.get('l', ()) if len(l[6]) > 25]
+        FLAGS = len(ends) > 20 and sum(1 for x in ends if x == 1) > .25 * len(ends)      # 줄 끝 빈칸이 남아 있는 자료
         rows = load(d)
         us = case_units(rows, d['headSize']) if d.get('headSize') else {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
         if d.get('noPath'):
@@ -470,6 +523,7 @@ def main():
             for u in us:
                 form_title(u)
         us = [u for u in us if len(re.findall('[가-힣]', u['t'])) >= 25]            # 숫자뿐인 표 조각은 뺍니다
+        locate(us, os.path.join(WORK, 'lines', d['id'] + '.pos.json'))
         for i, u in enumerate(us):
             u['id'] = f"{d['id']}:{i + 1}"
         res.append({**{k: d[k] for k in ('id', 'title', 'date', 'cat', 'kind', 'by')}, **({'note': d['note']} if d.get('note') else {}), 'units': us})

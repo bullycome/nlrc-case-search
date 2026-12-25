@@ -85,17 +85,21 @@
     var o = [];
     L.forEach(function (l) {
       var s = l.trim(), p = o[o.length - 1];
-      if (p && s && p !== '…' && s !== '…' && !mark(s) && !WHOLE.test(s) && !WHOLE.test(p) && p.split('\n').pop().length > 18 && !/(?:[.?!:;。]|[다음함임됨])[)\]」”"’']*$/.test(p)) o[o.length - 1] = p + '\n' + s;
+      if (p && s && !ROW.test(p) && !ROW.test(s) && p !== '…' && s !== '…' && !mark(s) && !WHOLE.test(s) && !WHOLE.test(p) && p.split('\n').pop().length > 18 && !/(?:[.?!:;。]|[다음함임됨])[)\]」”"’']*$/.test(p)) o[o.length - 1] = p + '\n' + s;
       else o.push(s);
     });
     return o;
   }
   var WHOLE = /^(?:【[^】]+】|\[[^\]]+\]|[<＜〈《〔][^>＞〉》〕]+[>＞〉》〕])$/;
+  // 표의 한 줄: 「| 칸 | 칸 |」. 칸 안의 빈칸 두 개는 칸 안에서 바뀐 줄입니다
+  var ROW = /^\|.*\|$/;
   // mk: 찾은 말 칠하기(글자 → html). plain: 판결문처럼 번호만 있는 글은 들여쓰지 않고 짧은 번호 제목만 굵게
   function lines(L, mk, plain, wrap) {
-    var up = [], o = '', gap = false;
+    var up = [], o = '', gap = false, T = false;
     L.forEach(function (l) {
       var s = l.trim(); if (!s) { gap = true; return; }
+      if (wrap && ROW.test(s)) { o += (T ? '' : '<div class="dc-t"><table>') + '<tr>' + s.slice(1, -1).split('|').map(function (c) { return '<td>' + mk(c.trim()).replace(/ {2,}/g, '<br>') + '</td>'; }).join('') + '</tr>'; T = true; gap = false; return; }
+      if (T) { o += '</table></div>'; T = false; }
       var m = mark(s), n = 0, c = gap ? ' g' : ''; gap = false;
       if (!m) {
         up = [5];                                              // 표시 없는 문단 아래의 「-」는 한 단계 들여씁니다
@@ -106,7 +110,7 @@
       if ((plain || wrap && s.indexOf('\n') < 0) && (m[0] === 2 || m[0] === 3) && s.length < 45 && !/[.다]$/.test(s)) c += ' b';
       o += '<div class="dc-l l' + n + (m[0] === 7 ? ' s' : '') + c + '"><span>' + esc(m[1]) + '</span><div>' + mk(s.slice(m[1].length).trim()) + '</div></div>';
     });
-    return o;
+    return o + (T ? '</table></div>' : '');
   }
   // how: true 판결문, 'wrap' PDF 에서 뽑아 줄마다 끊긴 글(자료 검색)
   function doc(t, mk, how) {

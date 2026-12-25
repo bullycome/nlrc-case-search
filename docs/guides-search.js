@@ -269,7 +269,8 @@
       var inT = S.map(function (s) { return s.terms.some(function (t) { return t[1] >= 0.7 && T.indexOf(t[0]) >= 0; }); });
       var W = L.length > 60 ? 5 : 4, end = u.q || L.length;      // 질의회신(q)은 답변에서만 고릅니다
       for (var a = 0; a < end; a++) {
-        var z = Math.min(end, a + W), w = n.slice(a, z).join(''), sc = 0, see = 0;
+        for (var z = a + 1, len = n[a].length; z < end && z < a + W && len + n[z].length <= 420; z++) len += n[z].length;      // 문단이 길면 적게 묶습니다
+        var w = n.slice(a, z).join(''), sc = 0, see = 0;
         S.forEach(function (s, i) { var m = 0; s.terms.forEach(function (t) { if (t[1] > m && w.indexOf(t[0]) >= 0) m = t[1]; }); sc += s.idf * m; see += s.idf * m * (inT[i] ? 0.5 : 1); });
         var dated = !!re && sc >= all * 0.6 && re.test(w);
         if (dated) see += all;
