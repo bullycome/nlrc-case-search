@@ -3,15 +3,67 @@
 // 찾는 순서: 사건번호 → 제목·요지에서 찾은 말이 모두 맞은 것 → 본문에 찾은 말이 모두 있는 것 → 일부만 맞은 것
 (function () {
   'use strict';
-  var PAGE = 20;
+  var PAGE = 30;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   var ymd = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '. ' + +m[3] + '.' : ''; };
   var flat = function (s) { return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); };
   function get(u, how) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return new Response(r.body.pipeThrough(new DecompressionStream('gzip')))[how](); }); }
 
+  // 왼쪽 목차 + 오른쪽 내용. 행정해석(interp.js)도 같이 씁니다. 좁은 화면에서는 누른 제목 바로 아래에 내용을 폅니다.
+  // o.list() 전체 목록, o.row(건) 목차 한 줄, o.pane(건, 순서) 오른쪽 카드, o.onPage(앞 순서, 건들) 목차를 더 그린 뒤
+  function split(box, o) {
+    box.innerHTML = '<div class="ip-split"><div class="ip-list"><div class="ip-rows"></div><div class="gd-more"></div></div><div class="ip-pane" aria-live="polite"></div></div>';
+    var root = box.firstChild, rows = root.querySelector('.ip-rows'), foot = root.querySelector('.gd-more'), pane = root.querySelector('.ip-pane'), shown = 0, sel = -1;
+    var wide = function () { return window.innerWidth > 900; };
+    var at = function (n) { return rows.querySelector('.ip-item[data-i="' + n + '"]'); };
+    function place() {
+      var b = at(sel);
+      if (wide() || !b) { if (pane.parentNode !== root) root.appendChild(pane); } else if (b.nextSibling !== pane) b.insertAdjacentElement('afterend', pane);
+      pane.style.display = b ? '' : 'none';
+    }
+    function pick(n) {
+      var old = at(sel); if (old) old.removeAttribute('aria-current');
+      sel = n; var b = at(n);
+      if (b) { b.setAttribute('aria-current', 'true'); pane.innerHTML = o.pane(o.list()[n], n); }
+      place(); pane.scrollTop = 0;
+    }
+    function more() {
+      var L = o.list(), from = shown, a = L.slice(from, from + PAGE);
+      rows.insertAdjacentHTML('beforeend', a.map(function (r, i) { return '<button type="button" class="ip-item" data-i="' + (from + i) + '">' + o.row(r) + '</button>'; }).join(''));
+      shown += a.length;
+      foot.innerHTML = shown < L.length ? '<button type="button">더 보기(' + num(L.length - shown) + '건 남음)</button>' : '';
+      if (sel < 0 && wide()) pick(0);
+      if (o.onPage) o.onPage(from, a);
+    }
+    rows.addEventListener('click', function (e) {
+      var b = e.target.closest('.ip-item'); if (!b) return;
+      var n = +b.dataset.i;
+      if (n === sel && !wide()) return pick(-1);
+      pick(n);
+      if (!wide()) b.scrollIntoView({ block: 'nearest' });
+    });
+    rows.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowDown' ? 'nextElementSibling' : e.key === 'ArrowUp' ? 'previousElementSibling' : '', b = d && e.target.closest('.ip-item');
+      if (!b) return;
+      do b = b[d]; while (b && !b.matches('.ip-item'));
+      if (b) { e.preventDefault(); b.focus(); if (wide()) pick(+b.dataset.i); }
+    });
+    foot.addEventListener('click', function (e) { if (e.target.closest('button')) more(); });
+    window.addEventListener('resize', function f() { if (!root.isConnected) return window.removeEventListener('resize', f); if (sel < 0 && wide() && rows.firstChild) pick(+rows.firstChild.dataset.i); place(); });
+    more();
+    return {
+      fill: function (k) { if (rows.querySelectorAll('.ip-item').length < k && shown < o.list().length) more(); },
+      redraw: function (n) { if (n === sel) pick(n); },
+      drop: function (n) { var b = at(n), m = b && (b.nextElementSibling && b.nextElementSibling !== pane ? b.nextElementSibling : b.previousElementSibling); if (!b) return; if (n === sel) pick(wide() && m && m.dataset.i ? +m.dataset.i : -1); b.remove(); }
+    };
+  }
+  // 「원문출처」를 누르면 나오는 줄
+  function source(rows) { return '<div class="ip-src" hidden>' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><b>' + esc(r[0]) + '</b> ' + esc(r[1]) + '</div>'; }).join('') + '</div>'; }
+  function toggleSource(b) { var d = b.closest('.gd-card').querySelector('.ip-src'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
+
   function mount(el, key, I) {
-    var D = null, E = null, ALL = [], LIST = [], RE = null, SHOWN = 0, RUN = 0, DROP = 0, TX = {}, WX = {}, SL = [];
+    var D = null, E = null, ALL = [], LIST = [], RE = null, VIEW = null, RUN = 0, DROP = 0, TX = {}, WX = {}, SL = [];
     var $ = function (c) { return el.querySelector('[data-r="' + c + '"]'); };
     var dir = 'prec/' + key + '/';
     function say(t, retry) {
@@ -40,14 +92,13 @@
       var courts = count(function (x) { return [x.level]; }), types = count(function (x) { return x.types; }), tags = count(function (x) { return x.tags; });
       el.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" data-r="q" placeholder="찾는 내용이나 사건번호를 적어 보세요. 예: ' + esc(eg) + '" aria-label="' + esc(D.title) + ' 검색"><button type="button" class="primary" data-r="go">검색</button></div>' +
         '<div class="gd-filters">' + sel('court', '법원', courts, '모든 법원') + sel('type', key === 'h' ? '분류' : '재해 유형', types, key === 'h' ? '모든 분류' : '모든 재해 유형') + sel('tag', '참조법령', tags.length > 1 ? tags : [], '모든 참조법령') +
-        sel('from', '날짜', ['2024', '2020', '2015', '2010', '2000'].map(function (y) { return [y, y + '년부터']; }), '모든 날짜') + '<select data-r="sort" aria-label="순서"><option value="">관련도순</option><option value="new">최신순</option></select></div>' +
+        sel('from', '날짜', ['2024', '2020', '2015', '2010', '2000'].map(function (y) { return [y, y + '년부터']; }), '모든 날짜') + '<select data-r="sort" aria-label="순서"><option value="">관련도순</option><option value="new">최신순</option></select><span class="new-line">' + (window.NLRC_NEW.count ? window.NLRC_NEW.count([[D.title, ALL.filter(function (x) { return window.NLRC_NEW.is(x.at); }).length, '건']]) : '') + '</span></div>' +
         '<div class="gd-get" data-r="get" style="display:none"></div><div class="lw-hint">' + { p: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 이후 판례 변경과 조문 개정, 하급심은 상급심 결과를 확인하세요. 원문: 법제처 국가법령정보센터', s: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 상급심 결과와 조문 개정을 확인하세요. 선고일이 원문에 없는 판결은 사건번호의 접수연도로 순서를 정했습니다. 같은 판결이 두 곳에 있으면 국가법령정보센터 것 하나만 실었습니다. 원문: 법제처 국가법령정보센터, 근로복지공단 산재판례', h: '국가인권위원회가 공개한 결정례 가운데 진정사건입니다. 원문: 국가인권위원회 결정례' }[key] + '</div>' +
-        '<div class="new-line">' + (window.NLRC_NEW.count ? window.NLRC_NEW.count([[D.title, ALL.filter(function (x) { return window.NLRC_NEW.is(x.at); }).length, '건']]) : '') + '</div></div><div data-r="out"></div>';
+        '</div><div data-r="out"></div>';
       $('go').addEventListener('click', run);
       $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
       ['court', 'type', 'tag', 'from', 'sort'].forEach(function (r) { $(r).addEventListener('change', run); });
       $('out').addEventListener('click', onCard);
-      $('out').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('.gd-card h3')) e.target.click(); });
       run();
     }
 
@@ -122,43 +173,42 @@
 
     // ---------- 목록 ----------
     function show(asked, note) {
-      SHOWN = DROP = 0;
+      DROP = 0;
       if (!LIST.length) { return none(note); }
-      $('out').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px" data-r="n">' + (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (asked && !$('sort').value ? '' : ', 최신순') + (note ? ' · ' + esc(note) : '') + '</div><div data-r="cards"></div><div class="gd-more" data-r="more"></div>';
-      more();
+      $('out').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px" data-r="n">' + (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (asked && !$('sort').value ? '' : ', 최신순') + (note ? ' · ' + esc(note) : '') + '</div><div data-r="cards"></div>';
+      VIEW = split($('cards'), { list: function () { return LIST; }, row: row, pane: card, onPage: check });
     }
     function cite(x) { return x.id[0] === 'h' ? '국가인권위원회 ' + (x.date ? ymd(x.date) + ' ' : '') + x.no + ' 결정' : x.court + ' ' + (x.date ? ymd(x.date) + ' 선고 ' : '') + x.no + ' ' + (x.kind.split(' : ')[0] || '판결'); }
     function origin(x) { return x.id[0] === 'l' ? '국가법령정보센터' : x.id[0] === 'c' ? '근로복지공단 산재판례' : '국가인권위원회 결정례'; }
+    function row(r) { var x = r.x; return '<span class="t">' + (mk(x.title) || '(사건명 없음)') + '</span><span class="c">' + esc(cite(x)) + window.NLRC_NEW.badge(x.at) + '</span>'; }
     function card(r, n) {
       var x = r.x;
-      return '<div class="gd-card" data-n="' + n + '"><h3 tabindex="0" role="button" aria-expanded="false">' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + ' · ' + esc(origin(x)) + (x.date ? '' : ' · 선고일 표시 없음') + (x.types.length ? ' · ' + x.types.map(esc).join(', ') : '') + '</div>' +
-        '<div class="gd-tx cut">' + (x.sum && !r.body ? mk(x.sum.slice(0, 600)) : r.body ? '본문을 불러오는 중입니다.' : '요지가 실리지 않은 판결입니다. 「전문 보기」를 눌러 주세요.') + '</div>' +
-        '<div class="gd-acts"><button type="button" data-act="open">전문 보기</button><button type="button" data-act="copy">원문·출처 복사</button></div></div>';
+      return '<div class="gd-card" data-n="' + n + '"><h3>' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + (x.date ? '' : ' · 선고일 표시 없음') + '</div>' +
+        '<div class="gd-acts"><button type="button" data-act="open">전문 보기</button><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
+        source([['출처', origin(x)], [key === 'h' ? '분류' : '재해 유형', x.types.join(', ')], ['참조법령', x.tags.join(', ')]]) +
+        '<div class="gd-tx cut">' + (r.ex || (r.body ? '본문을 불러오는 중입니다.' : x.sum ? mk(x.sum.length > 1200 ? x.sum.slice(0, 1200) + ' …' : x.sum) : '요지가 실리지 않은 판결입니다. 「전문 보기」를 눌러 주세요.')) + '</div></div>';
     }
     function none(note) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; }
-    function more() {
-      var from = SHOWN, a = LIST.slice(from, from + PAGE), me = RUN;
-      $('cards').insertAdjacentHTML('beforeend', a.map(function (r, i) { return card(r, from + i); }).join(''));
-      SHOWN += a.length;
-      $('more').innerHTML = SHOWN < LIST.length ? '<button type="button" data-act="more">더 보기(' + num(LIST.length - SHOWN) + '건 남음)</button>' : '';
+    function check(from, a) {
+      var me = RUN;
       // 본문에서 찾은 건은 찾은 말이 모인 대목을 보여 줍니다. 색인은 글자쌍이라 실제로 그 말이 없으면 빼고 셉니다
-      a.forEach(function (r, i) {
+      Promise.all(a.map(function (r, i) {
         if (!r.body) return;
-        text(r.x.i).then(function (t) {
+        return text(r.x.i).then(function (t) {
           if (me !== RUN) return;
-          var c = $('cards').querySelector('[data-n="' + (from + i) + '"]'), s = flat(r.x.title + t);
-          if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { c.remove(); if (++DROP >= LIST.length) { LIST = []; return none(''); } var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
+          var s = flat(r.x.title + t);
+          if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { VIEW.drop(from + i); if (++DROP >= LIST.length) { LIST = []; return none(''); } var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
           var b = E.passage({ title: r.x.title, t: t }, SL), L = t.split('\n'), h = L.slice(b.a, b.z).join('\n'), p = 0;
           if (RE) { RE.lastIndex = 0; var m = RE.exec(h); p = m ? Math.max(0, m.index - 120) : 0; }
-          c.querySelector('.gd-tx').innerHTML = '<span class="gd-note">본문 중</span> … ' + mk(h.slice(p, p + 500)) + ' …';
-        }).catch(function () { if (me === RUN) { var c = $('cards').querySelector('[data-n="' + (from + i) + '"] .gd-tx'); if (c) c.textContent = r.x.sum || '본문을 불러오지 못했습니다.'; } });
-      });
+          r.ex = '<span class="gd-note">본문 중</span> … ' + mk(h.slice(p, p + 900)) + ' …'; VIEW.redraw(from + i);
+        }).catch(function () { if (me === RUN) { r.ex = esc(r.x.sum || '본문을 불러오지 못했습니다.'); VIEW.redraw(from + i); } });
+      })).then(function () { if (me === RUN && LIST.length) VIEW.fill(15); });   // 걸러지고 몇 건 안 남으면 이어서 더 그립니다
     }
     function onCard(e) {
       if (e.target.closest('a')) return;
-      var b = e.target.closest('[data-act],.gd-card h3'); if (!b) return;
-      var act = b.dataset.act || 'open';
-      if (act === 'more') return more();
+      var b = e.target.closest('[data-act]'); if (!b) return;
+      var act = b.dataset.act;
+      if (act === 'src') return toggleSource(b);
       var c = b.closest('.gd-card'), x = LIST[+c.dataset.n].x;
       if (act === 'copy') {
         b.textContent = '복사하는 중';
@@ -167,12 +217,12 @@
         return;
       }
       var tx = c.querySelector('.gd-tx'), on = tx.classList.contains('cut'), o = c.querySelector('[data-act=open]');
-      if (!on) { tx.innerHTML = c._cut; tx.classList.add('cut'); o.textContent = '전문 보기'; c.querySelector('h3').setAttribute('aria-expanded', false); return; }
+      if (!on) { tx.innerHTML = c._cut; tx.classList.add('cut'); o.textContent = '전문 보기'; return; }
       o.textContent = '불러오는 중';
-      text(x.i).then(function (t) { c._cut = tx.innerHTML; tx.innerHTML = (x.tags.length ? '<span class="gd-note">참조법령 ' + x.tags.map(esc).join(', ') + '</span>\n' : '') + mk(t); tx.classList.remove('cut'); o.textContent = '접기'; c.querySelector('h3').setAttribute('aria-expanded', true); }, function () { o.textContent = '불러오지 못했습니다. 다시 누르기'; });
+      text(x.i).then(function (t) { c._cut = tx.innerHTML; tx.innerHTML = mk(t); tx.classList.remove('cut'); o.textContent = '접기'; }, function () { o.textContent = '불러오지 못했습니다. 다시 누르기'; });
     }
     load();
     return { focus: function () { if (D) $('q').focus(); } };
   }
-  window.NLRC_PREC = { mount: mount };
+  window.NLRC_PREC = { mount: mount, split: split, source: source, toggleSource: toggleSource };
 })();

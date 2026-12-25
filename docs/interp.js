@@ -3,12 +3,11 @@
 // 검색 엔진과 개념 사전은 「자료 검색」 탭의 것(guides-search.js, guides/intent.json)을 같이 씁니다.
 (function () {
   'use strict';
-  var PAGE = 20;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
   function ymd(s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '.' + (m[3] ? ' ' + +m[3] + '.' : '') : ''; }
-  var D = null, I = null, E = null, ALL = [], LIST = [], RE = null, SHOWN = 0, ON = false, BUSY = false, onChecked = null, CHECKED = '';
+  var D = null, I = null, E = null, ALL = [], LIST = [], RE = null, ON = false, BUSY = false, onChecked = null, CHECKED = '';
 
   var w = document.createElement('div');
   w.className = 'wrap'; w.id = 'interpWrap';
@@ -78,15 +77,14 @@
       '<div class="gd-filters"><select id="ipSrc" aria-label="출처">' + opt('', '모든 출처') + Object.keys(D.sources).map(function (k) { return opt(D.sources[k].title, D.sources[k].title); }).join('') + '</select>' +
       '<select id="ipCat" aria-label="분야">' + opt('', '모든 분야') + Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).map(function (c) { return opt(c, c + ' (' + num(cats[c]) + ')'); }).join('') + '</select>' +
       '<select id="ipFrom" aria-label="회시일">' + opt('', '모든 날짜') + ['2024', '2020', '2015', '2010'].map(function (y) { return opt(y, y + '년부터'); }).join('') + '</select>' +
-      '<select id="ipSort" aria-label="순서">' + opt('', '관련도순') + opt('new', '최신순') + '</select></div>' +
+      '<select id="ipSort" aria-label="순서">' + opt('', '관련도순') + opt('new', '최신순') + '</select><span class="new-line" id="ipNew">' + NLRC_NEW.count([['판례·해석', D.items.filter(function (x) { return NLRC_NEW.is(x.at); }).length, '건']]) + '</span></div>' +
       '<div class="gd-get" id="ipGet" style="display:none"></div>' +
       '<div class="lw-hint">회시 당시 법령을 기준으로 한 해석이며, 폐지되거나 변경된 해석도 들어 있습니다. 인용하기 전에 현행 조문과 이후 판례·해석 변경을 확인하세요. 원문: 법제처 국가법령정보센터 공개 자료</div>' +
-      '<div class="new-line" id="ipNew">' + NLRC_NEW.count([['판례·해석', D.items.filter(function (x) { return NLRC_NEW.is(x.at); }).length, '건']]) + '</div></div><div id="ipOut"></div>';
+      '</div><div id="ipOut"></div>';
     $('ipGo').addEventListener('click', run);
     $('ipQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
     ['ipSrc', 'ipCat', 'ipFrom', 'ipSort'].forEach(function (id) { $(id).addEventListener('change', run); });
     $('ipOut').addEventListener('click', onCard);
-    $('ipOut').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('.gd-card h3')) e.target.click(); });
     run();
     if (ON) $('ipQ').focus();
   }
@@ -112,10 +110,9 @@
         if ($('ipSort').value) LIST = LIST.slice().sort(function (a, b) { return (b.x.u.x.date || '').localeCompare(a.x.u.x.date || ''); });
       }
     }
-    SHOWN = 0;
     if (!LIST.length) { $('ipOut').innerHTML = '<div class="lw-card lw-empty">맞는 유권해석이 없습니다. 말을 줄이거나 출처·분야·날짜 조건을 풀어 보세요.</div>'; return; }
-    $('ipOut').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px">' + (q ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (q && !$('ipSort').value ? '' : ', 최신순') + '</div><div id="ipCards"></div><div class="gd-more" id="ipMore"></div>';
-    more();
+    $('ipOut').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px">' + (q ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (q && !$('ipSort').value ? '' : ', 최신순') + '</div><div id="ipCards"></div>';
+    window.NLRC_PREC.split($('ipCards'), { list: function () { return LIST; }, row: row, pane: card });
   }
   function markRe(words) {
     if (!words.length) return null;
@@ -129,10 +126,28 @@
   }
   function lawLink(a) { var L = D.laws[a[0]], t = L && L.a[a[1]]; return t ? '<a href="#law=' + esc(a[0]) + '&amp;a=' + esc(a[1]) + '">「' + esc(L.name) + '」 ' + esc(t[0]) + (t[1] ? '(' + esc(t[1]) + ')' : '') + '</a>' : ''; }
   function cite(x) { return [x.no, x.date && ymd(x.date)].filter(Boolean).join(', '); }
+  function row(r) { var x = r.x.u.x; return '<span class="t">' + mk(x.title) + '</span><span class="c">' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + NLRC_NEW.badge(x.at) + (x.w ? ' <i>주의</i>' : '') + '</span>'; }
+  // 오른쪽에 먼저 보여 줄 대목(원문 그대로): 질의 앞부분과, 회시에서 찾은 말이 모인 곳. 찾은 말이 없으면 회시의 맺음 부분입니다.
+  function brief(u, r) {
+    var P = u.t.split(/\n(?=【)/), cut = function (t, n) { return t.length > n ? t.slice(0, n) + ' …' : t; };
+    var q = P.filter(function (t) { return /^【질의/.test(t); })[0] || '', a = P.filter(function (t) { return /^【(회시|회답)/.test(t); })[0] || '';
+    if (!a) q = '';
+    var L = (a || u.t).split('\n').filter(function (t) { return t.trim(); }), head = /^【[^】]*】\s*$/.test(L[0]) ? L.shift() + '\n' : '', from = 0, body = L.join('\n');
+    if (body.length > 700) {
+      if (r.slots && r.slots.length) { var b = E.passage({ title: u.title, t: L.join('\n') }, r.slots); from = b.a; L = L.slice(b.a, b.z); }
+      else {
+        for (var i = L.length - 1; i > 0; i--) if (/^[^가-힣]*(따라서|그러므로|그렇다면|귀 질의|귀하의 질의|귀 문의)/.test(L[i])) { from = i; break; }
+        if (!from) from = Math.max(0, L.length - 2);
+        L = L.slice(from);
+      }
+      body = (from ? '… ' : '') + cut(L.join('\n'), 900);
+    }
+    return mk((q ? cut(q.trim(), 700) + '\n\n' : '') + head + body);
+  }
   function card(r, n) {
-    var u = r.x.u, x = u.x, s = D.sources[x.s], L = u.t.split('\n');
-    var b = r.slots && r.slots.length ? r.best || E.passage(u, r.slots) : { a: 0, z: 4 };
-    var h = '<div class="gd-card" data-n="' + n + '"><h3 tabindex="0" role="button" aria-expanded="false">' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + ' · ' + esc(s.title) + (x.cat ? ' · ' + esc(x.cat) : '') + (x.src ? ' · ' + esc(x.src) : '') + '</div>';
+    var u = r.x.u, x = u.x, s = D.sources[x.s];
+    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
+      window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src]]);
     (x.w || []).forEach(function (i) {
       var k = I.cautions[i], a = [];
       if (k.url) a.push('<a href="' + esc(encodeURI(k.url)) + '" target="_blank" rel="noopener">판례 보기</a>');
@@ -140,25 +155,19 @@
       if (k.law) a.push('<a href="#law=' + esc(k.law[0]) + '&amp;a=' + esc(k.law[1]) + '">현행 조문</a>');
       h += '<div class="gd-warn"><b>주의: ' + esc(k.id) + '</b><br>' + esc(k.note) + (a.length ? ' ' + a.join(' · ') : '') + '</div>';
     });
-    h += '<div class="gd-tx cut">' + (b.a > 0 ? '… ' : '') + mk(L.slice(b.a, b.z).join('\n').slice(0, 600)) + ' …</div>';
+    h += '<div class="gd-tx cut">' + brief(u, r) + '</div>';
     var nt = [], am = (x.a || []).filter(function (a) { return a[2]; });
     if (x.v) nt.push('<span class="am">「' + x.v.map(function (id) { return esc((D.laws[id] || {}).name || id); }).join('」, 「') + '」 전부개정 전 해석</span>입니다. 조문 번호가 지금과 다를 수 있습니다.');
     if (am.length) nt.push('<span class="am">회시 뒤에 개정된 조문</span> ' + am.map(function (a) { return lawLink(a) + ' ' + ymd(a[2]); }).join(', '));
     if (r.also) nt.push('같은 회시 수록: ' + r.also.map(function (a) { return esc(a.d.title); }).join(', '));
     if (nt.length) h += '<div class="gd-note">' + nt.join('<br>') + '</div>';
-    return h + '<div class="gd-acts"><button type="button" data-act="open">전체 보기</button><button type="button" data-act="copy">원문·출처 복사</button></div></div>';
-  }
-  function more() {
-    var a = LIST.slice(SHOWN, SHOWN + PAGE);
-    $('ipCards').insertAdjacentHTML('beforeend', a.map(function (r, i) { return card(r, SHOWN + i); }).join(''));
-    SHOWN += a.length;
-    $('ipMore').innerHTML = SHOWN < LIST.length ? '<button type="button" data-act="more">더 보기(' + num(LIST.length - SHOWN) + '건 남음)</button>' : '';
+    return h + '</div>';
   }
   function onCard(e) {
     if (e.target.closest('a')) return;
-    var b = e.target.closest('[data-act],.gd-card h3'); if (!b) return;
-    var act = b.dataset.act || 'open';
-    if (act === 'more') return more();
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act;
+    if (act === 'src') return window.NLRC_PREC.toggleSource(b);
     var c = b.closest('.gd-card'), u = LIST[+c.dataset.n].x.u, x = u.x;
     if (act === 'copy') {
       navigator.clipboard.writeText(x.title + '\n\n' + u.t + '\n\n[출처] ' + D.sources[x.s].by + (cite(x) ? ', ' + cite(x) : '') + ' (' + D.sources[x.s].title + ')').then(function () { b.textContent = '복사했습니다'; }, function () { b.textContent = '복사하지 못했습니다'; });
@@ -166,7 +175,6 @@
       return;
     }
     var tx = c.querySelector('.gd-tx'), on = tx.classList.contains('cut');
-    c.querySelector('h3').setAttribute('aria-expanded', on);
     c.querySelector('[data-act=open]').textContent = on ? '접기' : '전체 보기';
     if (on) {
       c._cut = tx.innerHTML;
