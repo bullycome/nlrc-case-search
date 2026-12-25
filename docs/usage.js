@@ -55,6 +55,16 @@
   // 오늘·이번 주·전체 세 칸에 한 번씩 더합니다. 예: tm-law → tm-law-d-2026-12-22, tm-law-w-2026-12-21, tm-law-all
   function count(prefix, keep){ hit(prefix + '-d-' + dayKey(), keep); hit(prefix + '-w-' + weekStart(), keep); hit(prefix + '-all', keep); }
 
+  // 순 이용자: 비밀번호를 넣고 들어온 브라우저를 하루·이번 주·전체마다 한 번만 셈(ul-d-날짜, ul-w-월요일, ul-all)
+  function countUser(){
+    var m = {}; try{ m = JSON.parse(ls('nlrcUseMark') || '{}') || {}; }catch(e){}
+    var d = dayKey(), w = weekStart();
+    if(m.d !== d){ hit('ul-d-' + d); m.d = d; }
+    if(m.w !== w){ hit('ul-w-' + w); m.w = w; }
+    if(!m.t){ hit('ul-all'); m.t = 1; }
+    ls('nlrcUseMark', JSON.stringify(m));
+  }
+
   function curMode(){
     var on = document.querySelector('#sideNav .sn-item.on');
     if(on && on.dataset.mode) return on.dataset.mode.replace(/[^a-z]/g, '').slice(0, 12) || 'case';
@@ -205,7 +215,7 @@
       if(open && !unlocked){
         unlocked = true; tab = curTab(); lastHash = '';
         log('잠금 해제', tab);
-        count('un'); count('vi-' + curMode());
+        count('un'); count('vi-' + curMode()); countUser();
         if(row) post('ping');
       }
       return open;
