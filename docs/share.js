@@ -34,7 +34,6 @@
     '<div class="panel"><div class="lw-top"><input type="search" id="shQ" placeholder="공유 자료 찾기: 제목, 설명, 올린 사람" aria-label="공유 자료 찾기">' +
     '<select id="shCat" aria-label="분류"><option value="">모든 분류</option>' + opts() + '</select>' +
     '<button type="button" class="primary" id="shUp" aria-expanded="false">자료 올리기</button><button type="button" id="shAdm">관리자 확인</button></div>' +
-    '<div class="lw-hint">이용자가 올린 자료 중 관리자가 확인한 것만 나옵니다. 내용의 정확성과 최신 여부는 이용하기 전에 원문으로 확인해 주세요.</div>' +
     '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다.</div></div>' +
     '<form class="lw-card sh-form" id="shForm" hidden><h2>자료 올리기</h2>' +
     '<p>누구나 올릴 수 있습니다. 올린 자료는 관리자가 확인한 뒤에만 다른 이용자에게 보입니다.</p>' +
