@@ -62,8 +62,22 @@
   function source(rows) { return '<div class="ip-src" hidden>' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><b>' + esc(r[0]) + '</b> ' + esc(r[1]) + '</div>'; }).join('') + '</div>'; }
   function toggleSource(b) { var d = b.closest('.gd-card').querySelector('.ip-src'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
 
+  // 정렬 단추. 검색어가 없으면 최신선고일순이 기본, 검색하면 정확도순이 기본입니다. 행정해석(interp.js)도 같이 씁니다.
+  // how: 'hit' 정확도순(검색했을 때만), 'date' 최신선고일순, 'reg' 최신등록일순. day: 날짜 이름(선고일·회시일·결정일)
+  function sorter(name, day, how, asked, text) {
+    var rd = function (v, t) { return '<label><input type="radio" name="' + name + '" value="' + v + '"' + (how === v ? ' checked' : '') + '>' + t + '</label>'; };
+    return '<div class="gd-sort" role="radiogroup" aria-label="정렬"><span data-r="n">' + text + '</span>' + (asked ? rd('hit', '정확도순') : '') + rd('date', '최신' + day + '순') + rd('reg', '최신등록일순') + '</div>';
+  }
+  // 날짜가 없는 것은 맨 뒤. 같은 등록일끼리는 선고일이 늦은 것부터. on(건) → { date, at }
+  function order(list, how, on) {
+    if (how === 'hit') return list.slice();
+    var by = function (k) { return function (a, b) { return (on(b)[k] || '').localeCompare(on(a)[k] || ''); }; }, d = by('date'), r = by('at');
+    return list.slice().sort(how === 'reg' ? function (a, b) { return r(a, b) || d(a, b); } : d);
+  }
+  function regDay(at) { return ' · 등록 ' + ymd(at); }
+
   function mount(el, key, I) {
-    var D = null, E = null, ALL = [], LIST = [], RE = null, VIEW = null, RUN = 0, DROP = 0, TX = {}, WX = {}, SL = [];
+    var D = null, E = null, ALL = [], LIST = [], RE = null, VIEW = null, RUN = 0, DROP = 0, BASE = [], HOW = 'date', lastQ = '', ASKED = false, NOTE = '', TX = {}, WX = {}, SL = [];
     var $ = function (c) { return el.querySelector('[data-r="' + c + '"]'); };
     var dir = 'prec/' + key + '/';
     function say(t, retry) {
@@ -77,9 +91,9 @@
           if (!r) return;
           ALL.push({ i: i, id: r[0], court: r[1], no: r[2], date: r[3], title: r[4], sum: r[5], level: r[6], tags: r[7].map(function (t) { return d.tags[t]; }), types: r[8].map(function (t) { return d.types[t]; }), kind: r[9], at: r[10] });
         });
-        // 선고일이 없는 판결은 사건번호의 접수연도로 자리를 정합니다(그보다 먼저 선고될 수는 없음)
+        // 선고일이 없는 판결은 사건번호의 접수연도로 날짜 조건을 가리고(그보다 먼저 선고될 수는 없음), 순서는 맨 뒤에 그 연도순으로 둡니다
         ALL.forEach(function (x) { var y = /^(\d{4}|\d{2})(?=[가-힣])/.exec(x.no); x.on = x.date || (y ? (y[1].length === 2 ? '19' : '') + y[1] : ''); });
-        ALL.sort(function (a, b) { return b.on.localeCompare(a.on); });
+        ALL.sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || b.on.localeCompare(a.on); });
         E = window.NLRC_GUIDE_SEARCH.create({ docs: [{ id: key, title: d.title, cat: '', kind: d.title, date: '', units: ALL.map(function (x) { return { title: x.title, t: x.sum, path: x.types.concat(x.tags).join(' '), c: [[x.id, x.date]], x: x }; }) }] }, I);
         D = d; draw();
       }).catch(function (e) { say('자료를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요. (' + e.message + ')', true); });
@@ -92,12 +106,13 @@
       var courts = count(function (x) { return [x.level]; }), types = count(function (x) { return x.types; }), tags = count(function (x) { return x.tags; });
       el.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" data-r="q" placeholder="찾는 내용이나 사건번호를 적어 보세요. 예: ' + esc(eg) + '" aria-label="' + esc(D.title) + ' 검색"><button type="button" class="primary" data-r="go">검색</button></div>' +
         '<div class="gd-filters">' + sel('court', '법원', courts, '모든 법원') + sel('type', key === 'h' ? '분류' : '재해 유형', types, key === 'h' ? '모든 분류' : '모든 재해 유형') + sel('tag', '참조법령', tags.length > 1 ? tags : [], '모든 참조법령') +
-        sel('from', '날짜', ['2024', '2020', '2015', '2010', '2000'].map(function (y) { return [y, y + '년부터']; }), '모든 날짜') + '<select data-r="sort" aria-label="순서"><option value="">관련도순</option><option value="new">최신순</option></select><span class="new-line">' + (window.NLRC_NEW.count ? window.NLRC_NEW.count([[D.title, ALL.filter(function (x) { return window.NLRC_NEW.is(x.at); }).length, '건']]) : '') + '</span></div>' +
-        '<div class="gd-get" data-r="get" style="display:none"></div><div class="lw-hint">' + { p: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 이후 판례 변경과 조문 개정, 하급심은 상급심 결과를 확인하세요. 원문: 법제처 국가법령정보센터', s: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 상급심 결과와 조문 개정을 확인하세요. 선고일이 원문에 없는 판결은 사건번호의 접수연도로 순서를 정했습니다. 같은 판결이 두 곳에 있으면 국가법령정보센터 것 하나만 실었습니다. 원문: 법제처 국가법령정보센터, 근로복지공단 산재판례', h: '국가인권위원회가 공개한 결정례 가운데 진정사건입니다. 원문: 국가인권위원회 결정례' }[key] + '</div>' +
+        sel('from', '날짜', ['2024', '2020', '2015', '2010', '2000'].map(function (y) { return [y, y + '년부터']; }), '모든 날짜') + '<span class="new-line">' + (window.NLRC_NEW.count ? window.NLRC_NEW.count([[D.title, ALL.filter(function (x) { return window.NLRC_NEW.is(x.at); }).length, '건']]) : '') + '</span></div>' +
+        '<div class="gd-get" data-r="get" style="display:none"></div><div class="lw-hint">' + { p: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 이후 판례 변경과 조문 개정, 하급심은 상급심 결과를 확인하세요. 원문: 법제처 국가법령정보센터', s: '선고 당시 법령을 기준으로 한 판결입니다. 인용하기 전에 상급심 결과와 조문 개정을 확인하세요. 선고일이 원문에 없는 판결은 최신선고일순에서 맨 뒤에 놓이고, 날짜 조건은 사건번호의 접수연도로 가립니다. 같은 판결이 두 곳에 있으면 국가법령정보센터 것 하나만 실었습니다. 원문: 법제처 국가법령정보센터, 근로복지공단 산재판례', h: '국가인권위원회가 공개한 결정례 가운데 진정사건입니다. 원문: 국가인권위원회 결정례' }[key] + '</div>' +
         '</div><div data-r="out"></div>';
       $('go').addEventListener('click', run);
       $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); run(); } });
-      ['court', 'type', 'tag', 'from', 'sort'].forEach(function (r) { $(r).addEventListener('change', run); });
+      ['court', 'type', 'tag', 'from'].forEach(function (r) { $(r).addEventListener('change', run); });
+      $('out').addEventListener('change', function (e) { if (e.target.name !== 'pcSort-' + key) return; HOW = e.target.value; RUN++; BASE = BASE.filter(function (r) { return !r.gone; }); show(ASKED, NOTE); el.querySelector('input[name="pcSort-' + key + '"]:checked').focus(); });
       $('out').addEventListener('click', onCard);
       run();
     }
@@ -139,12 +154,13 @@
       });
     }
     function run() {
-      var me = ++RUN, q = $('q').value.trim(), g = $('get'), f = { court: $('court').value, type: $('type').value, tag: $('tag').value, from: $('from').value }, late = $('sort').value;
+      var me = ++RUN, q = $('q').value.trim(), g = $('get'), f = { court: $('court').value, type: $('type').value, tag: $('tag').value, from: $('from').value };
+      if (q !== lastQ) HOW = q ? 'hit' : 'date'; lastQ = q;
       var pass = function (x) { return !(f.court && x.level !== f.court || f.type && x.types.indexOf(f.type) < 0 || f.tag && x.tags.indexOf(f.tag) < 0 || f.from && x.on < f.from); };
       RE = null; SL = []; g.style.display = 'none';
-      if (!q) { LIST = ALL.filter(pass).map(function (x) { return { x: x }; }); return show(false, ''); }
+      if (!q) { BASE = ALL.filter(pass).map(function (x) { return { x: x }; }); return show(false, ''); }
       var k = flat(q), no = /\d{2,}[가-힣]{1,3}\d+/.test(k) || /진[정인차기재]\d{3,}/.test(k) ? ALL.filter(function (x) { return pass(x) && flat(x.no).indexOf(k.replace(/^.*?(\d{2,}[가-힣]{1,3}\d+).*$/, '$1')) >= 0; }) : [];
-      if (no.length) { LIST = no.map(function (x) { return { x: x }; }); return show(true, ''); }
+      if (no.length) { BASE = no.map(function (x) { return { x: x }; }); return show(true, ''); }
       var R = E.search(q, {}), P = R.parsed;
       SL = (R.slots || []).filter(function (s) { return !s.weak; });
       var gone = P.none.map(function (w) { return { idf: 5, find: {}, terms: [[flat(w), 1]], label: w }; }).filter(function (s) { return s.terms[0][0].length > 1; });
@@ -158,8 +174,7 @@
         R.list.forEach(function (r) { var x = r.x.u.x; if (!pass(x)) return; var full = !gone.length && !r.miss.length; had[x.i] = 1; if (!full && b[0].has(x.i)) { had[x.i] = 0; return; } (full ? A : C).push({ x: x, best: r.best }); });
         var B = ALL.filter(function (x) { return b[0].has(x.i) && !had[x.i] && pass(x); }).map(function (x) { return { x: x, body: 1 }; });
         if (gone.length) C = [];
-        LIST = A.concat(B, C);
-        if (late) LIST.sort(function (p, r) { return r.x.on.localeCompare(p.x.on); });
+        BASE = A.concat(B, C);
         show(true, b[1]);
       });
     }
@@ -173,14 +188,14 @@
 
     // ---------- 목록 ----------
     function show(asked, note) {
-      DROP = 0;
+      DROP = 0; ASKED = asked; NOTE = note; LIST = order(BASE, HOW, function (r) { return r.x; });
       if (!LIST.length) { return none(note); }
-      $('out').innerHTML = '<div class="lw-hint" style="margin:0 2px 8px" data-r="n">' + (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (asked && !$('sort').value ? '' : ', 최신순') + (note ? ' · ' + esc(note) : '') + '</div><div data-r="cards"></div>';
+      $('out').innerHTML = sorter('pcSort-' + key, key === 'h' ? '결정일' : '선고일', HOW, asked, (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (note ? ' · ' + esc(note) : '')) + '<div data-r="cards"></div>';
       VIEW = split($('cards'), { list: function () { return LIST; }, row: row, pane: card, onPage: check });
     }
     function cite(x) { return x.id[0] === 'h' ? '국가인권위원회 ' + (x.date ? ymd(x.date) + ' ' : '') + x.no + ' 결정' : x.court + ' ' + (x.date ? ymd(x.date) + ' 선고 ' : '') + x.no + ' ' + (x.kind.split(' : ')[0] || '판결'); }
     function origin(x) { return x.id[0] === 'l' ? '국가법령정보센터' : x.id[0] === 'c' ? '근로복지공단 산재판례' : '국가인권위원회 결정례'; }
-    function row(r) { var x = r.x; return '<span class="t">' + (mk(x.title) || '(사건명 없음)') + '</span><span class="c">' + esc(cite(x)) + window.NLRC_NEW.badge(x.at) + '</span>'; }
+    function row(r) { var x = r.x; return '<span class="t">' + (mk(x.title) || '(사건명 없음)') + '</span><span class="c">' + esc(cite(x)) + (HOW === 'reg' ? regDay(x.at) : '') + window.NLRC_NEW.badge(x.at) + '</span>'; }
     function card(r, n) {
       var x = r.x;
       return '<div class="gd-card" data-n="' + n + '"><h3>' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + (x.date ? '' : ' · 선고일 표시 없음') + '</div>' +
@@ -197,7 +212,7 @@
         return text(r.x.i).then(function (t) {
           if (me !== RUN) return;
           var s = flat(r.x.title + t);
-          if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { VIEW.drop(from + i); if (++DROP >= LIST.length) { LIST = []; return none(''); } var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
+          if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { r.gone = 1; VIEW.drop(from + i); if (++DROP >= LIST.length) { LIST = []; return none(''); } var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
           var b = E.passage({ title: r.x.title, t: t }, SL), L = t.split('\n'), h = L.slice(b.a, b.z).join('\n'), p = 0;
           if (RE) { RE.lastIndex = 0; var m = RE.exec(h); p = m ? Math.max(0, m.index - 120) : 0; }
           r.ex = '<span class="gd-note">본문 중</span> … ' + mk(h.slice(p, p + 900)) + ' …'; VIEW.redraw(from + i);
@@ -224,5 +239,5 @@
     load();
     return { focus: function () { if (D) $('q').focus(); } };
   }
-  window.NLRC_PREC = { mount: mount, split: split, source: source, toggleSource: toggleSource };
+  window.NLRC_PREC = { mount: mount, split: split, source: source, toggleSource: toggleSource, sorter: sorter, order: order, regDay: regDay };
 })();
