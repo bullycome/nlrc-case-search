@@ -7,6 +7,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createLinker, sq } from '../guides/link.mjs';
 import { addCount, recent } from './count.mjs';
+import { clean } from './moel.mjs';
 
 const [work, docs = 'docs'] = process.argv.slice(2);
 if (!work) { console.error('쓰는 법: node tools/interp/build.mjs <작업 폴더> [docs]'); process.exit(1); }
@@ -40,6 +41,8 @@ const NOFIX = { 16920: ['임금근로시간과-319', '2023-02-16'], 16758: ['근
 const DROP = new Set(['2700683', '2700685']);
 const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0, givenDup: 0 };
 function add(x) {
+  // 제목이 「질의회신(…)」이면 괄호 안 제목만(노무사님 요청). 「<폐기> 」 표시는 남깁니다
+  x.title = x.title.replace(/^(<폐기>\s*)?질의(?:에 대한)?\s*(?:회신|회시)\s*[(<](.*)[)>]$/s, (m, a, t) => (a || '') + t.trim());
   if (x.s === 'e') x.title = x.title.replace(/^민원인\s*-\s*/, '');      // 노무사님 요청: 법제처 제목 앞의 질의자 표시 「민원인 - 」는 싣지 않음
   const k = x.s + sq(x.no + x.date + x.title + x.text);
   if (seen.has(k)) { count.dup++; return; }
@@ -81,7 +84,7 @@ for (const d of load('b', B.ids)) {
   const title = d.title.replace(/^\[auto\]\s*/, '');
   let cat = pick(d.no, d.dept) || '기타';
   if (cat === '퇴직급여' && /체당금|도산|사업가동기간|물량팀|집행권원|회생절차/.test(title)) cat = '근로기준·임금·근로시간';
-  add({ s: 'b', id: d.id, title, no: d.no, date: d.date, cat, text: d.text });
+  add({ s: 'm', id: d.id, title, no: d.no, date: d.date, cat, src: '고용노동부 홈페이지 행정해석', text: clean(d.text) });      // 「고용노동부 질의회시」와 합침
 }
 // 고용노동부 질의회시집(책자, books.py 가 만든 g.json): 이미 실린 회시(같은 번호·31일 이내, 또는 부서 이름이 달라도 번호와 회시일이 같은 것)는 넣지 않습니다.
 // 책자는 새로 나올 때만 바뀌므로 작업 폴더에 g.json 이 없으면 지난번 것을 그대로 둡니다.
@@ -116,7 +119,6 @@ if (prev && items.length < prev.items.length * 0.98) { console.error(`수록 건
 const D = {
   sources: {
     m: { title: '고용노동부 질의회시', by: '고용노동부' },
-    b: { title: '고용노동부 홈페이지 행정해석', by: '고용노동부' },
     g: { title: '고용노동부 질의회시집(책자)', by: '고용노동부' },
     u: { title: '고용노동부 질의회시(추가 등록)', by: '고용노동부' },
     e: { title: '법제처 법령해석례', by: '법제처' },

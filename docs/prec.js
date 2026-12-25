@@ -22,10 +22,10 @@
       if (wide() || !b) { if (pane.parentNode !== root) root.appendChild(pane); } else if (b.nextSibling !== pane) b.insertAdjacentElement('afterend', pane);
       pane.style.display = b ? '' : 'none';
     }
-    function pick(n) {
+    function pick(n, again) {
       var old = at(sel); if (old) old.removeAttribute('aria-current');
       sel = n; var b = at(n);
-      if (b) { b.setAttribute('aria-current', 'true'); pane.innerHTML = o.pane(o.list()[n], n); }
+      if (b) { if (!again) o.fresh && o.fresh(o.list()[n]); b.setAttribute('aria-current', 'true'); pane.innerHTML = o.pane(o.list()[n], n); }
       place(); pane.scrollTop = 0;
     }
     function more() {
@@ -54,13 +54,50 @@
     more();
     return {
       fill: function (k) { if (rows.querySelectorAll('.ip-item').length < k && shown < o.list().length) more(); },
-      redraw: function (n) { if (n === sel) pick(n); },
+      redraw: function (n) { if (n === sel) pick(n, true); },
       drop: function (n) { var b = at(n), m = b && (b.nextElementSibling && b.nextElementSibling !== pane ? b.nextElementSibling : b.previousElementSibling); if (!b) return; if (n === sel) pick(wide() && m && m.dataset.i ? +m.dataset.i : -1); b.remove(); }
     };
   }
   // 「원문출처」를 누르면 나오는 줄
   function source(rows) { return '<div class="ip-src" hidden>' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<div><b>' + esc(r[0]) + '</b> ' + esc(r[1]) + '</div>'; }).join('') + '</div>'; }
   function toggleSource(b) { var d = b.closest('.gd-card').querySelector('.ip-src'); d.hidden = !d.hidden; b.setAttribute('aria-expanded', !d.hidden); }
+
+  // ---------- 본문 모양 ----------
+  // 원문은 한 글자도 바꾸지 않고 모양만 지침서처럼 나눕니다: 질의·회시 제목 줄 → 제목 띠, 「□ ○ - *」와 번호 → 들여쓰기.
+  // 원문마다 제목을 적는 꼴이 다릅니다: 【질의】, [회시], <답변내용>, □ 질의1
+  var HQ = '질\\s*의(?:\\s*(?:요지|내용|사항))?', HA = '(?:질의\\s*)?(?:회\\s*[시신답]|답\\s*변)(?:\\s*(?:요지|내용|사항))?';
+  var HB = new RegExp('^\\s*(?:【\\s*([^】]+?)\\s*】|[\\[<〈＜〔]\\s*((?:' + HQ + '|' + HA + '|검토\\s*의견)[\\s.]*\\d*)\\s*[\\]>〉＞〕]|[□■]\\s*((?:' + HQ + '|' + HA + '|검토\\s*의견)[\\s.]*\\d*))\\s*$');
+  var IS_A = new RegExp('^' + HA), IS_Q = new RegExp('^' + HQ);
+  function head(l) { var m = HB.exec(l), t = m && (m[1] || m[2] || m[3]); return t ? { t: t, k: IS_A.test(t) ? 'a' : IS_Q.test(t) ? 'q' : 'x' } : null; }
+  // 본문 → [{ h: 제목 또는 null, L: [줄] }]
+  function parts(t) {
+    var P = [{ h: null, L: [] }];
+    t.split('\n').forEach(function (l) { var h = head(l); if (h) P.push({ h: h, raw: l, L: [] }); else P[P.length - 1].L.push(l); });
+    return P.filter(function (p) { return p.h || p.L.some(function (l) { return l.trim(); }); });
+  }
+  // 줄 앞 표시와 그 순위(작을수록 위 단계). 「○○시」 같은 가린 이름이나 「1.5배」는 표시가 아닙니다
+  var MARK = [[1, /^[□■❏◆▣▶◾](?=\s*[^\s□■])/], [2, /^\d{1,2}(?:-\d{1,2})?\.(?=\s*[^\s\d.])/], [3, /^[가나다라마바사아자차카타파하]\.(?=\s)/], [4, /^(?:[○〇◦❍●•∙](?=\s*[^\s○〇◦●△×])|ㅇ(?=\s*[^\sㅇ]))/], [5, /^(?:\d{1,2}\)|\(\d{1,2}\)|[①-⑳](?!\s*[ㆍ,~]))(?=\s*\S)/], [6, /^(?:[-‒–－⇒](?=\s*[^\s\d-])|[-‒–－⇒](?=\s+\S))/], [7, /^(?:\*{1,3}|※|[ㆍ·](?=\s*[^\sㆍ·]))/]];
+  function mark(s) { for (var i = 0; i < MARK.length; i++) { var m = MARK[i][1].exec(s); if (m) return [MARK[i][0], m[0]]; } return null; }
+  // mk: 찾은 말 칠하기(글자 → html). plain: 판결문처럼 번호만 있는 글은 들여쓰지 않고 짧은 번호 제목만 굵게
+  function lines(L, mk, plain) {
+    var up = [], o = '', gap = false;
+    L.forEach(function (l) {
+      var s = l.trim(); if (!s) { gap = true; return; }
+      var m = mark(s), n = 0, c = gap ? ' g' : ''; gap = false;
+      if (!m) {
+        up = [5];                                              // 표시 없는 문단 아래의 「-」는 한 단계 들여씁니다
+        if (/^(?:【[^】]+】|\[[^\]]+\]|[<＜〈《〔][^>＞〉》〕]+[>＞〉》〕])$/.test(s) && s.length < 50) c += ' b';
+        o += '<p class="dc-p' + c + '">' + mk(s) + '</p>'; return;
+      }
+      if (!plain) { while (up.length && up[up.length - 1] >= m[0]) up.pop(); n = Math.min(up.length, 4); up.push(m[0]); }
+      else if ((m[0] === 2 || m[0] === 3) && s.length < 45 && !/[.다]$/.test(s)) c += ' b';
+      o += '<div class="dc-l l' + n + (m[0] === 7 ? ' s' : '') + c + '"><span>' + esc(m[1]) + '</span><div>' + mk(s.slice(m[1].length).trim()) + '</div></div>';
+    });
+    return o;
+  }
+  function doc(t, mk, plain) {
+    return parts(t).map(function (p) { return (p.h ? '<div class="dc-h ' + p.h.k + '"><b>' + mk(p.h.t) + '</b></div>' : '') + '<div class="dc-b">' + lines(p.L, mk, plain) + '</div>'; }).join('');
+  }
 
   // 정렬 단추. 검색어가 없으면 최신선고일순이 기본, 검색하면 정확도순이 기본입니다. 행정해석(interp.js)도 같이 씁니다.
   // how: 'hit' 정확도순(검색했을 때만), 'date' 최신선고일순, 'reg' 최신등록일순. day: 날짜 이름(선고일·회시일·결정일)
@@ -191,32 +228,31 @@
       DROP = 0; ASKED = asked; NOTE = note; LIST = order(BASE, HOW, function (r) { return r.x; });
       if (!LIST.length) { return none(note); }
       $('out').innerHTML = sorter('pcSort-' + key, key === 'h' ? '결정일' : '선고일', HOW, asked, (asked ? '검색 결과 ' : '전체 ') + num(LIST.length) + '건' + (note ? ' · ' + esc(note) : '')) + '<div data-r="cards"></div>';
-      VIEW = split($('cards'), { list: function () { return LIST; }, row: row, pane: card, onPage: check });
+      VIEW = split($('cards'), { list: function () { return LIST; }, row: row, pane: card, fresh: function (r) { r.bad = 0; }, onPage: check });
     }
     function cite(x) { return x.id[0] === 'h' ? '국가인권위원회 ' + (x.date ? ymd(x.date) + ' ' : '') + x.no + ' 결정' : x.court + ' ' + (x.date ? ymd(x.date) + ' 선고 ' : '') + x.no + ' ' + (x.kind.split(' : ')[0] || '판결'); }
     function origin(x) { return x.id[0] === 'l' ? '국가법령정보센터' : x.id[0] === 'c' ? '근로복지공단 산재판례' : '국가인권위원회 결정례'; }
     function row(r) { var x = r.x; return '<span class="t">' + (mk(x.title) || '(사건명 없음)') + '</span><span class="c">' + esc(cite(x)) + (HOW === 'reg' ? regDay(x.at) : '') + window.NLRC_NEW.badge(x.at) + '</span>'; }
     function card(r, n) {
-      var x = r.x;
+      var x = r.x, me = RUN;
+      // 전문은 볼 때 받습니다. 받는 동안은 요지를 보여 줍니다
+      if (r.tx == null && !r.bad) text(x.i).then(function (t) { r.tx = t; }, function () { r.bad = 1; }).then(function () { if (me === RUN) VIEW.redraw(n); });
       return '<div class="gd-card" data-n="' + n + '"><h3>' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + (x.date ? '' : ' · 선고일 표시 없음') + '</div>' +
-        '<div class="gd-acts"><button type="button" data-act="open">전문 보기</button><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
+        '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button></div>' +
         source([['출처', origin(x)], [key === 'h' ? '분류' : '재해 유형', x.types.join(', ')], ['참조법령', x.tags.join(', ')]]) +
-        '<div class="gd-tx cut">' + (r.ex || (r.body ? '본문을 불러오는 중입니다.' : x.sum ? mk(x.sum.length > 1200 ? x.sum.slice(0, 1200) + ' …' : x.sum) : '요지가 실리지 않은 판결입니다. 「전문 보기」를 눌러 주세요.')) + '</div></div>';
+        '<div class="gd-tx">' + (r.tx != null ? doc(r.tx, mk, true) : '<p class="gd-note" role="status">' + (r.bad ? '전문을 불러오지 못했습니다. 인터넷 연결을 확인하고 왼쪽 제목을 다시 눌러 주세요.' : '전문을 불러오는 중입니다.') + '</p>' + (x.sum ? doc(x.sum, mk, true) : '')) + '</div></div>';
     }
     function none(note) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; }
     function check(from, a) {
       var me = RUN;
-      // 본문에서 찾은 건은 찾은 말이 모인 대목을 보여 줍니다. 색인은 글자쌍이라 실제로 그 말이 없으면 빼고 셉니다
+      // 본문에서 찾은 건: 색인은 글자쌍이라 실제로 그 말이 없으면 빼고 셉니다
       Promise.all(a.map(function (r, i) {
         if (!r.body) return;
         return text(r.x.i).then(function (t) {
           if (me !== RUN) return;
           var s = flat(r.x.title + t);
           if (!SL.every(function (o) { return o.terms.some(function (w) { return s.indexOf(w[0]) >= 0; }); })) { r.gone = 1; VIEW.drop(from + i); if (++DROP >= LIST.length) { LIST = []; return none(''); } var n = $('n'); n.innerHTML = n.innerHTML.replace(/^검색 결과 [\d,]+건/, '검색 결과 ' + num(LIST.length - DROP) + '건'); return; }
-          var b = E.passage({ title: r.x.title, t: t }, SL), L = t.split('\n'), h = L.slice(b.a, b.z).join('\n'), p = 0;
-          if (RE) { RE.lastIndex = 0; var m = RE.exec(h); p = m ? Math.max(0, m.index - 120) : 0; }
-          r.ex = '<span class="gd-note">본문 중</span> … ' + mk(h.slice(p, p + 900)) + ' …'; VIEW.redraw(from + i);
-        }).catch(function () { if (me === RUN) { r.ex = esc(r.x.sum || '본문을 불러오지 못했습니다.'); VIEW.redraw(from + i); } });
+        }).catch(function () { });
       })).then(function () { if (me === RUN && LIST.length) VIEW.fill(15); });   // 걸러지고 몇 건 안 남으면 이어서 더 그립니다
     }
     function onCard(e) {
@@ -231,13 +267,9 @@
         setTimeout(function () { b.textContent = '원문·출처 복사'; }, 2000);
         return;
       }
-      var tx = c.querySelector('.gd-tx'), on = tx.classList.contains('cut'), o = c.querySelector('[data-act=open]');
-      if (!on) { tx.innerHTML = c._cut; tx.classList.add('cut'); o.textContent = '전문 보기'; return; }
-      o.textContent = '불러오는 중';
-      text(x.i).then(function (t) { c._cut = tx.innerHTML; tx.innerHTML = mk(t); tx.classList.remove('cut'); o.textContent = '접기'; }, function () { o.textContent = '불러오지 못했습니다. 다시 누르기'; });
     }
     load();
     return { focus: function () { if (D) $('q').focus(); } };
   }
-  window.NLRC_PREC = { mount: mount, split: split, source: source, toggleSource: toggleSource, sorter: sorter, order: order, regDay: regDay };
+  window.NLRC_PREC = { mount: mount, split: split, source: source, toggleSource: toggleSource, sorter: sorter, order: order, regDay: regDay, doc: doc, parts: parts };
 })();

@@ -29,8 +29,27 @@
 .ip-list .gd-more{margin-top:10px;text-align:center}
 #interpWrap .panel{padding:14px 20px 12px}
 #interpWrap .new-line{margin:0 0 0 auto}
-.ip-pane .gd-card h3{font-size:14.5px;cursor:auto;color:var(--ink)}
-#interpWrap .gd-tx{font-size:12.7px;line-height:1.75}
+#interpWrap .ip-pane .gd-card h3{font-size:17px;font-weight:800;line-height:1.45;cursor:auto;color:var(--ink)}
+#interpWrap .ip-pane .gd-src{padding-bottom:10px;border-bottom:2px solid var(--brand)}
+#interpWrap .gd-tx{font-size:12.7px;line-height:1.8;white-space:normal;color:var(--ink)}
+/* 본문을 지침서처럼(prec.js 의 doc): 질의·회시 제목 띠, 단계별 들여쓰기 */
+.dc-h{display:flex;align-items:center;gap:10px;margin:22px 0 8px}
+.dc-h:first-child{margin-top:14px}
+.dc-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.dc-h b{padding:3px 14px;border:1px solid var(--brand);border-radius:6px;background:var(--accbg);color:var(--brand);font-size:13px;font-weight:800;line-height:1.55}
+.dc-h.a b{background:var(--brand);color:#fff}
+.dc-h.x b{border-color:var(--line);background:#f3f6f2;color:var(--ink)}
+.dc-h mark{color:var(--ink)}
+.dc-b{padding:0 2px}
+.dc-p{margin:0 0 5px;white-space:pre-wrap}
+.dc-l{display:flex;gap:6px;margin:0 0 5px;white-space:pre-wrap}
+.dc-l>span{flex:none;min-width:11px}
+.dc-l>div{flex:1;min-width:0}
+.dc-l.l1{margin-left:15px}.dc-l.l2{margin-left:30px}.dc-l.l3{margin-left:45px}.dc-l.l4{margin-left:60px}
+.dc-l.s{color:#4d5750;font-size:12.2px}
+.dc-b .g{margin-top:12px}
+.dc-b>:first-child{margin-top:0}
+.dc-b .b{font-weight:700}
 #interpWrap .gd-warn{font-size:12.5px}
 .ip-src{margin-top:9px;padding:8px 12px;border-radius:8px;background:#f3f6f2;font-size:12.5px;line-height:1.7}
 .ip-src b{display:inline-block;min-width:62px;color:var(--muted)}
