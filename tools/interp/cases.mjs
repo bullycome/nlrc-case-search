@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { parse, text, ymd } from './page.mjs';
-import { addCount } from './count.mjs';
+import { addCount, recent } from './count.mjs';
 
 const [work, docs = 'docs'] = process.argv.slice(2);
 if (!work) { console.error('쓰는 법: node tools/interp/cases.mjs <원문 폴더> [docs]'); process.exit(1); }
@@ -165,6 +165,7 @@ function save(k, title, by, rows) {
   const size = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, f) => n + (f.isDirectory() ? size(path.join(d, f.name)) : fs.statSync(path.join(d, f.name)).size), 0);
   report[k] = { title, count: rows.length, added: fresh.map(x => [x.court, x.no, x.date, x.title]), wrote, MB: +(size(dir) / 1e6).toFixed(1), indexMB: +(fs.statSync(idx).size / 1e6).toFixed(1), noDate: rows.filter(x => !x.date).length, noSum: rows.filter(x => !x.sum).length, addedAt: items.reduce((m, r) => r && r[10] > m ? r[10] : m, '') };
   report[k].nNew = fresh.length;
+  report[k].recent = recent(items.map(r => r && r[10]), now);
   if (!prev) report[k].added = '처음 ' + rows.length + '건';
 }
 save('p', '노동 판례', '국가법령정보센터', P);
@@ -172,7 +173,7 @@ save('s', '산재판례', '국가법령정보센터·근로복지공단', S);
 save('h', '인권위 진정사례', '국가인권위원회', H);
 const st = path.join(docs, 'prec/status.json'), old = fs.existsSync(st) ? JSON.parse(fs.readFileSync(st)) : {};
 const at = fs.existsSync(path.join(work, 'checkedAt')) ? fs.readFileSync(path.join(work, 'checkedAt'), 'utf8').trim() : now;
-for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at, addedAt: report[k].addedAt, added: addCount(old[k] && old[k].added, now, report[k].nNew) };
+for (const k in report) old[k] = { title: report[k].title, count: report[k].count, checkedAt: at, addedAt: report[k].addedAt, added: addCount(old[k] && old[k].added, now, report[k].nNew), recent: report[k].recent };
 if (Object.keys(report).length) fs.writeFileSync(st, JSON.stringify(old, null, 1) + '\n');
 console.log('두 번 올라와 하나로 합친 것', twin);
 console.log('근로복지공단 화면으로 선고일을 채운 것', filled, '날짜를 비워 둔 것', odd.length, '표대로 고치거나 비운 것', fixed.length, '표에 있으나 쓰지 않은 것', [...FIX.keys()].filter(k => !fixed.includes(k.split('_')[0])), '본문이 없어 뺀 산재판례', blank);

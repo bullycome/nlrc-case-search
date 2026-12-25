@@ -8,7 +8,9 @@
 .ip-seg button{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 .ip-seg button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 @media (max-width:640px){.ip-seg{gap:6px}.ip-seg button{padding:7px 12px;font-size:13px}}
-.ip-seg button[aria-selected=true] .new-b{color:#ffe08a}
+.ip-seg button{position:relative}
+.ip-seg:has(.nw){padding-top:12px;gap:14px 22px}
+.ip-seg .nw{position:absolute;top:-14px;right:-16px;padding:1px 8px;border-radius:999px;background:#d50000;color:#fff;font-size:11px;font-weight:800;line-height:1.5;white-space:nowrap;box-shadow:0 0 0 2px var(--bg)}
 
 /* 왼쪽 목차, 오른쪽 내용(prec.js 의 split) */
 .ip-split{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);gap:14px;align-items:start}
@@ -38,4 +40,5 @@
   .ip-item{padding:10px 12px}
   .ip-pane .gd-card{background:none;padding-bottom:16px}
   #interpWrap .new-line{margin-left:0}
+  #interpWrap .lw-top input[type=search]{flex:1 1 180px;min-width:0}
 }

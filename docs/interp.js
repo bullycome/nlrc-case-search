@@ -18,10 +18,13 @@
   var v = document.createElement('div'), PANES = { i: { el: v } }, NOW = 'i';
   function frame() {
     w.innerHTML = '<div class="ip-seg" id="ipSeg" role="tablist"></div>'; w.appendChild(v);
-    get('prec/status.json').then(function (r) { return r.json(); }).then(function (S) {
-      var K = ['p', 's', 'h'].filter(function (k) { return S[k]; }); if (!K.length) return;
+    var js = function (u) { return get(u).then(function (r) { return r.json(); }); };
+    Promise.all([js('prec/status.json'), js('interp/status.json')]).then(function (R) {
+      var S = R[0], K = ['p', 's', 'h'].filter(function (k) { return S[k]; }); if (!K.length) return;
       K.forEach(function (k) { PANES[k] = { checked: S[k].checkedAt }; });
-      $('ipSeg').innerHTML = [['i', '행정해석']].concat(K.map(function (k) { return [k, S[k].title + ' ' + num(S[k].count), S[k].addedAt]; })).map(function (a) { return '<button type="button" role="tab" data-k="' + a[0] + '" aria-selected="' + (a[0] === NOW) + '">' + esc(a[1]) + window.NLRC_NEW.badge(a[2]) + '</button>'; }).join('');
+      // 오른쪽 위 「New +건수」: 24시간 안에 올라온 건수(status.json 의 recent)
+      var fresh = function (o) { var n = 0; Object.keys(o.recent || {}).forEach(function (t) { if (window.NLRC_NEW.is(t)) n += o.recent[t]; }); return n ? '<span class="nw" title="24시간 안에 올라온 자료">New +' + num(n) + '</span>' : ''; };
+      $('ipSeg').innerHTML = [['i', '행정해석', R[1]]].concat(K.map(function (k) { return [k, S[k].title, S[k]]; })).map(function (a) { return '<button type="button" role="tab" data-k="' + a[0] + '" aria-selected="' + (a[0] === NOW) + '">' + esc(a[1]) + ' (' + num(a[2].count) + ')' + fresh(a[2]) + '</button>'; }).join('');
       $('ipSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) pane(b.dataset.k); });
     }).catch(function () { });
   }
