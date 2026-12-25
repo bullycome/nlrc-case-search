@@ -28,7 +28,7 @@
     return '<w:hyperlink r:id="rIdL' + i + '">' + h + '</w:hyperlink>';
   }
   function para(h, p) {
-    return '<w:p><w:pPr>' + (p.keep ? '<w:keepNext/>' : '') + '<w:spacing w:before="' + (p.before || 0) + '" w:after="' + (p.after === undefined ? 20 : p.after) + '" w:line="' + (p.line || 264) + '" w:lineRule="auto"/>' + (p.ind ? '<w:ind w:left="' + p.ind + '"/>' : '') + (p.center ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + h + '</w:p>';
+    return '<w:p><w:pPr>' + (p.keep ? '<w:keepNext/>' : '') + '<w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:before="' + (p.before || 0) + '" w:after="' + (p.after === undefined ? 20 : p.after) + '" w:line="' + (p.line || 264) + '" w:lineRule="auto"/>' + (p.ind ? '<w:ind w:left="' + p.ind + '"/>' : '') + (p.center ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + h + '</w:p>';
   }
   function isBlock(n) { return n.nodeType === 1 && (/^(DIV|P)$/.test(n.tagName) || n.matches('.ru-jo,.ru-v>b,.ru-todo>b')); }
   // 칸 안의 글을 문단으로. p: 칸 전체에 줄 문단 모양
@@ -104,7 +104,7 @@
         'docProps/core.xml': HEAD + '<cp:coreProperties xmlns:cp="' + T + 'package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + x(title) + '</dc:title></cp:coreProperties>',
         'word/document.xml': HEAD + '<w:document ' + NS + '><w:body>' + body + '<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="560" w:right="560" w:bottom="680" w:left="560" w:header="300" w:footer="300" w:gutter="0"/></w:sectPr></w:body></w:document>',
         'word/_rels/document.xml.rels': HEAD + '<Relationships xmlns="' + T + 'package/2006/relationships"><Relationship Id="rId1" Type="' + REL + 'styles" Target="styles.xml"/><Relationship Id="rId2" Type="' + REL + 'footer" Target="footer1.xml"/>' + links.map(function (u, i) { return '<Relationship Id="rIdL' + i + '" Type="' + REL + 'hyperlink" Target="' + x(encodeURI(decodeURI(u))) + '" TargetMode="External"/>'; }).join('') + '</Relationships>',
-        'word/styles.xml': HEAD + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + FONT + '" w:hAnsi="' + FONT + '" w:eastAsia="' + FONT + '" w:cs="' + FONT + '"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:wordWrap w:val="1"/><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
+        'word/styles.xml': HEAD + '<w:styles ' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + FONT + '" w:hAnsi="' + FONT + '" w:eastAsia="' + FONT + '" w:cs="' + FONT + '"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="en-US" w:eastAsia="ko-KR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:wordWrap w:val="1"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
         'word/footer1.xml': HEAD + '<w:ftr ' + NS + '>' + para(field('PAGE') + run(' / ', { color: GRAY, size: 8 }) + field('NUMPAGES'), { center: true }) + '</w:ftr>'
       }));
     });
