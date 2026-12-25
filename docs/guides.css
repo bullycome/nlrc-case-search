@@ -91,8 +91,6 @@
 #guideWrap .gd-filters .sp{align-items:center}
 #guideWrap .new-line{margin:0}
 .gd-tip{color:var(--muted);font-size:12px}
-#guideWrap .ip-pane .gd-card h3{font-size:14.5px}
-#guideWrap .ip-pane .gd-tx{font-size:12.7px;line-height:1.75}
 #guideWrap .ip-pane .gd-warn{font-size:12.5px}
 #gdView .tx{font-size:13px;line-height:1.75}
 #guideWrap .ip-item .c{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
