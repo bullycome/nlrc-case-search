@@ -62,8 +62,10 @@
   var CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
   var HEAD = /^제\s*(\d{1,3})\s*조(?:\s*의\s*(\d{1,2}))?\s*(?:[(（\[【<〔]\s*([^)）\]】>〕]{1,45})\s*[)）\]】>〕]|\s+([가-힣][가-힣 ·ㆍ,]{1,24})$)?\s*(.*)$/;
   var REFER = /^\s*(?:제\s*\d+\s*[항호]|에\s*(?:따|의|서|정|규)|의\s*(?:규정|\d|제)|및\s|부터|까지|와\s|과\s|을\s|를\s|에도|내지|또는|,)/;
+  // 화면에 원문으로 보일 글: 빈칸만 정리하고 부호는 그대로 둡니다. norm 은 여기서 한 글자씩만 바꾸므로 글자 위치가 같습니다
+  function plain(s) { return String(s).normalize('NFC').replace(/[\u00a0\u3000\t]/g, ' ').replace(/ {2,}/g, ' ').trim(); }
   function norm(s) {
-    return String(s).normalize('NFC').replace(/[\u00a0\u3000\t]/g, ' ').replace(/[‧․･・᠂]/g, 'ㆍ').replace(/[｢『]/g, '「').replace(/[｣』]/g, '」').replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/％/g, '%').replace(/ {2,}/g, ' ').trim();
+    return plain(s).replace(/[‧․･・᠂]/g, 'ㆍ').replace(/[｢『]/g, '「').replace(/[｣』]/g, '」').replace(/[‘’`´]/g, "'").replace(/[“”]/g, '"').replace(/％/g, '%');
   }
   // PDF 는 줄이 바뀌는 자리에서 낱말이 끊깁니다(재 / 직). 검토 기준에 나오는 낱말이 되거나 조사만 넘어간 때는 붙이고, 아니면 띄웁니다
   var LEX = null;
@@ -77,14 +79,19 @@
     return ' ';
   }
   function parse(pages) {
-    var L = [];
-    (Array.isArray(pages) ? pages : [pages]).forEach(function (p) { String(p).split(/\r?\n/).forEach(function (l) { l = norm(l); if (l) L.push(l); }); });
+    var L = [], RAW = {}, rawOf = function (l) { return Object.prototype.hasOwnProperty.call(RAW, l) ? RAW[l] : l; };
+    (Array.isArray(pages) ? pages : [pages]).forEach(function (p) { String(p).split(/\r?\n/).forEach(function (l) { var o = plain(l); l = norm(l); if (l) { L.push(l); RAW[l] = o; } }); });
     // 쪽 번호와 차례(점선 + 쪽 번호)
     L = L.filter(function (l) { return !/^[-–—\s]*\d{0,3}[-–—\s]*$/.test(l) && !/[.·…ㆍ]{4,}\s*\d*$/.test(l) && !/^제\s*\d+\s*조.{0,50}[)）\]】]\s*(?:\[[^\]]*\]\s*)?\d{1,3}$/.test(l); });
     // 표준취업규칙 서식을 그대로 쓴 파일에 남은 해설([필수]·[선택] 설명, ☞ 참고, ◈)은 규정이 아니므로 뺍니다
     var noted = L.filter(function (l) { return /^☞|^[(（]?\s*작성\s*시\s*착안\s*사항/.test(l); }).length > 2, skip = false;
     var arts = [], cur = null, chap = '', part = '본칙', doc = 0, last = 0;
-    function open(no, sub, title, rest) { skip = false; cur = { no: no, sub: sub, title: title || '', chap: chap, part: part, doc: doc, lines: rest ? [rest] : [] }; arts.push(cur); }
+    // head: 원문에 적힌 조 제목 줄. line 은 조가 시작하는 줄이고 rest 는 그 줄의 끝부분입니다
+    function open(no, sub, title, rest, line) {
+      skip = false; var o = line ? rawOf(line) : '', n = line ? line.length - (rest || '').length : 0;
+      if (line && rest) RAW[rest] = o.slice(n);
+      cur = { head: o.slice(0, n).trim(), no: no, sub: sub, title: title || '', chap: chap, part: part, doc: doc, lines: rest ? [rest] : [] }; arts.push(cur);
+    }
     L.forEach(function (l) {
       var m;
       if (/^부\s*칙(?:\s*[(<（].*)?$/.test(l)) { part = '부칙'; cur = null; return; }
@@ -95,7 +102,7 @@
         // 부칙·별지 뒤에 새 규정이 다시 제1조(목적)부터 시작하는 경우
         if (no === 1 && last > 1 && /목적/.test(t)) { doc++; part = '본칙'; chap = ''; }
         if (part === '본칙') last = no;
-        return open(no, m[2] ? +m[2] : 0, t, m[5]);
+        return open(no, m[2] ? +m[2] : 0, t, m[5], l);
       }
       if (noted) {
         if (/^(?:☞|◈|\[(?:필수|선택)|[(（]?\s*작성\s*시\s*착안)/.test(l)) skip = true;
@@ -112,7 +119,7 @@
       arts = []; part = '본칙'; chap = ''; cur = null;
       if (hits >= 8) {
         mode = 'title';
-        L.forEach(function (l) { var m; if (/^부\s*칙$/.test(l)) { part = '부칙'; cur = null; return; } if ((m = T.exec(l))) return open(0, 0, m[1], m[2]); if (cur) cur.lines.push(l); });
+        L.forEach(function (l) { var m; if (/^부\s*칙$/.test(l)) { part = '부칙'; cur = null; return; } if ((m = T.exec(l))) return open(0, 0, m[1], m[2], l); if (cur) cur.lines.push(l); });
       } else { mode = 'para'; open(0, 0, '', ''); cur.lines = L; }
     }
     // 같은 조가 차례와 본문에 두 번 나오면 글이 있는 쪽만 남깁니다
@@ -124,19 +131,19 @@
     arts.forEach(function (a, n) {
       a.i = n; a.segs = [];
       var h = 0, ho = 0, mok = '', pos = 0, s = null;
-      function add(t) { s = { a: a, h: h, ho: ho, mok: mok, pos: ++pos, para: ++para, t: t }; a.segs.push(s); if (a.part === '본칙') segs.push(s); }
+      function add(t, raw) { s = { a: a, raw: raw, h: h, ho: ho, mok: mok, pos: ++pos, para: ++para, t: t }; a.segs.push(s); if (a.part === '본칙') segs.push(s); }
       a.lines.forEach(function (l) {
         // 한 줄 안에 이어진 항(① … ② …)은 다음 차례 번호일 때만 나눕니다
-        var bits = [], at = 0, want = h + 1, k;
-        while ((k = l.indexOf(CIRC.charAt(want - 1), at)) >= 0 && want <= 20) { if (k > 0) bits.push(l.slice(at, k)); at = k; bits.at0 = 1; want++; if (l.indexOf(CIRC.charAt(want - 1), at + 1) < 0) break; }
-        bits.push(l.slice(at));
-        bits.filter(function (b) { return b.trim(); }).forEach(function (b) {
-          b = b.trim(); var m, c = CIRC.indexOf(b.charAt(0));
-          if (c >= 0) { h = c + 1; ho = 0; mok = ''; return add(b.slice(1).trim()); }
-          if ((m = /^(\d{1,2})(?:의\d)?\s*[.)]\s*(?!\d)(.*)$/.exec(b)) && (+m[1] === ho + 1 || +m[1] === 1 || ho)) { ho = +m[1]; mok = ''; return add(m[2]); }
-          if ((m = /^([가나다라마바사아자차카타파하])\s*[.)]\s*(.*)$/.exec(b))) { mok = m[1]; return add(m[2]); }
-          if (s && mode !== 'para' && (!/[.다함음]$|[:;]$/.test(s.t) || /^[-ㆍ*]/.test(b))) { s.t += glue(s.t, b) + b; return; }
-          add(b);
+        var bits = [], at = 0, want = h + 1, k, o = rawOf(l), cut = function (i, j) { if (l.slice(i, j).trim()) bits.push([l.slice(i, j).trim(), o.slice(i, j).trim()]); };
+        while ((k = l.indexOf(CIRC.charAt(want - 1), at)) >= 0 && want <= 20) { if (k > 0) cut(at, k); at = k; want++; if (l.indexOf(CIRC.charAt(want - 1), at + 1) < 0) break; }
+        cut(at);
+        bits.forEach(function (x) {
+          var b = x[0], m, c = CIRC.indexOf(b.charAt(0));
+          if (c >= 0) { h = c + 1; ho = 0; mok = ''; return add(b.slice(1).trim(), x[1]); }
+          if ((m = /^(\d{1,2})(?:의\d)?\s*[.)]\s*(?!\d)(.*)$/.exec(b)) && (+m[1] === ho + 1 || +m[1] === 1 || ho)) { ho = +m[1]; mok = ''; return add(m[2], x[1]); }
+          if ((m = /^([가나다라마바사아자차카타파하])\s*[.)]\s*(.*)$/.exec(b))) { mok = m[1]; return add(m[2], x[1]); }
+          if (s && mode !== 'para' && (!/[.다함음]$|[:;]$/.test(s.t) || /^[-ㆍ*]/.test(b))) { var g = glue(s.t, b); s.t += g + b; s.raw += g + x[1]; return; }
+          add(b, x[1]);
         });
       });
       a.t = a.segs.map(function (x) { return x.t; }).join(' ');
