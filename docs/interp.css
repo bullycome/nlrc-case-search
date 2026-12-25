@@ -13,7 +13,7 @@
 .ip-seg .nw{position:absolute;top:-14px;right:-16px;padding:1px 8px;border-radius:999px;background:#d50000;color:#fff;font-size:11px;font-weight:800;line-height:1.5;white-space:nowrap;box-shadow:0 0 0 2px var(--bg)}
 
 /* 왼쪽 목차, 오른쪽 내용(prec.js 의 split) */
-.ip-split{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);gap:14px;align-items:start}
+.ip-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
 .ip-rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .ip-item{display:block;width:100%;padding:6px 14px;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;border-radius:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .ip-item:last-child{border-bottom:0}
