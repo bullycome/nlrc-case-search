@@ -106,14 +106,22 @@
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
     nav.id = 'sideNav';
-    // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다. NEWTAB 은 새 기능 표시로, 시간이 지나도 남습니다(뺄 때는 빈 배열로)
-    var NEWTAB = ['rules'], mark = '<span class="sn-new">NEW</span>';
+    // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다. OPENTAB 은 새로 연 기능 표시(Open)로, 시간이 지나도 남습니다(뺄 때는 빈 배열로).
+    // 나머지 탭에는 24시간 안에 올라온 자료가 있을 때만 New 를 답니다(new.js 의 tabs)
+    var OPENTAB = ['rules'], mark = '<span class="sn-open">Open</span>', hid = function (s) { return s.replace('>', ' aria-hidden="true">'); };
     nav.innerHTML = ORDER.map(function (m) {
-      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + (NEWTAB.indexOf(m) >= 0 ? mark.replace('>', ' aria-hidden="true">') : '') + '</span><span class="lb">' + MODES[m].label.replace(/(\(.*\)| 시스템)$/, '<span class="lx">$1</span>') + (NEWTAB.indexOf(m) >= 0 ? mark : '') + '</span></button>';
+      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + (OPENTAB.indexOf(m) >= 0 ? hid(mark) : '') + '</span><span class="lb">' + MODES[m].label.replace(/(\(.*\)| 시스템)$/, '<span class="lx">$1</span>') + (OPENTAB.indexOf(m) >= 0 ? mark : '') + '</span></button>';
     }).join('');
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
     nav.addEventListener('click', function (e) { var b = e.target.closest('.sn-item'); if (b) setMode(b.dataset.mode, true); });
+    setTimeout(function () {                                                  // 첫 화면을 그린 뒤에 확인
+      NLRC_NEW.tabs(function (m) {
+        var b = nav.querySelector('[data-mode=' + m + ']'), s = '<span class="sn-new" title="24시간 안에 올라온 자료">New</span>';
+        if (!b || OPENTAB.indexOf(m) >= 0) return;
+        b.querySelector('.ic').insertAdjacentHTML('beforeend', hid(s)); b.querySelector('.lb').insertAdjacentHTML('beforeend', s);
+      });
+    }, 800);
     H1 = $('modeName');
     var asof = document.createElement('div'); asof.id = 'asofTop';
     document.querySelector('header').appendChild(asof);

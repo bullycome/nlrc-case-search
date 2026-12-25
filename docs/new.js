@@ -24,12 +24,38 @@
     Object.keys(a).forEach(function (ts) { a[ts].forEach(function (k) { CASES[k] = ts; }); });
     return d;
   }).catch(function () { return null; });
+  // 왼쪽 탭의 「New」: 탭마다 24시간 안에 올라온 자료가 있는지 가벼운 기록 파일로만 봅니다. 읽지 못하면 표시하지 않습니다.
+  function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function some(list, key) { return (list || []).some(function (x) { return is(x[key]); }); }
+  function recent(o) { return Object.keys(o && o.recent || {}).some(function (t) { return o.recent[t] > 0 && is(t); }); }
+  var TAB = {
+    case: function () { return ready.then(function () { return Object.keys(CASES).some(function (k) { return is(CASES[k]); }); }); },
+    interp: function () {
+      return Promise.all([get('interp/status.json'), get('prec/status.json')]).then(function (d) { return recent(d[0]) || Object.keys(d[1] || {}).some(function (k) { return recent(d[1][k]); }); });
+    },
+    guide: function () { return get('guides/added.json').then(function (d) { return Object.keys(d || {}).some(function (k) { return is(d[k][0]); }); }); },
+    issue: function () {
+      return get('issues/index.json').then(function (d) {
+        if (!d) return false;
+        var c = (d.counts || {})[(d.daily || [])[0]] || {};
+        return (is(d.dailyCheckedAt) && (c.topics || 0) + (c.moel || 0) > 0) || is(d.weeklyCheckedAt);
+      });
+    },
+    law: function () {                                                        // 개정 내용 파일은 커서, 앞의 둘에 새것이 없을 때만 받습니다
+      return Promise.all([get('laws/index.json'), get('laws/admrul.json')]).then(function (d) {
+        return d.some(function (x) { return x && some(x.laws, 'updatedAt'); }) || get('laws/changes.json').then(function (x) { return !!x && some(x.items, 'addedAt'); });
+      });
+    },
+    share: function () { var S = window.NLRC_SHARE; return S ? S.call({ t: 'list' }).then(function (d) { return some(d.items, 'date'); }) : Promise.resolve(false); }
+  };
+  function tabs(fn) { Object.keys(TAB).forEach(function (m) { TAB[m]().then(function (on) { if (on) fn(m); }).catch(function () { }); }); }
   window.NLRC_NEW = {
     is: is,
     badge: function (ts) { return badge(is(ts)); },
     any: function (list) { return badge(list.some(is)); },
     isCase: function (key) { return is(CASES[key]); },
     count: count,
+    tabs: tabs,
     ready: ready
   };
 })();
