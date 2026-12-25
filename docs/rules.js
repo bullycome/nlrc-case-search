@@ -21,7 +21,7 @@
   // ---------- 올리기 ----------
   function draw() {
     w.innerHTML = '<form class="lw-card ru-form" id="ruForm"><div class="ru-h"><h2>취업규칙 검토 <small>(표준취업규칙, 법령, 유권해석 대조)</small></h2><span class="ru-dev">beta</span></div>' +
-      '<div class="ru-row"><input type="file" id="ruFile" required aria-label="취업규칙 파일" accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><button type="submit" class="primary" id="ruSend">올리기</button></div>' +
+      '<label class="ru-pick"><input type="file" id="ruFile" aria-label="취업규칙 파일 선택(PC)" accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><span class="ru-ph">취업규칙 파일을 고르면 바로 올라갑니다</span><span class="ru-pb">파일 선택(PC)</span></label>' +
       '<small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트. 20MB까지.</small><div class="ru-msg" id="ruMsg" role="status"></div>' +
       '<div class="ru-own"><label for="ruOwn">추가 검토 지침 <span class="ru-dim">(선택)</span></label><textarea id="ruOwn" rows="4" maxlength="6000" placeholder="원하는 지침을 한 줄에 하나씩 적어 주세요.\n예) 정년은 65세로 한다.\n예) 수습기간은 3개월 이내로 한다.\n예) 겸업을 금지한다.">' + esc(own()) + '</textarea>' +
       '<small>적은 지침도 취업규칙과 대조해 검토결과 표 맨 위에 보여 줍니다. 지침의 핵심어와 숫자가 있는지를 보는 방식이라, 한 줄에 한 가지씩 짧게 적을수록 정확합니다.</small></div></form><div id="ruList"></div>' + example() +
@@ -29,7 +29,8 @@
       '<li><b>위법 여부</b>: 근로기준법, 남녀고용평등법 등 현행 법령과 이 사이트의 행정해석·판례·지침에서 뽑은 기준에 조항별 문구와 숫자를 대조합니다. 기준은 ' + ymd(CHK.basis) + ' 현행 법령에 맞춰 두었습니다.</li></ol>' +
       '<p><b>개정안</b>: 빠진 조항에는 표준취업규칙의 예시 조문을 넣고, 문제 조항은 해당 문구만 바꿉니다. 표준취업규칙이 나온 뒤 바뀐 법은 현행 법령에 맞춰 고쳐 두었습니다.</p>' +
       '<p>AI가 판단하지 않고 정해 둔 기준에만 맞춰 봅니다. 기준에 없는 내용이나 특이하게 적힌 문장은 놓칠 수 있으므로, 표시가 없다고 적법하다는 뜻은 아닙니다.</p></div>';
-    $('ruForm').addEventListener('submit', send);
+    $('ruForm').addEventListener('submit', function (e) { e.preventDefault(); });
+    $('ruFile').addEventListener('change', send);                              // 고르거나 끌어다 놓으면 바로 올립니다
     $('ruOwn').addEventListener('input', function () { try { localStorage.setItem(OWN, this.value); } catch (e) { } });     // 다음에도 쓰도록 이 브라우저에 남김
     tour(); list();
   }
@@ -86,20 +87,20 @@
       f.saved = 'no'; f.err = String(e.message).replace('저장하지 못했습니다', '올리지 못했습니다');
     }).then(list);
   }
-  function send(e) {
-    e.preventDefault();
+  function send() {
     if (busy) return;
     var f = $('ruFile').files[0], ext = f ? (/\.([a-z0-9]+)$/i.exec(f.name) || ['', ''])[1].toLowerCase() : '';
-    if (!f) return say('ruMsg', '파일을 골라 주세요.');
+    if (!f) return;                                                           // 고르기를 취소함
+    $('ruFile').value = '';                                                   // 같은 파일을 다시 골라도 올라가도록 비움
     if (EXTS.indexOf(ext) < 0) return say('ruMsg', '올릴 수 없는 파일 형식입니다.');
     if (!f.size) return say('ruMsg', '빈 파일입니다.');
     if (f.size > MAX) return say('ruMsg', '파일이 20MB를 넘습니다.');
-    busy = true; $('ruSend').disabled = true; say('ruMsg', '');
+    busy = true; $('ruFile').disabled = true; say('ruMsg', '');
     f.arrayBuffer().then(function (b) {
       var x = { id: ++SEQ, name: f.name, size: f.size, ext: ext, u8: new Uint8Array(b), saved: '', err: '' };
-      FILES.unshift(x); $('ruFile').value = '';
+      FILES.unshift(x);
       return save(x);
-    }).catch(function () { say('ruMsg', '파일을 읽지 못했습니다.'); }).then(function () { busy = false; var b = $('ruSend'); if (b) b.disabled = false; });
+    }).catch(function () { say('ruMsg', '파일을 읽지 못했습니다.'); }).then(function () { busy = false; var b = $('ruFile'); if (b) b.disabled = false; });
   }
   w.addEventListener('click', function (e) {
     var x = e.target.closest('#ruEx button');

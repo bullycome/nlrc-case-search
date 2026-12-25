@@ -6,8 +6,14 @@
 .ru-h h2{word-break:keep-all}
 .ru-form .ru-h small{display:inline;margin:0;font-size:calc(18px - 1.5pt);line-height:inherit;color:#555}
 .ru-dev{flex:none;white-space:nowrap;display:inline-block;padding:2px 9px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:700}
-.ru-row{display:flex;flex-wrap:wrap;gap:8px}
-.ru-row input{flex:1 1 220px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
+.ru-pick{position:relative;display:flex;gap:8px;cursor:pointer}
+.ru-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ru-ph{flex:1 1 0;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;color:var(--muted);background:#fff}
+.ru-pb{flex:none;display:flex;align-items:center;padding:12px 16px;border-radius:10px;background:var(--acc);color:#fff;font-size:14px;font-weight:700}
+.ru-pick:hover .ru-pb{background:#08561f}
+.ru-pick input:focus-visible~.ru-pb{outline:3px solid #ffd54a;outline-offset:2px}
+.ru-pick input:disabled,.ru-pick input:disabled~span{cursor:default;opacity:.6}
+.ru-pick input:disabled{opacity:0}
 .ru-form small{display:block;margin-top:8px;color:var(--muted);font-size:12.5px;line-height:1.6}
 .ru-msg{color:var(--red);font-size:13px;margin-top:6px}
 .ru-msg:empty{display:none}

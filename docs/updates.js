@@ -1,6 +1,6 @@
 // 접속 첫 화면 「업데이트 안내」 팝업 (데이터: updates.json, 추가는 tools/add-update.mjs)
 // - 뉴스·판례·해석 건수는 갱신 도구가 적은 기록(issues/index.json 의 counts, prec/status.json·interp/status.json 의 added)에서 날마다 한 줄씩 만듭니다.
-// - 종류가 「강조」인 항목(text 제목, sub 설명)은 날짜 목록 위에 상자로 크게 보여 줍니다.
+// - 종류가 「강조」인 항목(text 제목, sub 설명)은 날짜 목록 위에 상자로 크게 보여 줍니다. to(왼쪽 탭의 이름, 예: rules)가 있으면 누를 때 그 탭으로 이동합니다.
 // - 비밀번호로 화면이 열린 뒤 한 번 띄웁니다.
 // - 최근 7일 안의 항목이 없으면 띄우지 않습니다.
 // - 「오늘 하루 보지 않음」을 체크하고 닫으면 24시간 동안 띄우지 않습니다(이 브라우저 기준).
@@ -23,6 +23,8 @@
     '#updPop .ut.f{background:#e5f3e8;color:#0b6a2c}#updPop .ut.d{background:#e8eefc;color:#1d4fb8}' +
     '#updPop .us{margin:12px 0 4px;padding:13px 16px;border:1.5px solid var(--brand,#0b7a33);border-radius:12px;background:#eef8f0}' +
     '#updPop .us b{font-size:17px;color:#0b6a2c}#updPop .us i{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#d92d20;border-radius:999px;padding:2px 8px;margin-right:8px;vertical-align:2px}#updPop .us p{margin:5px 0 0;font-size:13.5px;line-height:1.55}' +
+    '#updPop a.us{display:block;position:relative;padding-right:40px;color:inherit;text-decoration:none;cursor:pointer}#updPop a.us:hover{background:#dff1e3}#updPop a.us:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}' +
+    '#updPop a.us::after{content:"";position:absolute;right:18px;top:50%;width:9px;height:9px;margin-top:-6px;border:solid #0b6a2c;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}' +
     '#updPop .uf{display:flex;align-items:center;gap:10px;padding:10px 18px;border-top:1px solid var(--line,#dde3da);font-size:13px}' +
     '#updPop .uf label{display:flex;align-items:center;gap:6px;cursor:pointer}#updPop .uf button{margin-left:auto;padding:6px 16px}';
 
@@ -35,7 +37,7 @@
     var by = {}, dates = [], stars = items.filter(function (x) { return x.type === '강조'; });
     items.filter(function (x) { return x.type !== '강조'; }).forEach(function (x) { if (!by[x.date]) { by[x.date] = []; dates.push(x.date); } by[x.date].push(x); });
     var h = '<div class="ub" role="dialog" aria-modal="true" aria-labelledby="updTitle"><div class="uh"><b id="updTitle">업데이트 안내</b><span class="up">최근 7일</span><button type="button" class="x" aria-label="닫기">×</button></div><div class="uc">' +
-      stars.map(function (x) { return '<div class="us"><i>NEW</i><b>' + esc(x.text) + '</b>' + (x.sub ? '<p>' + esc(x.sub) + '</p>' : '') + '</div>'; }).join('') +
+      stars.map(function (x) { var a = /^[a-z]+$/.test(x.to || ''); return (a ? '<a class="us" href="#' + x.to + '" data-to="' + x.to + '">' : '<div class="us">') + '<i>NEW</i><b>' + esc(x.text) + '</b>' + (x.sub ? '<p>' + esc(x.sub) + '</p>' : '') + (a ? '</a>' : '</div>'); }).join('') +
       dates.map(function (d) {
         return '<div class="ud">' + esc(fmtDate(d)) + '</div><ul>' + by[d].map(function (x) {
           return '<li><span class="ut ' + (x.type === '기능' ? 'f' : x.type === '자료' ? 'd' : '') + '">' + esc(x.type) + '</span><span>' + esc(x.text) + '</span></li>';
@@ -49,7 +51,11 @@
       m.remove(); document.removeEventListener('keydown', onKey);
     }
     function onKey(e) { if (e.key === 'Escape') close(); }
-    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.x') || e.target.closest('.uclose')) close(); });
+    m.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-to]'), b = a && document.querySelector('#sideNav .sn-item[data-mode="' + a.dataset.to + '"]');
+      if (a) { if (b) { e.preventDefault(); b.click(); } return close(); }                // 왼쪽 탭을 누른 것과 같게(이용 기록 포함). 탭이 없으면 주소(#)로 이동
+      if (e.target === m || e.target.closest('.x') || e.target.closest('.uclose')) close();
+    });
     document.addEventListener('keydown', onKey);
     m.querySelector('.uclose').focus();
   }
