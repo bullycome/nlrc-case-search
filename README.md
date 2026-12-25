@@ -52,7 +52,7 @@
   2. `KOREAN_REC=<한국어 인식 모델.onnx> python3 tools/guides/extract.py <원본 폴더…> --out <작업 폴더>` (pymupdf, olefile, rapidocr, onnxruntime, opencv 필요. 모델은 npm `@deepailab/ocr-recognizer-ko`)
      - 스캔본과 글꼴 부호가 깨진 쪽은 `ocr.py`가 읽습니다. 글머리표·동그라미 숫자는 `marks.py`가 모양으로 가립니다. 숫자는 추정해 고치지 않습니다.
      - 한글 파일은 PDF로 옮긴 `<작업 폴더>/pdf/<id>.pdf`를 먼저 두면(`node tools/guides/hwp2pdf.cjs <원본.hwp> <id>.pdf`, npm `@rhwp/core` 필요) 문단이 원본의 어디에 있는지도 적습니다.
-  3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔. 줄마다 끊긴 글을 문단으로 잇고 표를 칸대로 읽는 일은 `flow.py`) 판례집은 `docs.json`의 `headSize`(소제목 글자 크기)를 적으면 판결·소제목 단위로 나누고, 긴 판결은 같은 `g`로 묶습니다.
+  3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔. 줄마다 끊긴 글을 문단으로 잇고 표를 칸대로 읽는 일은 `flow.py`) 판례집은 `docs.json`의 `headSize`(소제목 글자 크기)를 적으면 판결·소제목 단위로 나누고, 긴 판결은 같은 `g`로 묶습니다. 길어서 나뉜 같은 제목의 이어진 항목도 묶어 목록에 한 번만 보입니다.
   4. `node tools/guides/check.mjs <작업 폴더>/units.json` (예시 질문으로 순위 점검)
   5. `GUIDES_PW=<앱 비밀번호> node tools/guides/pack.mjs <작업 폴더>/units.json` (지침 검사, 조문 연결, 암호화)
   6. `GUIDES_PW=<앱 비밀번호> node tools/guides/original.mjs <작업 폴더>/pdf` (원본 PDF를 조각내 암호화 → `docs/guides/pdf/`. 화면은 `docs/guides-pdf.js`, 그리기는 `docs/pdfjs/`)
@@ -86,7 +86,7 @@
   3. `node tools/interp/conflict.mjs` (해석이나 판례가 바뀌면 `docs/conflict.gz`를 다시 만듦. 읽지 않은 판례 변경이나 원문과 다른 인용이 있으면 알리고 종료 코드 1)
   - 매주 일요일 예약 작업이 이 단계들을 돌립니다. 받은 원문은 프로젝트 공유 폴더에 묶어 두어 새 해석만 받습니다.
 - 중복 정리: `build.mjs`가 `tools/interp/dedupe.mjs`로 회시번호와 내용이 같은 것을 하나만 남깁니다. 한쪽에만 있는 문장이 있거나 있다·없다가 엇갈리면 둘 다 두며, 사람이 읽고 정한 짝은 `dedupe.json`에 적습니다. 글이 똑같은 법제처 해석례는 다른 해석이 인용한 번호(`main`), 없으면 가장 앞선 번호의 것만 두고 나머지 번호는 `n`에 남겨 그 번호로도 찾습니다.
-- 「자료 검색」과의 구분: 그 탭에 올린 책(`tools/guides/docs.json`)에서 뽑은 회시는 여기에 싣지 않습니다. 대신 본문 위 「관련 자료」 상자(`guides.js`의 `related`)가 사건번호나 회시번호·날짜가 적힌 자료를 링크로 보여 줍니다. 자료 파일은 첫 건을 열 때 받습니다.
+- 「자료 검색」과의 구분: 그 탭에 올린 책(`tools/guides/docs.json`)에서 뽑은 회시는 여기에 싣지 않습니다. 대신 본문 위 「관련 자료」 상자(`guides.js`의 `related`)가 사건번호나 회시번호·날짜가 적힌 자료를 링크로 보여 줍니다. 같은 자료·제목·판결의 조각은 한 줄로 묶고 이어진 쪽을 합쳐 적습니다(떨어진 쪽은 쉼표로). 자료 파일은 첫 건을 열 때 받습니다.
 - 주의 상자: 「노동위 사례」「자료 검색」「판례, 해석」의 목록에 「주의」를 달고, 내용 위 상자에 이 자료의 문장과 바뀐 근거를 함께 보입니다. 화면 `docs/conflict.js`, 자료 `docs/conflict.gz`, 만들기 `tools/interp/conflict.mjs`. 판결의 변경·파기·취소와 해석의 변경·폐기가 원문에 적힌 것만 쓰고, 두 자료가 서로 어긋나 보인다는 추정은 넣지 않습니다. 전원합의체 판결은 다수의견의 문장만 씁니다(【참조판례】의 (변경)은 반대의견이 바꾸자고 한 판결에도 붙음). 행정해석 변경은 사람이 확인해 `tools/interp/conflict.json`에 적습니다.
 - 조문 연결·개정 표시·주의 표시는 「자료 검색」과 같은 규칙(`tools/guides/link.mjs`, `intent.json`의 cautions)입니다. 법령이 바뀐 뒤 2를 다시 돌리면 갱신됩니다.
 
