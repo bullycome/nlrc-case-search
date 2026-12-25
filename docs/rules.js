@@ -222,7 +222,7 @@
     R.find.forEach(function (x) { n[x.lv]++; });
     var cnt = function (g) { return ROWS.filter(function (w) { return w.g === g; }).length; };
     var sum = function (to, k, t, c) { return k ? '<a href="#' + to + '" data-go="' + to + '" class="' + (c || '') + '"><b>' + k + '</b>' + t + '</a>' : '<span><b>0</b>' + t + '</span>'; };
-    dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div><button type="button" class="primary" data-act="pdf">검토결과 내려받기(PDF)</button><button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
+    dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div><button type="button" class="primary" data-act="pdf">검토결과 내려받기(PDF)</button><button type="button" class="primary" data-act="docx">수정용 파일 내려받기(워드)</button><button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
       '<div class="ru-body" tabindex="0"><div class="ru-pad">' + (warn ? '<div class="ru-warn">' + esc(warn) + '</div>' : '') + '<div class="ru-warn" id="ruStale" hidden></div>' +
       '<div class="ru-sum' + (cnt('mine') ? ' six' : '') + '">' + (cnt('mine') ? sum('ruG_mine', cnt('mine'), '추가 지침') : '') + sum('ruG_add', cnt('add'), '신설이 필요한 조항') + sum('ruG_fix', cnt('fix'), '개정이 필요한 조항') + sum('ruL_X', n.X, '위법 소지', 'x') + sum('ruL_U', n.U, '개정법 미반영') + sum('ruL_Q', n.Q, '확인 필요') + '</div><p class="ru-dim">' + USE + '</p></div>' +
       table(ROWS, '') +
@@ -301,22 +301,23 @@
       box.innerHTML = '<b>' + esc(d.h) + '</b>' + (d.url ? ' <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터에서 보기</a>' : '') + '<div class="ru-tx" tabindex="0">' + esc(t) + '</div>';
     }).catch(function () { box.textContent = '원문을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; });
   }
-  // ---------- PDF 내려받기와 복사 ----------
+  // ---------- PDF·워드 내려받기와 복사 ----------
   function sheet(f) {
     var R = f.R, w = modeNote(R), st = $('ruStale'), d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     return '<h1>취업규칙 검토결과</h1><p>대상: ' + esc(f.name) + '<br>검토일: ' + ymd(day) + ', 법 기준일: ' + ymd(R.basis) + '</p>' + (w ? '<p>' + esc(w) + '</p>' : '') + (st && !st.hidden ? '<p>' + esc(st.textContent) + '</p>' : '') + '<p>' + USE + '</p>' + table(ROWS, 'full') + '<p>' + esc(limit(R)) + '</p>';
   }
-  // PDF 도구와 글꼴(약 4MB)은 처음 내려받을 때만 부릅니다
-  function tool() {
-    return once('pdf', function () {
-      return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'rules-pdf.js?v=20261225b'; s.onload = function () { ok(window.NLRC_RULES_PDF); }; s.onerror = no; document.head.appendChild(s); });
+  // 파일을 만드는 도구는 처음 내려받을 때만 부릅니다(PDF 는 글꼴까지 약 4MB)
+  var TOOL = { pdf: ['rules-pdf.js?v=20261225b', 'NLRC_RULES_PDF', 'PDF'], docx: ['rules-docx.js?v=20261225a', 'NLRC_RULES_DOCX', '워드 파일'] };
+  function tool(k) {
+    return once(k, function () {
+      return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = TOOL[k][0]; s.onload = function () { ok(window[TOOL[k][1]]); }; s.onerror = no; document.head.appendChild(s); });
     });
   }
-  function pdf(f, b) {
-    var t = b.textContent; b.disabled = true; b.textContent = 'PDF 만드는 중';
+  function down(f, b, k) {
+    var t = b.textContent; b.disabled = true; b.textContent = TOOL[k][2] + ' 만드는 중';
     function end(m, ms) { b.textContent = m; setTimeout(function () { b.disabled = false; b.textContent = t; }, ms); }
-    return tool().then(function (P) { return P.make(sheet(f), '취업규칙 검토결과'); }).then(function (blob) {
-      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('취업규칙 검토결과_' + f.name.replace(/\.[^.]+$/, '')).normalize('NFC') + '.pdf';
+    return tool(k).then(function (P) { return P.make(sheet(f), '취업규칙 검토결과'); }).then(function (blob) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ('취업규칙 검토결과_' + f.name.replace(/\.[^.]+$/, '')).normalize('NFC') + '.' + k;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
       end('내려받았습니다', 2000);
     }, function () { end('만들지 못했습니다', 3000); });
@@ -346,7 +347,7 @@
     var b = e.target.closest('button'); if (!b) return;
     if (b.closest('.ru-tb')) return press(b, ROWS);
     if (b.dataset.act === 'close') return dlg.close();
-    if (b.dataset.act === 'pdf') return pdf(CUR, b);
+    if (TOOL[b.dataset.act]) return down(CUR, b, b.dataset.act);
     if (b.dataset.act === 'copy') {
       copy(CUR).then(function () { b.textContent = '복사했습니다'; }, function () { b.textContent = '복사하지 못했습니다'; });
       setTimeout(function () { b.textContent = '표 복사'; }, 2000);
