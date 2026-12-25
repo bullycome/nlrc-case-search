@@ -96,6 +96,26 @@
 .ru-exf{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 20px}
 .ru-exf p{flex:1 1 260px;margin:0}
 
+/* 예시 위의 그림 설명: 어두운 막을 깔고 첫 줄과 단추만 밝힙니다 */
+.ru-exh{position:relative}
+.ru-extour{position:absolute;top:14px;right:16px;padding:5px 13px;font-size:13px}
+.ru-exb,.ru-exf{position:relative}
+.ru-ex.on .ru-exb::after,.ru-ex.on .ru-exf::after{content:'';position:absolute;inset:0;z-index:3;background:rgba(14,20,16,.72);pointer-events:none}
+.ru-ex.on .lit{position:relative;z-index:4;outline:3px solid #ffd54a;outline-offset:-3px}
+.ru-ex.on button.lit{outline-offset:3px}
+.ru-tb tbody tr.ru-tips:nth-child(n) td{position:relative;z-index:4;padding:20px 12px 18px;border:0;background:none}
+.ru-tip{position:relative;padding:13px 15px 14px;border-radius:14px;background:#ffd54a;color:#1d1d1d;box-shadow:0 8px 22px rgba(0,0,0,.35);line-height:1.6;word-break:keep-all}
+.ru-tip::before{content:'';position:absolute;top:-8px;left:34px;width:18px;height:18px;background:inherit;transform:rotate(45deg)}
+.ru-tip>*{position:relative}
+.ru-tip i{display:inline-block;width:24px;height:24px;margin-right:7px;border-radius:50%;background:#1d1d1d;color:#ffd54a;font-style:normal;font-size:14px;font-weight:800;line-height:24px;text-align:center}
+.ru-tip b{font-size:17px}
+.ru-tip span{display:block;margin-top:4px;font-size:14.5px}
+.ru-tip em{font-style:normal;font-weight:700}
+.ru-tip.in{display:none}
+.ru-tip.side{z-index:4;margin-right:8px;padding:9px 14px 10px}
+.ru-tip.side::before{top:calc(50% - 8px);left:auto;right:-7px;width:16px;height:16px}
+.ru-tip.side span{margin-top:0;font-size:13.5px}
+
 /* 상세: 누른 줄 아래에 펴지는 말풍선. 꼬리(--tail)가 「자세히」 단추를 가리킵니다 */
 .ru-tb tbody tr.ru-talk:nth-child(n) td{padding:2px 14px 18px;background:#f3f7f2}
 .ru-bub{position:relative;margin-top:12px;padding:20px 60px 20px 24px;border:2px solid var(--brand2);border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(20,60,35,.16);outline:0}
@@ -131,6 +151,11 @@
   .ru-tb tr{border-bottom:6px solid #eef1eb}
   .ru-none1{text-align:left}
   .ru-tb .ru-talk td::before{content:none}
+  .ru-tb .ru-tips{display:none}
+  .ru-tip.in{display:block;margin:14px 0 4px}
+  .ru-tip.side{flex-basis:100%;margin:0 0 6px}
+  .ru-tip.side::before{top:auto;bottom:-7px;left:34px;right:auto}
+  .ru-exh .ru-extag{margin-right:90px}
   .ru-bub{padding:16px 14px;border-radius:14px}
   .ru-bub .ru-x{top:8px;right:8px}
   .ru-bub h3{font-size:17px}
