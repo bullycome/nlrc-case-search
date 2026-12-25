@@ -44,7 +44,7 @@ export function dedupe(items) {
   const R = fs.existsSync(RULE) ? JSON.parse(fs.readFileSync(RULE, 'utf8')) : { keep: [], same: [] };
   const pk = (a, b) => [a, b].sort().join(' = '), KEEP = new Set(R.keep.map(k => pk(...k))), SAME = new Set(R.same.map(k => pk(...k)));
   const by = new Map(), T = new Map(), G = new Map(), df = new Map();
-  for (const x of items) { T.set(x, plain(x.text)); if ('mgu'.includes(x.s)) for (const n of nos(x)) by.set(n, [...(by.get(n) || []), x]); }
+  for (const x of items) { T.set(x, plain(x.text)); if ('mguk'.includes(x.s)) for (const n of nos(x)) by.set(n, [...(by.get(n) || []), x]); }
   for (const l of by.values()) if (l.length > 1) for (const x of l) if (!G.has(x)) G.set(x, grams(T.get(x)));
   for (const x of items) for (const g of G.get(x) || grams(T.get(x))) df.set(g, (df.get(g) || 0) + 1);
   // 글자가 깨진 정도: 다른 어느 글에도 나오지 않는 네 글자 토막 수
