@@ -3,6 +3,7 @@
 // 내용이 그대로면 data.gz 는 다시 쓰지 않고 docs/interp/status.json 의 확인 시각만 바꿉니다. 마지막 줄 REPORT=JSON 이 결과입니다.
 // 원문 글은 고치지 않습니다. 같은 회시번호·날짜에 글까지 같은 것만 하나로 합칩니다.
 import { dedupe } from './dedupe.mjs';
+import { retitle } from './titles.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -117,6 +118,7 @@ items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id)
 { const G = new Set(read(new URL('../guides/docs.json', import.meta.url)).docs.map(d => d.id)), n = items.length; items.splice(0, n, ...items.filter(x => x.s !== 'g' || !G.has(String(x.id).split(':')[0]))); count.inGuides = n - items.length; }
 // 번호와 내용이 같은 것은 하나만
 { const r = dedupe(items); count.same = r.gone.length; count.sameAsk = r.ask.length; items.splice(0, items.length, ...r.items); }
+count.retitled = retitle(items).length;
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
 const checkedAt = [M.checkedAt, X.checkedAt, B.checkedAt].sort()[0], bad = [...M.bad, ...X.bad, ...B.bad];
 if (M.ids.length < M.total) bad.push(`목록 ${M.total}건 중 ${M.ids.length}건만 읽음`);
