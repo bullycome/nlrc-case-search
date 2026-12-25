@@ -59,7 +59,8 @@
     share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.2L12 10.7l2.5 2.5"/></svg>'
   };
   // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
-  var APP = '자문업무 도우미';
+  // 브라우저 탭 이름은 어느 화면에서나 같습니다.
+  var TAB_TITLE = '홍익 업무도우미';
   var MODES = { case: { label: '노동위원회 사례검색기', h1: '노동위원회 사례 검색기' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
   // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
@@ -162,7 +163,7 @@
     if (SHR) SHR.show(m === 'share');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
-    document.title = m === 'case' ? APP : MODES[m].h1 + ' | ' + APP;
+    document.title = TAB_TITLE;
     drawAsof();
     if (law) loadIndex().then(function () { drawAsof(); if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
     if (push) {
