@@ -47,8 +47,37 @@ def page_lines(p):
             s = max(l['spans'], key=lambda s: len(s['chars']))
             x0, y0, x1, y1 = l['bbox']
             out.append([round(x0 / W, 3), round(y0 / H, 3), round(x1 / W, 3), round(y1 / H, 3), round(s['size'], 1),
-                        1 if 'Bold' in s['font'] or s['flags'] & 16 else 0, t])
+                        1 if 'Bold' in s['font'] or s['flags'] & 16 else 0, t.rstrip(), 1 if t[-1].isspace() else 0])   # 끝의 1: 줄 끝에 빈칸이 있음(낱말이 거기서 끝남)
     return out
+
+
+def page_rules(p):
+    """표의 줄. → (세로줄 [x, y0, y1], 가로줄 [y, x0, x1]), 쪽 크기에 대한 비율"""
+    W, H, v, h = p.rect.width, p.rect.height, [], []
+
+    def add(x0, y0, x1, y1):
+        x0, x1, y0, y1 = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+        if x1 - x0 < 2.5 and y1 - y0 > 6:
+            v.append([round((x0 + x1) / 2 / W, 4), round(y0 / H, 4), round(y1 / H, 4)])
+        elif y1 - y0 < 2.5 and x1 - x0 > 8:
+            h.append([round((y0 + y1) / 2 / H, 4), round(x0 / W, 4), round(x1 / W, 4)])
+
+    n = 0
+    for d in p.get_cdrawings():
+        for i in d['items']:
+            n += 1
+            if n > 6000:                                                  # 그림
+                return [], []
+            if i[0] == 'l':
+                add(*i[1], *i[2])
+            elif i[0] == 're':
+                x0, y0, x1, y1 = i[1][:4]
+                if x1 - x0 < 2.5 or y1 - y0 < 2.5:
+                    add(x0, y0, x1, y1)
+                elif d.get('width') is not None and d['type'] in ('s', 'fs') or d.get('fill') and tuple(d['fill']) != (1, 1, 1) and x1 - x0 < W * .9:
+                    for a in ((x0, y0, x1, y0), (x0, y1, x1, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)):
+                        add(*a)
+    return v, h
 
 
 def page_chars(p):
@@ -61,6 +90,11 @@ def page_chars(p):
             for s in l['spans']:
                 bold = 1 if 'Bold' in s['font'] or s['flags'] & 16 else 0
                 cs += [(*c['bbox'], round(s['size'], 1), bold, c['c']) for c in s['chars'] if not c['c'].isspace()]
+    return chars_lines(cs, W, H)
+
+
+def chars_lines(cs, W, H):
+    """글자 자리 [x0, y0, x1, y1, 크기, 굵기, 글자] → 줄"""
     cs.sort(key=lambda c: ((c[1] + c[3]) / 2, c[0]))
     rows = []
     for c in cs:
@@ -84,7 +118,7 @@ def page_chars(p):
             for a, b in zip(g, g[1:]):
                 t += (' ' if b[0] - a[2] > max(a[4], b[4]) * .17 else '') + b[6]
             out.append([round(g[0][0] / W, 3), round(min(c[1] for c in g) / H, 3), round(g[-1][2] / W, 3), round(max(c[3] for c in g) / H, 3),
-                        max(c[4] for c in g), 1 if sum(c[5] for c in g) * 2 > len(g) else 0, t])
+                        max(c[4] for c in g), 1 if sum(c[5] for c in g) * 2 > len(g) else 0, t, -1])
     return out
 
 
