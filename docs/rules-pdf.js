@@ -55,7 +55,7 @@
       if (n.matches('.ru-todo>b')) s.color = AMBER;
       L = blocks(n, s); if (!L.length) return;
       o = L.length === 1 ? L[0] : { stack: L };
-      o.margin = [c.contains('ho') ? 9 : 0, n.previousElementSibling && c.contains('ru-v') ? 7 : c.contains('ru-todo') || c.contains('ru-bs') ? 4 : 0, 0, 1];
+      o.margin = [c.contains('ho') ? 9 : 0, n.previousElementSibling && c.contains('ru-v') ? (n.closest('.ru-box') ? 4 : 7) : n.closest('.ru-box') ? 0 : c.contains('ru-todo') || c.contains('ru-bs') ? 4 : 0, 0, 1];
       if (c.contains('ru-none1')) o.alignment = 'center';
       out.push(o);
     });
@@ -66,13 +66,18 @@
     hLineWidth: function () { return 0.5; }, vLineWidth: function () { return 0.5; }, hLineColor: function () { return LINE; }, vLineColor: function () { return LINE; },
     paddingLeft: function () { return 6; }, paddingRight: function () { return 6; }, paddingTop: function () { return 4; }, paddingBottom: function () { return 4; }
   };
+  // 줄 아래 상세 칸의 테두리
+  var BOX = Object.assign({}, LAY, { hLineColor: function () { return GREEN; }, vLineColor: function () { return GREEN; }, hLineWidth: function () { return 0.7; }, vLineWidth: function (i) { return i ? 0.7 : 2.5; }, paddingLeft: function () { return 9; } });
   // 묶음(신설·개정·해당 시)마다 표 하나. 쪽이 넘어가면 칸 제목과 묶음 제목이 다시 나옵니다
   function table(t) {
     var head = [].map.call(t.tHead.rows[0].cells, function (c) { return { text: c.textContent, bold: true, color: '#fff', fillColor: '#2f6b43', alignment: 'center' }; });
     return [].map.call(t.tBodies, function (b) {
       var g = b.rows[0].cells[0], title = []; inline(g.firstChild, { bold: true, fontSize: 10 }, title); inline(g.querySelector('b'), { fontSize: 10, color: GREEN }, title); title.push({ text: '   ' }); inline(g.querySelector('span'), { fontSize: 8, color: GRAY }, title);
       var body = [head.map(function (h) { return Object.assign({}, h); }), [{ text: title, colSpan: 3, fillColor: '#eaf3ea' }, {}, {}]];
-      [].slice.call(b.rows, 1).forEach(function (r) { body.push([].map.call(r.cells, function (c) { return { stack: blocks(c, {}) }; })); });
+      [].slice.call(b.rows, 1).forEach(function (r) {
+        if (r.className === 'ru-box') return body.push([{ colSpan: 3, margin: [6, 0, 6, 1], table: { widths: ['*'], body: [[{ stack: blocks(r.cells[0], { fontSize: 8.5 }), fillColor: '#f6f8f4' }]] }, layout: BOX }, {}, {}]);
+        body.push([].map.call(r.cells, function (c) { return { stack: blocks(c, {}) }; }));
+      });
       return { table: { headerRows: body.length > 2 ? 2 : 0, keepWithHeaderRows: 1, dontBreakRows: true, widths: [246, 275, 226], body: body }, layout: LAY, margin: [0, 6, 0, 4] };
     });
   }
