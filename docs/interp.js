@@ -78,7 +78,7 @@
     var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; };
     var cats = {}; D.items.forEach(function (x) { cats[x.cat] = (cats[x.cat] || 0) + 1; });
     v.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="ipQ" placeholder="찾는 내용이나 회시번호를 적어 보세요. 예: 1년 계약직 연차, 근로기준정책과-1234" aria-label="유권해석 검색"><button type="button" class="primary" id="ipGo">검색</button></div>' +
-      '<div class="gd-filters"><select id="ipSrc" aria-label="출처">' + opt('', '모든 출처') + Object.keys(D.sources).map(function (k) { return opt(D.sources[k].title, D.sources[k].title); }).join('') + '</select>' +
+      '<div class="gd-filters"><select id="ipSrc" aria-label="출처">' + opt('', '모든 출처') + Object.keys(D.sources).map(function (k) { return D.sources[k].title; }).filter(function (t, i, a) { return a.indexOf(t) === i; }).map(function (t) { return opt(t, t); }).join('') + '</select>' +
       '<select id="ipCat" aria-label="분야">' + opt('', '모든 분야') + Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).map(function (c) { return opt(c, c + ' (' + num(cats[c]) + ')'); }).join('') + '</select>' +
       '<select id="ipFrom" aria-label="회시일">' + opt('', '모든 날짜') + ['2024', '2020', '2015', '2010'].map(function (y) { return opt(y, y + '년부터'); }).join('') + '</select>' +
       '<span class="new-line" id="ipNew">' + NLRC_NEW.count([['판례·해석', D.items.filter(function (x) { return NLRC_NEW.is(x.at); }).length, '건']]) + '</span></div>' +

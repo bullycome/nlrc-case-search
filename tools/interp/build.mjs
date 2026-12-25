@@ -109,7 +109,7 @@ for (const d of fs.existsSync(U) ? read(U) : prev ? prev.items.filter(x => /^u-/
   let cat = d.cat || pick(d.no);
   if (!d.cat && cat === '근로기준·임금·근로시간' && /퇴직금|퇴직연금|퇴직급여/.test(d.title)) cat = '퇴직급여';
   if (!cat) { const r = LK.refs(d.title + '\n' + d.text)[0]; cat = r ? lawCat([LK.law(r[0]).name.replace(/ 시행(령|규칙)$/, '')]) : '기타'; }
-  add({ s: /^법제처/.test(d.no) ? 'e' : 'u', id: d.id, title: d.title, no: d.no, date: d.date, cat, text: d.text });
+  add({ s: /^법제처/.test(d.no) ? 'e' : 'u', id: d.id, title: d.title, no: d.no, date: d.date, cat, src: '추가 등록 자료', text: d.text });
 }
 items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id).localeCompare(b.id));
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
@@ -119,8 +119,9 @@ if (prev && items.length < prev.items.length * 0.98) { console.error(`수록 건
 const D = {
   sources: {
     m: { title: '고용노동부 질의회시', by: '고용노동부' },
-    g: { title: '고용노동부 질의회시집(책자)', by: '고용노동부' },
-    u: { title: '고용노동부 질의회시(추가 등록)', by: '고용노동부' },
+    // g(책자)·u(추가 등록)는 화면에서 「고용노동부 질의회시」 하나로 보입니다(노무사님 요청). 어디에서 온 것인지는 src 에 남습니다
+    g: { title: '고용노동부 질의회시', by: '고용노동부' },
+    u: { title: '고용노동부 질의회시', by: '고용노동부' },
     e: { title: '법제처 법령해석례', by: '법제처' },
     q: { title: '국민신문고 답변(고용노동부)', by: '고용노동부' }
   },
