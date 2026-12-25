@@ -137,3 +137,7 @@
 - 뉴스·판례·해석 건수는 `add-update.mjs`로 적지 않습니다. 갱신 도구가 날짜별 건수를 적고 팝업이 그 기록으로 한 줄씩 만듭니다(0건인 날은 나오지 않음).
   - 뉴스: `issues/index.json`의 `counts`(`issues.mjs save-daily`) / 판례·결정례: `prec/status.json`의 `added`(`cases.mjs`) / 해석: `interp/status.json`의 `added`(`build.mjs`)
 - 관리자 화면(접속 통계 등)에 관한 변경은 적지 않습니다.
+
+## 글꼴
+
+홈페이지 전체에 프리텐다드 1.3.9를 씁니다(`docs/vendor/pretendard/`, 화면에 나온 글자가 든 조각만 내려받음). SIL 공개 글꼴 라이선스 1.1이라 상업적 이용과 웹 탑재가 되며, 같은 폴더의 `LICENSE.txt`를 지우지 않습니다. 프리텐다드에 없는 한자와 일부 기호는 구글 폰트의 본고딕(Noto Sans KR)으로 나옵니다.
