@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   var node = typeof module === 'object' && module.exports;
-  var CHK = node ? require('./rules-check.js') : root.NLRC_RULES_CHECK;
+  var CHK = node ? require('./rules-check.js') : root.NLRC_RULES_CHECK, DRAFT = node ? require('./rules-draft.js') : root.NLRC_RULES_DRAFT;
   var MAX = 60;
   // 같은 뜻으로 보는 말
   var SAME = [['연차유급휴가', '연차휴가', '연차'], ['감급', '감봉'], ['배우자출산전후휴가', '배우자출산휴가'], ['시말서', '경위서'], ['수습기간', '수습', '시용'], ['경조휴가', '경조사휴가', '경조사'], ['겸업', '겸직'], ['재택근무', '원격근무'], ['상여금', '상여'], ['사직', '의원면직'], ['정년', '정년퇴직'], ['퇴직금', '퇴직급여']];
@@ -47,7 +47,7 @@
   function split(text) {
     var o = [];
     String(text || '').normalize('NFC').split(/\r?\n/).forEach(function (l) {
-      l.replace(/^\s*(?:[-*•ㆍ·○▪■]|\d{1,2}[.)](?!\d)|[①-⑳])\s*/, '').split(/(?<=다\.)\s+/).forEach(function (x) { x = x.replace(/\s+/g, ' ').trim(); if (x.length > 1) o.push(x); });
+      l.replace(/^\s*(?:[-*•ㆍ·○▪■]|\d{1,2}[.)](?!\d)|[①-⑳])\s*/, '').replace(/다\.\s+/g, '다.\n').split('\n').forEach(function (x) { x = x.replace(/\s+/g, ' ').trim(); if (x.length > 1) o.push(x); });
     });
     return o;
   }
@@ -71,7 +71,7 @@
     return CHK.review([pad + '제6조(' + title + ')\n' + t]).find.filter(function (f) { return f.a && f.a.no === 6 && f.lv === 'X'; });
   }
   function one(R, s) {
-    var q = read(s), a = find(R, q), sent = /다\.?$/.test(s) && !q.drop && !/(?:규정|명시|기재|반영|포함|추가|신설|확인|검토)한다\.?$/.test(s), full = sent ? s.replace(/\.?$/, '.') : '';
+    var q = read(s), a = find(R, q), sent = /다\.?$/.test(s) && !q.drop && !/(?:규정|명시|기재|반영|포함|추가|신설|확인|검토)한다\.?$/.test(s), full = sent ? DRAFT.term(s.replace(/\.?$/, '.'), R.map.words) : '';
     var w = { g: 'mine', name: '', title: '', lines: [], finds: [], must: [], src: '', note: '', todo: [], head: '', org: [], own: { s: s, st: '', why: '' } }, o = w.own;
     if (!q.topic.length) { o.st = 'ask'; o.why = '지침에서 대조할 주제어를 찾지 못함. 「정년은 65세로 한다」와 같이 대상과 내용을 적을 것을 요함.'; return w; }
     var name = q.topic.join(' ');
