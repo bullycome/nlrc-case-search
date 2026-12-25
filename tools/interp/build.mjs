@@ -35,8 +35,10 @@ const pick = (...a) => { for (const s of a) if (s) for (const [c, r] of CAT) if 
 const LAWCAT = { '산업안전보건법': '산업안전보건', '중대재해 처벌 등에 관한 법률': '산업안전보건', '근로자퇴직급여 보장법': '퇴직급여', '근로복지기본법': '근로복지·우리사주', '공무원의 노동조합 설립 및 운영 등에 관한 법률': '공무원·교원 노사관계', '교원의 노동조합 설립 및 운영 등에 관한 법률': '공무원·교원 노사관계', '공무원직장협의회의 설립ㆍ운영에 관한 법률': '공무원·교원 노사관계', '노동조합 및 노동관계조정법': '노동조합·교섭', '노동위원회법': '노동조합·교섭', '근로자참여 및 협력증진에 관한 법률': '노동조합·교섭', '기간제 및 단시간근로자 보호 등에 관한 법률': '기간제·파견·차별', '파견근로자 보호 등에 관한 법률': '기간제·파견·차별', '남녀고용평등과 일ㆍ가정 양립 지원에 관한 법률': '모성보호·고용평등', '근로기준법': '근로기준·임금·근로시간', '최저임금법': '근로기준·임금·근로시간', '임금채권보장법': '근로기준·임금·근로시간', '산업재해보상보험법': '산재보험', '고용보험 및 산업재해보상보험의 보험료징수 등에 관한 법률': '산재보험' };
 const lawCat = names => { for (const n of names) { const v = LAWCAT[n]; if (v) return v; if (names[0] === '고용보험법') break; } return '고용보험·고용서비스'; };
 
+// 2018. 4. ~ 2023. 6. 질의회시집의 회시인데 국가법령정보센터에는 본문에 인용된 옛 해석의 번호·날짜가 회시번호로 적힌 것(노무사님이 주신 자료의 번호로 바로잡음)
+const NOFIX = { 16920: ['임금근로시간과-319', '2023-02-16'], 16758: ['근로기준정책과-1662', '2020-04-22'], 16740: ['근로기준정책과-7921', '2018-11-30'], 16640: ['근로기준정책과-2983', '2021-09-24'] };
 const DROP = new Set(['2700683', '2700685']);
-const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0 };
+const items = [], seen = new Map(), count = { dup: 0, noDate: 0, noNo: 0, faqEtc: 0, boardDup: 0, bookDup: 0, givenDup: 0 };
 function add(x) {
   const k = x.s + sq(x.no + x.date + x.title + x.text);
   if (seen.has(k)) { count.dup++; return; }
@@ -54,7 +56,8 @@ const load = (k, ids) => ids.map(id => path.join(work, k, id + '.json')).filter(
 
 for (const d of load('m', M.ids)) {
   const faq = /국민신문고에서 수집/.test(d.note), src = (/출처: ?(.*)/.exec(d.note) || [])[1]?.replace(/\.pdf$/i, '').replace(/^\(\d+\) \(고용노동부\) (★\(최종\) )?/, '').replace(/^\(\d+\)\s*(\(고용노동부\))?/, '').replace(/\.hwp$/i, '').replace('산압언전', '산업안전').trim() || '';
-  const no = d.head.replace(/^고용노동부\s*/, '').replace(/,?\s*\d{4}\. ?\d{1,2}\. ?\d{1,2}\.?\s*$/, '').replace(/^,\s*/, '').trim();
+  let no = d.head.replace(/^고용노동부\s*/, '').replace(/,?\s*\d{4}\. ?\d{1,2}\. ?\d{1,2}\.?\s*$/, '').replace(/^,\s*/, '').trim();
+  if (NOFIX[d.id]) [no, d.date] = NOFIX[d.id];
   const dept = (/^고용노동부 \(([^)]*)\)/.exec(d.note) || [])[1] || '';
   const text = body(d.parts);
   let cat = pick(src.replace(/^근로기준 분야 주요 법령\(근로기준법 등\) 질의회시집_/, ''), no, dept);
@@ -94,6 +97,16 @@ for (const d of books.sort((a, b) => (/\((\d{4})/.exec(b.src) || [])[1] - (/\((\
   twins.add(twin(d));
   add({ s: 'g', id: d.id, title: d.title, no: d.no, date: d.date, cat: d.cat, src: d.src, text: d.text });
 }
+// 노무사님이 주신 정리본의 회시(u.json: [{id:'u-…',title,no,date,text,cat?}]). 같은 번호가 이미 있으면(31일 이내) 넣지 않습니다. 한 회시를 둘로 나눠 실은 것은 둘 다 둡니다.
+// 작업 폴더에 u.json 이 없으면 이미 실린 것을 그대로 둡니다.
+const U = path.join(work, 'u.json'), hadNo = new Map(byNo);
+for (const d of fs.existsSync(U) ? read(U) : prev ? prev.items.filter(x => /^u-/.test(x.id)) : []) {
+  if (d.no.split(', ').some(n => (hadNo.get(key(n)) || []).some(t => Math.abs(Date.parse(t) - Date.parse(d.date)) <= 31 * 864e5))) { count.givenDup++; continue; }
+  let cat = d.cat || pick(d.no);
+  if (!d.cat && cat === '근로기준·임금·근로시간' && /퇴직금|퇴직연금|퇴직급여/.test(d.title)) cat = '퇴직급여';
+  if (!cat) { const r = LK.refs(d.title + '\n' + d.text)[0]; cat = r ? lawCat([LK.law(r[0]).name.replace(/ 시행(령|규칙)$/, '')]) : '기타'; }
+  add({ s: /^법제처/.test(d.no) ? 'e' : 'u', id: d.id, title: d.title, no: d.no, date: d.date, cat, text: d.text });
+}
 items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id).localeCompare(b.id));
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
 const checkedAt = [M.checkedAt, X.checkedAt, B.checkedAt].sort()[0], bad = [...M.bad, ...X.bad, ...B.bad];
@@ -104,6 +117,7 @@ const D = {
     m: { title: '고용노동부 질의회시', by: '고용노동부' },
     b: { title: '고용노동부 홈페이지 행정해석', by: '고용노동부' },
     g: { title: '고용노동부 질의회시집(책자)', by: '고용노동부' },
+    u: { title: '고용노동부 질의회시(추가 등록)', by: '고용노동부' },
     e: { title: '법제처 법령해석례', by: '법제처' },
     q: { title: '국민신문고 답변(고용노동부)', by: '고용노동부' }
   },
