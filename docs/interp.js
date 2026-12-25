@@ -142,7 +142,7 @@
       }
       body = (from ? '… ' : '') + cut(L.join('\n'), 900);
     }
-    return mk((q ? cut(q.trim(), 350) + '\n\n' : '') + head + body);
+    return mk((q ? cut(q.trim(), 700) + '\n\n' : '') + head + body);
   }
   function card(r, n) {
     var u = r.x.u, x = u.x, s = D.sources[x.s];
