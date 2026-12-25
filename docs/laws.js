@@ -76,7 +76,7 @@
   // 「업무자료 공유」 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
   var SHR = window.NLRC_SHARE || null;
   if (SHR) MODES.share = { label: '업무자료 공유', h1: '업무자료 공유' };
-  // 「취업규칙 검토 시스템」(개발 중, 관리자만)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
+  // 「취업규칙 검토 시스템」(beta)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
   var RUL = window.NLRC_RULES || null;
   if (RUL) MODES.rules = { label: '취업규칙 검토 시스템', h1: '취업규칙 검토 시스템' };
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.

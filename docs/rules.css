@@ -1,12 +1,10 @@
 /* 왼쪽 탭 「취업규칙 검토」. 카드와 단추의 공통 모양은 laws.css 의 lw-* 를 같이 씁니다. */
 #rulesWrap{display:none}
-.ru-gate{max-width:520px;margin:40px auto}
-.ru-gate h2,.ru-form h2{margin:0;font-size:18px}
-.ru-gate h2{margin-top:8px}
-.ru-gate p,.ru-form p{margin:6px 0 12px;font-size:14px;color:var(--muted)}
+.ru-form h2{margin:0;font-size:18px}
 .ru-h{display:flex;gap:10px;align-items:center}
 .ru-h{margin-bottom:12px}
 .ru-h h2{word-break:keep-all}
+.ru-form .ru-h small{display:inline;margin:0;font-size:calc(18px - 1.5pt);line-height:inherit;color:#555}
 .ru-dev{flex:none;white-space:nowrap;display:inline-block;padding:2px 9px;border-radius:999px;background:var(--warnbg);color:var(--warn);font-size:12px;font-weight:700}
 .ru-row{display:flex;flex-wrap:wrap;gap:8px}
 .ru-row input{flex:1 1 220px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;background:#fff}
@@ -27,7 +25,8 @@
 
 /* 검토결과 팝업(표)과 상세 팝업 */
 #ruDlg,#ruDet{max-width:none;max-height:none;padding:0;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
-#ruDlg{width:min(1320px,calc(100vw - 32px));height:calc(100vh - 40px)}
+/* 가로로 넓은 창(A4 가로 비율보다 길어지지 않게) */
+#ruDlg{--w:min(1680px,calc(100vw - 32px));width:var(--w);height:min(calc(100vh - 32px),calc(var(--w) / 1.414))}
 #ruDet{width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 80px)}
 #ruDlg[open],#ruDet[open]{display:flex;flex-direction:column}
 #ruDlg::backdrop,#ruDet::backdrop{background:rgba(15,22,40,.5)}
@@ -68,9 +67,7 @@
 .ru-l{margin-top:2px}
 .ru-l.ho{padding-left:14px}
 .ru-l i{font-style:normal}
-.ru-tb u{text-underline-offset:3px;text-decoration-thickness:1.5px;border-radius:3px}
-.ru-tb u.d{background:var(--redbg);color:var(--red)}
-.ru-tb u.n{background:#e4eeff;color:#1450c8}
+.ru-tb u{text-underline-offset:3px;text-decoration-thickness:1.5px;color:#1450c8}
 .ru-none1{text-align:center;color:var(--muted)}
 .ru-todo{margin-top:8px;padding:8px 11px;border-radius:8px;background:var(--warnbg)}
 .ru-todo b{display:block;font-size:12.5px;color:var(--warn)}
@@ -83,6 +80,17 @@
 .ru-b.q{background:var(--warnbg);color:var(--warn)}
 .ru-b.u{background:#e4eeff;color:#1450c8}
 .ru-more{margin-top:8px;padding:4px 12px;font-size:12.5px}
+
+/* 첫 화면의 검토결과 예시 */
+.ru-ex{padding:0;overflow:hidden;border:1.5px solid var(--brand2)}
+.ru-exh{padding:18px 20px 14px;background:var(--accbg)}
+.ru-extag{display:inline-block;padding:3px 11px;border-radius:999px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:700}
+.ru-exh h3{margin:9px 0 8px;font-size:19px;line-height:1.45;word-break:keep-all}
+.ru-exh ul{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0;padding:0;list-style:none;font-size:13.5px}
+.ru-exh li::before{content:'✓ ';color:var(--acc);font-weight:700}
+.ru-exb .ru-tb thead th{position:static}
+.ru-exf{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 20px}
+.ru-exf p{flex:1 1 260px;margin:0}
 
 /* 상세 */
 .ru-f{padding:4px 0 14px;overflow-wrap:anywhere}
@@ -98,8 +106,8 @@
 .ru-src a{color:var(--acc);margin-left:6px}
 .ru-tx{margin-top:6px;max-height:300px;overflow:auto;white-space:pre-wrap;line-height:1.75}
 
-@media (max-width:760px){
-  #ruDlg{width:100vw;height:100dvh;border-radius:0;margin:0}
+@media (max-width:760px){#ruDlg{width:100vw;height:100dvh;border-radius:0;margin:0}}
+@media (max-width:600px){
   .ru-sum{grid-template-columns:repeat(3,1fr)}
   .ru-top,.ru-pad{padding-left:14px;padding-right:14px}
   #ruDlg .ru-top{flex-wrap:wrap}
@@ -114,24 +122,6 @@
   .ru-tb td::before{content:attr(data-h);display:block;font-size:12px;font-weight:700;color:var(--muted)}
   .ru-tb tr{border-bottom:6px solid #eef1eb}
   .ru-none1{text-align:left}
-}
-
-/* 내려받기(인쇄 창에서 PDF로 저장) */
-#ruPrint{display:none}
-@media print{
-  body.ru-printing{padding:0!important;background:#fff}
-  body.ru-printing>*:not(#ruPrint){display:none!important}
-  body.ru-printing #ruPrint{display:block;font-size:9.5pt;line-height:1.6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #ruPrint h1{margin:0 0 4px;font-size:16pt}
-  #ruPrint p{margin:4px 0;font-size:9pt}
-  #ruPrint .ru-tb{display:table;border-collapse:collapse;margin:8px 0;font-size:9pt;line-height:1.55}
-  #ruPrint .ru-tb colgroup{display:table-column-group}#ruPrint .ru-tb thead{display:table-header-group}#ruPrint .ru-tb tbody{display:table-row-group}
-  #ruPrint .ru-tb tr{display:table-row;border:0}#ruPrint .ru-tb td,#ruPrint .ru-tb th{display:table-cell;position:static;padding:5px 8px;border:1px solid #9aa39a}
-  #ruPrint .ru-tb td::before{content:none}
-  #ruPrint .ru-tb .c1{width:33%}#ruPrint .ru-tb .c2{width:37%}#ruPrint .ru-tb .c3{width:30%}
-  #ruPrint .ru-g{break-after:avoid}
-  #ruPrint .ru-l,#ruPrint .ru-jo{break-inside:avoid}
-  #ruPrint .ru-dim,#ruPrint .ru-bs,#ruPrint .ru-g span{font-size:8pt}
 }
 
 /* 왼쪽 메뉴의 새 기능 표시. 접혀 있을 때는 아이콘 위에, 펼치면 이름 옆에 나옵니다 */

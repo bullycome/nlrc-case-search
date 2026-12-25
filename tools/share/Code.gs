@@ -8,7 +8,7 @@
  *  - 관리자가 「공개」로 바꾼 자료만 목록과 내려받기에 나옵니다. 그 전에는 아무도 볼 수 없습니다.
  *  - 폴더와 파일은 모두 비공개로 두고, 공개된 자료만 이 스크립트가 대신 내어 줍니다.
  *    그래서 드라이브 주소와 노무사님 구글 계정이 이용자에게 보이지 않습니다.
- *  - 「취업규칙 검토 시스템」 탭에서 관리자가 올린 취업규칙은 「4_취업규칙 검토」 폴더에 따로 저장합니다. 이 파일은 목록이나 내려받기로 내보내지 않습니다.
+ *  - 「취업규칙 검토 시스템」 탭에서 올린 취업규칙은 「4_취업규칙 검토」 폴더에 따로 저장합니다. 이 파일은 목록이나 내려받기로 내보내지 않습니다.
  *  - IP 주소는 받지도 저장하지도 않습니다.
  */
 
@@ -59,7 +59,7 @@ function doPost(e) {
       case 'texts': return out_(texts_());
       case 'upload': return out_(upload_(r));
       case 'admin': return out_(admin_(r));
-      case 'rules': return out_(rules_(r));
+      case 'ruleup': return out_(rules_(r));
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
     }
   } catch (err) {
@@ -133,13 +133,20 @@ function bytes_(data, ext) {
   return bytes;
 }
 
-/* ---------- 취업규칙 검토(관리자만) ---------- */
+/* ---------- 취업규칙 검토(누구나) ---------- */
 // 폴더와 「취업규칙」 시트는 처음 올릴 때 만듭니다. 접수대장의 첫 시트(공유 자료)와 섞이지 않게 맨 뒤에 둡니다.
 function rules_(r) {
-  auth_(r.pw);
   var orig = clean_(r.file, 150), m = /^(.*)\.([a-z0-9]+)$/i.exec(orig), ext = m ? m[2].toLowerCase() : '';
   if (['hwp', 'hwpx', 'docx', 'doc', 'pdf', 'txt'].indexOf(ext) < 0) fail_('올릴 수 없는 파일 형식입니다.');
-  var bytes = bytes_(r.data, ext), now = new Date(), f;
+  var now = new Date(), hour = 0, dayBytes = 0, old = SpreadsheetApp.openById(prop_('SHEET')).getSheetByName('취업규칙');
+  if (old) {
+    var last = old.getLastRow(), k = Math.min(last - 1, 1000);               // 최근 것만 셉니다
+    if (k > 0) old.getRange(last - k + 1, 1, k, 3).getValues().forEach(function (x) {
+      var age = now - x[0]; if (age < 3600e3) hour++; if (age < 86400e3) dayBytes += Number(x[2]) || 0;
+    });
+  }
+  if (hour >= LIMIT.hour || dayBytes >= LIMIT.dayBytes) fail_('지금은 접수가 많아 저장하지 못했습니다. 검토는 할 수 있습니다.');
+  var bytes = bytes_(r.data, ext), f;
   locked_(function () {
     var p = PropertiesService.getScriptProperties(), id = p.getProperty('DIR_취업규칙'), dir = null;
     try { dir = id && DriveApp.getFolderById(id); } catch (e) { }
@@ -154,7 +161,7 @@ function rules_(r) {
       sh.appendRow([now, txt_(orig), bytes.length, f.getId()]);
     } catch (e) { f.setTrashed(true); throw e; }
   });
-  return { ok: true, url: 'https://drive.google.com/file/d/' + f.getId() + '/view' };
+  return { ok: true };
 }
 
 function notify_() {

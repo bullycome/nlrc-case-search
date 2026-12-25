@@ -256,7 +256,7 @@
     R.find.forEach(function (x) { if (x.a) unit(x.a, x.s).finds.push(x); else out.add.push({ must: null, finds: [x], model: x.id === '배우자유산' ? model('배우자 유산·사산휴가') : null }); });
     units.sort(function (a, b) { return a.ord - b.ord; }).forEach(function (U) {
       revise(R, U, W);
-      out.fix.push({ at: CHK.nameOf(U.a, D) || (U.seg ? U.seg.para + '번째 문단' : ''), title: U.title && U.title !== U.a.title ? CHK.nameOf({ no: U.a.no, sub: U.a.sub, title: U.title, doc: U.a.doc }, D) : '', finds: U.finds, must: U.must, lines: lines(U) });
+      out.fix.push({ at: CHK.nameOf(U.a, D) || (U.seg ? U.seg.para + '번째 문단' : ''), title: U.title && U.title !== U.a.title ? CHK.nameOf({ no: U.a.no, sub: U.a.sub, title: U.title, doc: U.a.doc }, D) : '', finds: U.finds, must: U.must, lines: lines(U), head: U.seg ? '' : U.a.head, org: (U.seg ? [U.seg] : U.a.segs).map(function (s) { return { t: s.raw, ho: !!(s.ho || s.mok) }; }) });
     });
     return (R.draft = out);
   }
@@ -267,7 +267,7 @@
     var open = {}; U.w.forEach(function (w) { if (show(w)) open[w.h] = 1; });
     function flush() { if (run.length) { var a = mark(run[0]), b = mark(run[run.length - 1]); out.push({ skip: run.length > 1 && a !== b ? a + '~' + b : a }); } run = []; }
     U.w.forEach(function (w) {
-      if (show(w) || (open[w.h] && !w.ho && w.t.length < 160) || U.w.length === 1) { flush(); out.push({ m: mark(w), m0: w.add ? '' : U.first ? (w.ho || w.mok ? mark(w) : '') : mark(w), o: w.o, t: w.del ? '' : w.t, add: !!w.add, hit: hit.indexOf(w.s) >= 0 }); }
+      if (show(w) || (open[w.h] && !w.ho && w.t.length < 160) || U.w.length === 1) { flush(); out.push({ m: mark(w), o: w.o, t: w.del ? '' : w.t, add: !!w.add, hit: hit.indexOf(w.s) >= 0 }); }
       else if (!w.ho || open[w.h]) run.push(w);
     });
     flush();
