@@ -106,9 +106,10 @@
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
     nav.id = 'sideNav';
-    // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다
+    // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다. NEWTAB 은 새 기능 표시로, 시간이 지나도 남습니다(뺄 때는 빈 배열로)
+    var NEWTAB = ['rules'], mark = '<span class="sn-new">NEW</span>';
     nav.innerHTML = ORDER.map(function (m) {
-      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label.replace(/(\(.*\)| 시스템)$/, '<span class="lx">$1</span>') + '</span></button>';
+      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + (NEWTAB.indexOf(m) >= 0 ? mark.replace('>', ' aria-hidden="true">') : '') + '</span><span class="lb">' + MODES[m].label.replace(/(\(.*\)| 시스템)$/, '<span class="lx">$1</span>') + (NEWTAB.indexOf(m) >= 0 ? mark : '') + '</span></button>';
     }).join('');
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
