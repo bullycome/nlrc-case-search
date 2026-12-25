@@ -195,9 +195,18 @@ def is_title(r):
     return len(t) < 110 and (r['s'] >= 1.1 or r['b'] and not ENDS.search(t)) and re.search(r'[가-힣]{2}', t)
 
 
+def respace(title, text):
+    """여러 줄에 걸친 제목은 줄이 바뀐 자리의 띄어쓰기를 이어 놓은 본문에 맞춥니다."""
+    k = re.sub(r'\s', '', title)
+    if len(k) < 25:
+        return title
+    m = re.search(r'\s*'.join(map(re.escape, k)), text[:3000])
+    return re.sub(r'\s+', ' ', m.group(0)) if m else title
+
+
 def unit(rows, title='', cites=None, path=''):
     ps = F.flow(rows, SPACER, FLAGS)
-    u = {'p': rows[0]['p'], 't': '\n'.join(x[0] for x in ps), 'title': re.sub(r'\s+', ' ', title).strip()[:160], 'path': path or rows[0]['h']}
+    u = {'p': rows[0]['p'], 't': '\n'.join(x[0] for x in ps), 'title': respace(re.sub(r'\s+', ' ', title).strip(), '\n'.join(x[0] for x in ps))[:160], 'path': path or rows[0]['h']}
     if rows[-1]['p'] != u['p']:
         u['pe'] = rows[-1]['p']
     if all(x[1] for x in ps):                                             # 줄(문단)마다 원본의 자리: 「원본 자료 보기」가 찾은 대목으로 옮겨 갈 때 씁니다
@@ -510,6 +519,21 @@ def locate(us, f):
             u['b'] = box
 
 
+def same_title(us):
+    """길어서 나뉜 같은 제목의 이어진 항목을 판결처럼 같은 g 로 묶습니다. 화면은 목록에 한 번만 보이고 쪽을 합쳐 적습니다."""
+    key = lambda u: (u['title'], u['path'], u.get('j'), u.get('c'))
+    i = n = 0
+    while i < len(us):
+        z = i + 1
+        while z < len(us) and not us[i].get('g') and not us[z].get('g') and key(us[z]) == key(us[i]):
+            z += 1
+        if z - i > 1:
+            n += 1
+            for k in range(i, z):
+                us[k]['g'], us[k]['k'] = f's{n}', k - i + 1
+        i = z
+
+
 def main():
     meta = json.load(open(os.path.join(HERE, 'docs.json'), encoding='utf8'))
     res = []
@@ -529,6 +553,7 @@ def main():
                 form_title(u)
         us = [u for u in us if len(re.findall('[가-힣]', u['t'])) >= 25]            # 숫자뿐인 표 조각은 뺍니다
         locate(us, os.path.join(WORK, 'lines', d['id'] + '.pos.json'))
+        same_title(us)
         for i, u in enumerate(us):
             u['id'] = f"{d['id']}:{i + 1}"
         res.append({**{k: d[k] for k in ('id', 'title', 'date', 'cat', 'kind', 'by')}, **({'note': d['note']} if d.get('note') else {}), 'units': us})

@@ -87,6 +87,7 @@ td .cf{min-width:260px;margin-top:8px}
 .gr ul{margin:4px 0 0;padding:0;list-style:none}
 .gr li{padding:3px 0}
 .gr li button{display:block;padding:0;border:0;background:none;color:var(--brand);font:inherit;font-weight:700;text-align:left;text-decoration:underline;cursor:pointer}
+.gr li span button{display:inline;font-weight:400}
 .gr summary{margin-top:6px;cursor:pointer;font-weight:700}
 .ip-also{margin:0 0 8px}
 .ip-also:empty{display:none}
