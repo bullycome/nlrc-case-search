@@ -152,13 +152,18 @@
 
 첫 화면의 「이용약관」 글자와 오른쪽 아래 「이용약관」 단추를 누르면 창이 뜹니다. 본문은 `docs/index.html`의 `<dialog id="terms">`, 동작은 `docs/terms.js`, 모양은 `docs/terms.css`입니다.
 
-- 내용을 바꾸면 시행일을 고치고 `add-update.mjs`로 업데이트 안내에 적습니다(약관 제9조).
+- 내용을 바꾸면 시행일을 고치고 `add-update.mjs 안내`로 업데이트 안내에 적습니다(약관 제9조).
 - `index.html` 머리의 `robots`(nosnippet 등)와 `tdm-reservation`은 수집 로봇에 보내는 거부 표시입니다. 접속 자체를 막지는 못합니다.
 - `robots.txt`는 주소 맨 위(`bullycome.github.io/robots.txt`)에 있어야 효력이 있어(RFC 9309) 이 저장소의 `docs/`에 두어도 소용이 없습니다. 두려면 `bullycome.github.io` 저장소가 따로 필요합니다.
 
 ## 업데이트 안내 팝업
 비밀번호로 화면이 열린 뒤 「업데이트 안내」 창을 한 번 띄웁니다(`docs/updates.js`). 내용은 `docs/updates.json`이고, 최근 7일 안의 항목이 없으면 띄우지 않습니다. 「오늘 하루 보지 않음」을 체크하고 닫으면 그 브라우저에서 24시간 동안 띄우지 않습니다.
-- 항목 추가: `node tools/add-update.mjs <기능|자료> "내용" [YYYY-MM-DD]` (같은 날 같은 내용은 한 번만, 90일 지난 항목은 정리)
+- 항목 추가: `node tools/add-update.mjs <기능|자료|안내> "내용" [YYYY-MM-DD]` (같은 날 같은 내용은 한 번만, 90일 지난 항목은 정리)
+- **작성 기준**(노무사님 요청, 도구가 길이와 기능 형식을 검사합니다)
+  - 기능: 새 탭이나 시스템을 열었을 때만 `「이름」 오픈`. 이름·모양·배치 변경, 문구 정리, 정확도 개선, 오류 수정, 기존 화면에 더한 작은 기능은 적지 않습니다.
+  - 자료: 무엇이 몇 건 늘거나 개정됐는지만 45자 안으로. 전체 건수, 사용 방법, 화면 설명은 붙이지 않습니다.
+  - 안내: 이용약관 변경처럼 꼭 알려야 하는 것만.
+  - 강조: 노무사님이 강조해 달라고 한 것만 `updates.json`에 직접 적습니다(`type` 강조, `text` 제목, `sub` 설명 한두 문장). 아직 잠긴 기능이면 그 사실을 `sub`에 밝히고, 열면 고칩니다.
 - 뉴스·판례·해석 건수는 `add-update.mjs`로 적지 않습니다. 갱신 도구가 날짜별 건수를 적고 팝업이 그 기록으로 한 줄씩 만듭니다(0건인 날은 나오지 않음).
   - 뉴스: `issues/index.json`의 `counts`(`issues.mjs save-daily`) / 판례·결정례: `prec/status.json`의 `added`(`cases.mjs`) / 해석: `interp/status.json`의 `added`(`build.mjs`)
 - 관리자 화면(접속 통계 등)에 관한 변경은 적지 않습니다.
