@@ -81,17 +81,35 @@ def glyphs(p):
 OK = re.compile(r'[가-힣\x21-\x7e·ㆍ․‧･※□■○●◦∙•▪‘’“”「」『』｢｣【】〈〉《》①-⑳㉮-㉻Ⅰ-Ⅻ→⇒☞△▲▶►▷◆◇★☆–—―…×÷±℃㎡㎥％〜～∼′″°ㄱ-ㅎ一-龥ʻʼ｜❍❏❶-❿➊-➓⑴-⒇]')
 
 
+def spaces(doc, pages, base):
+    """그림에 아무것도 찍히지 않는 부호 = 빈칸. 세지 않고 두면 옆 글자로 풀립니다."""
+    ink = defaultdict(Counter)
+    for i in pages:
+        im = cv2.imread(base(i) + '-0.png', 0)
+        if im is None or os.path.exists(base(i) + '-1.png'):
+            continue
+        p = doc[i]
+        sx, sy = im.shape[1] / p.rect.width, im.shape[0] / p.rect.height
+        for x0, y0, x1, y1, _, f, g, _ in glyphs(p):
+            w, h = x1 - x0, y1 - y0
+            a = im[max(0, int((y0 + .1 * h) * sy)):int((y1 - .1 * h) * sy), max(0, int((x0 + .2 * w) * sx)):int((x1 - .2 * w) * sx) + 1]
+            if a.size:
+                ink[f, g][int(a.max()) - int(a.min()) > 60] += 1
+    return {k for k, c in ink.items() if c[False] >= 3 and c[False] > .8 * sum(c.values())}
+
+
 def votes(doc, pages, base):
     V, health, rest = defaultdict(Counter), defaultdict(Counter), []
+    blank = spaces(doc, pages, base)
     for i in pages:
         J = json.load(open(base(i) + '.json', encoding='utf8'))
         if len(J) != 1:
             continue
         p, J = doc[i], J[0]
         sx, sy = J['w'] / p.rect.width, J['h'] / p.rect.height
-        G = [((g[0] + g[2]) / 2 * sx, (g[1] + g[3]) / 2 * sy, g) for g in glyphs(p) if g[6] > 0 and not g[7].isspace()]
+        G = [((g[0] + g[2]) / 2 * sx, (g[1] + g[3]) / 2 * sy, g) for g in glyphs(p) if g[6] > 0 and not g[7].isspace() and (g[5], g[6]) not in blank]
         for bx, t, sc, _ in J['l']:
-            T = [c for c in t if not c.isspace()]
+            T = [c for c in re.sub(r'^\s*([QA])\s*[I|l]\s*(?=[문답]\s*$)', r'\1', t) if not c.isspace()]   # 「Q|문」 표시의 금
             row = sorted((x, g) for x, y, g in G if bx[0] - 4 <= x <= bx[2] + 4 and bx[1] <= y <= bx[3])
             row = [g for g in (r[1] for r in row)]
             if sc > .85 and len(row) == len(T):
@@ -110,6 +128,10 @@ def votes(doc, pages, base):
                 for g, x, c in zip(row[a0:a1], s[a0:a1], T[b0:b1]):
                     if x == '\ue000':
                         V[g[5], g[6]][c] += 1
+    V.update((k, Counter({' ': 1})) for k in blank)
+    for f, g in [k for k, v in V.items() if k[1] > 300 and v.most_common(1)[0][0] == '[']:   # 「 다음 번호는 」(쉼표로 자주 읽힘)
+        if V.get((f, g + 1), {}).get(']'):
+            V[f, g + 1] = Counter({']': 1})
     return V, bad
 
 
@@ -124,7 +146,9 @@ def decode(p, V, bad, left):
         if not good:
             top = v.most_common(1)[0] if v else None
             if top and top[1] >= .5 * sum(v.values()):
-                c = top[0]
+                if top[0] == ' ':
+                    continue
+                c = {'[': '「', ']': '」'}.get(top[0], top[0]) if g > 300 else top[0]   # 대괄호는 영문 자리(앞 번호)에 있음. 뒤 번호는 낫표를 잘못 읽은 것
             else:
                 if g > 3:
                     left[font, g] += 1
