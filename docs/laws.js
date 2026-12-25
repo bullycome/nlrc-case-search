@@ -57,24 +57,30 @@
     issue: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M19 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h7"/><path d="M8 13h7"/><path d="M8 17h4"/></svg>',
     guide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H19v-3"/><circle cx="11.5" cy="9.5" r="2.7"/><path d="M13.5 11.5l2.2 2.2"/></svg>',
     interp: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 5v-5H6a2 2 0 0 1-2-2z"/><path d="M8 7.5h8"/><path d="M8 11.5h5"/></svg>',
-    share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.2L12 10.7l2.5 2.5"/></svg>'
+    share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.2L12 10.7l2.5 2.5"/></svg>',
+    rules: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.3 2.3 4.7-4.8"/></svg>'
   };
   // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
   // 브라우저 탭 이름은 어느 화면에서나 같습니다.
   var TAB_TITLE = '홍익 업무도우미';
   var MODES = { case: { label: '노동위원회 판정례', h1: '노동위원회 판정례' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
-  // 세 번째 탭 「최근 노동이슈」는 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
+  // 「최근 노동이슈」 탭은 issues.js 가 화면을 만들고 window.NLRC_ISSUES 로 알려 줍니다.
   var ISS = window.NLRC_ISSUES || null;
   if (ISS) MODES.issue = { label: '최근 노동이슈', h1: '최근 노동이슈' };
-  // 네 번째 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
+  // 「자료 검색」 탭은 guides.js 가 화면을 만들고 window.NLRC_GUIDES 로 알려 줍니다.
   var GUI = window.NLRC_GUIDES || null;
   if (GUI) MODES.guide = { label: '자료 검색(노동부 매뉴얼 등)', h1: '자료 검색(노동부 매뉴얼 등)' };
   // 「행정해석, 판례 검색」 탭은 interp.js 가 화면을 만들고 window.NLRC_INTERP 로 알려 줍니다.
   var ITP = window.NLRC_INTERP || null;
   if (ITP) MODES.interp = { label: '행정해석, 판례 검색', h1: '행정해석, 판례 검색' };
-  // 다음 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
+  // 「업무자료 공유」 탭은 share.js 가 화면을 만들고 window.NLRC_SHARE 로 알려 줍니다(저장소 주소가 없으면 나오지 않음).
   var SHR = window.NLRC_SHARE || null;
   if (SHR) MODES.share = { label: '업무자료 공유', h1: '업무자료 공유' };
+  // 「취업규칙 검토 시스템」(개발 중, 관리자만)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
+  var RUL = window.NLRC_RULES || null;
+  if (RUL) MODES.rules = { label: '취업규칙 검토 시스템', h1: '취업규칙 검토 시스템' };
+  // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
+  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
   // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -92,7 +98,7 @@
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
     else if (MODE === 'interp') v = ITP.checkedAt();
-    else if (MODE === 'guide' || MODE === 'share') v = '';
+    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules') v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     el.innerHTML = v ? '<span class="k">최종 확인 시점</span> <b>' + esc(fmtTs(v)) + '</b>' : '';
   }
@@ -100,8 +106,9 @@
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
     nav.id = 'sideNav';
-    nav.innerHTML = Object.keys(MODES).map(function (m) {
-      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label + '</span></button>';
+    // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다
+    nav.innerHTML = ORDER.map(function (m) {
+      return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + '</span><span class="lb">' + MODES[m].label.replace(/(\(.*\)| 시스템)$/, '<span class="lx">$1</span>') + '</span></button>';
     }).join('');
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
@@ -142,6 +149,7 @@
       if (GUI && /^#guide/.test(location.hash) && MODE !== 'guide') setMode('guide', false);
       if (ITP && /^#interp/.test(location.hash) && MODE !== 'interp') setMode('interp', false);
       if (SHR && /^#share/.test(location.hash) && MODE !== 'share') setMode('share', false);
+      if (RUL && /^#rules/.test(location.hash) && MODE !== 'rules') setMode('rules', false);
     });
     if (ISS) ISS.onCheckedAt(drawAsof);
     if (ITP) ITP.onCheckedAt(drawAsof);
@@ -150,18 +158,20 @@
     else if (GUI && /^#guide/.test(location.hash)) setMode('guide', false);
     else if (ITP && /^#interp/.test(location.hash)) setMode('interp', false);
     else if (SHR && /^#share/.test(location.hash)) setMode('share', false);
+    else if (RUL && /^#rules/.test(location.hash)) setMode('rules', false);
   }
 
   function setMode(m, push) {
     MODE = m;
     var law = m === 'law', iss = m === 'issue';
     document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
-    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#guideWrap):not(#shareWrap):not(#interpWrap)').style.display = m === 'case' ? '' : 'none';
+    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#guideWrap):not(#shareWrap):not(#interpWrap):not(#rulesWrap)').style.display = m === 'case' ? '' : 'none';
     $('lawWrap').style.display = law ? 'block' : 'none';
     if (ISS) ISS.show(iss);
     if (GUI) GUI.show(m === 'guide');
     if (ITP) ITP.show(m === 'interp');
     if (SHR) SHR.show(m === 'share');
+    if (RUL) RUL.show(m === 'rules');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
     document.title = TAB_TITLE;
@@ -173,7 +183,8 @@
       else if (m === 'guide' && !/^#guide/.test(location.hash)) history.replaceState(null, '', '#guide');
       else if (m === 'interp' && !/^#interp/.test(location.hash)) history.replaceState(null, '', '#interp');
       else if (m === 'share' && !/^#share/.test(location.hash)) history.replaceState(null, '', '#share');
-      else if (m === 'case' && /^#(law|issue|guide|interp|share)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (m === 'rules' && !/^#rules/.test(location.hash)) history.replaceState(null, '', '#rules');
+      else if (m === 'case' && /^#(law|issue|guide|interp|share|rules)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }

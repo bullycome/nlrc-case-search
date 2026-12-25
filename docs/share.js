@@ -258,5 +258,5 @@
     });
   }
 
-  window.NLRC_SHARE = { docs: docs, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
+  window.NLRC_SHARE = { call: call, textLib: textLib, docs: docs, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
 })();
