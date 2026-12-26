@@ -155,6 +155,8 @@ async function doLaw(law, last) {
     await session(law.lsiSeq);
     const start = { lsiSeq: law.lsiSeq, lsId: (law.id.match(/^\d+/) || [''])[0], ancYd: law.ancYd, ancNo: law.ancNo };
     const seen = new Set();
+    // 앞뒤 개정 하나를 받지 못하면 지난번에 받아 둔 그 개정 항목을 그대로 둡니다(연결이 끊겨 그 개정이 화면에서 빠지지 않도록).
+    const keepPrev = v => { const o = (prev?.items || []).find(x => x.lsId === v.lsId && x.ancNo === v.ancNo); if (o && recent(o) && !items.some(y => y.lsId === o.lsId && y.ancNo === o.ancNo)) items.push(o); };
     const get = async (v) => {
       const key = v.lsId + ':' + v.ancNo;
       if (!force && cache.has(key)) {
@@ -175,10 +177,10 @@ async function doLaw(law, last) {
     };
     // 앞으로(시행 예정 포함)
     let cur = await get(start), chain = [cur];
-    for (let n = cur.next, k = 0; n && n.ancNo && k < 10; k++) { if (seen.has(n.ancNo)) break; seen.add(n.ancNo); let x; try { x = await get(n); } catch (e) { report.failed.push({ name: law.name + ' (다음 개정 ' + n.ancNo + ')', error: errText(e) }); break; } chain.push(x); n = x.next; }
+    for (let n = cur.next, k = 0; n && n.ancNo && k < 10; k++) { if (seen.has(n.ancNo)) break; seen.add(n.ancNo); let x; try { x = await get(n); } catch (e) { report.failed.push({ name: law.name + ' (다음 개정 ' + n.ancNo + ')', error: errText(e) }); keepPrev(n); break; } chain.push(x); n = x.next; }
     // 뒤로(1년 안)
     // 1년 안이 아닌 개정이 두 번 이어지면 멈춥니다(시행일을 늦춘 개정이 사이에 있을 수 있어 한 번은 더 봅니다)
-    for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); let x; try { x = await get(p); } catch (e) { report.failed.push({ name: law.name + ' (이전 개정 ' + p.ancNo + ')', error: errText(e) }); break; } chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
+    for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); let x; try { x = await get(p); } catch (e) { report.failed.push({ name: law.name + ' (이전 개정 ' + p.ancNo + ')', error: errText(e) }); keepPrev(p); break; } chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
     for (const x of chain) if (recent(x) && x.rows.length && !items.some(y => y.lsId === x.lsId && y.ancNo === x.ancNo)) { x.lawId = law.id; x.name = law.name; items.push(x); }
     return true;
   } catch (e) {
