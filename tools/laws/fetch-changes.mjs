@@ -38,11 +38,21 @@ const walkTo = ymd(new Date(kstNow.getTime() - 3 * 366 * 864e5)).replace(/-/g, '
 const recent = x => x.ancYd >= cutoff || (x.efDate && x.efDate >= cutoffDate);
 
 let cookie = '';
+// 법령 화면을 열어 쿠키를 받습니다. 이 요청 한 번이 끊기면 그 법령 전체가 실패로 남던 것(공인노무사법 등)을 막으려고 5번까지 다시 시도합니다.
 async function session(lsiSeq) {
-  const r = await fetch(BASE + '/LSW/lsInfoP.do?lsiSeq=' + lsiSeq, { signal: AbortSignal.timeout(120000) });
-  cookie = (r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
-  await r.text();
+  let last;
+  for (let i = 0; i < 5; i++) {
+    try {
+      const r = await fetch(BASE + '/LSW/lsInfoP.do?lsiSeq=' + lsiSeq, { signal: AbortSignal.timeout(120000) });
+      cookie = (r.headers.getSetCookie?.() || []).map(c => c.split(';')[0]).join('; ');
+      await r.text();
+      return;
+    } catch (e) { last = e; await sleep(3000 * (i + 1)); }
+  }
+  throw last;
 }
+// "fetch failed"만으로는 원인을 알 수 없어 연결 오류 코드를 덧붙입니다.
+const errText = e => String(e?.message || e) + (e?.cause ? ' (' + (e.cause.code || e.cause.message || e.cause) + ')' : '');
 async function compare(v) {
   const q = new URLSearchParams({ lsiSeq: v.lsiSeq, lsId: v.lsId, ancYd: v.ancYd, ancNo: v.ancNo, chrClsCd: '010202', ancYnChk: '0' });
   let last;
@@ -165,16 +175,16 @@ async function doLaw(law, last) {
     };
     // 앞으로(시행 예정 포함)
     let cur = await get(start), chain = [cur];
-    for (let n = cur.next, k = 0; n && n.ancNo && k < 10; k++) { if (seen.has(n.ancNo)) break; seen.add(n.ancNo); let x; try { x = await get(n); } catch (e) { report.failed.push({ name: law.name + ' (다음 개정 ' + n.ancNo + ')', error: String(e.message || e) }); break; } chain.push(x); n = x.next; }
+    for (let n = cur.next, k = 0; n && n.ancNo && k < 10; k++) { if (seen.has(n.ancNo)) break; seen.add(n.ancNo); let x; try { x = await get(n); } catch (e) { report.failed.push({ name: law.name + ' (다음 개정 ' + n.ancNo + ')', error: errText(e) }); break; } chain.push(x); n = x.next; }
     // 뒤로(1년 안)
     // 1년 안이 아닌 개정이 두 번 이어지면 멈춥니다(시행일을 늦춘 개정이 사이에 있을 수 있어 한 번은 더 봅니다)
-    for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); let x; try { x = await get(p); } catch (e) { report.failed.push({ name: law.name + ' (이전 개정 ' + p.ancNo + ')', error: String(e.message || e) }); break; } chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
+    for (let p = cur.prev, k = 0, miss = 0; p && p.ancNo && p.ancYd >= walkTo && k < 30 && miss < 2; k++) { if (seen.has(p.ancNo)) break; seen.add(p.ancNo); let x; try { x = await get(p); } catch (e) { report.failed.push({ name: law.name + ' (이전 개정 ' + p.ancNo + ')', error: errText(e) }); break; } chain.push(x); miss = recent(x) ? 0 : miss + 1; p = x.prev; }
     for (const x of chain) if (recent(x) && x.rows.length && !items.some(y => y.lsId === x.lsId && y.ancNo === x.ancNo)) { x.lawId = law.id; x.name = law.name; items.push(x); }
     return true;
   } catch (e) {
     console.error('실패', law.name, e.message || e);
     if (!last) { report.failed.length = failedBefore; return false; }   // 첫 번째 실패는 기록하지 않고 다시 받습니다
-    report.failed.push({ name: law.name, error: String(e.message || e) });
+    report.failed.push({ name: law.name, error: errText(e) });
     for (const x of prev?.items || []) if (x.lawId === law.id && recent(x)) items.push(x);
     return false;
   }
