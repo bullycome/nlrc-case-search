@@ -145,7 +145,11 @@ const changed = !prev || JSON.stringify(prev) !== json;
 if (changed) fs.writeFileSync(out, z);
 const st = path.join(docs, 'interp/status.json'), old = fs.existsSync(st) ? read(st) : {};
 const nNew = was ? items.filter(x => !was.has(x.s + x.id)).length : items.length;
-fs.writeFileSync(st, JSON.stringify({ checkedAt, count: items.length, added: addCount(old.added, now, nNew), recent: recent(items.map(x => x.at), now) }) + '\n');
+// 오른쪽 위 「업데이트 내역」(docs/history.js)이 읽는 기록 [올라온 시각, 직접|자동, 건수]. 직접: 노무사님이 주신 정리본·질의회시집에서 실은 것
+const byHand = x => x.s === 'g' || /^추가 등록/.test(x.src || ''), groups = {};
+for (const x of items) { const k = (x.at || '2026-12-22') + '|' + (byHand(x) ? '직접' : '자동'); groups[k] = (groups[k] || 0) + 1; }
+const log = Object.keys(groups).sort().map(k => [...k.split('|'), groups[k]]);
+fs.writeFileSync(st, JSON.stringify({ checkedAt, count: items.length, added: addCount(old.added, now, nNew), recent: recent(items.map(x => x.at), now), log }) + '\n');
 const tally = f => Object.fromEntries(Object.entries(items.reduce((o, x) => (o[f(x)] = (o[f(x)] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]));
 console.log('수록', items.length, '목록', M.ids.length, '+', X.ids.length, '+', B.ids.length, count, `${(z.length / 1e6).toFixed(1)}MB`);
 console.log(tally(x => D.sources[x.s].title)); console.log(tally(x => x.cat));

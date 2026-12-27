@@ -82,7 +82,7 @@
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
   var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
-  // 「최종 확인 시점」: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
+  // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
   function fmtTs(v) {
     if (!v) return '';
@@ -100,7 +100,7 @@
     else if (MODE === 'interp') v = ITP.checkedAt();
     else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules') v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
-    el.innerHTML = v ? '<span class="k">최종 확인 시점</span> <b>' + esc(fmtTs(v)) + '</b>' : '';
+    window.NLRC_HISTORY.show(el, MODE, v);                                    // 직접 올린 것까지 합친 최종 업데이트와 내역(history.js)
   }
   function build() {
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
