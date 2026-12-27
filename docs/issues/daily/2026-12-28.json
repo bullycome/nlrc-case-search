@@ -1,0 +1,495 @@
+{
+ "date": "2026-12-28",
+ "from": "2026-12-27T01:50:22+09:00",
+ "to": "2026-12-28T01:50:24+09:00",
+ "checkedAt": "2026-12-28T01:50:24+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "산안법 보호구 등 미인증품 유통 차단",
+    "date": "2026-12-27",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20475",
+    "views": 765,
+    "viewsAt": "2026-12-28T01:50:24+09:00",
+    "contact": "보호구 인증부 박혜진(052-703-0946)",
+    "summary": "노동부와 안전보건공단이 네이버·쿠팡 등 22개 온라인 유통사와 협의체를 꾸려 18개 품목을 모니터링한 결과, 미인증·인증정보 미기재 의심 판매 페이지 2만 3,850건을 확인해 시정·판매 차단을 추진했습니다."
+   },
+   {
+    "title": "이제는 사업장 안전을 위해위험성평가를 반드시 실시해야 합니다.",
+    "date": "2026-12-27",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20474",
+    "views": 1884,
+    "viewsAt": "2026-12-28T01:50:24+09:00",
+    "contact": "산재예방지원과 김두진(044-202-8923), 박수호(044-202-8824)",
+    "summary": "2027년 1월 1일부터 상시근로자 50인 이상(건설업은 공사금액 50억원 이상) 사업장이 「산업안전보건법」 제36조의 위험성평가 의무를 위반하면 과태료가 부과됩니다(1월 1일 이전 위반은 소급하지 않음). 50인 미만 사업장은 2028년 1월 1일까지 유예되며, 2027년 1월 1일~3월 31일 특별지도기간을 운영합니다."
+   }
+  ],
+  "explain": [],
+  "policy": [],
+  "notice": [
+   {
+    "title": "[공고] 2027년 청년일자리강소기업 선정결과 공고",
+    "date": "2026-12-24",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201285",
+    "dept": "청년채용기반과",
+    "views": 66,
+    "viewsAt": "2026-12-28T01:50:24+09:00"
+   }
+  ],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": []
+ },
+ "news": {
+  "scanned": 291,
+  "topics": [
+   {
+    "title": "1월 1일부터 50인 이상 사업장 위험성평가 미실시 과태료",
+    "summary": "내년 1월부터 50인 이상(건설업은 50억 원 이상) 사업장이 위험성평가를 하지 않으면 최대 1000만 원의 과태료가 부과되고, 첫 석 달은 집중 점검한다는 보도입니다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "위험성평가 안하면 과태료 최대 1천만원…내년 50인 이상부터",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE43NnZnMTBVSUw1OW4xTkdMS3RqLUdMS21odG55TzdZRmRuWEkxRnViZEZ3SG5HMEUxUDEybF9TV3ZoUkNlNkJRb25mMElLNDY2X1JIUjZZMGhVUTjSAWBBVV95cUxOWDFycGJxc3dnMV9BM1h3YnZhWFZGYUJOS0xyWEVfNEJUTGRMcE9jRloyV2ZfbGlVT1dBVjRPRkZCUlBLb0tZOWtoWnBEUE5FMHRHeVBOcmhUNkNGbWYtU1M?oc=5",
+      "pubDate": "2026-12-27T12:00:05+09:00"
+     },
+     {
+      "title": "내년부터 50인 이상 위험성평가 의무화…과태로 최대 1000만원",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9QXzhERWhoamI3VDd6Wmdfd2lxRE1HaEFKUzRicnh3cHRHNUVGRUdRblBzbWdSNkw3NkNFbHZfNFg3cXJGZlNKQXh5aGRZWXJtYTB5VjNpWVFzUkZqYllCNNIBeEFVX3lxTE0ycHRQOGNKU1l3V1IwLWwwdHdzSGZWYkFjN285bEhkWWVfSTlwY3FYdWxvdGw0XzVaV0FMRURMUmFsdTNiWmdxc2xvdHFLQ2lpMkRJb1FDdXhBT0F3akZER3JtOWFKaHdPR3lnVnM2cWVlT24wR0l5aA?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "새해부터 위험성평가 의무화⋯위반시 과태료 최대 1000만원",
+      "press": "이투데이",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9hQW5zUzlIV3dUbWNldmtDTlByd09sZ2tEV2lRMWQwQkgxODdZU3dEdTdQLWgybGZzbWFlNGxjTjJHU0UtamFSVzZXRm1GUkd0QkNscw?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "50인 이상 사업장 위험성평가 의무 위반 시 최대 1000만원 과태료",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBHSVk4YWhqOFU5d3doSnMxcVNiVGlsVF9INXF2RUt6NkUtQjlqTnVYbW1oTk0zdnd2N3lmRTRWM1lIdUV5TFhRTnpibXkzUQ?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "50인 이상 사업장 위험성평가 의무 위반 시 과태료…내년 1월 시행",
+      "press": "전기신문",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5CNkxib0xPY1NWOWlTRTJ6LVFEdW91cmNPRHJ1cG1SVzFDQlZHdXI1OHhlMmFqUklGbEVkMmpYUkVVc3FWT1VzWVFPeXdhOVFwbkJ2MjlRVFZXa3pzcWJYd1AtVGtlRldMeC1rdtIBcEFVX3lxTE5YbHlxdGFtZGVZaTNiaUl5ZDVfZXA5UDRSdGxsdmFaQ1lvM1lwanhWenA0VDJteU1Oc0xPaDNjWHNQdzA0NTdqRURBMnFxVWVVU1lnSXlZVENFOUF4Z1g4eFNYT3RaQkFiZzRsUHZUcTU?oc=5",
+      "pubDate": "2026-12-27T12:02:08+09:00"
+     },
+     {
+      "title": "위험성평가 안 하면 과태료 최대 1000만원…2028년 모든 사업장 확대",
+      "press": "비즈중앙",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9zMnVOZ1dZclpKWHhITzNxWUlCUklaTzFqcFNHYU9hVERqV2d1RTE2aF9CWGdXUmU3d09STFBYWDZtNlpIWVVLVEJuWWtheGowbHlGNzZfY0R1bFYzZF9Cd1ZNOHVVcFlCaUFCNGk0SnQ?oc=5",
+      "pubDate": "2026-12-27T13:51:35+09:00"
+     },
+     {
+      "title": "50인 이상 사업장 위험성평가, 내년 첫 석 달 집중 점검",
+      "press": "간호사신문",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1KM0YxdHl4NWdRelBOelJOeXprOUo4MUJLWTRzRGI1X3Y5WWc4OUFSVko0S2lwVGljNlg1ekVERXNmMkxRNmJTYm9heURvNDhzaE9ORVFlUFQtQXowNXY3UDFnRGNCd0E2YmNQeXl3?oc=5",
+      "pubDate": "2026-12-27T19:02:04+09:00"
+     },
+     {
+      "title": "새해부터 위험성평가 안 하면 과태료…최대 1000만 원",
+      "press": "머니앤로",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1UdlpqRE80OU0zeUhxRXRqSUZUR1dzS2hyV213LUZrb1JRclRpQVItTk5MODMtNDE1aXMycGsyYXlmZ2Rud0ZURGFGRWEtZGowelRmWThWWXRxQ3lDYzJGVTY1YmhXM2dqYUlFcA?oc=5",
+      "pubDate": "2026-12-27T21:05:00+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20474"
+    ]
+   },
+   {
+    "title": "이 대통령, 한은 노조위원장 발언 반박 \"세종 가야 할 이유 스스로 밝혀\"",
+    "summary": "이재명 대통령이 한은 노조위원장의 이전 반대 발언 영상을 공유하며 \"세종 이전 이유를 스스로 밝혔다\"고 반박하고 재경부·금융위도 세종에 모인다고 밝혔습니다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "李대통령, 한은 노조위원장 발언에 “세종 이전 이유 스스로 밝혀” 직격",
+      "press": "매일경제",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE04NG1CR0JSWXFZb1RJU0JkTWI4Szg5VjNBQTE5dXItdW5sVkVpUkVBcHBEbVoteWc2ZFIwenhKWU43STNxWU5rZzMyM2FFX2pIbWtBNA?oc=5",
+      "pubDate": "2026-12-27T20:31:48+09:00"
+     },
+     {
+      "title": "이 대통령 \"한은 노조위원장, 세종 가야 할 이유 스스로 밝혀\"",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1SZG1iLTRsZEVRZ180OW9KQXNpd3M5NWZZWU5rOHJfdXFHQXh2ekhKR3BCRmtBZmFLWjRLQkYzbTVJa1d5TkYzcVdiME9MbndZN2x6RU92M0F4dw?oc=5",
+      "pubDate": "2026-12-27T20:35:13+09:00"
+     },
+     {
+      "title": "李대통령, 한은 노조 겨냥 \"선비 정신 제대로 발휘해 달라\"",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE4tUkRTaDdwdFpQcTBDS0gxREV0ZWVCd0JJZzA4S0U5NThwUWlXZE1PYk5IVVNWaFpuTkxFYzNwRFROd0xHRWdoNnJ5ZE5sZWFXSVNmaWgxVF84YVZ3ak9BODB5dXRjZ0hmd2FUatIBckFVX3lxTE5aVGdHNUhZZlR1WUstUjlncTdqNGtoR2hVa0NFQ2hpWUplODF2UkFReWRSOWUzXzVnSDJTem9OVW1Cd2M2bVVmZDUxazZwbWJvZUdNX0hLYVNNWmlpMnF2Rm4yTDFRQWxyZEpDMHFBZ29TQQ?oc=5",
+      "pubDate": "2026-12-27T21:11:39+09:00"
+     },
+     {
+      "title": "李 “재경부·금융위 세종에 모인다”…한은 노조 반대 논리 반박",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE50Tkd2ZjRobEpPcFpsXzRYWFRfX3RmSDNESTdYZVdfR1BRWjhKbHdwVFgtMmgyUlpYV0Y5aFNZbU1Jb21IQ3NGUm1wcFFOYlZ6SUHSAVNBVV95cUxNbWFhNFRPZnZpSUxDMnJXdEgyaGJlTnZZdDgtd2N2Z3RDek93Wm1ZemZGVzVyWGJZNGdvRFJWQk5tOU11NjFrWVNMbTRYZnhKQXlmTQ?oc=5",
+      "pubDate": "2026-12-27T20:58:35+09:00"
+     },
+     {
+      "title": "이 대통령, 한은 노조 ‘서울 잔류’ 논리 반박⋯“상대 정부기관 세종에 모여”",
+      "press": "이투데이",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9QM1pZX3JFSDUxeW04V3k4dG5OSTlGZjlKeUw5cXBaNGluTHpkdmx6MVB0b0VxOUJGd1VQS0tWSmZ5S3A0TllDWmJTMDh5YjFsYjhYWA?oc=5",
+      "pubDate": "2026-12-27T21:14:00+09:00"
+     },
+     {
+      "title": "이 대통령, 한은 노조위원장에 \"선비정신으로 세종 이전 앞장서야\"",
+      "press": "뉴스토마토",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE45QTgxc2hIZWZwRkVOUzg1Y0VLT0VaaS1EM0h6RlpQQ0RkZ0RMMlRZbkpLY1BnbUJvWmtIclBHcThEbk5mN04wQThZb3pkM1Q0WG1KNnlEYWJpbE54UUZiUA?oc=5",
+      "pubDate": "2026-12-27T21:25:36+09:00"
+     },
+     {
+      "title": "李, 한은 노조위원장 \"국민들께 해롭다\" 영상 공유해 비판 \"세종 가야할 이유 스스로 밝혀\"",
+      "press": "매일신문",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE83RHFFU1dSb21oYzBmX19RRTJfSlQ5QUVxbmlNQlFnT3BNRzdpdG1KYnhqbFZ2d1BtRkthcGdTcmd1bEdfZlJsVGVhRDN5VDl4WGYzTW8tSDVHcUhvOGhFVHpB?oc=5",
+      "pubDate": "2026-12-27T20:44:20+09:00"
+     }
+    ]
+   },
+   {
+    "title": "한은·예보 등 6개 기관 노조 연대투쟁…31일 광화문 집회 추진",
+    "summary": "한은·예보 등 6개 금융 기관 노조가 지방 이전 반대 공동대응에 나서 31일 광화문 집회를 추진하고, 한은은 이전 대응 TF를 가동했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "\"지방 못 간다\" 금융권 노조 뭉쳤다…6개 기관 연대투쟁 본격화",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1RZ0RtVlNrNW42WWlFNGxkenJSbDNILVhwdmJZZGxNb2kwS242QXRGdmRKNGRGX19PT05CMm9OWHdkbEVPU2pycU9lQ21LM2NTRV9YV0FUSDBldGl5Y3pCWXBR?oc=5",
+      "pubDate": "2026-12-27T14:15:36+09:00"
+     },
+     {
+      "title": "한은·예보 등 6곳 노조, 31일 광화문서 지방 이전 반대 집회 추진",
+      "press": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPM29waHFfZVU1bldJZWxWeURKSXFJTHNUd2pheGhnUkFaU05kakU5VWQtOEktVHppNU1JUF9jS1k5OGx2VUhWYkFwSjR4eERXWl9JbXc0RHE5X09fczJJWFBPVkJNdUtiaVJfMmoxT0kyWFlhSDA1dVpubHBaS2N1ODhWSm1aSnE2RnJBekFR?oc=5",
+      "pubDate": "2026-12-27T09:55:00+09:00"
+     },
+     {
+      "title": "한은·예보 등 6곳 노조, 지방 이전 공동대응",
+      "press": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNWmVZR3BXdnQ1VDJEOE5RWXpHOV8takx3dENHa0liNXhVRG53Y0tWZ25wWVE3VVdIYWVXNjlPbXdkVGNmbjVUTnowMXNZdTlhMkRHRm1hTUZnS2hVUEVScFpfUGY4d3U0MFZIZlZRZ0VZcGE0NnY0ajdGNkkxR0pmNzJQdjQtNy1ab2hIVmdR?oc=5",
+      "pubDate": "2026-12-28T00:44:00+09:00"
+     },
+     {
+      "title": "한은, 세종 이전 대응 TF 가동…노조는 6000명 연합집회 추진",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE90Vy1JU2hmZi1nakt2al9CTzBYSWEwOXUtUFllYk51Q0pTdHotWUVLVHN5MnhHUXZ4M2xfVzdVU2x5dDM3VEtBRjZxTW1NbkxIc09QZQ?oc=5",
+      "pubDate": "2026-12-27T18:21:15+09:00"
+     },
+     {
+      "title": "한은, 지방 이전 대응 TF 가동...노조 공동 집회도 추진",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBGSTVNSWZuelZfLVZNd2ZqeEVtdGVWLVUxcEpiVjMyaUFvRnRvdE9TSXphQ3V2VXF5RXphM05NWDU1WTR6OWx5a3JaOG81OHMwN3YxckVNYnQ0OVh1MlE?oc=5",
+      "pubDate": "2026-12-27T22:43:00+09:00"
+     },
+     {
+      "title": "세종 이전 공식화에 한은 '15인 대응팀' 꾸렸다…입법전 대비",
+      "press": "아시아경제",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPYmFOUDFVNVRxYTNzVXQ5RDJWTmRfeFJSRHZRNXhTM2JNdV94N2NZZ3JQLVBNY1daWnhtZE1DSXJHcFBxaGNFclFtNGZNNTllbWRfcjBxVlpNcHNlbHNoUVVzZ3FYTXFyNnZxYUI1SXpCbWhVTHVndlV6eGxBcF9TaWZn?oc=5",
+      "pubDate": "2026-12-27T09:03:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "수협 노조 \"지방 이전 강행 시 총파업\"",
+    "summary": "전남·광주 이전 대상인 수협중앙회 노조가 이전 철회를 요구하며 강행 시 총파업 등 모든 수단을 동원하겠다고 예고했습니다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "수협 노조, 지방 이전 반발…“총파업 등 모든 수단 동원”",
+      "press": "메디컬투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1jQ3FZMkhqZTMtbkdudzhRUFBYcTlLczY0ZXA2bDNQa3Eta0F6Yy1MSXFvdGNQRXBYaUdtUTBnT2s5SWQ2TmZncEN2SzVieWZxbHNYRVUyR29jRjhRbkxfRDMxQUtid29XWEhRVg?oc=5",
+      "pubDate": "2026-12-27T17:04:12+09:00"
+     },
+     {
+      "title": "수협 노조, 지방 이전 반대 집회…\"강행 시 총파업 등 총력 투쟁\"",
+      "press": "뉴스락",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE02eW1aNVQwUC1sanlBVFNVTUxNc2hCOFFqTmxJM25iZlpLYWpLS2kxakZ2MlJVeThvZXN3MWkzTmdfUVJTaFpKRnctVmVXYmpIMXVaZjFXZG9FSEJYT3NrZ2JVYXYtRjZ2bFBjLQ?oc=5",
+      "pubDate": "2026-12-27T19:19:23+09:00"
+     },
+     {
+      "title": "수협 노조 \"지방 이전 강행 땐 총파업\"…24일 본사서 집회",
+      "press": "중앙이코노미뉴스",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBSZVE5aWJMQkU4eTQ4MUVFXzBNZkl1cDBOelNYWV8wZjZ5WWdYZHFnY0VXVW1UR2tSelhKOW5vdEVISnBpS3BYV1RXZzluMWcxcUVQV3RTOTFsZ2lRVFEyRUZNbURlLXBObi05S0IyLUlUUQ?oc=5",
+      "pubDate": "2026-12-27T14:04:39+09:00"
+     },
+     {
+      "title": "수협중앙회 노조, 전남광주 이전 반발…강행 땐 총파업 예고",
+      "press": "파이낸셜포스트",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBKUFdIS1pwLWlRZHlVdnU2RVMyV3NaR3dtSmNRdzZyRmc5NWI4SEZFeno5emZFMGh3TDJ5VEVWS244bFpDU1huMmRvM0gxY1A0ZXR1cnEyOXhmZTd4Rk5oT3RHNnRHUFd5NmpQX0pQcVhMZWxX?oc=5",
+      "pubDate": "2026-12-27T13:56:46+09:00"
+     },
+     {
+      "title": "수협 노조, 지방 이전에 총파업 예고…협동조합 공동투쟁",
+      "press": "포쓰저널",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBXUTlHVFFXMm1RRVVHVzZtZGo2VEJ0N1RaM0dGZWlzSVhNbGpQYUxNYVlheUhEYmlPZ2UybmJIZWtkWmJYRnRzcThxTEVqMklFbVdVbVVNcGlCWXBVRzBHaklMSXA?oc=5",
+      "pubDate": "2026-12-27T13:55:07+09:00"
+     },
+     {
+      "title": "수협 노조, 지방 이전 강행 땐 총파업…정부 계획 철회 압박",
+      "press": "센머니",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5oQUVfSUp0RWFzSmthWndscXFacGRKZ3pSSmdoa1JCcnBQQnhxZHVfZTNYTU9ERHZ3RWtlczBsNnZzZHZrY25tSnF6Tml0ZHd3OGxHSjNWUmk0TDdSa0x3aVc0X1VGS1JQdDQxWg?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "수협 노조, 지방 이전 강행에 반발…총파업 등 전면 투쟁 예고",
+      "press": "인더스트리뉴스",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1lNGdkR0VGcUJOTlU3azJ1OHRsb2VHdDV6ei1vbkNsU3BfemVwcVd3cVFzdzJlUTlIQmhCY3o5aHJtTXIyUjhlSnFlNUU0MkNZeWFBMGtxcEtSV3AtVnFINU1VUFNEZmtWbGRtd2Rxb3hwQQ?oc=5",
+      "pubDate": "2026-12-27T11:35:49+09:00"
+     },
+     {
+      "title": "수협 노조 ‘지방 이전 즉각 철회’ 대정부 투쟁 예고",
+      "press": "디지털데일리",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5rbXd1Njk3LUJieVJfd0t1NE1rU19ZM0hhVGI4amhCM1VkYzRNUURkZjdtRDNUT3ViM2thMVFUSUloYzd0aWNVZXB1RV85dWRvU3VqRnhDdmVjUWhReFVLS0JwV0k?oc=5",
+      "pubDate": "2026-12-27T10:46:59+09:00"
+     }
+    ]
+   },
+   {
+    "title": "천안 반도체 검사공장 신축 현장서 노동자 2명 추락사",
+    "summary": "천안 반도체 검사공장 신축 현장에서 임시 계단 구조물이 분리·붕괴돼 노동자 2명이 약 19m 아래로 떨어져 숨졌습니다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "천안 반도체 검사공장 신축 현장서 노동자 2명 추락해 사망",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBtSnpOcDJweTJOR3FzdFBmdktwY2lBdUh5RGtpaUFiYVJWV0FtTTR4TlVKWFVZOXpUb09Yclo3bW84TW5kY3BvMVFPeWIxVDQ1aGliV1lOclptOUnSAWBBVV95cUxQRHh1ZDhQVjFDV2dlcVVlRFp3aFQ5OTJ3eGIwNGtCeUFsTXNzc1g4c3h6MkZZTFI5bjVsUWhtNGJlSmVCejQyRl9EeEtTQTVncEJzWGwxT2xhUUJIc1lpcDU?oc=5",
+      "pubDate": "2026-12-27T14:33:43+09:00"
+     },
+     {
+      "title": "[속보] “계단 분리되며 추락” 천안 반도체 검사공장 신축 현장서 노동자 2명 숨져",
+      "press": "부산일보",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9FdHNaQTNnRWVPdlVESC00Sy1FS2pPamRfcFFZVmtlMjlZeTVac1o3TzFjaVlqZ3pYYnFsVGdjb255MlotbEpmQk51OEVXaTR4SUoyWnB1dDFGZjhlcVVfUDVzNC01TTVEdFI1M0tJOHY0YldSa0I0UQ?oc=5",
+      "pubDate": "2026-12-27T15:11:50+09:00"
+     },
+     {
+      "title": "천안 공장 신축현장서 계단 구조물 붕괴…19m 추락 노동자 2명 사망",
+      "press": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE0xdHhkSkFFdGQ4cUxtMTVNdXZxeDcybFhUekoxWGRfM2FLSmM3OFlXNWdtLXdrVFh0MENMM3RPelJsUnJhSXpEeFJUNmFmbW1YZkFyU0NB?oc=5",
+      "pubDate": "2026-12-27T18:57:22+09:00"
+     },
+     {
+      "title": "노동자 2명 추락해 사망…\"임시 계단 고정 안돼 무너져\"",
+      "press": "SBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9XYkJTeVRYUTAza0hRX1ZjYml2bGJueXJJdGZYUmM1eFE2aTdfVE9iTDNyOVBJamJQWE1PUjBDSnlUX1pfckY5LWJ5NFlvcDRqSlY1cS1sUk9PRnlXdEhiLTZ2NjkwXzlhZHfSAWZBVV95cUxQQ1IwLTVWeERraFRYVEJZODY0QkNBX20xSi1WYmNIUHR2bkE1X1h5TFJha2hRUGpFQ2pHRHdZbDc1Z2t0THJDLXdyRlJsQS16QldiN1hrbXFrQzFacWZmYXI5YmhpakE?oc=5",
+      "pubDate": "2026-12-27T20:26:05+09:00"
+     },
+     {
+      "title": "천안 반도체 공장 신축 현장서 노동자 2명 추락사…계단 분리돼",
+      "press": "공감신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBpYldDakNkbHZKbUc3d1JKQnd3b2JRQlllV1l0MDdjZlBqVDBESkpLY3F2SGNVMFJtZXlaa0hHNERfY0FXUTlDZ1BEMk9zOUFlY2M4bEl5X2FrVzN6cjBXZ2R6ZEUxWll5?oc=5",
+      "pubDate": "2026-12-27T20:20:11+09:00"
+     },
+     {
+      "title": "천안 에이치원건설 시송 현장 노동자 2명 사망 중대재해 발생",
+      "press": "브릿지경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB1UmljbHVjdGdxQ3VzUFB4eHFvTGNVQkZ4SUltQXdXQW9jQ3J4M3VFZzkwN01Ta3B2bkprSFNKR2ttZTBZUUJ6ZG9ldzRIaktxNlRyUW5uRnpiZw?oc=5",
+      "pubDate": "2026-12-27T20:56:00+09:00"
+     },
+     {
+      "title": "천안 반도체 검사공장 신축 현장서 노동자 2명 추락사",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE15U2dWa05iYXVEM21xX3NVMTBjVzZQc3M1c2ItMTJXNUxTRDVpV0JqY3ZFUHZ1SUF1ZThYcy1sZmJQRG5rVlp3WWxORQ?oc=5",
+      "pubDate": "2026-12-27T14:57:39+09:00"
+     }
+    ]
+   },
+   {
+    "title": "직장인 4명 중 1명 \"회식 참석 의무\"…비정규직 여성 절반 '불쾌한 경험'",
+    "summary": "직장인 24%가 회식 참석을 의무로 느끼고, 비정규직 여성 절반 이상이 회식에서 음주 강요·성희롱 등 불쾌한 일을 겪었다는 조사 결과가 보도됐습니다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "\"직장인 4명 중 1명 회식 의무…비정규직 여성 과반, 불쾌 경험\"",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1ZSGtiN2o3WEluTDgtYWZheERuVExNT3plQXM2N0c2WjUxSlNTQ3FaamwtcHNPNDJNVjdwQ1BmQ1RHSUdaZmFKbDFzLW5xMHlZUk5PcFNiTUpqdTjSAWBBVV95cUxOUkVqTFA0VjNxQU9UaTRzalNFRk9MWWlSZER4UEZSUmtWVzZPM1R3cFA1WDlMdTQ2UldCTHJ6U1BHY3gxZTZCRGY1WUFHdTZzU2l5SkxGZnlqNU1TT1ZzU04?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "직장인 25% \"회식 참석 의무\"…참석자 41.5% '음주 강요·성희롱' 경험",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBIc0I1UUNzMXZic0tuWlk2bDM1MzdCejU0YU1hcHhPcmNEb19JZFZXTFk1RG96VElyaXBEc1RXbk9PekJnVlFTd3lkRzA1TW44TzlDVnR1MWlTY0xGNUwzeVJtVks?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "직장인 24% \"회식 참석 의무\"…41% \"회식서 불쾌한 경험\"",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE95NXZKMHc2M0FiY2VvenRQNTZ6YmFWUWwxNEpvMm44cEtyZXdhd0taYzRORUNJR3NQNlFMNklxYkNiYk16LWpYS19pYVhLRHYtQjhtV1hSOHlGbDRBVkF2WtIBeEFVX3lxTFA4NU91WExEb1V4MXdvX19TU3I4QmRBN0pwNUFCc0RWVFhackktSVpKQ3lPNll0dVQ0dS1nSi1MTnVWQTMxVHltaWc1dENMTkxpSERFaFdvdGhvYktEbHF3T0doWG9GTExQR1pURGFFUEtPcUV0a0h4Xw?oc=5",
+      "pubDate": "2026-12-27T12:00:00+09:00"
+     },
+     {
+      "title": "직장인 4명 중 1명 “회식 참석 의무”…비정규직 여성 절반 ‘회식 갑질’ 경험",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1fTEVoTzBsbDJhVzg1VFdpQkozVkp0emZfV1hRU3N0ZUZTZXVjcjI0SXlZTGNOQzhPZGNNcXFmMkxjcV9vMXBWNGJ6Um9vTjhSNmxoOEJ4U0tPUdIBX0FVX3lxTE5KRlB6WXR0WW1EbkNmNm5URGVvb2dLcENiQm9COGdkRV9jcEhFWVM3bHdScVlSdWJJaGtNa1JkcFBPQjhBSWdYcGxrNzI4ZzM1MHhSNGlMQjJJNFNRLWhJ?oc=5",
+      "pubDate": "2026-12-27T13:05:00+09:00"
+     },
+     {
+      "title": "직장인 4명 중 1명 \"회식 의무\"…비정규직 여성 절반은 '불쾌 경험'",
+      "press": "아시아경제",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9oOGxjTHJOMmdpOVR5RVVwQ0RYU3Bxa3BwSmswbkFFUm1YVzFFRmJMcmMtNE9wdExYTldVdU9fbE95dGZjYzVESnBFaGF6ZUM4NXhMYm1KaWszMkpDLTN0aTB3?oc=5",
+      "pubDate": "2026-12-27T14:27:29+09:00"
+     },
+     {
+      "title": "비정규직 여성 절반 “회식서 불쾌한 일”…음주 강요가 가장 많아",
+      "press": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1pX3U0N21WWVlWMVpRWXp3Q1ltbHFuRkM2ZGdDbHBCQm5BQ2Q4VElKWkE3c2pKbUo1QWtTSjJMMTgzRUxEQ3k0RzdzZHQxbWEtdmtkbTB3?oc=5",
+      "pubDate": "2026-12-27T13:15:23+09:00"
+     },
+     {
+      "title": "직장인 4명 중 1명 “회식 참석은 의무”...비정규직 여성 절반 ‘회식 갑질’ 경험",
+      "press": "메트로신문",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9jN1ByakZSaEFmZW96aHlVRnZ5cXhpVllhODc3TFp2TnBTTEJNdk83eEtpdkRFRnB1SlpVR1FzM2NqWTQ2Qm5zZlNEaHpKX0VDcUZzbWYzb2VVSUFrMHRBSQ?oc=5",
+      "pubDate": "2026-12-27T14:46:11+09:00"
+     }
+    ]
+   },
+   {
+    "title": "일터기본법·근로자추정제 연내 입법 무산",
+    "summary": "일터기본법과 근로자추정제 입법이 연내 처리되지 못하고 해를 넘기게 됐다는 보도입니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "'일터기본법' 연내 입법 결국 무산…'근로자추정제'도 해 넘겨",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFB2cXFYSmhqeTdPVGtOVV9OVm5iWDFJUk9FdDZTMUwxOERjcndGRjVHNUlEUW9VX3MwT0puUXUxcWkzSHRYOG1DX3dQMURhbXh6djRndW80UVhiVmM2c3d4ZNIBYEFVX3lxTFB2cXFYSmhqeTdPVGtOVV9OVm5iWDFJUk9FdDZTMUwxOERjcndGRjVHNUlEUW9VX3MwT0puUXUxcWkzSHRYOG1DX3dQMURhbXh6djRndW80UVhiVmM2c3d4ZA?oc=5",
+      "pubDate": "2026-12-27T06:03:01+09:00"
+     },
+     {
+      "title": "일터기본법·근로자추정제 해 넘긴다…‘권리 밖 노동자’ 보호 지연",
+      "press": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE1KNzNaVGlaY1piSVFwMnV2MUZ3TWgxaXp2MnpIcUtlUVZGU1lTTHVDR3k0MHRYOS1CR2lMUFRBTGhJVjhPVHdHQkdxNU90Q3Z3S3pkQWFR?oc=5",
+      "pubDate": "2026-12-27T06:45:01+09:00"
+     },
+     {
+      "title": "일터기본법·근로자추정제 연내 입법 무산…‘노동 1호 입법’ 표류",
+      "press": "공감신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBtdUJuRFJXR2JLQkZJQVE5T1ZVWjRRLVI5NHFNWk9YMzhoTFJZdU5qM0xEZ3JJQ0lIcGhQdWtQX0UxdGdEaDI0ZlktQ2I0OVlVeTJBakZiNzhGc1BXczBfSlU3RXJSdWtK?oc=5",
+      "pubDate": "2026-12-27T07:39:39+09:00"
+     },
+     {
+      "title": "일터기본법·근로자추정제 연내 입법 무산…내년 추진",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFAxdkZfdnBDZFlobFl1VlRTRk5IcTlDdGxnQ3hSWVR2STlCVmhaV01Pc0gxaFJQNVVqUE9TamJEZ2NnLU9uVG5WVnI1TQ?oc=5",
+      "pubDate": "2026-12-27T06:34:00+09:00"
+     },
+     {
+      "title": "‘일터기본법·근로자추정제’ 연내 처리 무산...노동절은 공휴일 지정",
+      "press": "이투데이",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE02Um50eXY5Rkh0YVlCQzJaTGN2QW5nMUQ5Z3JBc3A1SHZxYm5Na0h5R0l0Szh2THpzbUF1ajFkR1lhYjJLNkNEUE0wcmtvOVdxSlhFZA?oc=5",
+      "pubDate": "2026-12-27T09:22:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "노동부 소속·산하기관서 4년간 43만 명 개인정보 유출",
+    "summary": "고용노동부 소속·산하기관과 지방노동청에서 4년간 43만 명의 개인정보가 유출됐고, 이 중 9만 명은 3년간 유출 사실을 몰랐다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "[단독]노동부 기관서 4년간 43만명 개인정보 유출…9만명은 3년간 몰라",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE4xQ0pmWGcxZzJ6U0Z5c21IV05jX2t6NXUyZ3NtVHZrUmlTcEhTNVFRb2UxcUozM0s3c2VNdXpubXJxX0NmeVJScFhmWTA4M2Nua2ZHb1UxRHA4elprMEFTQtIBeEFVX3lxTE1LTUsteFRvWGZjZUk5LWxtSjVQakdldkF0WlJtdzlqWEpUMlNFOGZHTWZIempqQ0xTdjUxeVNwUjVqdHRjYndGWl8zb0otaEhkMFNraU83VUVNVVpVRURja0I0dGVHLTgxckVOb19pVXA1YVlja0ZvbQ?oc=5",
+      "pubDate": "2026-12-27T06:00:00+09:00"
+     },
+     {
+      "title": "노동부 소속·산하기관서 4년간 43만명 개인정보 유출",
+      "press": "조선일보",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOcW1ZRVh2dHVVQV90QTJLS2N4eUJ3enRKTVpCbmtsdWtIWlpvS1A0YWZTNHhfWWp5TmxRVWxzT2lhWU5VMHh4UXhSRE9sR0NUX0dfemtESFZXR2RKenY1ZkEtTnZrd1E5ck1xYWZqSmJZUndEd2F6WWFyb3hZSWlCaTJn?oc=5",
+      "pubDate": "2026-12-27T14:35:31+09:00"
+     },
+     {
+      "title": "노동부 산하기관-지방노동청서 4년간 43만명 개인정보 유출",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1xUXpWaWtoZENtLXNMYzlFci1lY2NkUjZDTTdHZGQ2bG02cnpuTHduY0ozLWZ6N2pFTnIyWmhHZVcwMW44bUxtY3VFU3ZfV3hhVU5fZUZCbFhfVk52c21Yd1pjQlNIN2YtQUNUT21qNmlkbVA1VkHSAWZBVV95cUxQQ243akR5NnZRZUUwbkpXenhQTTBRb2VxTnZ6eWxwUDkyV0hoaGxmbzd6VVdhZUhrVEtjUWtWbzQ0d0h1b2JQUXJEaHdLRFNpQncxWUVGSGpObzY1dGxiSDRlUUZSdXc?oc=5",
+      "pubDate": "2026-12-27T17:54:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "미인증 산업용 보호구 온라인 판매 2만3850건 시정·차단",
+    "summary": "안전모·안전화 등 미인증 의심 보호구 온라인 판매 2만3850건이 시정·판매 차단됐다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "안전모·안전화 등 미인증 보호구 2만3,850건 시정·판매 차단…온라인 유통 차단 나선다",
+      "press": "뉴스N연합",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTE9ZOVVEQkdmeWtUM1o4ZG02RVktXzNhXzFfd29JY2g2SEQ5b1RjRi13Y2w5NHJJaHBEZVNfTnpkR2pMMUdSVWFvUERB?oc=5",
+      "pubDate": "2026-12-27T17:46:24+09:00"
+     },
+     {
+      "title": "안전모·안전화마저 ‘안전 사각지대’…미인증 의심 온라인 판매 2만3850건 적발",
+      "press": "비즈중앙",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFBIV1Vjc1VYTXhucEJXbDZhRi1oaGNORl9WckFkTEpIWkxCRTlfeERIc1QwTlMwWHNNUjc4Yk53TE9HS0ZGNlR2bEVUc1hJRWNjejVsM29TdHZNQXRTeFpGWHpUWDZkMEtFeG8yalM5TWk?oc=5",
+      "pubDate": "2026-12-27T13:44:16+09:00"
+     },
+     {
+      "title": "미인증 산업용 보호구 2만3850건 적발…판매 차단",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1tUm40aW5TZjdCTHBQRTQxYzNpZk1tdkxNcm5mZG43SFJZS25KaWxRQnltdFYxX3FtTnBaTkVJRG52ZDM3TGNSc3R0MA?oc=5",
+      "pubDate": "2026-12-27T12:19:46+09:00"
+     },
+     {
+      "title": "고용노동부, 산안법 보호구 등 미인증품 유통 차단",
+      "press": "프레스뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFBPNEg4M2gtNDREZFI5ZEpsQlF6WUtSSVE2MWdUbWV5SGNqcmtUUDhtY3g1d2dVVnU3M0lyNnk2U0RzQjRjb2RndGQyekJyZ18tNUHSAVJBVV95cUxQTzRIODNoLTQ0RGRSOWRKbEJRellLUklRNjFnVG1leUhjanJrVFA4bWN4NXdnVVZ1NzNJcjZ5NlNEc0I0Y29kZ3RkMnpCcmdfLTVB?oc=5",
+      "pubDate": "2026-12-27T17:55:12+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20475"
+    ]
+   },
+   {
+    "title": "20대 신규채용, 60세 이상에 첫 역전",
+    "summary": "정년연장 논의 속에 20대 신규채용이 60세 이상보다 적어졌다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "20대 신규채용, 60세 이상에 첫 역전…정년 연장 논의 속 심화하는 취업난",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1fVGFkby1GaWZUWFpVOE8yR1FoYm1Jc3dfMlczd0ExNHhiLVkzcUdoX2UteVEyWHoxWGZsS25lNF9Ya0NVWTVQNDh1VGVCTDhXSk1uNnZEdnZyemRia1p6dNIBeEFVX3lxTFBibmxQc29VZExNenNWd092WkxwUWF6LTdXdGUzanI4UmlwR244ZkdkcjlzZmJIeUxjYkJBNlJER0Y4OFduajM2NWlsbzFhNXNEQ29Bb2VMYzVnejNmZGtZU05hV0pYYkFoMk04NFJjb3JUaTFKaXJSbw?oc=5",
+      "pubDate": "2026-12-27T06:00:00+09:00"
+     },
+     {
+      "title": "정년연장 논의 속… 20대 신규채용, 60대 밑돌아",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE4yRUMzcy1XcW51MDlqNTJ3ZjhvSTAxV24ydWhxWFkxcmRXTGRCc3luTEx0T1FMTjlTY1UxTEJVQmxkRHltbGNCd2pkeTZpVVd5ekJSaw?oc=5",
+      "pubDate": "2026-12-27T19:30:00+09:00"
+     },
+     {
+      "title": "[경제진단] 20대 신규채용 23만개 줄었다…고령층 역전보다 심각한 청년 진입 위축",
+      "press": "https://www.ppss.kr/",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBCalB0UDZpdExEa1M1SVk5UHFJbWs1UXRaZVMxLVY5MGxOQWk1NVhiZGJOb1ZGcTZHRmp6cmJkNG9nR3kzazFReEdEeWNlVWlFWkp6YVptX1MyQTRCMkZPdlRXNnI?oc=5",
+      "pubDate": "2026-12-27T11:45:22+09:00"
+     }
+    ]
+   },
+   {
+    "title": "은평성모병원 간호사 '태움' 사망, 직장 내 괴롭힘 인정",
+    "summary": "은평성모병원 간호사 사망 사건에서 직장 내 괴롭힘이 인정됐다는 단독 보도입니다.",
+    "outlets": 1,
+    "articles": [
+     {
+      "title": "[단독] 은평성모병원 간호사 ‘태움’ 사망…‘직장 괴롭힘’ 인정됐다",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1seVdVZUVTaTdDaVVsbEdnQURiS1JTWXdRdTItdExhUE9CS1NuYUJfRlRrTTM3dUNiUzA2NWtLQ2txRTlxWTR4aHlXNVYzMlVVd18zWi05ZU9hTWJvdGRYdFFKMDVCSEV4R2JvdjgxZEEyQQ?oc=5",
+      "pubDate": "2026-12-28T00:18:00+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
