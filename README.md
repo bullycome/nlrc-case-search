@@ -99,6 +99,7 @@
 - 화면: `docs/share.js`, `docs/share.css` (index.html에서 laws.js보다 먼저 불러옴). `share.js`의 `API`가 비어 있으면 탭이 나오지 않습니다.
 - 저장소: `tools/share/Code.gs`(구글 Apps Script 웹 앱). 설정 순서와 한도는 `tools/share/README.md`
 - 자료 검색 연결: 관리자가 공개하면 관리자 브라우저가 본문을 뽑아(`docs/share-text.js`, PDF는 `docs/vendor/pdfjs`) 구글 쪽 「검색용 본문」 파일에 넣고, 「자료 검색」 탭(`guides.js`)이 매뉴얼과 함께 찾습니다. PDF·hwp·hwpx·docx·xlsx·pptx·txt의 본문을 읽고, 스캔본·그림·doc·xls·ppt는 제목·설명만 찾습니다. 반려·삭제하면 본문도 지웁니다. 국민신문고 인터넷 질의회신은 `share.js`의 `reply()`가 「답변내용」을 앞에 두고, 담당자 이름·전화번호·민원번호를 뺍니다.
+- 행정해석으로 보내기: 분류가 「행정해석·지침」인 자료는 「자료 검색」에 나오지 않고 「행정해석, 판례 검색」의 행정해석에 【질의】·【회시】 꼴로 나옵니다. `share.js`의 `rulings()`가 제목의 군말을 떼고 분야·답변 부서·날짜를 채우며, `interp.js`의 `addShared()`가 화면을 연 뒤 이어 붙입니다. 출처에서 「업무자료 공유에 올라온 해석」을 고르면 그것만 보입니다. 본문을 뽑지 못하는 파일(스캔본, 옛 doc)은 원본을 보고 옮긴 글을 `interp/shared.json`에 자료 id로 적어 두면 그 글이 나옵니다(담당자 이름·연락처·민원번호는 빼고 적음).
 - 관리자 비밀번호는 구글 쪽 `Code.gs`에만 적습니다. 저장소에는 커밋하지 않습니다.
 
 ## 취업규칙 검토 시스템(beta)
