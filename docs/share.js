@@ -308,5 +308,5 @@
     });
   }
 
-  window.NLRC_SHARE = { call: call, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
+  window.NLRC_SHARE = { call: call, ruling: RULING, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
 })();
