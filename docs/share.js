@@ -34,7 +34,7 @@
     '<div class="panel"><div class="lw-top"><input type="search" id="shQ" placeholder="공유 자료 찾기: 제목, 설명, 올린 사람" aria-label="공유 자료 찾기">' +
     '<select id="shCat" aria-label="분류"><option value="">모든 분류</option>' + opts() + '</select>' +
     '<button type="button" class="primary" id="shUp" aria-expanded="false">자료 올리기</button><button type="button" id="shAdm">관리자 확인</button></div>' +
-    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다.</div></div>' +
+    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다. 분류가 「행정해석·지침」인 자료는 <a href="#interp">「행정해석, 판례 검색」 탭</a>의 행정해석에 나옵니다.</div></div>' +
     '<form class="lw-card sh-form" id="shForm" hidden><h2>자료 올리기</h2>' +
     '<p>누구나 올릴 수 있습니다. 올린 자료는 관리자가 확인한 뒤에만 다른 이용자에게 보입니다.</p>' +
     '<label>파일<input type="file" id="shFile" required accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>PDF, 한글, 워드, 엑셀, 파워포인트, 텍스트, 그림 파일. 한 번에 한 개, 20MB까지</small></label>' +
@@ -131,7 +131,8 @@
   var indexing = false, tried = {}, REV = 0;
   function ixText(x) {
     if (x.st !== '공개' || x.ix === undefined) return '';
-    return x.ix === '' ? (tried[x.id] || '자료 검색 연결 중입니다') : x.ix ? '자료 검색에서 본문까지 검색됨' : '본문 글을 읽을 수 없는 파일이라 제목·설명만 검색됨';
+    var to = x.cat === RULING ? '행정해석 검색' : '자료 검색';
+    return x.ix === '' ? (tried[x.id] || to + ' 연결 중입니다') : x.ix ? to + '에서 본문까지 검색됨' : '본문 글을 읽을 수 없는 파일이라 제목·설명만 검색됨';
   }
   function showIx(x) { w.querySelectorAll('[data-ix="' + x.id + '"]').forEach(function (e) { e.textContent = ixText(x); }); }
   var lib = null;
@@ -168,7 +169,7 @@
     var a = ADMIN.filter(function (x) { return x.st === FILTER; });
     $('shAdmin').innerHTML = '<div class="lw-card sh-admin"><div class="sh-ah"><b>관리자 확인</b>' + Object.keys(n).map(function (k) {
       return '<button type="button" class="tab sm' + (k === FILTER ? ' on' : '') + '" data-st="' + k + '" aria-pressed="' + (k === FILTER) + '">' + (k === '대기' ? '확인 대기' : k) + '<span class="n">' + n[k] + '</span></button>';
-    }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요. 공개하면 본문도 「자료 검색」 탭에서 검색됩니다.' +
+    }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요. 공개하면 본문도 「자료 검색」 탭에서 검색됩니다. 분류를 「행정해석·지침」으로 두면 「행정해석, 판례 검색」의 행정해석에 나옵니다.' +
       (ADMIN.some(function (x) { return x.dl === undefined; }) ? '<br><b>본문 검색과 자료별 내려받기 설정은 구글의 Code.gs를 새 버전으로 바꾼 뒤부터 됩니다.</b>' : '') + '</div></div>' +
       (a.length ? a.map(function (x) {
         return '<div class="lw-card sh-adm" data-id="' + esc(x.id) + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="80" value="' + esc(x.title) + '"></label><label>분류<select data-f="cat">' + opts(x.cat) + '</select></label><label>올린 사람<input data-f="by" maxlength="30" value="' + esc(x.by) + '"></label></div>' +
@@ -203,30 +204,37 @@
   $('shCat').addEventListener('change', draw);
 
   // ---------- 「자료 검색」 탭에 넘길 자료(guides-search.js 의 자료 꼴) ----------
+  // 분류가 「행정해석·지침」인 자료는 「자료 검색」이 아니라 「행정해석, 판례 검색」의 행정해석에 회시 꼴로 나옵니다(rulings)
+  var RULING = '행정해석·지침';
   var MAXLEN = 1900;
   // 전화번호·민원번호와 접수 정보에 적힌 이름은 검색 결과에 옮기지 않습니다(원본 파일에는 그대로 있음)
   function mask(s, names) {
-    s = s.replace(/[12][AB]A-\d{4}-\d{5,8}/g, '생략').replace(/☎|☏/g, '').replace(/0\d{1,2}[-.)\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g, '연락처 생략');
+    s = s.replace(/[12][AB]A-\d{4}-\d{5,8}/g, '생략').replace(/☎|☏/g, '').replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '이메일 생략').replace(/0\d{1,2}[-.)\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g, '연락처 생략');
     (names || []).forEach(function (n) { s = s.split(n).join('○○○'); });
     return s;
   }
   // 국민신문고 인터넷 질의회신: 「답변내용」 아래를 앞에 두고 질의를 뒤에 붙입니다. 신청번호·담당자 같은 접수 정보는 뺍니다.
-  // q 는 질의가 시작하는 줄(그 앞이 답변), r 은 [답변 기관, 답변일]. 꼴이 다르면 null
-  function reply(x, pages) {
+  // → { ans: [줄], ask: [줄], head: 민원 제목, org: 처리기관의 낱말들, day: 답변일 }. 꼴이 다르면 null
+  function parse(pages) {
     var L = (pages || []).join('\n').split('\n').map(function (l) { return l.trim(); }), at = -1;
     var find = function (re, from) { for (var i = from || 0; i < L.length; i++) if (re.test(L[i])) return i; return -1; };
     L.forEach(function (l, i) { if (/^(?:처리\s*결과\s*)?[(（]?\s*답변\s*내용\s*[)）]?$|^처리\s*결과\s*안내$/.test(l)) at = i; });
     if (at < 0 || !L.slice(at + 1).join('')) return null;
     var names = [];
-    L.forEach(function (l, i) { var m = /^(?:담당자|피민원인명)/.test(l) && /^([가-힣]{2,4})(?=\s*(?:[(（]|$))/.exec(L[i + 1] || ''); if (m) names.push(m[1]); });
+    L.forEach(function (l, i) { var m = /^(?:담당자|피민원인명|신청인\s*성명)/.test(l) && /^([가-힣]{2,4})(?=\s*(?:[(（]|$))/.exec(L[i + 1] || ''); if (m) names.push(m[1]); });
     var cut = function (a, re) { var z = find(re, a); return L.slice(a, z < 0 ? L.length : z).join('  ').split(/\s{2,}/).map(function (l) { return mask(l.trim(), names); }).filter(Boolean); };
     var ans = cut(at + 1, /^(?:만족도|첨부\s*파일|답변일시?$|목록$)/);
     if (!ans.length) return null;
     var d = find(/^답변일시?$/), org = find(/^처리기관$/), t = find(/^(?:민원)?제목$/), c = find(/^(?:민원)?내용$/);
     var day = d >= 0 && (/^\d{4}-\d{2}-\d{2}/.exec(L[d + 1]) || [''])[0], w = org >= 0 ? L[org + 1].replace(/[()（）]/g, ' ').trim().split(/\s+/) : [];
     var ask = c >= 0 && c < at ? cut(c + 1, /^(?:첨부\s*파일|피민원인명|처리\s*기관|처리\s*결과)/) : [];
-    var out = ans.concat('[질의내용]' + (t >= 0 ? ' ' + mask(L[t + 1], names) : ''), ask, x.desc ? '[올린 사람의 설명] ' + x.desc : [], '분류: ' + x.cat);
-    return [{ p: 1, title: x.title, path: '', t: out.join('\n'), q: ans.length, r: [w.length > 1 ? w[0] + ' ' + w[w.length - 1] : w[0] || '', day || ''] }];
+    return { ans: ans, ask: ask, head: t >= 0 ? mask(L[t + 1], names) : '', org: w, day: day || '' };
+  }
+  // q 는 질의가 시작하는 줄(그 앞이 답변), r 은 [답변 기관, 답변일]
+  function reply(x, pages) {
+    var p = parse(pages); if (!p) return null;
+    var out = p.ans.concat('[질의내용]' + (p.head ? ' ' + p.head : ''), p.ask, x.desc ? '[올린 사람의 설명] ' + x.desc : [], '분류: ' + x.cat), w = p.org;
+    return [{ p: 1, title: x.title, path: '', t: out.join('\n'), q: p.ans.length, r: [w.length > 1 ? w[0] + ' ' + w[w.length - 1] : w[0] || '', p.day] }];
   }
   function units(x, pages) {
     var R = reply(x, pages); if (R) return R;
@@ -244,19 +252,61 @@
     out.forEach(function (u) { if (!u.title) u.title = (u.t.split('\n').filter(function (l) { return /[가-힣]{4}/.test(l); })[0] || x.title).trim().slice(0, 90); });
     return out;
   }
-  function docs() {
-    return call({ t: 'texts' }).catch(function (e) {
+  // 공개 자료의 목록과 본문. 두 검색 탭이 같이 쓰며, 관리자가 고치기 전까지 한 번만 받습니다 → { items, T: {자료 id: [쪽별 글]} }
+  var TEXTS = null, TREV = -1;
+  function texts() {
+    if (TEXTS && TREV === REV) return TEXTS;
+    TREV = REV;
+    var p = TEXTS = call({ t: 'texts' }).catch(function (e) {
       if (/알 수 없는 요청/.test(e.message)) return call({ t: 'list' });       // 본문 검색을 넣기 전의 Code.gs
       throw e;
     }).then(function (d) {
       return (d.z ? new Response(new Blob([bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
-        return d.items.map(function (x) {
-          // date 는 자료를 만든 날이라 비워 둡니다. 공유한 날(at)과 다르기 때문입니다.
-          return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, dl: x.dl !== false, body: !!T[x.id], units: units(x, T[x.id]) };
-        });
+        d.items.forEach(function (x) { x.title = x.title.normalize('NFC'); x.desc = (x.desc || '').normalize('NFC'); });      // 맥에서 올린 파일은 이름의 자음·모음이 나뉘어 있어 찾기가 안 됩니다
+        return { items: d.items, T: T };
+      });
+    });
+    p.catch(function () { if (TEXTS === p) TEXTS = null; });
+    return p;
+  }
+  function docs() {
+    return texts().then(function (d) {
+      return d.items.filter(function (x) { return x.cat !== RULING; }).map(function (x) {
+        // date 는 자료를 만든 날이라 비워 둡니다. 공유한 날(at)과 다르기 때문입니다.
+        return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, dl: x.dl !== false, body: !!d.T[x.id], units: units(x, d.T[x.id]) };
       });
     });
   }
 
-  window.NLRC_SHARE = { call: call, textLib: textLib, docs: docs, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
+  // ---------- 「행정해석, 판례 검색」의 행정해석에 넘길 자료(interp/data.gz 의 항목 꼴) ----------
+  // 제목에 붙은 「고용노동부_질의회신_」, 「[인터넷 질의회신]」, 「_202509」 같은 말은 뺍니다
+  var LEAD = /^\s*(?:[\[(【][^\])】]*(?:질의|회신|회시)[^\])】]*[\])】]|(?:고용)?노동부|인터넷|질의\s*회[신시](?:\s*내용)?|행정해석|유권해석)[\s_\-:]*/, TAIL = /(?:[\s_\-]*(?:[(\[]?(?:19|20)\d{2}(?:[.\-]?\d{1,2}){0,2}\.?[)\]]?|_\d{6})|_[^_]*질의\s*회[신시][^_]*|\s*(?:관련\s*)?질의\s*회[신시])\s*$/;
+  function clean(t) { for (var a = t, b; (b = a.replace(LEAD, '').replace(TAIL, '').trim()) !== a && b.length > 3;) a = b; return a; }
+  // 분야는 제목으로 고르고, 제목에 없으면 근로기준으로 둡니다
+  var FIELD = [['산업안전보건', /산업안전|안전보건|안전관리|보건관리|위험성평가|중대재해/], ['산재보험', /산재|산업재해|요양|휴업급여|장해급여/], ['고용보험·고용서비스', /고용보험|실업급여|구직급여|직업소개|직업안정|피보험/], ['모성보호·고용평등', /육아|출산|임신|모성|배우자|성희롱|가족돌봄/], ['퇴직급여', /퇴직금|퇴직연금|퇴직급여|중간정산/], ['기간제·파견·차별', /기간제|파견|단시간근로자|차별/], ['근로복지·우리사주', /복지기금|우리사주/], ['공무원·교원 노사관계', /공무원노조|교원노조/], ['노동조합·교섭', /노동조합|노조|단체교섭|단체협약|쟁의|파업|근로시간\s*면제|부당노동행위/]];
+  function field(t) { for (var i = 0; i < FIELD.length; i++) if (FIELD[i][1].test(t)) return FIELD[i][0]; return '근로기준·임금·근로시간'; }
+  // 회시번호와 날짜: 공문의 「시행 근로기준정책과-1234 (2024. 11. 20.)」. 본문에 인용된 다른 회시의 번호와 섞이지 않게 「시행」 뒤나 제목에 적힌 것만 봅니다
+  function numbered(title, body) {
+    var m = /시행\s*([가-힣]{2,15}-\d{1,6})\s*[(,]?\s*(\d{4})[.\-]\s*(\d{1,2})[.\-]\s*(\d{1,2})/.exec(body) || /([가-힣]{2,15}(?:과|팀|부|실)-\d{1,6})(?:\D{0,4}(\d{4})[.\-]\s*(\d{1,2})[.\-]\s*(\d{1,2}))?/.exec(title);
+    var two = function (n) { return ('0' + n).slice(-2); };
+    return m ? { no: m[1], date: m[2] ? m[2] + '-' + two(m[3]) + '-' + two(m[4]) : '' } : null;
+  }
+  // fix: 스캔본처럼 본문을 뽑지 못하는 파일을 원본을 보고 옮긴 글(interp/shared.json, 자료 id → { no, date, who, text })
+  function rulings(fix) {
+    return texts().then(function (d) {
+      return d.items.filter(function (x) { return x.cat === RULING; }).map(function (x) {
+        var pages = d.T[x.id], f = fix && fix[x.id], p = f ? null : parse(pages), body = f || p ? '' : mask((pages || []).join('\n')).trim(), n = f || numbered(x.title, body) || {}, org = p ? p.org : [], title = clean(x.title);
+        // 고객상담센터의 답변인지 본부 부서의 답변인지 드러나게 적습니다
+        var who = f ? f.who || '' : org.length ? (org.some(function (o) { return /고객상담센터/.test(o); }) && !/고객상담센터/.test(org[org.length - 1]) ? '고객상담센터 ' : '') + org[org.length - 1] + ' 답변' : '';
+        var moel = /노동부/.test(org[0] || '') || !!f;
+        return {
+          id: 'share:' + x.id, s: moel && !n.no ? 'q' : /근로복지공단/.test(org[0] || '') ? 'k' : moel ? 'm' : 'share', title: title, no: n.no || '', who: who, date: n.date || (p ? p.day : ''), cat: field(title), src: '', at: x.date,
+          text: f ? f.text : p ? '【질의】\n' + (p.head ? p.head + '\n' : '') + (p.ask.join('\n') || '(파일에 질의 내용이 없습니다)') + '\n\n【회시】\n' + p.ans.join('\n') : body,
+          share: { id: x.id, by: x.by, desc: x.desc, ext: x.ext, dl: x.dl !== false, body: !!(f || p || body), typed: !!f }
+        };
+      });
+    });
+  }
+
+  window.NLRC_SHARE = { call: call, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
 })();
