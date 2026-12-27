@@ -60,6 +60,9 @@ function add(x) {
 const body = p => p.filter(([h]) => !/안내$/.test(h)).map(([h, t]) => `【${h}】\n${t}`).join('\n\n');
 const load = (k, ids) => ids.map(id => path.join(work, k, id + '.json')).filter(f => fs.existsSync(f)).map(read);
 
+// 목록의 순서는 받을 때마다 달라집니다. 글까지 같은 것 가운데 이미 실려 있던 것이 남도록 앞에 둡니다(아니면 실린 번호만 바뀌어 새 해석으로 잘못 셉니다)
+const had = id => was?.has('m' + id) ? 1 : 0;
+M.ids.sort((a, b) => had(b) - had(a) || a - b);
 for (const d of load('m', M.ids)) {
   const faq = /국민신문고에서 수집/.test(d.note), src = (/출처: ?(.*)/.exec(d.note) || [])[1]?.replace(/\.pdf$/i, '').replace(/^\(\d+\) \(고용노동부\) (★\(최종\) )?/, '').replace(/^\(\d+\)\s*(\(고용노동부\))?/, '').replace(/\.hwp$/i, '').replace('산압언전', '산업안전').trim() || '';
   let no = d.head.replace(/^고용노동부\s*/, '').replace(/,?\s*\d{4}\. ?\d{1,2}\. ?\d{1,2}\.?\s*$/, '').replace(/^,\s*/, '').trim();
