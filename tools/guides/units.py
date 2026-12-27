@@ -1,6 +1,7 @@
 """쪽별 줄 목록(extract.py 결과) → 검색 단위.
 
-python3 units.py <작업 폴더>   →  <작업 폴더>/units.json
+python3 units.py <작업 폴더> [--add <앞 units.json>]   →  <작업 폴더>/units.json
+  - --add: 작업 폴더에 줄 목록이 있는 자료만 새로 나누고 나머지는 앞 결과를 그대로 씁니다(자료 한두 종을 더할 때).
   - 질의회시집: 회시 끝의 문서번호 표기 「(부서-번호, 날짜)」를 경계로 질의·회시 한 건을 한 단위로 둡니다.
   - 매뉴얼·지침·설명자료: 소제목(글자 크기·번호 꼴)을 경계로 나누고, 길면 문단 끝에서 자릅니다.
   - 분류표: 분류 번호마다 나눕니다.
@@ -41,6 +42,7 @@ def clean(t):
 
 
 SPACER, FLAGS = None, False
+QNO = re.compile(r'^Q\s?-\s?\d{1,3}$')                                     # 질문 번호만 있는 줄(byQ 자료)
 
 
 def load(doc):
@@ -62,7 +64,11 @@ def load(doc):
                 t = clean(l[6])
                 if not t:
                     continue
-                if (l[0] > .895 or l[2] < .1) and len(t) <= 14:          # 옆 색인
+                if doc.get('byQ'):
+                    if QNO.match(t):
+                        ls.append([l[1], l[0], l[2], t, l[4] / body, l[5], l[3], l[4], l[7], 0])
+                        continue
+                elif (l[0] > .895 or l[2] < .1) and len(t) <= 14:          # 옆 색인
                     continue
                 if not cite_of(t) and ((l[1] < .1 or l[3] > .9) and edge[key(l[6])] >= 3 or l[1] < .14 and edge[key(l[6])] >= 8):   # 머리말·꼬리말
                     m = re.sub(r'\s*\d+$', '', t)
@@ -534,17 +540,46 @@ def same_title(us):
         i = z
 
 
+def q_units(rows):
+    """질문마다 「Q-1」이 따로 적힌 문답집(byQ). 질문 하나를 한 단위로 둡니다. 번호 앞의 굵은 줄은 장 제목입니다."""
+    secs = [[]]
+    for r in rows:
+        if QNO.match(r['t']):
+            secs.append([])
+        secs[-1].append(r)
+    out, chap = [], ''
+    for i, s in enumerate(secs):
+        tail = s.pop()['t'] if i + 1 < len(secs) and len(s) > 1 and s[-1]['s'] >= 1.1 and len(s[-1]['t']) < 30 else ''
+        if i:
+            q = []
+            for r in s[1:]:
+                if re.match(r'^[○ㅇ◦□\-*※]', r['t']):
+                    break
+                q.append(r)
+            out += [unit(x, re.sub(r'\s', '', s[0]['t']) + ' ' + ' '.join(t[0] for t in F.flow(q, SPACER, FLAGS)), None, chap) for x in split_long(s, MAXLEN)]
+        elif s:
+            out.append(unit(s, first_line(s)))
+        chap = tail or chap
+    return out
+
+
 def main():
     meta = json.load(open(os.path.join(HERE, 'docs.json'), encoding='utf8'))
     res = []
     global SPACER, FLAGS
-    raw = {d['id']: json.load(open(os.path.join(WORK, 'lines', d['id'] + '.json'), encoding='utf8')) for d in meta['docs']}
-    SPACER = F.Spacer(clean(t) for ps in raw.values() for p in ps for t in ([l[6] for l in p['l']] if 'l' in p and not p.get('ocr') else p.get('t', ()) if not p.get('ocr') else ()))
+    was = {d['id']: d for d in json.load(open(sys.argv[3], encoding='utf8'))['docs']} if sys.argv[2:3] == ['--add'] else {}
+    line = lambda d: os.path.join(WORK, 'lines', d['id'] + '.json')
+    raw = {d['id']: json.load(open(line(d), encoding='utf8')) for d in meta['docs'] if d['id'] not in was or os.path.exists(line(d))}
+    SPACER = F.Spacer([*(clean(t) for ps in raw.values() for p in ps for t in ([l[6] for l in p['l']] if 'l' in p and not p.get('ocr') else p.get('t', ()) if not p.get('ocr') else ())),
+                       *(t for d in was.values() for u in d['units'] if not u.get('o') for t in u['t'].split('\n'))])
     for d in meta['docs']:
+        if d['id'] not in raw:                                           # --add: 이번에 읽지 않은 자료는 앞의 결과를 그대로 둡니다(조문 연결은 pack.mjs 가 다시 붙임)
+            res.append({**was[d['id']], 'units': [{k: v for k, v in u.items() if k not in ('a', 'v', 'w')} for u in was[d['id']]['units']]})
+            continue
         ends = [l[7] for p in raw[d['id']] if not p.get('ocr') for l in p.get('l', ()) if len(l[6]) > 25]
         FLAGS = len(ends) > 20 and sum(1 for x in ends if x == 1) > .25 * len(ends)      # 줄 끝 빈칸이 남아 있는 자료
         rows = load(d)
-        us = case_units(rows, d['headSize']) if d.get('headSize') else {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
+        us = case_units(rows, d['headSize']) if d.get('headSize') else q_units(rows) if d.get('byQ') else {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
         if d.get('noPath'):
             for u in us:
                 u['path'] = ''
