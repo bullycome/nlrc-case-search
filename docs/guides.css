@@ -44,6 +44,14 @@
 .gd-tbl th{position:sticky;top:0;background:#f3f6f2}
 .gd-tbl td:first-child{font-weight:700;min-width:110px}
 .gd-tbl button{border:0;background:none;padding:0;font:inherit;color:var(--acc);text-align:left;cursor:pointer}
+.gd-docs{max-height:60vh}
+.gd-docs table{min-width:0}
+.gd-docs th{cursor:default;text-align:left}
+.gd-docs thead th{z-index:2;height:34px;padding:0 9px;vertical-align:middle}
+.gd-docs .cat th{position:sticky;top:32px;z-index:1;background:#e7efe8;color:var(--acc);font-size:13px;font-weight:700}
+.gd-docs .cat span{font-weight:400;font-size:12px;color:var(--muted)}
+.gd-docs td:nth-child(n+2){white-space:nowrap}
+@media(max-width:900px){.gd-docs td:first-child{min-width:230px}}
 .gd-view{position:fixed;inset:0;background:rgba(15,22,40,.45);display:none;align-items:center;justify-content:center;z-index:1200;padding:20px}
 .gd-view .bx{background:#fff;border-radius:var(--r);width:min(980px,100%);height:100%;max-height:1400px;display:flex;flex-direction:column;overflow:hidden}
 .gd-view .hd{display:flex;gap:12px;align-items:flex-start;padding:14px 18px 8px}
