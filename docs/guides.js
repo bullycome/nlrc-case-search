@@ -79,7 +79,25 @@
     s.value = v; if (s.selectedIndex < 0) s.value = '';
   }
   function fillKinds() { var k = {}; D.docs.forEach(function (d) { k[d.kind] = 1; }); options('gdKind', [['', '모든 종류']].concat(Object.keys(k).map(function (c) { return [c, c]; }))); }
-  function fillDocs() { options('gdDoc', [['', '모든 자료 ' + D.docs.length + '종']].concat(D.docs.map(function (d) { return [d.id, d.title]; }))); }
+  // 자료를 분야별로 묶고 그 안에서는 가나다순으로 놓습니다. 제목 앞의 「(개정)」 같은 괄호와 기호는 순서를 정할 때 뺍니다.
+  function byCat() {
+    var key = function (d) { return d.title.replace(/^(?:\([^)]*\)|[^0-9A-Za-z가-힣])+/, ''); }, cats = D.cats.slice(), g = {};
+    D.docs.forEach(function (d) {
+      var c = d.cat || '그 밖의 자료';
+      if (cats.indexOf(c) < 0) cats.push(c);
+      (g[c] = g[c] || []).push(d);
+    });
+    return cats.filter(function (c) { return g[c]; }).map(function (c) {
+      return [c, g[c].sort(function (a, b) { return key(a).localeCompare(key(b), 'ko', { numeric: true }); })];
+    });
+  }
+  function fillDocs() {
+    var s = $('gdDoc'), v = s.value;
+    s.innerHTML = '<option value="">모든 자료 ' + D.docs.length + '종</option>' + byCat().map(function (g) {
+      return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.title) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
+    s.value = v; if (s.selectedIndex < 0) s.value = '';
+  }
 
   // ---------- 화면 뼈대 ----------
   var EX = ['1년 계약직이 퇴사하면 연차는 며칠인가요', '권고사직 시 고용보험 상실 코드', '하청 근로자가 사망하면 원청 대표가 처벌받나요', '육아휴직 중 퇴직연금 부담금은 어떻게 계산하나요', '안전관리자가 다른 업무를 겸직해도 되나요', '취업규칙을 불리하게 바꿀 때 동의 방법', '원청이 하청 노동조합과 교섭해야 하나요', '식대도 최저임금에 포함되나요'];
@@ -407,8 +425,12 @@
     INFO = k;
     var h = '';
     if (k === 'list') {
-      h = '<h3>수록 자료 ' + D.docs.length + '종</h3><div class="gd-tbl"><table><thead><tr><th>분야</th><th>자료(누르면 그 자료에서만 찾기)</th><th>종류</th><th>발행</th><th>낸 곳</th><th>항목</th></tr></thead><tbody>' +
-        D.docs.map(function (d) { return '<tr><td>' + esc(d.cat) + '</td><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + '</td><td>' + (d.shared ? ymd(d.at) + ' 공유' : ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      h = '<h3>수록 자료 ' + D.docs.length + '종 <small>분야별 가나다순</small></h3><div class="gd-tbl gd-docs"><table><thead><tr><th>자료(누르면 그 자료에서만 찾기)</th><th>종류</th><th>발행</th><th>낸 곳</th><th>항목</th></tr></thead>' +
+        byCat().map(function (g) {
+          return '<tbody><tr class="cat"><th colspan="5" scope="rowgroup">' + esc(g[0]) + ' <span>' + g[1].length + '종</span></th></tr>' + g[1].map(function (d) {
+            return '<tr><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + '</td><td>' + (d.shared ? ymd(d.at) + ' 공유' : ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>';
+          }).join('') + '</tbody>';
+        }).join('') + '</table></div>';
     } else {
       h = '<h3>검색 지침</h3><ol>' + I.rules.map(function (r) { return '<li><b>' + esc(r[0]) + '.</b> ' + esc(r[1]) + '</li>'; }).join('') + '</ol>' +
         '<h3>개념 사전 ' + I.concepts.length + '개</h3><div class="gd-tbl"><table><thead><tr><th>개념</th><th>질문에 이런 말이 있으면</th><th>자료에서 함께 찾는 말</th></tr></thead><tbody>' +

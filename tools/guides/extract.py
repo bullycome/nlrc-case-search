@@ -170,7 +170,7 @@ def job(a):
     with pymupdf.open(path) as d:
         p = d[i]
         lines = page_chars(p) if meta.get('byChar') else page_lines(p)
-        if needs_ocr(p, lines, meta):
+        if i + 1 not in meta.get('skip', ()) and needs_ocr(p, lines, meta):      # 싣지 않을 쪽은 읽지 않습니다
             O.read(p, meta, base(work, meta, i))
             return meta['id'], i, {'need': O.layer(p)}
         v, h = page_rules(p)

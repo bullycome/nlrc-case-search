@@ -8,6 +8,7 @@ python3 units.py <작업 폴더> [--add <앞 units.json>]   →  <작업 폴더>
   - 판례집: 번호 붙은 소제목과 판결 표시(【대법원 … 판결】, ☞)를 경계로 나누고, 상위 소제목은 경로로, 판결은 법원·선고일·사건번호로 적어 둡니다.
   - 본문은 고치지 않습니다. 쪽번호·머리말·옆 색인·차례만 뺍니다.
 """
+import itertools
 import json
 import os
 import re
@@ -35,7 +36,7 @@ BUL = str.maketrans({'\uf09f': '•', '\uf0a7': '▪', '\uf06f': '□', '\uf0b7'
 
 
 def clean(t):
-    t = t.translate(BUL)
+    t = t.translate(BUL).replace('－', '-')
     t = re.sub(r'^(?:\d{1,3}\s+)?근로기준법 질의회시집(?:\s+|$)', '', t)                  # 제목 줄에 붙은 머리말
     t = re.sub(r'[\uE000-\uF8FF\U000F0000-\U0010FFFF\x00-\x08\x0b-\x1f]', '', t)
     return re.sub(r"^[Oo] (?=[가-힣(「‘'“\d])", 'ㅇ ', re.sub(r'[ \t\u3000]{2,}', '  ', t).strip())
@@ -563,6 +564,75 @@ def q_units(rows):
     return out
 
 
+def ask_units(rows, ask):
+    """질문 줄의 꼴(ask)을 적어 둔 문답 자료. 질문마다 한 단위이고 답의 첫 줄(○) 앞까지가 제목입니다."""
+    starts = [i for i, r in enumerate(rows) if re.match(ask, r['t'])]
+    out = [unit(rows[:starts[0]], first_line(rows[:starts[0]]))] if starts[0] else []
+    for a, z in zip(starts, starts[1:] + [len(rows)]):
+        body = rows[a:z]
+        while len(body) > 1 and CHAP.match(body[-1]['t']) and len(body[-1]['t']) < 40:            # 다음 장의 이름은 앞 질문의 답이 아닙니다
+            body.pop()
+        head = list(itertools.takewhile(lambda r: not re.match(r'^[○ㅇ]', r['t']), body))
+        out.append(unit(body, ' '.join(t[0] for t in F.flow(head, SPACER, FLAGS)), None))
+    return out
+
+
+def book_qa(rows):
+    """편람 속 질의회시: 「제목 / 번호 / Q 질의 / A 회시 / (문서번호, 날짜)」가 한 건입니다."""
+    starts, titles = [], []
+    for i, r in enumerate(rows):
+        if not re.match(r'^Q\s*질의$', r['t']):
+            continue
+        m = re.match(r'^\d{1,3}(?:\s+(.+))?$', rows[i - 1]['t']) if i else None      # 두 줄짜리 제목은 번호가 둘째 줄에 붙습니다
+        a = i - 1 if m else i
+        n = a
+        while a and rows[a - 1]['p'] == r['p'] and 1.005 < rows[a - 1]['s'] < 1.1:
+            a -= 1
+        starts.append(a)
+        titles.append(' '.join([x['t'] for x in rows[a:n]] + ([m.group(1)] if m and m.group(1) else [])))
+    out = []
+    for a, z, t in zip(starts, starts[1:] + [len(rows)], titles):
+        body = [r for r in rows[a:z] if not re.fullmatch(r'\d{1,3}', r['t']) or r['s'] < 1.2]      # 제목 옆의 번호
+        cites = [c for c in (cite_of(r['t']) for r in body[-6:]) if c and c['at'] < 3]
+        out.append(unit(body, t or qa_title(body), cites))
+    return out
+
+
+LAWBOX = re.compile(r'^【([^】]+)】$')
+
+
+def book_units(rows, size):
+    """편람 본문: size 이상인 글자로 쓴 줄만 소제목으로 봅니다. 긴 소제목은 작은 제목이나 법령 칸이 시작하는 자리에서 나눕니다."""
+    sub = lambda r: 1.12 <= r['s'] < size and not re.match(r'^[-※(]', r['t']) and len(r['t']) < 60
+    secs, cur = [], []
+    for i, r in enumerate(rows):
+        n = sum(len(x['t']) for x in cur if x['s'] < size)
+        done = i and (ENDS.search(rows[i - 1]['t']) or rows[i - 1]['s'] < sub(r) or rows[i - 1]['t'].endswith('|'))
+        if cur and (r['k'] != cur[0]['k'] or n and r['s'] >= size or n > 700 and done and (sub(r) or LAWBOX.match(r['t']) or r['t'] == '관계법령') or n > 1500 and done and HEAD.match(r['t']) or n > 2200 and done):
+            secs.append(cur)
+            cur = []
+        cur.append(r)
+    secs.append(cur)
+    out, top, k = [], '', None
+    name = lambda t: re.sub(r'^(?:\(\d+\)|\d+\.|[ⅠⅡⅢⅣⅤⅥ]+\.?(?=\s)|\d(?=\s[가-힣]))\s*', '', re.sub(r'개\s요', '개요', t)).strip()
+    for s in secs:
+        heads = list(itertools.takewhile(lambda r: r['s'] >= size, s))
+        if s[0]['k'] != k:
+            k, top = s[0]['k'], ''
+        if heads:
+            top = name(heads[-1]['t'])
+            if re.match(r'(?:개요|총\s?괄|추진배경|검토 배경|행정사항|제도의)', top):   # 이것만으로는 무엇인지 알 수 없어 장 이름을 앞에 둡니다
+                top = name(s[0]['h'].split(' > ')[-1]) + ' ' + top
+            title = top
+        else:
+            law = next((LAWBOX.match(r['t']).group(1) for r in s[:2] if LAWBOX.match(r['t'])), '')
+            art = next((m.group(0) for m in (re.match(r'^제\d+조(?:의\d+)?\s?\([^)]*\)', r['t']) for r in s[:4]) if m), '')
+            small = next((r['t'] for r in s[:2] if sub(r) and re.match(r'[가-힣①-⑳]', r['t']) and re.match(r'^[^:]{2,26}(?::|$)', r['t']) and not re.search(r'(?:[은는을를에의한할된]|통상)$', r['t'].split(':')[0])), '').split(':')[0]
+            title = ' · '.join(x for x in (top, f'{law} {art}'.strip() or re.sub(r'^[①-⑳]\s*|[\sㅣ]+$', '', small)) if x) or first_line(s)
+        out.append(unit(s, title))                                        # 본문에 인용된 회시번호는 이 항목의 문서번호가 아니므로 적지 않습니다
+    return out
+
+
 def main():
     meta = json.load(open(os.path.join(HERE, 'docs.json'), encoding='utf8'))
     res = []
@@ -580,6 +650,11 @@ def main():
         FLAGS = len(ends) > 20 and sum(1 for x in ends if x == 1) > .25 * len(ends)      # 줄 끝 빈칸이 남아 있는 자료
         rows = load(d)
         us = case_units(rows, d['headSize']) if d.get('headSize') else q_units(rows) if d.get('byQ') else {'질의회시집': qa_units, '분류표': code_units}.get(d['kind'], manual_units)(rows)
+        if d.get('qa'):                                                  # 편람: 질의회시만 모은 쪽은 한 건씩, 나머지는 소제목마다
+            inside = lambda r: any(a <= r['p'] <= z for a, z in d['qa'])
+            us = [u for q, g in itertools.groupby(rows, inside) for u in (book_qa(list(g)) if q else book_units(list(g), d['heads']))]
+        if d.get('ask'):
+            us = ask_units(rows, d['ask'])
         if d.get('noPath'):
             for u in us:
                 u['path'] = ''
