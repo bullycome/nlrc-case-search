@@ -358,7 +358,34 @@
       out += '<a class="lw-ref dl" href="#" data-dl="' + esc(l[2]) + '" title="' + esc(tt) + '">' + esc(text.substr(l[0], l[1])) + '</a>';
       pos = l[0] + l[1];
     });
-    return out + plain(text.slice(pos));
+    return tblLinks(out + plain(text.slice(pos)), d, parent, kind);
+  }
+  // 3) 별표·서식: "별표 1", "별표 2의3", "별지 제5호서식". 이 법령의 별표는 국가법령정보센터 별표 화면으로 바로 열고,
+  //    "법 별표 1"·"영 별표 2"처럼 다른 법령의 별표는 작은 창에서 그 별표를 찾아 보여 줍니다. 이미 걸린 링크 안은 건드리지 않습니다.
+  function tblKey(s) { var m = s.replace(/\s+/g, '').match(/^(별표|별지)(?:제)?(\d+)(?:호)?(?:의(\d+))?/); return m ? m[1] + m[2] + (m[3] ? '의' + m[3] : '') : null; }
+  function tblOf(d, key) { return (d.tables || []).filter(function (t) { var m = t.title.match(/^\[([^\]]+)\]/); return m && tblKey(m[1]) === key; })[0] || null; }
+  function tblLinks(html, d, parent, kind) {
+    var isAdm = !!d.admRulSeq;
+    var re = /(?:(법|영|규칙)\s+)?(별표\s*\d+(?:의\s*\d+)?|별지\s*제\s*\d+호(?:의\s*\d+)?\s*서식)/g;
+    return html.split(/(<a\b[\s\S]*?<\/a>|<[^>]+>)/).map(function (part) {
+      if (part.charAt(0) === '<') return part;
+      return part.replace(re, function (all, who, lab, off, str) {
+        if (off > 0 && /[가-힣]/.test(str.charAt(off - 1)) && !who) return all;   // "개별표" 같은 낱말 속은 건너뜀
+        var key = tblKey(lab); if (!key) return all;
+        var pre = who ? who + ' ' : '', target = d.name;
+        if (who) {
+          if (isAdm) return all;
+          target = who === '법' ? (parent || d.name) : who === '영' ? (kind === '시행규칙' ? parent + ' 시행령' : kind === '시행령' ? d.name : null) : (kind === '시행규칙' ? d.name : null);
+          if (!target) return all;
+        }
+        if (target === d.name) {
+          var t = tblOf(d, key);
+          return t ? pre + '<a class="lw-ref ext tbl" href="' + esc(t.url) + '" target="_blank" rel="noopener" title="' + esc(t.title) + '">' + lab + '</a>' : all;
+        }
+        var id = lawId(target);
+        return id ? pre + '<a class="lw-ref tbl" href="#" data-tbl="' + esc(id) + '|' + esc(key) + '" title="「' + esc(target) + '」 ' + lab + '">' + lab + '</a>' : all;
+      });
+    }).join('');
   }
   function mark(h, terms) {
     if (!terms || !terms.length) return h;
@@ -423,7 +450,8 @@
     var p = r.dataset.ref.split('|'), m = meta(p[0]);
     return [{ id: p[0], name: m ? m.name : '', k: p[1], no: r.title.replace(/^.*」\s*/, '') }];
   }
-  function closePop() { var p = $('lwPop'); if (p) p.classList.remove('show'); }
+  var POPSTACK = [], POPTOK = 0;            // 작은 창 안에서 링크를 따라가면 앞 화면을 쌓아 두고 「← 이전」로 돌아갑니다.
+  function closePop() { var p = $('lwPop'); if (p) p.classList.remove('show'); POPSTACK = []; }
   function showPop(r) {
     var p = $('lwPop');
     if (!p) {
@@ -431,6 +459,7 @@
       document.body.appendChild(p);
       p.addEventListener('click', function (e) {
         if (e.target.closest('.x')) { closePop(); return; }
+        if (e.target.closest('.bk')) { if (POPSTACK.length) { POPTOK++; p.innerHTML = POPSTACK.pop(); p.scrollTop = 0; } return; }
         var o = e.target.closest('[data-open]');
         if (o) { closePop(); if (MODE !== 'law') setMode('law', true); $('lwQ').value = ''; openLaw(o.dataset.open, o.dataset.art || null); return; }
         var rr = e.target.closest('a.lw-ref');
@@ -439,8 +468,11 @@
       document.addEventListener('mousedown', function (e) { if (p.classList.contains('show') && !p.contains(e.target) && !e.target.closest('a.lw-ref')) closePop(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePop(); });
     }
-    var ts = refTargets(r);
-    if (!p.contains(r)) {
+    var inner = p.contains(r);
+    if (inner && p.classList.contains('show')) POPSTACK.push(p.innerHTML); else POPSTACK = [];
+    var tok = ++POPTOK;
+    var head = function (title) { return '<div class="pt">' + (POPSTACK.length ? '<button type="button" class="bk" aria-label="앞 화면">← 이전</button>' : '') + '<b>' + title + '</b><button type="button" class="x" aria-label="닫기">×</button></div>'; };
+    if (!inner) {
       var b = r.getBoundingClientRect(), w = Math.min(560, window.innerWidth - 16);
       p.style.width = w + 'px';
       p.style.left = Math.max(8, Math.min(b.left, window.innerWidth - w - 8)) + 'px';
@@ -448,7 +480,20 @@
       if (below > 260 || below > b.top) { p.style.top = (b.bottom + 6) + 'px'; p.style.bottom = ''; p.style.maxHeight = Math.max(160, below - 16) + 'px'; }
       else { p.style.top = ''; p.style.bottom = (window.innerHeight - b.top + 6) + 'px'; p.style.maxHeight = Math.max(160, b.top - 16) + 'px'; }
     }
-    p.innerHTML = '<div class="pt"><b>' + (r.dataset.dl ? '위임된 조문: ' + esc(r.textContent) : '인용 조문') + '</b><button type="button" class="x" aria-label="닫기">×</button></div><div class="pb">불러오는 중입니다.</div>';
+    if (r.dataset.tbl) {                     // 다른 법령의 별표·서식
+      var tp = r.dataset.tbl.split('|');
+      p.innerHTML = head('별표·서식: ' + esc(r.textContent)) + '<div class="pb">불러오는 중입니다.</div>';
+      p.classList.add('show'); p.scrollTop = 0;
+      loadDoc(tp[0]).then(function (d) {
+        if (tok !== POPTOK) return;
+        var t = tblOf(d, tp[1]), pb = p.querySelector('.pb'); if (!pb) return;
+        pb.innerHTML = t ? '<div class="pa"><div class="ph">「' + esc(d.name) + '」 ' + esc(t.title) + '</div><div class="pn"><a href="' + esc(t.url) + '" target="_blank" rel="noopener">국가법령정보센터에서 이 별표·서식 열기</a></div></div><div class="ps">연결: 「' + esc(d.name) + '」의 별표·서식 목록에서 찾은 것</div>'
+          : '<div class="pn">「' + esc(d.name) + '」의 별표·서식 목록에서 ' + esc(r.textContent) + '을(를) 찾지 못했습니다. <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a></div>';
+      }).catch(function (e) { var pb = p.querySelector('.pb'); if (pb) pb.textContent = '받지 못했습니다. (' + e.message + ')'; });
+      return;
+    }
+    var ts = refTargets(r);
+    p.innerHTML = head(r.dataset.dl ? '위임된 조문: ' + esc(r.textContent) : '인용 조문') + '<div class="pb">불러오는 중입니다.</div>';
     p.classList.add('show'); p.scrollTop = 0;
     // 연결된 조문이 많으면(예: 산업안전보건법 제38조 → 안전보건규칙 수백 개 조문) 목록만 보여 주고, 누르면 그 조문을 띄웁니다.
     if (ts.length > 6) {
@@ -470,6 +515,7 @@
           '<div class="tx">' + fmt(a.text, null, d, a) + '</div></div>';
       });
     })).then(function (hs) {
+      if (tok !== POPTOK) return;
       var pb = p.querySelector('.pb'); if (!pb) return;
       pb.innerHTML = (hs.length ? hs.join('') : '<div class="pn">연결된 조문 정보가 없습니다.</div>') +
         '<div class="ps">' + (r.dataset.dl ? '연결 정보: 국가법령정보센터 위임조문 링크' : '연결: 조문 인용 문구를 읽어 이은 것(「법령명」·같은 법·법·영 + 제N조)') + '</div>';
