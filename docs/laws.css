@@ -149,3 +149,5 @@ a.lw-ref.ext::after{content:"↗";font-size:10px;margin-left:1px}
 .lw-attach{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:8px;white-space:pre-wrap;font-size:14px;line-height:1.7;max-height:70vh;overflow:auto}
 .lw-repeal{border-left-color:#c83214;background:#fff6f3}
 @media (max-width:900px){#sideNav .lx{display:none}}
+.lw-pop .pt .bk{border:1px solid var(--line,#ccc);background:#fff;border-radius:6px;padding:1px 8px;margin-right:8px;font-size:12px;cursor:pointer}
+.lw-ref.tbl{text-decoration-style:dotted}
