@@ -1,0 +1,737 @@
+{
+ "date": "2026-12-29",
+ "from": "2026-12-28T01:50:24+09:00",
+ "to": "2026-12-29T01:50:20+09:00",
+ "checkedAt": "2026-12-29T01:50:20+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "(참고) 고용노동부, ‘정보보호 긴급대응 대책회의’ 개최",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20482",
+    "views": 541,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "지능정보화기획팀 박성태(044-202-7104), 정동준(044-202-7140)",
+    "summary": "12월 28일 권창준 차관 주재로 12개 산하기관장이 참석한 '정보보호 긴급대응 대책회의'를 열어 개인정보 유출사고 대응체계를 점검하고, 긴급대응 체계('27.1~2월)를 가동하기로 했습니다."
+   },
+   {
+    "title": "정부혁신·적극행정 우수 공무원 시상 제8기 새소리단 1년 성과도 공유",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20481",
+    "views": 460,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "혁신행정담당관 양태희(044-202-7049), 박재용(044-202-7058)",
+    "summary": "「2026 정부혁신·적극행정 우수사례 시상식」에서 정부혁신 15건·적극행정 22건을 시상했습니다. 근로복지공단은 근골격계 질병 산재 처리 기간을 평균 208.5일에서 151.4일로 줄인 사례로 최우수에 올랐습니다."
+   },
+   {
+    "title": "‘25년 노동조합 조직률 13.1%, 조합원 수 282.5만명",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20480",
+    "views": 650,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "노사관계법제과 권유리(044-202-7693)",
+    "summary": "2025년 노동조합 조직률은 13.1%('24년 13.0%), 조합원 수는 282.5만명('24년 277.7만명), 노동조합 수는 6,234개(전년 대비 109개 증가)입니다. 총연합단체별로는 한국노총 1,216천명(43.0%), 민주노총 1,102천명(39.0%), 미가맹 503천명(17.8%)입니다."
+   },
+   {
+    "title": "2027년, 국민내일배움카드와 함께 새로운 내일을 준비하세요",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20479",
+    "views": 2888,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "인적자원개발과 윤주희(044-202-7318)",
+    "summary": "2027년 국민내일배움카드 직업훈련 지원을 AI 인재 양성 등으로 확대하고 비수도권 첨단산업 훈련비 지원을 강화합니다. 15~74세 국민(일부 제외)은 5년간 300~500만원의 훈련비를 지원받을 수 있습니다."
+   },
+   {
+    "title": "2026년 국민취업지원제도 우수사례집 발간",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20478",
+    "views": 902,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "고용행정교육팀 이찬휘(031-760-7762)",
+    "summary": "노동부와 한국고용노동교육원이 「2026년 국민취업지원제도 우수사례집」을 발간했습니다. 공모전 접수 594건 중 선정된 45건(개인 38건, 단체 7건)을 실었습니다."
+   },
+   {
+    "title": "제조업 「6+1 핵심 위험요인」 집중 감독",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20477",
+    "views": 1768,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "안전보건감독기획과 이근배(044-202-8882), 박현덕(044-202-8945)",
+    "summary": "1월 4일~8일 사전점검 뒤 1월 11일~22일 50인 미만 제조업 사업장을 대상으로 「6+1 핵심 위험요인 집중감독」을 실시합니다. 최근 6년간(2020~2025년) 제조공장 사고사망자 1,013명 중 779명(76.9%)이 50인 미만 사업장에서 발생했습니다."
+   },
+   {
+    "title": "2026년 4분기 신규화학물질 65종 유해성·위험성 공표",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20476",
+    "views": 1115,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "화학사고예방조사과 강진성(044-202-8966), 김도영(044-202-8973)",
+    "summary": "2026년 4분기 제조·수입된 신규화학물질 65종의 유해성·위험성과 사업장 조치사항을 공표했습니다. 이 중 25종에서 급성 독성, 피부 자극성, 심한 눈 손상성 등이 확인됐습니다."
+   }
+  ],
+  "explain": [
+   {
+    "title": "(설명) 국민일보 \"청년 취업난 중병인데… 공공일자리만 늘리는 정부\" 기사 관련",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20484",
+    "views": 95,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "인력정책과 김문수(sin20219@korea.kr)",
+    "summary": "설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   },
+   {
+    "title": "(설명) 동아일보, \"노동부 소속-산하기관서 4년간 43만명 개인정보 유출\" 기사 등 관련",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/enews/explain/enewsView.do?news_seq=20483",
+    "views": 172,
+    "viewsAt": "2026-12-29T01:50:20+09:00",
+    "contact": "지능정보화기획팀 정동준(044-202-7140, 이선화(044-202-7092), 김강현(044-202-7095)",
+    "summary": "설명 내용은 첨부 파일(hwpx·pdf)에만 있어 본문 요약은 싣지 않는다."
+   }
+  ],
+  "policy": [
+   {
+    "title": "외국인근로자 기초안전보건교육 안내",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201378",
+    "dept": "안전보건격차개선과",
+    "views": 518,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "2025년 산업재해 현황분석 책자",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201351",
+    "dept": "산업안전정책과",
+    "views": 729,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "'27년도 고용서비스정책과 소관 비영리법인 사업실적 및 사업계획 등 보고 안내",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201337",
+    "dept": "고용서비스정책과",
+    "views": 650,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   }
+  ],
+  "notice": [
+   {
+    "title": "[공고] 2026년도 제5차 원격훈련과정 심사결과 공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201384",
+    "dept": "인적자원개발과",
+    "views": 214,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2027년 고용노동부 디지털영상게시판 유지보수 용역 제안서 평가 및 협상 대상자 선정 결과 수정 공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201365",
+    "dept": "디지털소통팀",
+    "views": 246,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 국가전략산업직종훈련 유효기간 연장심사 결과 공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201344",
+    "dept": "인적자원개발과",
+    "views": 437,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2027년 국민취업지원제도 청년지원단 운영기관 모집 공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201336",
+    "dept": "국민취업지원기획팀",
+    "views": 1046,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2027년 산단 행복일터 프로젝트 운영기관 모집 공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201334",
+    "dept": "일·가정양립 지원 TF",
+    "views": 732,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2027년 외국인노동자 주거환경개선 지원 참여 지방자치단체 공모",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201333",
+    "dept": "외국인력수급대응TF",
+    "views": 524,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2027년 역량평가 과제개발 및 업무실적 평가도구 개발 운영 위탁 입찰공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201330",
+    "dept": "교육계",
+    "views": 385,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 2027년 노무제공자 산재 예방 지원 사업 공고",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201315",
+    "dept": "노무제공자안전보호과",
+    "views": 1165,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[공고] 신규화학물질의 명칭 등의 공표",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201314",
+    "dept": "화학사고예방조사과",
+    "views": 617,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   }
+  ],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": [
+   {
+    "title": "[훈령] 고용노동부 민원담당공무원 수당지급 규정 개정",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201363",
+    "dept": "민원운영팀",
+    "no": "고용노동부훈령 제629호",
+    "views": 135,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   },
+   {
+    "title": "[고시] 국민취업지원제도 운영규정 일부 개정",
+    "date": "2026-12-28",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201353",
+    "dept": "국민취업지원기획팀",
+    "no": "고용노동부고시 제89호",
+    "views": 290,
+    "viewsAt": "2026-12-29T01:50:20+09:00"
+   }
+  ]
+ },
+ "news": {
+  "scanned": 564,
+  "topics": [
+   {
+    "title": "삼성바이오로직스 노사, 1년 만에 임단협 잠정합의",
+    "summary": "교섭 1년 만에 임단협 잠정합의안이 나와 노조가 모든 쟁의행위를 중단하고, 29~30일 조합원 찬반투표를 진행합니다.",
+    "outlets": 10,
+    "articles": [
+     {
+      "title": "삼성바이오로직스 노사, 임단협 잠정합의…29~30일 찬반 투표",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE4xRXlXRTNZZm9MZ3JZV281RmhCVl9ZWGlQTmNINE5RRXRxM2RhMUp1cm1EaDNPMFlGbUpKTFZ5ZEhVVFhnTWR6aGlJQm10QkxnRUE?oc=5",
+      "pubDate": "2026-12-28T19:43:46+09:00"
+     },
+     {
+      "title": "삼성바이오 노사, 1년 만에 임단협 잠정합의…\"모든 쟁의행위 중단\"",
+      "press": "뉴스핌",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE4wUi13aG4yMTNaNHJ3NmlQUkJYdFp5bHF0TVlnR0lkdFpMdWgzaEpwd0J6ZGVKcm1nRFZ2ZHk3VHJpQmdoNWRONDRCUEgtRjg5QlhMZTFOdTB6b1Fq?oc=5",
+      "pubDate": "2026-12-28T19:18:00+09:00"
+     },
+     {
+      "title": "삼성바이오 노사, 교섭 1년 만에 임단협 잠정합의",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE0zS2dWRm9CV0hNT0dkMFRqZ25qTlFCdGxpd2FNb2FQOS1TXzRVbnRQWmZjcnQwWjdCeERkN2U4bTNVMFVWNmpldWlzMTYtS2wx?oc=5",
+      "pubDate": "2026-12-28T19:50:58+09:00"
+     },
+     {
+      "title": "삼성바이오 노사, 교섭 1년만에 임단협 잠정합의…“모든 쟁의 중단”",
+      "press": "문화일보",
+      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBhUGhjamthSXNQcmhwU0xNbV9nWjNtMzU4R0FXdW1vT2JtZkI3al9od3BQNHFtNFlWWEdHREVrVDZ0WE13SFp3SV93ZE9fUXky?oc=5",
+      "pubDate": "2026-12-28T19:18:27+09:00"
+     },
+     {
+      "title": "삼성바이오 노사 임단협 잠정합의…30일까지 조합원 투표",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9zUDk4NldSYlp5NGp5Zk5hT0UyeXJRMG1waV9fN2Z4a3FIRWVHSWQzd1hXRXRxUXhoYUhOczlnd1U4dm1MVEk2QUJGbXI0bUtaNUlRc0NBdWpoSFctNDZkNG1Bai1DQThPaUNDd0VZVWVyUVkteTRXVdIBeEFVX3lxTE9zUDk4NldSYlp5NGp5Zk5hT0UyeXJRMG1waV9fN2Z4a3FIRWVHSWQzd1hXRXRxUXhoYUhOczlnd1U4dm1MVEk2QUJGbXI0bUtaNUlRc0NBdWpoSFctNDZkNG1Bai1DQThPaUNDd0VZVWVyUVkteTRXVQ?oc=5",
+      "pubDate": "2026-12-28T19:11:46+09:00"
+     },
+     {
+      "title": "삼성바이오 노사, 1년 줄다리기 끝에 임단협 잠정합의…파업 멈춘다",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZkZvTkN2NWhaS0Z1Nk0taGxCSWt2R2lqd0NwMUhncHJ4eHIxVG9pdjNTLWZNcURzd19POWZhb0tGb3V0QUFhQWZGR3RYOWZZZDdrTllDdnBLUQ?oc=5",
+      "pubDate": "2026-12-28T18:57:44+09:00"
+     },
+     {
+      "title": "삼성바이오로직스 노사, 1년 갈등 끝 임단협 잠정합의",
+      "press": "더파마뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQaTlVYjR5dVFUbE15bDB6UjhvQXRnV1Y0Q3MwdlNXM2QzNk9ZZVNrLXI1OEYwTnZqRUxrYzV4R2dWbmR5U3Vfam1sQlBKRlBlQUpZdy1nc095Q0I5d0hsN1FSU1I5Slkwc1N6Z29oanRDcWtWVFVfZ19KQnpPdHZQS3pRdGw3cGVhV0E?oc=5",
+      "pubDate": "2026-12-28T20:10:00+09:00"
+     },
+     {
+      "title": "삼성바이오로직스 노사, 교섭 1년 만에 임단협 잠정합의",
+      "press": "아이뉴스24",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE10amxTd3JELVZzcHByQ2tLbVpfdTRwaW9wMEFtbUc3UjNzNVhycHdvNVhFa3ZQbU1fdVQ3eDhWTHNSYlloRkVXem5nZEI?oc=5",
+      "pubDate": "2026-12-28T20:25:00+09:00"
+     },
+     {
+      "title": "삼성바이오로직스 노사, 갈등 1년 만에 임단협 잠정합의",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9QWGVlUlppd09DcGxTcUREV0ZKdy1ob29oellNQnZ2dlJ6QjI4bVRPNmo2RUlCNUhMNDNMcjdncmxRYXlFQWpFZDl6aUtKdw?oc=5",
+      "pubDate": "2026-12-28T18:58:34+09:00"
+     },
+     {
+      "title": "삼성바이오로직스 노사, 임단협 잠정합의…1년 이어진 갈등 봉합되나",
+      "press": "이투데이",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBRNWY3bmU0dDJuMUxwMmRMVVZacGhfSDdSakVxalJzMnlRT0FiOVMzZGdtVlg2NTI2SW9LX1hOY0xVaUZraWdTUFdralo3aUpmZE9UVg?oc=5",
+      "pubDate": "2026-12-28T19:02:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "DL이앤씨 노조, '심야 소집' 이해욱 회장 경찰 고소",
+    "summary": "DL이앤씨 노조가 이해욱 회장을 강요 혐의로 경찰에 고소하고 직원에 대한 직접 사과를 요구했으며, DL그룹에서 6년간 갑질 신고가 31건이었다는 보도도 나왔습니다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "DL이앤씨 노조, 갑질 논란 이해욱 회장 고소…직접사과 요구",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9rR1FFeE5vc004bDRsNUhfaHgwNkh2UkJDUzNibnhtdFdqNEdLOXJ0Rl94ODk0a0ZMUUZxeFI5RS1TV2trMlFma0Rpc3Bkd21OcXJscUk4MmF3TlHSAWBBVV95cUxOVW01cHRnUHJ0czluLTd6Qk9BVDh3b2wyWHZFbWh0c1N3VUg5VzY2eTVRdTJ4b2RWSXV1ZmsycTdOMnZWVy1JU0NFeXptV24xUzV2TnhOWm5BcHVfVmpEeEc?oc=5",
+      "pubDate": "2026-12-28T15:02:16+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, 이해욱 회장 강요 혐의 경찰 고소",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBURURpMWlRYU96bDZuQlVnQWdGN0Rqby04b21HRkIyZ2NYTEhZcmd4ZjhmYXdFNl9yM3c3RmlFQVREZ011SDd2NEM2MA?oc=5",
+      "pubDate": "2026-12-28T15:13:49+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, 이해욱 경찰 고소…\"직원에 직접 사과하라\"(종합)",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5PUmVwV01Ndm40OFk2c3RiLXE0ZXhDdEV6M1p3Nnl3QTJWdXhvem56QVJmd3BHaEJHOEVBZDM3OWFqSWpXVU1BZkJBVTdNUVA5a0J1dlNFaUpwUUhFU2pCRU04Q2ZieUcyWGhmU0VBVWRta24zM1dfStIBeEFVX3lxTE5PUmVwV01Ndm40OFk2c3RiLXE0ZXhDdEV6M1p3Nnl3QTJWdXhvem56QVJmd3BHaEJHOEVBZDM3OWFqSWpXVU1BZkJBVTdNUVA5a0J1dlNFaUpwUUhFU2pCRU04Q2ZieUcyWGhmU0VBVWRta24zM1dfSg?oc=5",
+      "pubDate": "2026-12-28T16:07:11+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, ’갑질 논란’ 이해욱 회장 고소",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5Ea0RvbkVNS01rQ01UNlVURjVpWUwtRlhFTG9FM2xheGJWSTlHY3Nock1TblhORUw3WHBqMHpkSjZOc25JbmRGZ3FJVzUwWGtsR2s0VUVIeERKcV91ejFkUF9ZQmRZUlE?oc=5",
+      "pubDate": "2026-12-28T21:22:00+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, ‘갑질 논란’ 이해욱 회장 고발",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBhX2NfVTNCLS1ndnNjU0RnNWxVbWR0WFg3Zl9Db0V1MFNqcHNOSlB1UlpRczlBSFRUM0M2dnlxUHJibzFyNEZMd2I3OTRPdDdLWDQxb0VSVVV6Wjg?oc=5",
+      "pubDate": "2026-12-28T18:40:00+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조, '갑질 논란' 이해욱 회장 경찰 고발",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFB1aThhQzdqSEY4Tk1lYnBBQWY5VDhucV9qYUlOVzY5YndPXzZhb1ZMbzdQeEpkckpsVEF3TGF1VVdZNUFzQ0ltVDhwNUxIQU1qMXplay1MR1BlUGRaTVRPeVM0MWhtUFVMSUZkbDYyVWJVVENibUt5TdIBeEFVX3lxTE5sd3ZlYWFkVkJqU0FIODhNWlc5WnlUOWx1MElvOWlaRGVzNkh2NXVhT2VvNGNqSF9FUHctQmd3RkJHLXRqYnoyLTRGTU1KNkNKTE02bE5JY2JwR2lDVXQzMlNGeFZSbUVGVkdQZk1yQkFTUmxUWDZaYQ?oc=5",
+      "pubDate": "2026-12-28T16:21:00+09:00"
+     },
+     {
+      "title": "DL노조, 이해욱 회장 경찰 고발...\"갑질 처벌해야\"",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1rZUVtWG1oVE9ULWZsODU0clFBUnU3MFdpSUNUdklmdGhhODJLY0dvQmRCakFBYXRodjh3a2RJeFRZX1lSYmlwTUU3VnpVNlNsSEZ6ZUpIYnNTVWZGYm1pNXRxNkNDTHExMFJYa3dFZ0I3ZU1pb2c?oc=5",
+      "pubDate": "2026-12-28T16:41:00+09:00"
+     },
+     {
+      "title": "DL이앤씨 노조도 이해욱 회장 고소…계열사 ‘직장 내 괴롭힘’ 30건 넘어",
+      "press": "서울신문",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1majgzWWVyeWhsT0RxT2FBMkM5RkFCRjVKX3QyaDFVU3IzQ1ZPaVZsR0xoc1VUQm1fcE9vbHlVZ01weGNzQ0dtWnFFQzd3b2hmbzAzYWticFllTHpjUDZadC1HeFpGUjZQWFZiZ0Z5UQ?oc=5",
+      "pubDate": "2026-12-29T00:35:07+09:00"
+     },
+     {
+      "title": "[단독] '이해욱 심야소집' 전에도...DL그룹 6년간 '갑질 신고' 31건",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBrczVmZEZWRFlidFdQRGM4UEtDeGhyWEIyU3pOQ3RpU1VFMjlIQjRXcFd2dk5iUzZUV1lFQjNRYW9ucy1wSkJxMXhxelp1MGZFM3ZVM2JXd0prT3k1QzFSUXo1YVVSeFZQU1I4cVBfSQ?oc=5",
+      "pubDate": "2026-12-28T18:43:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "2025년 노조 조직률 13.1%, 5년 만에 상승",
+    "summary": "노조 조직률이 13.1%로 5년 만에 올랐지만 민간은 3년째 한 자릿수이고, 민주노총 조합원은 2만여 명 늘었다는 보도입니다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "지난해 노조 조직률 13.1%, 5년 만에 상승…민간은 3년째 한 자릿수",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9NMlB1X2xqSjNpZndtcXZRZ1Jxc2FiVjl1YW1pVEdCRDJfOUp6aGU5YjM5Sk0xcmgzSHJiLW5kOUZyN1hqNm1CR0d2Tk1Vdw?oc=5",
+      "pubDate": "2026-12-28T15:46:27+09:00"
+     },
+     {
+      "title": "노조 조직률 5년 만에 늘었지만…공공·대기업 쏠림 여전",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFAtWC1PV1lxN0FnbU9zYkVxUE9USThyMWVJMUxnU0E1SE1CeURzWUt3NU9sMWQyYnM4Wl9XN1ltZWdoY0ZPTV9LMXppN3BjNlh1aTVRaVNoNTVPQXBSRHQ40gFfQVVfeXFMUC1YLU9XWXE3QWdtT3NiRXFQT1RJOHIxZUkxTGdTQTVITUJ5RHNZS3c1T2wxZDJiczhaX1c3WW1lZ2hjRk9NX0sxemk3cGM2WHVpNVFpU2g1NU9BcFJEdDg?oc=5",
+      "pubDate": "2026-12-28T15:49:00+09:00"
+     },
+     {
+      "title": "노조 조직률 13.1% 정체… 민주노총 2만4000명 늘어",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFAwcU40TnAxR3lTeU1ZQmd2S3JrOUszTXN1Q0h2dG42ZmhmQWhXMjFGNmpjdlFUV1BwV0pfNWFNSC00Wnh5R3FyWlR3ajN3b2lMck1RU3hHY0NqTTdTakNVN0ZYY1hQX0pZVmhzR0FvVDJ4aGPSAXNBVV95cUxQMHFONE5wMUd5U3lNWUJndktyazlLM01zdUNIdnRuNmZoZkFoVzIxRjZqY3ZRVFdQcFdKXzVhTUgtNFp4eUdxclpUd2ozd29pTHJNUVN4R2NDak03U2pDVTdGWGNYUF9KWVZoc0dBb1QyeGhj?oc=5",
+      "pubDate": "2026-12-28T14:32:00+09:00"
+     },
+     {
+      "title": "지난해 노조 조직률 13.1%…조합원 4만8000명 늘어",
+      "press": "아시아투데이",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5EelJXWGxua0lpRjlSR1I0VVNYNk5aVm15Vl9LNDRLWVJDbkVqMEQ3S3hkeDhZZzFBRWd4MVh3eUkyTkVaR281dWw5SlBTWnRaWXZVSHRNcUFWNTRVX1gzWjJDMWk2VEctYUVIRG9n?oc=5",
+      "pubDate": "2026-12-28T16:06:28+09:00"
+     },
+     {
+      "title": "노조 조직률 13.1%···5년 만 0.1%p 증가",
+      "press": "참여와혁신",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5NdkJ6MzNtakcwa1I1QWgyTnR6THoxZ3BRbHRNZjVJNlBESHdVQ1BUZHZGbmxkRGpiTmkwU1Rubi1xUUNWeEhMeUlBZWU4eXpGVmJqOFZhOXRoVG5Cbm96d1FWMzVQcDFNNU45ZVZn?oc=5",
+      "pubDate": "2026-12-28T15:27:11+09:00"
+     },
+     {
+      "title": "노동조합 조직률 13.1%…대기업 노조 강세 속 300인 이상 조직률 소폭 하락",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE8xVkg3S3pKWlJKc3RlMlNZQXlkUE9kNFRsSlBBd2s1Vi1FQnpFVUlyRzZzWWJuTlZtRjFMTDF5ZWstdTBEX0xESU0zUHFYeHZhSS05ay1pY1gzQQ?oc=5",
+      "pubDate": "2026-12-28T14:26:53+09:00"
+     },
+     {
+      "title": "노봉법 효과?…민노총 조합원 1년새 2만명 늘어",
+      "press": "매일경제",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1tN09KSG1qZ0lnSVctSWlpaWRKQ0FlNHpWS0RjaDBWYkZqQ0NpM3U4ODVwQ2RzUjZiU2NqajRPQXVaMU15UkdzMnRHWFltNUpLXzFEcQ?oc=5",
+      "pubDate": "2026-12-28T17:42:40+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20480"
+    ]
+   },
+   {
+    "title": "한은·예보 등 6개 기관 노조, 31일 지방 이전 반대 공동집회",
+    "summary": "한은·예보 등 6개 기관 노조가 31일 지방 이전 반대 공동집회를 열고, 15개 기관 노조가 연말 5000명 집회를 예고했다는 보도입니다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "한은·예보 등 6개 기관 노조, 31일 지방 이전 반대 공동집회(종합2보)",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1rNlJpYjkxRFFRanJmNUZORVB5SUI5Rkw4c0pTcklIWDNXM2ZJSnU0TkZmMGNsOHItZjdOVGNueG04cnBTSUxZYldWdzMtZV9FYTJIN1gtRVhtblhsZnQyTUFZcGg2dlRobUFkV1FlZmVPME45alE?oc=5",
+      "pubDate": "2026-12-28T15:41:29+09:00"
+     },
+     {
+      "title": "한은·예보 등 6개 기관 노조, 지방 이전 추진에 공동 대응(종합3보)",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE02VElOT0RmUnJ1c2hIVzNmQnV2d3VqUVdKUmlHY1VNLVJKSVl6cnJRN2kwVjkyRy1QQ0tjQzZBNXNGQVhUSTQ5RVRsNzhmUEo3eUZ0bVJiS0lFWWvSAWBBVV95cUxQbXJKRWMwV1RlR1MzdnMyQURUd2lCeVAtdmdYR1M0QnNReHNVaW5uSUM0cERFcWxRbHlvdHlaZks1UGFGMnEteUowUzVrY0NlbkxlVXBrTTRDVm5LV3FlRkE?oc=5",
+      "pubDate": "2026-12-28T17:25:50+09:00"
+     },
+     {
+      "title": "한은 등 지방 이전 추진 6개 기관 노조, 31일 공동 반대집회",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5WV1I1XzE3cU5PaFBNdW1VREhCSTE1ZU9SMnJYeGxNc0NBSWswV1dyd3cyejZSWFJYZzFvdllPYmlUZXo3MU9YblFEN1VXWEl5bXA4VzJFcU1aazZwTHVTUVFwbDJ5UQ?oc=5",
+      "pubDate": "2026-12-28T16:18:00+09:00"
+     },
+     {
+      "title": "한은·예보 등 6개 기관 노조, 지방 이전에 반발해 31일 대규모 집회 예고",
+      "press": "중앙일보",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBWUWRDNjFNMmxGNElXUGlPNDlHRnR0T3l5amZNX3hUbEdSZzhtTGlpb0hYUFFRNVllQ1Z2bXI1cm90Qkl5WjZhVnVhV0lQVU1neWs1ZU93?oc=5",
+      "pubDate": "2026-12-28T12:45:38+09:00"
+     },
+     {
+      "title": "한은·예보 등 6개 기관 노조, 31일 광화문서 지방 이전 반대 결의대회",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBtdllqWW9fRGVRTnZwelFZV1dZa285cnl3VzYwUi1NSmpJcFZBS1RQRThsdHBQTGFueVFFTkRDM2dvbGdGdUVPVzRVZm1OQQ?oc=5",
+      "pubDate": "2026-12-28T13:50:38+09:00"
+     },
+     {
+      "title": "‘지방이전 반대’로 뭉친 15개 기관 노조…연말 5000명 집회 예고",
+      "press": "시사저널",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5SZ0poMUMxU2hwWlVITGkxaEZNekgweTI3cnAtMkx4UkNweFlDTWtRanRCQVF2RTAtcl9Yc0Vyd1ZFLVNhTXZFcmd5Ujh4U01DWDlXU0UxZ2tWV25UNkhqVUJRd2ZNQkczblVwT3ZPSdIBc0FVX3lxTE1XV2FwSGxHZDhPTnBadTlhWEJkazIzSFJxUEhoOG1xbzNnWFlzS1k3WlJldW5ZN3l2MjVqMlFCWmEyT0lXdGRxWkN6Vko5Vy1GY3piYk1kbS0zLXFkU1NYc0JEeVZrTDRaU1JoRGpqOThTcU0?oc=5",
+      "pubDate": "2026-12-28T17:33:26+09:00"
+     },
+     {
+      "title": "서울보증보험 노조 1000명 청와대 앞 집회…\"부산 이전 철회하라\"",
+      "press": "한국경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9lZkcxak5JZ0lWTHQyeDcxS3ExZE5wQ25xcHBhWElFb2g5NzNPUzZlWms2M0RzYnhfUy1KZl9uSkpIUm1MdWZQcS1tbGpuQnVPTkkySW9pWWptdw?oc=5",
+      "pubDate": "2026-12-28T19:46:12+09:00"
+     }
+    ]
+   },
+   {
+    "title": "당정, 청년 일자리 확대 총력…공공기관 청년 채용 확대",
+    "summary": "당정이 청년 일자리 확대를 위해 AI 첫 경력 지원과 공공기관 청년 채용 확대 등을 논의했다는 보도입니다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "당정 “청년 일자리 확대에 총력”…뿔난 청년 민심 달래기 나서",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1XWUdfZVM5OENfNThRLWJHSWhhcG94RWFtR0M5dEthMjNPcTJkMTB3Q0I4b3NUSTBqX0lUMTQ3TkRpaUM0aXRUa1BGRWtFX0NsWF9IeE5PZDdhYkxnZEZPZVVpR01rZ05YeU5USG5xZE9ueThp?oc=5",
+      "pubDate": "2026-12-28T16:24:00+09:00"
+     },
+     {
+      "title": "당정, 청년 일자리 해법 모색… \"청년취업에 총력\"",
+      "press": "브릿지경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBtRDhJeks1OUpxOTZrTEdpbzl0R2xvbHJHYnI1Y2E3MWJMckE4VVJIMC1Sa3BSdVVRUWdsYlM3OGE3UzhKZmFVLVJZblQ2S0pTcG1jZzNwVUwxZw?oc=5",
+      "pubDate": "2026-12-28T16:53:00+09:00"
+     },
+     {
+      "title": "당정, 청년 일자리 지원 확대…AI 첫 경력 지원, 수급제도 손본다",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1ZVTlVZFdNSVdNSnJmejNKcHprUmFiUlhnYUk2ZUtDXzF2WUxfaE9KdFVSOFpnRWhtTXVXdE9rRDVEdW5pV1JrdVRGWW1FakQ3al9CY0pEUXc3T2w4Z2xwNzNhbE03aGY0LUNQcdIBckFVX3lxTE9QZk1ZQzJnaWxSUzZQVHFMUDU3TUNtdWFMeXQ1aFQ1RGlqQXl4aUpTcThtWVBaT3RKbmhmRDM4V1lId1pZb2VPcWlTeWU0X0Y5OXhIRmlFSWpvZEJEbVQ2Z2k2UHZTWkVYRHJPaG5BOW4wdw?oc=5",
+      "pubDate": "2026-12-28T14:27:04+09:00"
+     },
+     {
+      "title": "당정, 공공기관 청년 채용 늘린다…“경력직만 찾으면 어디서 경력 쌓나”",
+      "press": "경기신문",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE15VktLczk1YWZyQTRidmZNM01EZGgyaThxa3EwTUhaNmwwcXJFU1o2UkxkcS1aVXhZUFVkcGdnb0g2WWFMWlN3QkFEREtFUUkxU1FMZjhPN3ZtSmY1QXZYb2R3?oc=5",
+      "pubDate": "2026-12-28T12:45:05+09:00"
+     },
+     {
+      "title": "당정, 청년 일자리 확대 총력…공공기관 채용 늘린다",
+      "press": "애드뉴스인천",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBuTkZCSTRyVkJiR01WWGx5aGwxX2hBZFpOcXE2SndMRFhXbW5IMUhEQzFrSGlTaFRkRjhiSTZxcVFfd2JheUc2a3E5eW1OOGV2d2Voa3c1a3NvaEtiWEN4OUNaNmVJb2ppRkQ0?oc=5",
+      "pubDate": "2026-12-28T15:44:00+09:00"
+     },
+     {
+      "title": "당정 \"청년 취업 총력\" 외쳤지만…여당서도 \"말뿐인 대책\" 우려",
+      "press": "한국경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE16eUlvTFN3YTJlWXh1ZEVBSlg2eGk1aG9zUEpsSFNIcXVycHA5S25jbG14X3JFQ2hfTTFkbmppaExSd05ROF93bDZpTVZrUFRXRHdnMzFOWThvQQ?oc=5",
+      "pubDate": "2026-12-28T15:07:36+09:00"
+     }
+    ]
+   },
+   {
+    "title": "삼성전자 반도체 연구원 자살 산재 불승인에 유족·노동계 반발",
+    "summary": "입사 11개월 만에 숨진 삼성전자 반도체 연구원의 산재가 불승인되자 유족이 취소를 요구하고 노동계가 반발했습니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "입사 11개월 만에 숨진 삼성 반도체 연구원…유족, ‘산재 불승인’ 취소 요구",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE4yWjNhN2ZCVHJMOXI1dmV5R3N1WDFuV0p5RU9vVHc3LUJvajVMNHo2RWxPMEdkSzlEdTk0MGJabFhxV05pR24xR0JDaXY3T1g1TE55NVZ1MlpIUmgyVWhfOUVsRQ?oc=5",
+      "pubDate": "2026-12-28T16:38:00+09:00"
+     },
+     {
+      "title": "\"마음이 지옥, 회사에 찍혀\" 삼성전자 연구원 자살 산재 불승인… \"삼성 주장 베껴\"",
+      "press": "프레시안",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9fOVgyMy15ZnFRa3BhM05JNHVCdC1iSVlqWGhwOER6S0tzSHpqWVZIT0JpT2ZGZTN1OEx6azdyckxoRUczM2ZUX3g4QWdBWmcxdGlRcjk3U0tfMXBfQ0V0Q19KQlJvT1pWLU5v?oc=5",
+      "pubDate": "2026-12-28T21:39:28+09:00"
+     },
+     {
+      "title": "삼성전자 연구원 산재 불승인에 노동계 반발…\"업무상 스트레스 외면\"",
+      "press": "경기신문",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1xbkJScnJhWFpYMGYyTkM2VG54cXUwTjVJWlRMOGtHWnlQTmpTWTFZd25BdlBzNDktZkhKdUtFdk1Sc2JxSThLVmlLak1KWDE0OE92QjM3SWl2bC1Uc0NsYlJB?oc=5",
+      "pubDate": "2026-12-28T15:15:03+09:00"
+     },
+     {
+      "title": "삼성전자 김치엽 연구원 산재 불승인… 유족 “업무상 스트레스 외면”",
+      "press": "민중의소리",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9LUTBVdXlqRGxNakFXdEJ6WEoxTkUwSTRtV3Ytd05GVFUzNGZSSzJWS1dRNEE4WjVGU1I3TURpVHY1QlNuTU53VVJ1Zw?oc=5",
+      "pubDate": "2026-12-28T13:43:08+09:00"
+     },
+     {
+      "title": "“삼성반도체 연구원 자살 산재 불승인 판정 규탄”",
+      "press": "안전신문",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFA4RmZuZXdVVDI0WlJIdFZLZHdyTDZ3Z2c1bkZWczIzTmtmak12d05lbWI3azBHSC1idDJvZVJkZG51X1BYQVNpRXotVjNoRk9mSXFya3RzSlRZNzhsakpiN3ZLRTVDQUpZMjdIQVlrV1I?oc=5",
+      "pubDate": "2026-12-28T13:23:45+09:00"
+     }
+    ]
+   },
+   {
+    "title": "한화오션, 중대재해로 거제사업장 생산 일시 중단",
+    "summary": "한화오션이 거제사업장 중대재해 발생에 따라 매출액 대비 94.5% 규모인 거제사업장 생산을 일시 중단했다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "한화오션, 중대재해 발생에 거제사업장 생산 일시 중단",
+      "press": "매일일보",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1GdUNEMk9YNE00VnZUSVdvUlkxZWlGRFNnN3ZFRXd2TVRuVy0yckhYQUJLQzhCZkhrelA1S1dtbFhEcGdMTDNZeThHR0RxU1N4TkFsYjNDSkxLNERyWEdNSmVrYks?oc=5",
+      "pubDate": "2026-12-28T19:04:14+09:00"
+     },
+     {
+      "title": "한화오션, 매출액 대비 94.5% 규모 거제사업장 생산중단",
+      "press": "데이터투자",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1NMzRTejNwaldrZjdhVTlncm42R3hsRmRXUURHNU0xUFZ1cWFTdXAwNUdDLUNua1pabVlweVdod3BsYkhVTURhMVhVdHNrdE95NHl4RVU3a1BsSl81eC1IaC12alptVVhQaHpXd3JfTHE0elk?oc=5",
+      "pubDate": "2026-12-28T17:41:20+09:00"
+     },
+     {
+      "title": "한화, 종속회사 한화오션 거제사업장서 중대재해 발생… 작업자 1명 사망",
+      "press": "파이낸스투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE96MjROQXpKamJJTjhNZlRHaUJOMlI0c1RKemNRZmhHMFpWbHVuSHFzT250U1dLTHhyUzk5SENYcjRQdC13RnNVbGFLVWhwdlE3ZVNQXzRBQlBrSzhfR0ZvZzdsTXpGcHNhQ2xFbw?oc=5",
+      "pubDate": "2026-12-28T16:56:57+09:00"
+     },
+     {
+      "title": "한화오션, 거제사업장 중대재해로 작업자 1명 사망… 고용부 원인 파악 중",
+      "press": "파이낸스투데이",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9jS2swaUlMQjgyOHVsTW9TMG5xaDJuZmlUbkhkNmpfOEpmdTRzTnpXWWlxVkYzMmhoRXJhU29rRnJTZ0M2ZXB5R3NuME90RTUxendYX0VBRm9NZ2tXNDFXTDRrd1B6MGpoU1d2Vg?oc=5",
+      "pubDate": "2026-12-28T16:47:49+09:00"
+     },
+     {
+      "title": "한화오션 거제사업장서 고소차 전도...작업자 1명 사망",
+      "press": "현대경제",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE1jNlJhQ0JtRGVVTS02M3p1SmZrY0NxYlhTeUxJN2dSMmlJNVhoQ0dEdnQ0a2VJTmFvbUFMeUlhTlNraVJjQ0lhcUQ2YWxwcU1KV1RNSkoxX09WYmtJTzRzVVVka2ZZNS1PdmdZ?oc=5",
+      "pubDate": "2026-12-28T17:54:28+09:00"
+     }
+    ]
+   },
+   {
+    "title": "노동부, 새해 첫 집중감독은 50인 미만 제조업",
+    "summary": "제조공장 사고사망의 77%가 50인 미만 사업장에서 발생해, 노동부가 새해 첫 집중감독 대상으로 50인 미만 제조업을 정했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "제조공장 사고사망 77%가 50인 미만…노동부, 새해 첫 집중감독",
+      "press": "아시아투데이",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9TcmpOazBfWFg4a0N4VkQ3QlF2a09IQUZGVW1QZy1Idk1sWGtGcVY2NThoN3FWdEFJYmVSV2huOWxUUVJrZ1VDVHRxUUs1N3Uyb2hjc1RQOGdvdnRjbWdpT2JKWlBIY1I5ejlmS0x3?oc=5",
+      "pubDate": "2026-12-28T16:26:09+09:00"
+     },
+     {
+      "title": "새해 첫 집중감독은 50인 미만 제조업",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBFMnVLVzE2VmNRclloNFdVS3RwVV9QdW9hT0c4anlpbGpUUExJaXUyRUVPTFJ4aWs0bjU0YVNlcW0yMkhkMlh6Z0pyMGxadw?oc=5",
+      "pubDate": "2026-12-28T14:16:23+09:00"
+     },
+     {
+      "title": "노동부, 50인 미만 사업장 집중 감독…제조업 사고 사망자 76.9% 차지",
+      "press": "경북일보",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5LSFFSNTg0NzN4QjRoSXo2YlQyU3lnTkdUbW0taXM0MVJ2VWxzYUxqanBXODlrVDVMMnZrQ3o4enk2anQ4UEN5QXVaVmF5Ql92UkFWczhHMFFzcDhxMERtQXpha1VnWWVETTRuLXdGSQ?oc=5",
+      "pubDate": "2026-12-28T16:51:08+09:00"
+     },
+     {
+      "title": "고용노동부, 50인 미만 제조업 사업장 집중감독…산재 예방 강화",
+      "press": "여론과뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBnN2pXUHIwSHhxWEFsemt5aWRvUUJEWXFkdkUxUE4xZkNndEJXNGpzZ29BZ25Ob0RfNURWLUZqWGZqNDFXeTZZdGlhOVFVLXhGYmQxVmYxQ2J2ckZMMEV3eDczXy1HWHd4?oc=5",
+      "pubDate": "2026-12-28T13:19:21+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20477"
+    ]
+   },
+   {
+    "title": "근골격계 산재 처리 57일 단축…대지급금 상한 3150만 원으로 확대",
+    "summary": "근골격계 질병 산재 처리 기간이 57일 단축되고, 대지급금 상한이 3150만 원으로 확대된다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "근골격계 산재 처리 57일 단축…대지급금 상한 3150만 원으로 확대",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE4wdjFldDgtZVhidlVxQW1Hd0JGdll0WnpNT0NVZHhTMmJzamFaZy1LNFllVVF5MU12R3Rnem5vM0l3TnFSZHRIZlBuOEx5SWc5bXNXcmduZ0dpTTVtZ1FvTUNCQQ?oc=5",
+      "pubDate": "2026-12-28T13:40:09+09:00"
+     },
+     {
+      "title": "근골격계 산재 처리 두 달 단축…정부혁신·적극행정 우수사례 선정",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFAtVXN6RjBYa1JHdktLa2VCRGVnTjg3Nm1jV3dCWndDV1FGUHFHY2ZpdVZrbW9VX0w0UnNldURDb20zb3lsOTVvZ3BiOU5vWFE3RWt2elk0RkQzal9qZkNlZNIBeEFVX3lxTFBRNHY4VVdQMk1GeEVjZ1JWRU1kZEVjYjlLd0lUYndLM3J0amF1RS1DZkczektuNDZRVkEtMTZVYTM0UHlsekozMExVUDkwR2hIYXRKMjdFckJmbFNfdkZCczFjY05fNnNDRVRPWXpBbUZwdWlNeHdhUg?oc=5",
+      "pubDate": "2026-12-28T13:35:39+09:00"
+     },
+     {
+      "title": "허리·어깨 등 질병 산재처리 두달 앞당겨…정부혁신 최우수사례",
+      "press": "매일경제 마켓",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1HVzdqWWhjZklscEhnVWNUNjJyTU5xaWlOdGxQRHlnWG5Xdm1NUlVwc280ekRYamRGX3duNTJwUld3OHFyam9LTE9FQXo1VWU0RXc?oc=5",
+      "pubDate": "2026-12-28T13:30:01+09:00"
+     },
+     {
+      "title": "근로복지공단, 산재 처리 두 달 줄여 정부혁신 최우수",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE14NkRVODVWN3dEUFVidjN0NnhzSlBQUHZXc3NPVlF6eUgwQVFCT0plaldUcDdzaDV5N09lenBlQ05uM1Ixa1FrWmhwRQ?oc=5",
+      "pubDate": "2026-12-28T13:54:41+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20481"
+    ]
+   },
+   {
+    "title": "노동부, 개인정보 유출 우려에 두 달간 긴급대응 체계 가동",
+    "summary": "AI 사이버공격 우려가 커지자 노동부와 12개 산하기관이 두 달간 개인정보 긴급대응 체계를 가동한다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "AI 사이버공격 우려 커지자…노동부, 긴급대응 체계 가동",
+      "press": "뉴스핌",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1nNVJfaVdBeE13bEdPQTBPeUNXX2dfT3I2T25fenNwNGxDTFNDRDVtUG1sSUk4WWN0N2tray1VTEc5OWJSTi03ODJrb0hKcTVveVFFSVFJZEpNNWsw?oc=5",
+      "pubDate": "2026-12-28T14:46:00+09:00"
+     },
+     {
+      "title": "노동부 차관, 산하기관장에 '개인정보 관리 실태 직접 점검' 당부",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE85QXFxY0NoajJjRlprV19hVENkaThtSUR4Um9YWkN0VHZienBGQ2ZTd0Y5dWFPblJJSi1rd3NGUDdEa2hONnZvdXU1Y0tJVGNrcWR4cndfc1EzZzhrMVl3X2M0MA?oc=5",
+      "pubDate": "2026-12-28T14:32:41+09:00"
+     },
+     {
+      "title": "노동부, 개인정보 보호 긴급대응…산하기관 시스템 점검",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE50SGxVNlIxd3g5ZUNOdWlQRi1mNUFIdTJFSkZBNmdIR1ZpMnF3YTV5dXRJbThYdlRLNHNOOE1iY3dmN2ZnNExGZFpRdV8zTVN0M2hPejNVbGgwX1lSWXNmetIBeEFVX3lxTE1KUVpQM3drd0YyY2Z5SzhrVzFRVlpXRGt1YkhmR1BoWHdndFRIZTN3ZGk3Z1dRY2pONlpySmZvTVhpS28xa3d5ZjRhS0Q4T3hTZDNacG1kZGlqVHJ1eWl5UmMyNWhCamFWTTNaTmc3SXA3R25sbmREeg?oc=5",
+      "pubDate": "2026-12-28T14:19:29+09:00"
+     },
+     {
+      "title": "고용노동부, 개인정보 유출에 대책회의…두 달간 긴급대응",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5HZERiQVM5SXRWTGM4SUdkUG5SeXlQRkd5eDlfWldzS2pIWnBqRDIzVTAxV2MtOFdEZmNsTFdzSHJYSU55SVlmU01OZk5KRXEzbk9tbDZtVDJzT3NLS3NJRjhMcmJvTVU?oc=5",
+      "pubDate": "2026-12-28T14:37:00+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20482"
+    ]
+   },
+   {
+    "title": "내일배움카드 AI 인재 훈련 2배로…비수도권 첨단훈련 자부담 면제",
+    "summary": "내일배움카드로 AI 인재 2만 명을 키우고, 비수도권 첨단훈련 자부담을 면제한다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "내일배움카드 AI 인재 훈련 2배로…비수도권 첨단훈련 자부담 면제",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9SS3l2U1h2ZHMtWHV0VUxGWG5TWUlkVTVVLXMwMDZoUnFOeGg2VnphODdweXZYVkVJc1pJSnVScktyR29WMWVXY1d5VDJDU3RtZGttYWRpRW1iX0tld1J1V3BSN0loT1hQMFdN0gFwQVVfeXFMT1dIaTMwMUppRndSSzM4aVVQY1VTTHRaTmQ1b0JWblFLWHJkaEQ3NHBSM2NWT3YtV0d6NlVsNDZ5OE55ZzZEd2lWR2gzS1RXZVJsdDljWjhtakw1UTZjRVM3UHZkdG1zTWN2cXlaN25CMw?oc=5",
+      "pubDate": "2026-12-28T14:16:25+09:00"
+     },
+     {
+      "title": "노동부, 내일배움카드로 AI 인재 2만명 키운다",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1uN2NQaWpNWWxTbndnWmFyVTJOZUdkR3R1MDhhWW9GR2dlOUZxc0tfdkduVWgxUzE5Y2k5YUhzT1VVU2xZbkRZQWZuNXJsdw?oc=5",
+      "pubDate": "2026-12-28T14:08:45+09:00"
+     },
+     {
+      "title": "2027년 내일배움카드, AI 캠퍼스 2만 명으로 확대…비수도권 훈련비 자부담 면제",
+      "press": "www.newscenterkorea.com",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFA4UlpwNnItdXNsaEY0ODk3V3pRTmtfcmwwS3ltTEp1Z0FLMzdnZ3FIR2I0cmhDNVJfZ2VQLV9MM21IdVhrZnBDbjJyT3h0d0plQTdGWXY0VTFXb1dCRnNIMG5IRzNUVGlPQ2l3MTFNSG8zUQ?oc=5",
+      "pubDate": "2026-12-28T21:21:46+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20479"
+    ]
+   },
+   {
+    "title": "평택 물류창고 선반 붕괴 2명 사망…대표 등 중대재해법 위반 입건",
+    "summary": "노동부·경찰이 평택 창고 선반 붕괴로 2명이 숨진 사고와 관련해 압수수색을 벌이고 대표 등을 중대재해처벌법 위반 혐의로 입건했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "노동부·경찰, 평택 창고 붕괴 2명 사망 파운드리더블유 압수수색",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9CVFpyM3hMVW8zdi1WcU1nMkJQc29XRXQtV1d2dktrRGwtd1ZVQ1VKNEdRcG9wU3c3dTNqNzhabWIzOHdXRk9RcUZwNElHQTdKczNOXzktRGpkak52VXhFZmc5Zw?oc=5",
+      "pubDate": "2026-12-28T13:38:34+09:00"
+     },
+     {
+      "title": "'평택 창고 선반 붕괴' 압수수색...대표 등 중대재해법 위반 입건",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5JVGRIcG9reWg5YjBFWjRBUkFJRDNWaDJuWHlNRHFrMlVNMnBsLTRBT2dPWkNYcTNoajRDbFpfTmxhOUFQY0lCRWgtVmpmbmpsS2FSaVlhODd1a1lGX1E?oc=5",
+      "pubDate": "2026-12-28T18:48:00+09:00"
+     },
+     {
+      "title": "노동자 2명 숨진 평택 물류창고 붕괴…노동부·경찰, 파운드리더블유 압수수색",
+      "press": "현대경제",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBPRC1JZWR6X1RuUTlMNnVlUUpKMUFFUDBiZ094cC1iTEUtTW82TWFWaHBpV3luZDlUb0ZjdWxPbFRGcm9FMW15cTB5bzgwRnhOVXdxOUQ4TzZEdWJEMHd2ZXFfQlZZOFFMZTRj?oc=5",
+      "pubDate": "2026-12-28T13:46:44+09:00"
+     },
+     {
+      "title": "경기남부청, 평택 물류창고 선반 붕괴 사고 합동 압수수색…본사 등 4곳",
+      "press": "AI경기방송",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFA3WTRScks0S3BOYS1fUUF2VER2Zmx5a0xQUk9VMXRhdGlYMUNHOEtUQ1BQVGRmREY5Z1h2bmhqd2RNMHVFRGFPRGFDQjkwRmx5OGc?oc=5",
+      "pubDate": "2026-12-28T14:31:00+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
