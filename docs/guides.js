@@ -61,9 +61,9 @@
       if (a.length || D.docs.length !== BASE.length) {
         D.docs = BASE.concat(a);
         E = window.NLRC_GUIDE_SEARCH.create(D, I);
-        fillKinds(); fillDocs(); drawNew();
-        INFO = ''; $('gdInfo').innerHTML = '';
+        fillCats(); fillKinds(); fillDocs(); drawNew();
         if (lastQ) run(false, true); else home();
+        if (INFO === 'list') { INFO = ''; info('list'); }                    // 펼쳐 둔 「수록 자료」에도 바로 넣습니다
       }
       shareMsg('');
     }).catch(function () { shareMsg('「업무자료 공유」의 자료를 불러오지 못해 검색에서 빠져 있습니다.', true); }).then(function () { SBUSY = false; });
@@ -78,6 +78,7 @@
     s.innerHTML = list.map(function (o) { return '<option value="' + esc(o[0]) + '">' + esc(o[1]) + '</option>'; }).join('');
     s.value = v; if (s.selectedIndex < 0) s.value = '';
   }
+  function fillCats() { options('gdCat', [['', '모든 분야']].concat(byCat().map(function (g) { return [g[0], g[0]]; }))); }
   function fillKinds() { var k = {}; D.docs.forEach(function (d) { k[d.kind] = 1; }); options('gdKind', [['', '모든 종류']].concat(Object.keys(k).map(function (c) { return [c, c]; }))); }
   // 자료를 분야별로 묶고 그 안에서는 가나다순으로 놓습니다. 제목 앞의 「(개정)」 같은 괄호와 기호는 순서를 정할 때 뺍니다.
   function byCat() {
@@ -285,7 +286,7 @@
     var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(u.title) + '</h3><div class="gd-src">' + (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + '<b>' + esc(m.cite || m.doc) + '</b>' + isNew(d) +
       (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>' +
       '<div class="gd-acts">' + (same ? '' : '<button type="button" data-act="open">전체 보기</button>') + '<button type="button" data-act="src">원본 자료 보기</button><button type="button" data-act="from" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
-      window.NLRC_PREC.source([['자료', d.title], [d.shared ? '올린 사람' : '낸 곳', d.by], ['분야', d.cat], ['종류', d.kind], [d.shared ? '공유일' : '발행', d.shared ? ymd(d.at) : ymd(d.date) || '표시 없음'], ['위치', where(d, u)]]);
+      window.NLRC_PREC.source([['자료', d.title], [d.shared ? '올린 사람' : '낸 곳', d.by], ['분야', d.cat], ['종류', d.kind + (d.sort ? ' · ' + d.sort : '')], [d.shared ? '공유일' : '발행', d.shared ? ymd(d.at) : ymd(d.date) || '표시 없음'], ['위치', where(d, u)]]);
     if (CF) h += CF.box(what(r.x));
     h += '<div class="gd-tx cut">' + t.h + '</div>';
     var am = (u.a || []).filter(function (x) { return x[2]; }), nt = [];
@@ -428,7 +429,7 @@
       h = '<h3>수록 자료 ' + D.docs.length + '종 <small>분야별 가나다순</small></h3><div class="gd-tbl gd-docs"><table><thead><tr><th>자료(누르면 그 자료에서만 찾기)</th><th>종류</th><th>발행</th><th>낸 곳</th><th>항목</th></tr></thead>' +
         byCat().map(function (g) {
           return '<tbody><tr class="cat"><th colspan="5" scope="rowgroup">' + esc(g[0]) + ' <span>' + g[1].length + '종</span></th></tr>' + g[1].map(function (d) {
-            return '<tr><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + '</td><td>' + (d.shared ? ymd(d.at) + ' 공유' : ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>';
+            return '<tr><td><button type="button" data-doc="' + esc(d.id) + '">' + esc(d.title) + '</button>' + isNew(d) + '</td><td>' + esc(d.kind) + (d.sort ? ' · ' + esc(d.sort) : '') + '</td><td>' + (d.shared ? ymd(d.at) + ' 공유' : ymd(d.date) || '표시 없음') + '</td><td>' + esc(d.by) + '</td><td>' + num(d.units.length) + '</td></tr>';
           }).join('') + '</tbody>';
         }).join('') + '</table></div>';
     } else {

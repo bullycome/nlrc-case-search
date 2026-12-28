@@ -39,7 +39,7 @@
         d.items.forEach(function (x) {
           var t = '공유 자료 「' + String(x.title).normalize('NFC') + '」';
           add('share', x.date, true, t);
-          if (x.cat === S.ruling) { add('interp', x.date, true, '행정해석: ' + t); ROWS[ROWS.length - 1].twin = true; }   // 「전체」에서는 한 번만
+          if (S.isRuling(x)) { add('interp', x.date, true, '행정해석: ' + t); ROWS[ROWS.length - 1].twin = true; }   // 「전체」에서는 한 번만
         });
         draw();
       });

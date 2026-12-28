@@ -34,7 +34,7 @@
     '<div class="panel"><div class="lw-top"><input type="search" id="shQ" placeholder="공유 자료 찾기: 제목, 설명, 올린 사람" aria-label="공유 자료 찾기">' +
     '<select id="shCat" aria-label="분류"><option value="">모든 분류</option>' + opts() + '</select>' +
     '<button type="button" class="primary" id="shUp" aria-expanded="false">자료 올리기</button><button type="button" id="shAdm">관리자 확인</button></div>' +
-    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다. 분류가 「행정해석·지침」인 자료는 <a href="#interp">「행정해석, 판례 검색」 탭</a>의 행정해석에 나옵니다.</div></div>' +
+    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다. 매뉴얼·지침·안내서 등은 그 탭의 「수록 자료」에 분야별 가나다순으로 들어가고, 분류가 「행정해석·지침」인 질의회신은 <a href="#interp">「행정해석, 판례 검색」 탭</a>의 행정해석에 나옵니다.</div></div>' +
     '<form class="lw-card sh-form" id="shForm" hidden><h2>자료 올리기</h2>' +
     '<p>누구나 올릴 수 있습니다. 올린 자료는 관리자가 확인한 뒤에만 다른 이용자에게 보입니다.</p>' +
     '<label>파일<input type="file" id="shFile" required accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>PDF, 한글, 워드, 엑셀, 파워포인트, 텍스트, 그림 파일. 한 번에 한 개, 20MB까지</small></label>' +
@@ -131,7 +131,7 @@
   var indexing = false, tried = {}, REV = 0;
   function ixText(x) {
     if (x.st !== '공개' || x.ix === undefined) return '';
-    var to = x.cat === RULING ? '행정해석 검색' : '자료 검색';
+    var to = isRuling(x) ? '행정해석 검색' : '자료 검색';
     return x.ix === '' ? (tried[x.id] || to + ' 연결 중입니다') : x.ix ? to + '에서 본문까지 검색됨' : '본문 글을 읽을 수 없는 파일이라 제목·설명만 검색됨';
   }
   function showIx(x) { w.querySelectorAll('[data-ix="' + x.id + '"]').forEach(function (e) { e.textContent = ixText(x); }); }
@@ -206,6 +206,9 @@
   // ---------- 「자료 검색」 탭에 넘길 자료(guides-search.js 의 자료 꼴) ----------
   // 분류가 「행정해석·지침」인 자료는 「자료 검색」이 아니라 「행정해석, 판례 검색」의 행정해석에 회시 꼴로 나옵니다(rulings)
   var RULING = '행정해석·지침';
+  // 다만 그 분류로 올렸어도 제목이 매뉴얼·지침·안내서 같은 책자면 「자료 검색」의 「수록 자료」에 넣습니다
+  var BOOK = /매뉴얼|편람|안내서|가이드|지침|길라잡이|사례집|회시집|해설|설명자료|핸드북|업무처리\s*요령/;
+  function isRuling(x) { var t = x.title.normalize('NFC'); return x.cat === RULING && (!BOOK.test(t) || /질의\s*회[신시](?!\s*집)/.test(t)); }
   var MAXLEN = 1900;
   // 전화번호·민원번호와 접수 정보에 적힌 이름은 검색 결과에 옮기지 않습니다(원본 파일에는 그대로 있음)
   function mask(s, names) {
@@ -269,11 +272,20 @@
     p.catch(function () { if (TEXTS === p) TEXTS = null; });
     return p;
   }
+  // 「자료 검색」의 분야. 올릴 때 고른 분류(서식·양식 등)는 분야가 아니므로 제목, 없으면 설명에 있는 말로 정합니다. 이름은 tools/guides/docs.json 의 cats 와 같아야 하고, 앞에 적은 것이 먼저입니다.
+  var TOPIC = [['4대보험', /4대\s*보험|고용[\s·ㆍ,]*산재|고용보험|실업급여|구직급여|건강보험|국민연금|피보험|보험료|이직확인/], ['산업안전·중대재해', /산업안전|안전보건|안전관리|보건관리|위험성\s*평가|중대\s*재해|산업재해조사표|작업중지|안전점검/], ['산재보상', /산재|산업재해|업무상\s*(?:재해|질병|사고)|요양급여|휴업급여|장해급여|유족급여/],
+    ['모성보호·고용평등', /육아|출산|임신|모성|배우자|성희롱|가족\s*돌봄|난임|고용평등|일[\s·ㆍ,]*가정/], ['괴롭힘·취업규칙', /괴롭힘|취업규칙/], ['채용절차', /채용/], ['최저임금', /최저임금/], ['퇴직급여', /퇴직금|퇴직연금|퇴직급여|퇴직공제|중간정산/], ['근로복지·우리사주', /복지기금|우리사주|근로복지/], ['기간제·파견', /기간제|파견|단시간|비정규|차별시정|사내\s*하도급/],
+    ['노사협의회', /노사협의회|근로자\s*참여|고충처리/], ['노동조합·교섭', /노동조합|노조|단체교섭|단체협약|쟁의|파업|근로시간\s*면제|부당노동행위/], ['해고·징계·인사', /해고|징계|권고사직|구조조정|고용조정|전보|전직|배치전환|대기발령|복직|수습|인사\s*(?:관리|규정|발령|평가|위원)/], ['휴가·휴일', /연차|휴가|휴일|휴무|휴직/],
+    ['근로기준·근로시간', /근로기준|근로시간|근로계약|근로감독|임금|수당|휴게|유연근무|탄력적|선택적|포괄/]], ETC = '그 밖의 자료';
+  function topic(x) {
+    var hit = function (t) { return (TOPIC.filter(function (r) { return r[1].test(t || ''); })[0] || [])[0]; };
+    return hit(x.title) || hit(x.desc) || ETC;
+  }
   function docs() {
     return texts().then(function (d) {
-      return d.items.filter(function (x) { return x.cat !== RULING; }).map(function (x) {
+      return d.items.filter(function (x) { return !isRuling(x); }).map(function (x) {
         // date 는 자료를 만든 날이라 비워 둡니다. 공유한 날(at)과 다르기 때문입니다.
-        return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, dl: x.dl !== false, body: !!d.T[x.id], units: units(x, d.T[x.id]) };
+        return { id: 'share:' + x.id, shared: x.id, title: x.title, date: '', at: x.date, cat: topic(x), sort: x.cat, kind: '이용자 공유 자료', by: x.by, ext: x.ext, dl: x.dl !== false, body: !!d.T[x.id], units: units(x, d.T[x.id]) };
       });
     });
   }
@@ -294,7 +306,7 @@
   // fix: 스캔본처럼 본문을 뽑지 못하는 파일을 원본을 보고 옮긴 글(interp/shared.json, 자료 id → { no, date, who, text })
   function rulings(fix) {
     return texts().then(function (d) {
-      return d.items.filter(function (x) { return x.cat === RULING; }).map(function (x) {
+      return d.items.filter(isRuling).map(function (x) {
         var pages = d.T[x.id], f = fix && fix[x.id], p = f ? null : parse(pages), body = f || p ? '' : mask((pages || []).join('\n')).trim(), n = f || numbered(x.title, body) || {}, org = p ? p.org : [], title = clean(x.title);
         // 고객상담센터의 답변인지 본부 부서의 답변인지 드러나게 적습니다
         var who = f ? f.who || '' : org.length ? (org.some(function (o) { return /고객상담센터/.test(o); }) && !/고객상담센터/.test(org[org.length - 1]) ? '고객상담센터 ' : '') + org[org.length - 1] + ' 답변' : '';
@@ -308,5 +320,5 @@
     });
   }
 
-  window.NLRC_SHARE = { call: call, ruling: RULING, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
+  window.NLRC_SHARE = { call: call, isRuling: isRuling, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
 })();
