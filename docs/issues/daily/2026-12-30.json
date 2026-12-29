@@ -1,0 +1,719 @@
+{
+ "date": "2026-12-30",
+ "from": "2026-12-29T01:50:20+09:00",
+ "to": "2026-12-30T01:50:19+09:00",
+ "checkedAt": "2026-12-30T01:50:19+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "인공지능(AI) 시대, 정부와 기업이 함께 청년 일자리 길을 열다",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20493",
+    "views": 461,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "인적자원개발과 신진경(044-202-7311)",
+    "summary": "김영훈 장관이 12월 29일 삼성청년SW·AI아카데미(싸피) 15기 수료식에 참석했습니다. 싸피는 삼성전자가 운영하고 노동부가 2022년부터 K-디지털 트레이닝으로 지원해 온 프로그램으로, 취업률 85.2%를 기록했습니다."
+   },
+   {
+    "title": "(참고) 「청년고용촉진 특별법」 일부개정법률안 국회 본회의 통과",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20492",
+    "views": 618,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "청년고용기획과 이민정(044-202-7433)",
+    "summary": "12월 29일 국회 본회의에서 「청년고용촉진 특별법」 개정안이 의결돼, 공공기관 청년고용의무제(매년 정원의 3% 이상 청년 미취업자 신규 채용) 유효기간이 2026년 12월 31일에서 2029년 12월 31일까지 3년 연장됐습니다."
+   },
+   {
+    "title": "인공지능(AI) 전환의 시대, 청년의 인공지능(AI) 첫 경력을 함께 만들어갈 기업을 모집합니다",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20491",
+    "views": 659,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "직업능력정책과 김준영(044-202-7304)",
+    "summary": "2027년 신설되는 '청년 AI 첫 일자리 경력 지원 사업' 참여기업을 2027년 1월 6일~21일 모집합니다. 기업이 정부 AI 교육·훈련을 수료한 미취업 청년을 채용해 AX 프로젝트·직무를 맡기면 정부가 청년 인건비와 멘토링비를 지원합니다."
+   },
+   {
+    "title": "「고용보험법 시행령」 등 고용노동부 소관 시행령안 6건 국무회의 심의·의결",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490",
+    "views": 3559,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "규제개혁법무담당관 이주원 (044-202-7068)",
+    "summary": "12월 29일 국무회의에서 고용보험법·보험료징수법·근로기준법·건설근로자법·산업안전보건법·산재보험법 시행령 개정안 6건이 의결됐습니다. '27년부터 실업급여 보험료율이 1.8%에서 2.0%로 오르고, 임금구분지급제가 민간 건설공사와 조선업 도급까지 확대되며(근로기준법 시행령, '27.1.1. 시행), 산재 공표 대상이 연간 산재사망 1명 이상 발생 사업장으로 강화됩니다."
+   },
+   {
+    "title": "일·가정 양립 및 임원 보수-성과 공시 관련 비교가능성 제고와 주주총회 정보 접근성 개선을 위해 기업공시 서식을 개정합니다",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20489",
+    "views": 611,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "고용문화개선정책과 이상전(044-202-7962) , 이혜진(044-202-7497)",
+    "summary": "기업공시 서식을 개정해 '육아휴직 사용률' 등 일·가정 양립 지표 산출기준을 명확히 하고, 유연근무제도별 도입 여부를 확인할 수 있게 했습니다(고용노동부·한국여성정책연구원 참여)."
+   },
+   {
+    "title": "청년의 새로운 도전과 성장, 끊김없이 지원합니다",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20488",
+    "views": 663,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "청년취업지원과 황서영(044-202-7455)",
+    "summary": "청년도전지원사업과 청년성장프로젝트를 통합한 청년도전성장지원사업 수행 지방정부를 12월 29일~2027년 1월 18일 공모합니다. 지원 청년은 6.7만 명(+5천 명)으로 늘고 지방비 매칭비율은 20%에서 10%로 낮아집니다."
+   },
+   {
+    "title": "중장년 취업지원에서 경력개발지원으로",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20487",
+    "views": 737,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "경력개발지원팀 최성희(02-6021-1164)",
+    "summary": "노사발전재단이 중장년을 위한 「산업별 경력성장 로드맵」 2종(시설·안전관리업, 호텔서비스업)을 발간했습니다."
+   },
+   {
+    "title": "로봇을 현장에 맞게 연결하는 역량, 국가직무능력표준에 담다",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20486",
+    "views": 979,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "직업능력평가과 권보미(044-202-7293), 윤지원(044-202-7296)",
+    "summary": "AI·로봇 등 신기술을 반영해 2026년 신규 개발한 국가직무능력표준(NCS) 6개와 개선·보완한 57개를 12.29. 확정·고시했습니다."
+   },
+   {
+    "title": "산업부·노동부, 국제표준에 앞서 「휴머노이드 로봇 안전가이드」 선제 마련",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20485",
+    "views": 1657,
+    "viewsAt": "2026-12-30T01:50:19+09:00",
+    "contact": "산업안전기준과 권중화(044-202-8853), 이도헌(044-202-8856)",
+    "summary": "산업부와 노동부가 「휴머노이드 로봇 안전 가이드」를 마련해 배포했습니다. 위험성평가(산업안전보건법 제36조)·안전조치(제38조)를 이행하면 방호울타리 없이 사람과 협업할 수 있다는 내용입니다."
+   }
+  ],
+  "explain": [],
+  "policy": [
+   {
+    "title": "2027년도 노사협력정책과 소관 비영리법인 정기보고 안내",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201516",
+    "dept": "노사협력정책과",
+    "views": 107,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "휴머노이드 로봇 안전 가이드 배포",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201394",
+    "dept": "산업안전기준과",
+    "views": 1112,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   }
+  ],
+  "notice": [
+   {
+    "title": "[공고] 전문기관 지정 결과 공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201512",
+    "dept": "고용서비스정책과",
+    "views": 399,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2027년도 워라밸+4.5 프로젝트 수행기관 선정 공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201507",
+    "dept": "임금근로시간정책과",
+    "views": 415,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2026년 사업주 위탁훈련(집체) 기관평가 심사결과를 붙임과 같이 공고합니다.",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201493",
+    "dept": "기업훈련지원과",
+    "views": 333,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 기업 맞춤형 국가기간산업직종 훈련과정 성과평가 결과 공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201481",
+    "dept": "인적자원개발과",
+    "views": 304,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2026년 K-디지털 기초역량훈련 심사 이의신청 결과 공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201480",
+    "dept": "인적자원개발과",
+    "views": 311,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2027년 「영세사업장 인사노무관리체계 구축 지원」 사업 참여 HR플랫폼 모집 공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201467",
+    "dept": "노동정책총괄과",
+    "views": 605,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2027년도 「산업구조변화대응 등 특화훈련」 운영기관 공모 공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201446",
+    "dept": "인적자원개발과",
+    "views": 693,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2027년 청년도전성장지원사업 참여 지방정부 공모",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201396",
+    "dept": "청년취업지원과",
+    "views": 1394,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[공고] 2027년 청년 AI 첫 일자리 경력지원 사업 참여기업 모집공고",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201393",
+    "dept": "직업능력정책과",
+    "views": 2594,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   }
+  ],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": [
+   {
+    "title": "[고시] 가사근로자 사회보험료 지원에 관한 고시 일부개정",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201517",
+    "dept": "노무제공자지원과",
+    "no": "고용노동부고시 제2026-92호",
+    "views": 124,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[예규] 과정평가형 자격 지원단의 구성 및 운영에 관한 규정 일부 개정",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201504",
+    "dept": "직업능력평가과",
+    "no": "고용노동부예규 제255호",
+    "views": 103,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[예규] 국가기술자격 정책심의위원회 운영규정 일부 개정",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201503",
+    "dept": "직업능력평가과",
+    "no": "고용노동부예규 제254호",
+    "views": 103,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[고시] 고용보험료의 지원 대상 및 지원 수준 등에 관한 고시",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201443",
+    "dept": "고용지원실업급여과",
+    "no": "고용노동부고시 제93호",
+    "views": 572,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[고시] 장애인 고용부담금의 부담기초액",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201437",
+    "dept": "장애인고용과",
+    "no": "고용노동부고시 제94호",
+    "views": 331,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[고시] 중소기업퇴직연금기금제도 지원 등에 관한 고시",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201436",
+    "dept": "퇴직연금복지과",
+    "no": "고용노동부고시 제2026-91호",
+    "views": 270,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[예규] 국가직무능력표준 개발·개선 및 폐지 등에 관한 규정 일부개정",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201391",
+    "dept": "직업능력평가과",
+    "no": "고용노동부예규 제253호",
+    "views": 258,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   },
+   {
+    "title": "[고시] 국가직무능력표준 고시 일부개정",
+    "date": "2026-12-29",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201390",
+    "dept": "직업능력평가과",
+    "no": "고용노동부고시 제2006 - 87호",
+    "views": 339,
+    "viewsAt": "2026-12-30T01:50:19+09:00"
+   }
+  ]
+ },
+ "news": {
+  "scanned": 565,
+  "topics": [
+   {
+    "title": "고용보험 가입 기준 '월 60시간'→'월 보수 80만원'…실업급여 보험료율 0.2%p 인상",
+    "summary": "내년 1월부터 근로시간과 관계없이 월 보수 80만원 이상이면 N잡러·초단시간 노동자도 고용보험에 가입하고, 실업급여 보험료율은 노사 각 0.1%p씩 오릅니다.",
+    "outlets": 10,
+    "articles": [
+     {
+      "title": "월 소득 80만원이면 ‘누구나’ 고용보험 가입…내년 1월부터",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1iN1hsZnQyQ1lCUkVYX2lHSlB5VTczUHVudVVNTXJNc2cwUjRCSEluZW9RdmNoR0pBdE1oMVlPQ3dhU2Y3bkRVSFBjUDVIOEtjR20wUjFhbFNZcHVSa0RabU9sWng?oc=5",
+      "pubDate": "2026-12-29T17:19:00+09:00"
+     },
+     {
+      "title": "고용보험 가입 기준 월 60시간에서 월 80만 원으로…내년 1월 시행",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE9PdXVKY0EybUF0VTFyQi1FdE5zOU45Tk0zUGRLNzMxNlZlSzNBeG15ZERRTVliTWZpR0txcjR4cTRnOUt4VHhOUGFqOC16a0NuQVdFMjkyTVNjM0JtQTZ6S3MyMA?oc=5",
+      "pubDate": "2026-12-29T12:59:46+09:00"
+     },
+     {
+      "title": "고용보험 기준 '시간'에서 '소득'으로‥실업급여 보험료율 인상",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBwNnlhR01xSVJXMmJSak1qdkE0VnlKN0oxMXhXdHRaVnluM0lPUUtvRHcyODJnaFpTamhodWVCcmZVN29mT2ZqZ2lVUDFtemx2Qy1HeVFRV3dWbWRWcUhITHRhRWJwRS00c1pROWdFX1lpWjZab0J0Z9IBeEFVX3lxTE5qbVR5UkgydU13Q2xLWlFFY1Y0TENRRWd0dXRtYUh2RXE1R1o4cFJNempVb3d3OVVoN3VGZFlfdVFsRVpFN2tnN3ktNFR5RHhjNVJVSkZybTdyUkJJRXd4eFJRTDAwZWIxWjNFcUdTRl9id3ZDaHRQdg?oc=5",
+      "pubDate": "2026-12-29T18:39:57+09:00"
+     },
+     {
+      "title": "내년부터 고용보험 가입 기준 ‘근로시간→소득’ 전환…월 80만원 이상 벌면 가입",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1CbTN0SVpXUmZoUzdJU0NENkQwUzdHSmk0QWdGclVaeUE2NjczaXpRVFpobGxLSzVnbFNESFB0QkM2TzAxbnUyaEw4M25mYU8yTkZRMTV2U1VFNVI3N0lJ0gFfQVVfeXFMTUJtM3RJWldSZmhTN0lTQ0Q2RDBTN0dKaTRBZ0ZyVVp5QTY2NzNpelFUWmhsbEtLNWdsU0RIUHRCQzZPMDFudTJoTDgzbmZhTzJORlExNXZTVUU1Ujc3SUk?oc=5",
+      "pubDate": "2026-12-29T12:46:00+09:00"
+     },
+     {
+      "title": "고용보험 가입 기준 ‘월 60시간’→‘월 80만원’",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5TM2kyai1IRnZwdy1hcUQ3M2dTQV9hcV9RS3RaZ1Fyb2ZxX2luaTdQS1NrSTY1cmw3dVlKWW00UV9jbG51MklaN2t5V3I3U0pXMG5KVmNBb9IBV0FVX3lxTE5TM2kyai1IRnZwdy1hcUQ3M2dTQV9hcV9RS3RaZ1Fyb2ZxX2luaTdQS1NrSTY1cmw3dVlKWW00UV9jbG51MklaN2t5V3I3U0pXMG5KVmNBbw?oc=5",
+      "pubDate": "2026-12-29T15:20:24+09:00"
+     },
+     {
+      "title": "내년부터 ‘초단시간’ ‘N잡러’도 실업급여 받는다",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5XZXRvOWZXdlJiOG42a3hGYnRiS2tpLS1NYy1UV0QtUlNuZThnQmNCbDgwbnZmc0ZCZVdXaFJhaHRoS0lnOFZKU2VFY3ktM3Fob0HSAVNBVV95cUxPQjdPNDM2dFZRMTd4Yy1NSUJUTjhadWlJLW5BVEl1YXBkcEl1V3RGcXE0RXZiT2diMjNOZFJyTHQ0YXBXWGdnTzBlNmllbHBSdDRySQ?oc=5",
+      "pubDate": "2026-12-29T14:39:29+09:00"
+     },
+     {
+      "title": "고용보험, 내년부터 월 80만원 벌면 가입…실업급여 보험료율 2%로",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBNX0djT2N2eGdKek9DM0VzQ04tQkhLMnBRa0JvdkY1clVkeS1iMUJjSkVjazB2M2tCcG9hYVJZSGIyTzdlNjFIRU9UMWZzY0hlSEk2bDdqV2QwWHpiVDcyOWpjMUpRWDFMMldj0gFwQVVfeXFMTlFXd3lGbmVYUFdXTWhpN3pfMG9qRjZqVnI3MTlwQkxYbXdCTTB6MU4yQUVzRGFVZUMxYVBsbDNoYldIbU5ySkRoUktENDBKbEtLeFNzWHAwZEFjMFUtS1ZhdF9ldlBmRlVGNGM4YTJVZA?oc=5",
+      "pubDate": "2026-12-29T13:31:14+09:00"
+     },
+     {
+      "title": "내년 실업급여 보험료율 0.2%p 인상…상·하한 역전 방지장치 마련",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1FZU9FdWVYTVRqNDNfZ05GV3JsTnlqbzd3ZExMczhnTV9uWk5nWFJLZUwzcUh6Q05XNU05RmFQb2ZqVkl4V2x3Nzl1NXJaa0tITE9ObmFaSXVPQQ?oc=5",
+      "pubDate": "2026-12-29T15:38:51+09:00"
+     },
+     {
+      "title": "'월 80만원' 고용보험 가입…노사 실업급여 보험료율 0.1%p씩↑",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5ORXg1QVp6YUJISHZLT0YwUmRpa0YzdzM3VUNIVGh1ZzRoZWZ1a3g1ZEV2SDhOakN4ZTRhZm0xWUliREZfUTNsYTVWS1MxTUxPWTVZV01QMFVZTk1vRVNMdtIBeEFVX3lxTE1Bcmk2YV9uZllFUHJ1VFBaSEoxRFNCMy1sd20wZEpfdm9TQXN5eGNKdUZkZVptb2FUQ2Fuak5mREgyUzVtakhLQTZhR3NkSlRPTDRPX0RXYWxVNmJEQkJsOUM4VHdHa1JGWTJIVXBTZXl2RXN0d0UtZg?oc=5",
+      "pubDate": "2026-12-29T12:25:18+09:00"
+     },
+     {
+      "title": "N잡러도 품는다... 새해부터 '월 80만 원' 벌어도 고용보험 가입 가능",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1NbVhxUmhDcFlCUVgxX0s1b0Z2Y3RTeDJIZjNlZXh1WXB6YmNIdExzd01kZDFWTnV5QWxtUl9DOXI0bmhfR2pRT0JzZFJNVlFXSHdoMzBXZWJaTHBESVg5MVJFR2hZV3ByNUJFdTJR0gFzQVVfeXFMT3MyRzV4S0dIaWhkV1k2YzdnN29BVXFIRnlYRHlWSEpTdDJVTEd4bFN5a0ZWR2lSVGdpNTIzSEJqUThXaTdHcU8wYUdNQ0ZWaGJOaDhSTmJPTGNHMzEyQ000X0FpcC1iVkxRTjF1a2dUN2pPQQ?oc=5",
+      "pubDate": "2026-12-29T14:48:00+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490"
+    ]
+   },
+   {
+    "title": "공공기관 청년 3% 의무고용 3년 연장, 국회 본회의 통과",
+    "summary": "공공부문 청년 3% 이상 의무고용 제도가 일몰을 앞두고 국회 본회의를 통과해 2029년 말까지 3년 연장됐습니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "공공부문 청년 3% 이상 의무고용, 3년 연장…국회 본회의 통과",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE10cnRzdmpwQmVyQkdTQnpKRjZYY1dBV1FaSXljUXZkRDBCZ0JONXlXRzJmVzVIWU4tbjJRQklTTFZta01sT2licTExUXktcGVENGU2THRhN203aWPSAWBBVV95cUxQQmljRDVENGkxUHJTeXJuYU9yTXYxLXVldXhTUmdiS01DRUpOZkczSkJXV0tMZGRXci1lX0ZjYTduUkpBdkduaDJOanZFemphZlg4c18wQUM4RlpNbF9qMEg?oc=5",
+      "pubDate": "2026-12-29T15:44:22+09:00"
+     },
+     {
+      "title": "공공기관 '청년 3% 의무고용' 3년 연장…일몰 앞두고 본회의 통과",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5KdnFDWFZGZEtzeV93aXEtWm5VanE2aTFVdnF1N0FGWUZIdVV3ZURDMTdySGdTOEpXQXZmOENtX3JJWEdwSEhmbmNkYndFWUoydkR3YWlZMldXT0ZKaU9HaNIBeEFVX3lxTE1iUGF6YjNiNllIM2x0Nkh5WTBmcHNBVk5IdFUxMnBabDRHbFA4TF83VzVaSzFzam5MTW91TFdaT3lWVFBFVzdDU3FscFRHUFlIZGNYTUZJUmttekRUOG0yU2JNYmxLWHNwdmVXT0xkTld4YVVHUTBPQQ?oc=5",
+      "pubDate": "2026-12-29T15:40:59+09:00"
+     },
+     {
+      "title": "공공부문 청년고용의무제 \"3년 연장\"…2029년 말까지 유지",
+      "press": "청년일보",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9UNThuSDJYV01qc1hVZnBNaHl4bkFmNnlTbG00Nk1TcTljTDVsdEJFZkZtLUc5Ylh1R2ctWDhGZmtQcnctVkdHOGstR1VnN05Kak82U0dUaVpHVnBMQ0MyaWlLcWRZMUE?oc=5",
+      "pubDate": "2026-12-29T16:03:12+09:00"
+     },
+     {
+      "title": "청년의무고용제 유효기간 3년 연장···공공부문 정원 3% 이상 청년 의무 고용",
+      "press": "한국NGO신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5jUWNnNjlTM0EwV0wzVlNkOTFNWXQ1dlhsMWJBVU1ZNTU2WWFrRi0zQjM4SERkS2NCcGQ1Q0hJeU5hMlJROXlPRzNGa2QtQWJkdkRWZDBtQWRqYzEyblZfOXJjdll3MVpM?oc=5",
+      "pubDate": "2026-12-29T16:18:18+09:00"
+     },
+     {
+      "title": "청년 의무 고용률 3% 유지, 2029년까지 연장",
+      "press": "미디어시시비비",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5MSWFuV2hiczdPRHktZFZ4WGZuSHhoOXlHMXhzMDNxOEw3OUpiUWlvUmFDNlRzeWx0MVlzSjZoOHJINDJXUGR1Y1ZMUVVzNjMwRVUtSnM3MFdlaVFGOENUNU5FTjFhYkFsUktiVWdTUdIBaEFVX3lxTFBqQzREWWtqdlVxZWIyMWtTMTdUbkJ1R3N1Vzh1bFJWUlpmSkRZLTl0OE8tYkprNEdwREZwMWZmbl9wSmFuMm13d013X05LbjQtdDNkMm9JSUtxaUdORnV6RF9lUTlHZnBt?oc=5",
+      "pubDate": "2026-12-29T15:46:54+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20492"
+    ]
+   },
+   {
+    "title": "삼성바이오로직스 노사, 임금 6.2% 인상 잠정합의",
+    "summary": "노조가 사측의 6.2% 임금 인상안을 받아들여 1년 만에 잠정합의했고, 성과급 논의 협의체를 구성하기로 했습니다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "삼성바이오 노사 임금 6.2% 인상 합의…성과급 논의 협의체 구성",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1nNC1GQ1NZN3RGRkJ6aGlqbEpZMko1MGpiNkNIeXh1ZU9FamJBQ25OYlBrLVBoamFjNWZROFBJbHJEVTdfc05SaWVjMlhoSFZhaU51eU9kMW9EUFXSAWBBVV95cUxNalpGTmVSd05fQkhvWnZfZlNoeHlEME5neDg3WC1qOElBSGxuMmZlVjh1VFFrR0p2RXFuVjcxdkM4VU1wWW1ka3BEN2dELVVZZnNQMng5OUJtUGZadENrQ04?oc=5",
+      "pubDate": "2026-12-29T17:37:58+09:00"
+     },
+     {
+      "title": "[단독] 파업 삼성바이오 노조 결국 사측안 6.2% 수용",
+      "press": "매일경제",
+      "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE5ZYV85WlB4eEJTUzRMVWZ3RWkwT3dONnF2Z0RyTFl1T0RyVXplS0Z2YnZVNHZTdEtJaVVZOGJjeTVoYldjVEE?oc=5",
+      "pubDate": "2026-12-29T16:07:42+09:00"
+     },
+     {
+      "title": "삼성바이오 노사, 1년 만에 잠정합의⋯노조, 사측 '6.2% 인상안' 수용",
+      "press": "아이뉴스24",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5jZG1hVEpxSVZ3ampUcHlVakZvb3lLaUpMbllXLXA1VnBlb3J0bFZjLU9fN1pLMTBRNk1aV1V6M1VIV3VTbzdnemJEYw?oc=5",
+      "pubDate": "2026-12-29T23:08:15+09:00"
+     },
+     {
+      "title": "‘1년 만에’ 삼성바이오 노사 임금 6.2% 인상 합의…성과급은? [비즈360]",
+      "press": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBTSzFOSGI3WHpRNGdPalZqUG5hblB1d3VxbnFnX2xJUUgxZUF5ZTZXQWc3UkhEeEdXRkxwM3lpejQzMXZ6UzhqZV9xREhCVUpaM3VMdDZB?oc=5",
+      "pubDate": "2026-12-29T18:15:19+09:00"
+     },
+     {
+      "title": "삼성바이오 노사, 임금 6.2% 인상 잠정합의…보상 협의체 신설",
+      "press": "인더스트리뉴스",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1YbnpaeXpwOEs5Vm5IcjZZSFVWQ3ZlNlZsWWNFd0pkVDFkWDdQYlhmRWxRaTlLZnJOc0N6eFlDdUZ6R1loTkFySFRXeXhmemFCdlZJU01VcncxSDB0QVY4dmpxXy1Jd3pxN2xpbHJvWDFQdw?oc=5",
+      "pubDate": "2026-12-29T18:30:11+09:00"
+     },
+     {
+      "title": "삼성바이오 노조, 사측 임금 인상안 수용... 조합원 찬반 투표 돌입",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5DeV9CalF4cUlYYW5JSFhuSmlSZW8xdVRnR0NGM2xJM19jNDdaYzdKYlpyR2pCSWRnNkJEa0VzcEpZU3VZQ0pDQjF6aFAzeFdnTnF3RE5PTURicmxIb0FhQ2dhTExnOURzcFkzRTB30gFzQVVfeXFMTVFZSXRFUmJVazlONW42aElfdUN4WFF6T1lNajYxcFpBMXl1NnZNcnVqZzFta3hCTGJrYXZCOVo5T0h3dUlyTGxjRUsyanN1VWxDdV8xaGRrOUNzZGxKZW9RZmZhZDFqaEo0OW9fdWRCeUxMdw?oc=5",
+      "pubDate": "2026-12-29T17:26:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "손경식 경총 회장 신년사 \"정년연장 앞서 임금체계 개편·재고용 논의\"",
+    "summary": "손경식 경총 회장이 신년사에서 정년연장에 앞서 임금체계 개편과 퇴직 후 재고용을 논의해야 한다고 밝혔습니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "손경식 경총 회장 “정년연장 앞서 퇴직후 재고용 논의해야”",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE40MnQtNmJkdFkzdVlUdzdHdkcxMWUxMkE3XzF2YmVVVl9YYVRrQjY2b0hQM2xCNzlDUS1jamUwRGtlQ2RHMFZVWUZKUlN4SWVhYi00WS13ZUZaRVNFY3kxaHY0MEhaVXRqeDhlMW1uWmlXQkp5WGfSAWZBVV95cUxObktLSWdMMUdpSXpnQ3pxUWVHWnB3dlY0U3NDT2UtQVdXOXh1UXduajloVTEwUDhSR2RpdkJDTjBMc19uZDQtclJUdDY2X3dDbUx0X2xjRHJxSTNIbzZKZmZPUU9jZUE?oc=5",
+      "pubDate": "2026-12-29T14:32:00+09:00"
+     },
+     {
+      "title": "손경식 “정년연장보다 임금체계 개편 먼저…청년 일자리 지켜야”",
+      "press": "브릿지경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE52SV9QZ2RqTkc1MU4yZjNfYURuVm1mdDRweld1WmdNYXlPNG1hSUhreW9CTEc1cFdPSXhmbnBBYXN6WEhaMWZQYWN5OWxmUnJ5YW9RWEdGLTBXQQ?oc=5",
+      "pubDate": "2026-12-29T12:01:00+09:00"
+     },
+     {
+      "title": "손경식 경총 회장 “일률적 정년연장 땐 청년 일자리 위축될 것”",
+      "press": "서울경제TV",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5Ga0tTUmJyVG41d0J0MEFSS3JEVHl3RUtINDZ6U3IxRnJ2YXA2UGlkakNuRHRDVnlETUlINF9lOXQ2YkZQXzZPemFjYTBiUnVveWpDaDlvckVYRDZvUEhWMkFxTGgwSWpuV3l3?oc=5",
+      "pubDate": "2026-12-29T12:00:05+09:00"
+     },
+     {
+      "title": "손경식 경총 회장 \"임금체계 개편 없는 정년연장, 청년 고용 위축 우려\"",
+      "press": "중앙이코노미뉴스",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE80eE5JRmxHVzY4ejBYdzJodEhXRFVFal8xQjJmaXZCbV83a1dSSlFpMVNJbDFPNTBqcUloaDdhMHdBSm85TnByMklIRkRuOEY4Q3picmMydE9naVRvWExZU0t5NzdUYjUwWmJ3aERxX09Ndw?oc=5",
+      "pubDate": "2026-12-29T14:05:00+09:00"
+     },
+     {
+      "title": "손경식 경총 회장 \"반도체 호황 안주 안 돼…노동개혁·규제혁신 서둘러야\"",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNdDllR2ZHeXZiaS0zaWZrSkNBaWpNTHNTenRLdHZaT0o2LTZHS2FZM18wZkxzbW1UYWZ2VFhUb3hjZlJFeld4MmxFckdqMkZ2bFdHck40Q1dORXdtN1FxR3p2c0RsdERTUzUwMV9WcFBWSi1ZXzg5c0dEanpINWYtLQ?oc=5",
+      "pubDate": "2026-12-29T12:01:02+09:00"
+     }
+    ]
+   },
+   {
+    "title": "신한은행 임단협 통과…성과급 최대 520%·영업시간 30분 단축",
+    "summary": "신한은행 임단협이 통과돼 올해 성과급 350%+α(최대 520% 추정)를 지급하고 영업시간을 30분 단축한다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "신한은행, 올해 350%+α 성과급 지급…최대 520% 추정",
+      "press": "머니투데이",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5jbUZtUkxvbVQ0X1BnR21nOGpQcF8tS3U2alhRSHo2RmJnemNtblpuV1FoU2Y3MldlSDlVWGg5OUs0V3YtV2ZDVnF4VmpqWnV1QS1USDdoNDU4b2JUUFAwQnBjUW5Mc3E2VEFZ0gFwQVVfeXFMUGFDVHowUzNQWmVfWFl6RWlKSERzZUhWMnZ5YXZndFFTZzVfNWlNd1Nla09nZ3RJcVR4c0VkRnB0N090LXc3X0lWMDZVZ3RBZGVOR21WdGpGYnRhLTQ4cTVlVllwNWRfNUpHbnhiendjNg?oc=5",
+      "pubDate": "2026-12-29T17:30:28+09:00"
+     },
+     {
+      "title": "신한은행, 최대 520% '역대급 성과급'…영업시간 30분 단축",
+      "press": "데일리안",
+      "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxNU05zTW9DaVZFUlN2NzZKQ212QkNpT2hUZUFPSzlzX0xQMG5oS3UyMWQ3V3pLWVBaTDFRSlhsd0lhT3RDR0hoMW1ubnZITmVPb0VvVDFyY2pzRzUzTVUzLTN0Tmc2QjlWeHN5dEVrMklFaVRHdEMxUUVlY3pPdHFvTDhuM2ltamxSZUFaZ0dmanJ3WG1reDNsNEpFTFRuRkliNW9BQ2h1TEFHUE1jNTBfRlphcmNpc3RHVDluWW9HanpHOTdWX1NUTmRhcmpLN1V0dWx6ekw4QU1hazFYNWt5b3ppdnVzMnBWMHgxM1RQU2h4bmQwNWRrV1NiYVByV29sZTBZ?oc=5",
+      "pubDate": "2026-12-29T16:57:00+09:00"
+     },
+     {
+      "title": "신한은행, 성과급 최대 520%⋯영업시간 30분 단축",
+      "press": "아이뉴스24",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBsNWNETEQ5bWNqNXVUc3pHc3BqZ0JKOFE1REVYQUdPaW9GSlNKdl83NjZEaTRqUHM2TEpPUWRTam5IYVY1ZlM2OUprSQ?oc=5",
+      "pubDate": "2026-12-29T16:46:50+09:00"
+     },
+     {
+      "title": "신한은행 임단협 통과…역대 최대 수준 성과급 520%+α 지급",
+      "press": "알파경제",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE0zUFZXVGg5OVI3ZWFGcmFyaFZpT1Q4WldTbVNsTzAzNVVrTjh4SjVLRlZ5S1hHQkhVOUdjcnp3RWRKWmNVcmhLN1ZZMEl5NFJ1S1YzZjZOLXlVdVJ3UjBRQzE2SzVZX2NxOEVxV0hB?oc=5",
+      "pubDate": "2026-12-29T16:49:16+09:00"
+     }
+    ]
+   },
+   {
+    "title": "울산 샤힌프로젝트 50억 임금체불, 플랜트노조 30~31일 작업중단",
+    "summary": "샤힌프로젝트 DL이앤씨 현장의 임금 50억 원 체불에 반발해 울산 플랜트노조가 30~31일 작업을 중단합니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "플랜트노조, 샤힌프로젝트 체불 지급 촉구 작업중단",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5tT2tlUW91TmxxSXotRnRieDI1U1JOZVJybzgzTTRWVmF5cWd6bFExdUQ0dHlFUWE5SVNoWnhaUHRabVpHREFSdkstX2FueUo4WUY2WFMzdmZIU0U4aDJobdIBeEFVX3lxTE9TQzZMYmhEZGszT3oxSHBpMlJRaU1zaTFwMzVMbVdNLUYxaHNscVpIOXFHdmdkTlNWVUpURVpLNmFBenBUOFZBcVdtajNUeGlWVk80UnZycGcxei12NkJESXdvZ3J1U1Y3UXc0bzM0cmJtTmRfOGVXNg?oc=5",
+      "pubDate": "2026-12-29T15:48:44+09:00"
+     },
+     {
+      "title": "울산 플랜트노조, 샤힌프로젝트 체임 반발…30∼31일 작업 중단",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE92RHZ3ZUN6T0x5dVJqc2piNjRodVdYY2JycFpuY0VtZDlUSW9JWkRORlZXMUdBWGhXYTVTb1JkSXFCNU9ZTy1LX3pSUXpFY0NUOEF4N2hhS0gtZjBkcTQzaEgwNEFzRDQ?oc=5",
+      "pubDate": "2026-12-29T20:11:00+09:00"
+     },
+     {
+      "title": "울산 플랜트노조, 샤힌 현장 임금체불에 30~31일 작업 중단",
+      "press": "한스경제",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBXUG9rTHdzdTdlMjdjaERRcFFCaVFKTVpldGJwMzE3WUNzZ2kxWFkycVNkTWpGWHUyU1RlVDlMYTZ6NzJIcTUxdnZqWHJRa2ZHd1NuMkYwR1FLUGhudVlhRE1TZ253dERGWUlz0gFvQVVfeXFMTnRtUklRMUY0YU5mSFNKS1NMQ0JHbGVHUUxaWi11Rnlrc0Z2N0IwNnNJNTRZZmxBUHBwMUZEdm1ucDI0dzlNM2Jab0FEYnc5WGhnVjFWenkwU19sLWpxSVotdVNySm1lNzJJNm1nR2o4?oc=5",
+      "pubDate": "2026-12-29T15:21:22+09:00"
+     },
+     {
+      "title": "샤힌 프로젝트 임금 50억 체불…노조, 30~31일 현장 멈춘다",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1lTlQ2S3pEOGNFUXdxQWo4X1Z5aFIzVTZ3dGRhWVBMbVlEcHFNZ1pBQ2JWUzNRQkJkOVFENG93aGxTaGQxWG5xWWxOaw?oc=5",
+      "pubDate": "2026-12-29T15:24:11+09:00"
+     },
+     {
+      "title": "울산 플랜트노조 샤힌프로젝트의 DL이앤씨 현장서 작업 중단, 하청업체 임금 50억 체불 반발",
+      "press": "비즈니스포스트",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1wNTNtbGlxQlBxcTlZb3FPM0J2MHIyajlGT09Pd3I1Tm1FbnRYbEFRMzBvdXFjWXlxdDc3Y0h5ckZicnJvcTFVMlpTYkFuNGZsblNic3lNTXZFYXloNXJQb1VmVzlKNlg5WkJLZmhnUGZXbzQ?oc=5",
+      "pubDate": "2026-12-29T17:27:03+09:00"
+     }
+    ]
+   },
+   {
+    "title": "건설현장 허위 근로이력으로 실업급여 부정수급 31명 적발",
+    "summary": "경기고용노동청이 건설현장 허위 근로이력으로 2억원대 실업급여를 부정수급한 31명을 적발했다는 보도입니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "허위 건설현장 이력으로 2억원대 실업급여 부정수급…31명 적발",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5xVzJJN2JCRHJqYXlxdnVhazZPbXJHWE8tOV8yY1FEeFlCRVF6X1FiX3dsT1BtTlRMb3NYNjJsM2V1VG53ekFIYUZTZXF3UlpFQTVDWTRB?oc=5",
+      "pubDate": "2026-12-29T18:28:35+09:00"
+     },
+     {
+      "title": "허위 근로 신고로 건설 실업급여 챙긴 31명 적발",
+      "press": "경기일보",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE43ZEUzcG1Xck9OY21tYzJZLVdUVXNvS0NZZkUxNDFjNlE2MDFKY1BNZTZUUnhjSTdZRWpJY3M2UVZSQV9zUHlVRjVwckRPTzZvS0ttRktzb0RQVkU?oc=5",
+      "pubDate": "2026-12-29T18:45:28+09:00"
+     },
+     {
+      "title": "건설현장 허위 취업으로 실업급여 ‘꿀꺽’…31명 무더기 적발",
+      "press": "신아일보",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9YbVFvWGtRUTkwZl91OXZEeGN1cmNCUGJjbWZWd0lHS1RfazdfMmxaa0V0Y1d1ckVGOExRdl9SRE5rcFJPTkJTb2lfTnkyTXdpTHlkamVfRU5rMEVGU1NKWXF3MXZjenNxUjAteUpocDY?oc=5",
+      "pubDate": "2026-12-29T18:32:38+09:00"
+     },
+     {
+      "title": "건설현장 허위 근로이력으로 실업급여 부정수급, 31명 적발",
+      "press": "livesnews.com",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9TM2xuMDRHRWJ4VmZoZEpXSFhJWGRNdkpnM1hzOU81d3B0VUJlMWkyeDdQSnE5UXNzRTlZQzl3OUlNMEtySF9kV09rT2diNnpmQXhXSmZQNjlHRm5NWDVKSkRR?oc=5",
+      "pubDate": "2026-12-29T16:30:14+09:00"
+     },
+     {
+      "title": "며느리·딸 건설현장 허위등록 등 실업급여 챙긴 29명 송치",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9ROVhHZXVSZzkzQzBhWFFwSVB3WlM2NnQ1WmNjUno3eDR3MmNCNlF2SjN5c1RobFNDZVlNR0Y0QjYxRG1DOVE5aUJVUGc3dWZxQzRsRkhCNDgySUEybG9QStIBeEFVX3lxTE1ualVxdzZ0Q3VUbDFleU5iRW5yRTVtdGcteUV0R05SSFRJV2VfZDc3c2h3bzEtMHhrZ2hBR3dlZmlDTWJDRnhwOXV3WmxveFVqV1RJWE1zVFowQ25xd2FWVHFwSHpsam5TRkJiZHh0OTRBR3dWVzZUdg?oc=5",
+      "pubDate": "2026-12-29T17:06:44+09:00"
+     }
+    ]
+   },
+   {
+    "title": "공무원노조 \"AI 비서 무한 민원전화 차단하라\"",
+    "summary": "공무원노조 3단체가 AI 비서가 민원전화를 20~30분 반복해 공무 수행에 지장을 준다며 정부에 즉각 차단 대책을 촉구했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "“AI 비서가 민원전화 20~30분 반복”…공무원노조 3단체, 정부에 대책 촉구",
+      "press": "뉴스코리아",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE44d2NzM01KcmVseU50YjJtck84WUJ0SHlHLUFXLVJzME9BLUY2Ump6TU9fa0tfVXB1VmVQQXlIQTRoWklIVUlUd2VKOFIzYUctZFlTbVJYSFMyYTNxQktDcllHM2Z6VWdRS1A2VjNn?oc=5",
+      "pubDate": "2026-12-29T17:05:43+09:00"
+     },
+     {
+      "title": "원하는 답변 받을 때까지 ‘무한 민원’ AI 비서 활용 갑질…공무원노조 “정부, 즉각 차단을”",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE8yTFhySHZaaG9sc29FYXVEYUhQN1NFZlNuRTRlTXhkNHRoVGpmMTFnaFhLMDNMVW5KMGNBQ0x2LXBsWGYtQlNyc05jM05KaTJ3T0plYTMzcklRd9IBX0FVX3lxTFBFNktIcUxJX2ZUYmNGX1FTNmNaMUgwUjlkanFnRDhTZEw5X0MxWmU3M0xLd2pYcFJXZmllbVVOSFFUc2w5c0ZQUlBoUEJIVkJ5aTY4ZkJ1aG9CR21wTUdj?oc=5",
+      "pubDate": "2026-12-29T16:20:00+09:00"
+     },
+     {
+      "title": "“AI 민원 전화에 공무 수행 지장… 차단하라” 공무원노조 공동성명",
+      "press": "경인일보",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTFB2cHhSX1dMc1NTUTZtWnVHZ3pJZUxMSEpnZnJVWjZWTEY4M29CTVlQbzU3OGlDWjhHV1NYR2NzSU1WNmV0WEdUSFpVMFlhZ203Z0E?oc=5",
+      "pubDate": "2026-12-29T20:19:32+09:00"
+     },
+     {
+      "title": "공무원노조 “AI 비서의 무분별한 민원전화 즉각 차단하라”",
+      "press": "공무원U신문",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5RYmlPYUNUNTB6MmdMd3h6eXVvXzBlRTM1bEY0NUpwN2R1X19ua01fb0pVd3pLdkQ1Wm5jXzV6NDVoV2JZYmNpRXo4RWY1V21SOUxGVHY3RkVNeE4wMzFLRV91eUp6eFEybHlV?oc=5",
+      "pubDate": "2026-12-29T13:09:41+09:00"
+     }
+    ]
+   },
+   {
+    "title": "청년 AI 첫 일자리 경력 지원 사업 참여기업 모집",
+    "summary": "AI 신입 청년을 채용한 기업에 월 최대 225만원을 지원하는 시범사업 참여기업을 모집한다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "AI 신입 뽑으면 월 최대 225만원…신설 시범 기업 모집",
+      "press": "하이테크정보",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBGSTluQlk5cDI4N1RoSWlieW54WUZFUEt1SzY0ZGZPTjlIUFlidjVhdml5cDhvQjNuOVBWS2tmWG5uSjl0Y0paSHRqT1ZtYzlLUDR5UTRTTmxyUEdQT285V0FtZ253dFVUV0lEb9IBbEFVX3lxTFBGSTluQlk5cDI4N1RoSWlieW54WUZFUEt1SzY0ZGZPTjlIUFlidjVhdml5cDhvQjNuOVBWS2tmWG5uSjl0Y0paSHRqT1ZtYzlLUDR5UTRTTmxyUEdQT285V0FtZ253dFVUV0lEbw?oc=5",
+      "pubDate": "2026-12-29T17:15:53+09:00"
+     },
+     {
+      "title": "\"청년, 경력 한 줄 만들 수 있게\"…‘AI 일자리’ 계약직 1000개 만든다",
+      "press": "JTBC",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFB2MC1jQ1ZJcVFkZ2NodDhyT0l3cHNQaUlpYlZCTW1kdmRmX19jcUZ0R1I3a1VwWjVPSUduS3dpNGZBYU1URm13OWpfUWNfcFhlZ2tPTA?oc=5",
+      "pubDate": "2026-12-29T15:18:00+09:00"
+     },
+     {
+      "title": "AI 첫 직장 열어준다…고용노동부, 청년 채용기업에 월 225만원 지원!",
+      "press": "뉴스N연합",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5xWGlwUUtwRjdJcEMwaXNUTHNFalhMLW5XdzRCUTJ1c3IwUy1nclJyVlg2c2RwdEZZUW9ZQ2NaMDNjeEtFYnpOR3FVQlZvUkU?oc=5",
+      "pubDate": "2026-12-29T16:19:08+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20491"
+    ]
+   },
+   {
+    "title": "지방공무원 난임휴직 자녀당 2년·직장 내 괴롭힘 금지 명문화",
+    "summary": "공무원노조와 정부의 협의 결과로 지방공무원 난임휴직을 자녀당 2년 보장하고 직장 내 괴롭힘 금지를 명문화한다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "지방공무원 난임휴직 자녀당 2년 보장…직장 내 괴롭힘 금지 명문화",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxONDhlSFJTSVFGV2Vfb0JsanZQdlBCTWN2Z3liYUNfZEJzMFhnRThkUjNRTkNiWXlJai1XSmN1U1JQZU1NaW5sRjdlS3hxX2JXdXlqU1BCVkdPclBjdEdfbEpDb2JUcGVobnhCX1YzbVNqeGRtM2Zyc0Npb2RvYUZhTA?oc=5",
+      "pubDate": "2026-12-29T16:00:04+09:00"
+     },
+     {
+      "title": "공직내 괴롭힘 금지·난임휴직 2년…노·정 제도개선 성과",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9tZGpsSFZiM3pPazdueXZIU0VKMV9sdkNIaVctQ0g2Z0hucXc4Tm43VktoN1BCS3g4WG5aeDRveVEtdmNQVTdST0VQbEpERTN1SUtpaXpVNFRvUGx1Q1ZhZdIBeEFVX3lxTE5uNmdndmNSa21ycVNjZlIyNmJoQ1dueWo3UGxncmJCTEFjaE5GZ1k3RERqdngyU2lZS3JNUTlNZnI0MGpVbzhEeXhRSXVvSGZTWHR2N2hXR01UTHJjTVl4RWhvOHRDZUlnUXRRdXJ4VzFHWnUtUUFqUA?oc=5",
+      "pubDate": "2026-12-29T16:00:00+09:00"
+     },
+     {
+      "title": "공무원노조 협의 결과 발표…난임휴직 확대·괴롭힘 금지 조항 추진",
+      "press": "이즈보험",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1XZ1RhbkY3T2c0VEloQnA5U1hvVDV5MjlaUHI5ZVFrUXBXTTVQdk9jV1BmR3g3SzZKMkxRd2VIbU1sTnVsREZMNmd5WkptZF9sTmRNcjN1M1pMX2JwVGtDRmNFaDVMMG0wUHc?oc=5",
+      "pubDate": "2026-12-29T17:44:32+09:00"
+     },
+     {
+      "title": "지방공무원 직장 내 괴롭힘 금지…난임휴직 '자녀당 2년' 추진",
+      "press": "시사파일",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9pVWNSZ1ctYWlTLWxaa05vZ3hQLWQ1eUsyZVk2ZDQ2VDJrZDBybXRFZXR5MmZxa2NuOWo2NlBXMm1SalhrTWpwYThGTmxZTl81YlBlMWNFTFJQZURLbEpwUmNtX3k1M2RUSUNBX0RibGRHQdIBckFVX3lxTE9pVWNSZ1ctYWlTLWxaa05vZ3hQLWQ1eUsyZVk2ZDQ2VDJrZDBybXRFZXR5MmZxa2NuOWo2NlBXMm1SalhrTWpwYThGTmxZTl81YlBlMWNFTFJQZURLbEpwUmNtX3k1M2RUSUNBX0RibGRHQQ?oc=5",
+      "pubDate": "2026-12-29T21:27:11+09:00"
+     }
+    ]
+   },
+   {
+    "title": "휴머노이드 로봇 안전가이드 마련",
+    "summary": "산업부·노동부가 휴머노이드 로봇 안전가이드를 마련해, 안전조치를 하면 방호울타리 없이 사람과 협업할 수 있게 했다는 보도입니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "정부 휴머노이드 안전가이드 마련…울타리 없이 협업",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1FMUp0VlhXT1RnRExMTWkxWlFUNW1LOF94NkVQNDJFN2hYX0tQazdwdXpaaUl2WGowN0Z0dklTdmJDTUxGUC03YUJrSQ?oc=5",
+      "pubDate": "2026-12-29T16:40:00+09:00"
+     },
+     {
+      "title": "‘사람 다가오면 정지’...산업부·고용부 휴머노이드 안전 가이드 발간",
+      "press": "ER 이코노믹리뷰",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5zV0hvT3Z2MDVzNVU2N0ZodWs2a1hIdHNSR2JJcTdkYkxoa1JVSU9rc3VKMmdONzk2a2hsdm80ejhPUGRTbXFvMjdHR3dfRnZIV0djU0RqbmxEbFR6eWNCTGNza0J6SnBFekdkWQ?oc=5",
+      "pubDate": "2026-12-29T17:03:27+09:00"
+     },
+     {
+      "title": "산업부·노동부, ‘휴머노이드 로봇 안전 가이드’ 배포",
+      "press": "보안뉴스",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9IcnZKSWVMemFtc2hUckZjdHJTTUZ2M0Q2eXQyZmhSR2Rod0pWeTdpUUZrOTlpWjRudDI5U3czX3ZWM0Z4QWtqWG80SU9ma2hCMUdIdjBHNG9NQWNETnhGeGZrU1UwYlZOVjlZ?oc=5",
+      "pubDate": "2026-12-29T13:00:24+09:00"
+     },
+     {
+      "title": "산업부·노동부, ‘휴머노이드 로봇 안전가이드’ 마련… 내년 1월 설명회",
+      "press": "안전정보",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9rQ0JpSDE4R1A2aGJSRUFONm9yanRDaGVIbjhFOE93NGJoMWgwS1AyMi1yeVE5UlpUaklzSXo2cmlEdlhPZlhURnViWkFTY0g2OGpNS0gwNEZGb01UTURucWFmSDJvMS10MTNweg?oc=5",
+      "pubDate": "2026-12-29T21:03:03+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20485"
+    ]
+   },
+   {
+    "title": "연말 성심당 작업장서 노동자 손가락 절단 사고",
+    "summary": "연말 대목 성심당 작업장에서 노동자 손가락 절단 사고가 나 작업장이 폐쇄됐고, '18시간 근무' 주장도 나왔다는 보도입니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "[단독] 연말 대목 성심당서 근로자 손가락 절단 사고…작업장 폐쇄 [세상&]",
+      "press": "헤럴드경제",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE8weGJzN3ZrZU1XZWxNdFhybHExZ3RWSEN1X0x1ajBvOXJQWUw3S2F5YWx6VnFKMV9LbG10bURLNVVYM0RZdjU2SS1oUG5kdHdlV2ZleGFn?oc=5",
+      "pubDate": "2026-12-29T14:43:25+09:00"
+     },
+     {
+      "title": "성심당, 직원 손가락 절단 사고 발생...\"18시간 근무\" 주장도",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOUEFyc0szODhzZW5Vb2gtaUUwNjR6WDBHWXo1N2QtLVFyTUk0aUVCcDlCZkZnMkxhVURkcXoxT21rZ1JjNUtOSVNLZ2RoVVEtTzZ6bThjQWRpakNVcnp0T0xQLTJRaVd2VEtuZFl5enh3UFdFaE5YZDBkQzAyb3hlUg?oc=5",
+      "pubDate": "2026-12-29T18:57:57+09:00"
+     },
+     {
+      "title": "성심당서 손가락 절단·화상 사고…크리스마스 특수의 이면",
+      "press": "https://www.ppss.kr/",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBFOHozNFZkS21ZWVhQLWVjTl82VlBWeUh3X0hxWHZPcXRNcmZ6UXJBUWYxbGxFeDRjQXpBcHQ0ekxpNG9ET2VHMXV0U1VEd09hbXYwZkR0cDRERDVLSDB1b0NILTA?oc=5",
+      "pubDate": "2026-12-29T18:25:19+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
