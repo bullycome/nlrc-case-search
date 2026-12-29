@@ -24,9 +24,17 @@ const KINDS = ['고용노동부훈령', '고용노동부예규', '고용노동�
 async function list() {
   const rows = [];
   for (const cls of ['AA1', 'AB1', 'AC1', 'AD1']) {
-    const r = await list1(cls);
-    // 훈령은 늘 있으므로 0건이면 화면을 잘못 읽은 것으로 봅니다. 공고 등은 0건일 수 있습니다.
-    if ((cls === 'AA1' && !r.rows.length) || r.rows.length < r.total) throw new Error(`목록을 다 읽지 못함(${cls}: ${r.rows.length}/${r.total})`);
+    // 시작 직후 연결이 한동안 끊겨 get()의 재시도(약 1분)를 다 써 버리는 일이 있어(12-29·12-30), 목록 하나를 1분 간격으로 4번까지 다시 묻습니다.
+    let r, last;
+    for (let i = 0; i < 4; i++) {
+      try {
+        r = await list1(cls);
+        // 훈령은 늘 있으므로 0건이면 화면을 잘못 읽은 것으로 봅니다. 공고 등은 0건일 수 있습니다.
+        if ((cls === 'AA1' && !r.rows.length) || r.rows.length < r.total) throw new Error(`목록을 다 읽지 못함(${cls}: ${r.rows.length}/${r.total})`);
+        last = null; break;
+      } catch (e) { last = e; console.error('목록 다시 묻기', cls, i + 1, e.message || e, e.cause?.code || ''); if (i < 3) await sleep(60000); }
+    }
+    if (last) throw last;
     rows.push(...r.rows);
   }
   return rows;
