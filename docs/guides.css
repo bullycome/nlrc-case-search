@@ -93,7 +93,10 @@
 }
 /* 휴대폰·좁은 화면: 탭이 네 개라 아이콘 아래에 이름을 두어 모두 보이게 */
 @media (max-width:900px){
-  #sideNav:has([data-mode=guide]) .sn-item{flex:1 1 0;width:auto;min-width:0;flex-direction:column;gap:1px;padding:3px 2px;white-space:normal}
+  /* 탭이 많아 좌우로 밀어서 봅니다. (준비중) 탭은 이름이 길어 넓게 둡니다 */
+  #sideNav{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  #sideNav:has([data-mode=guide]) .sn-item[title*="준비중"]{flex-basis:112px}
+  #sideNav:has([data-mode=guide]) .sn-item{flex:1 0 62px;width:auto;min-width:0;flex-direction:column;gap:1px;padding:3px 2px;white-space:normal}
   #sideNav:has([data-mode=guide]) .lb{font-size:10.5px;line-height:1.2;text-align:center;letter-spacing:-.4px;word-break:keep-all}
   #sideNav:has([data-mode=guide]) .ic{flex:0 0 20px}
   #sideNav:has([data-mode=guide]) .ic svg{width:19px;height:19px}
