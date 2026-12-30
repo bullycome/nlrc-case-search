@@ -8,7 +8,7 @@
   var ymd = function (s) { var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s || ''); return m ? m[1] + '. ' + +m[2] + '.' + (m[3] ? ' ' + +m[3] + '.' : '') : ''; };
   var KEEP = /[0-9a-z가-힣]/, CASE = /(?<!\d)(?:19|20|42)?\d{2}[가-힣]{1,3}\d+/g;
   // 법원 판결에도 맞는 규칙(판례 변경). 나머지 규칙은 행정해석·매뉴얼용
-  var COURT = { 0: 1, 1: 1, 2: 1, 19: 1, 20: 1 };
+  var COURT = ['통상임금 고정성', '연장근로 한도 계산', '1년 근로 후 연차', '취업규칙 불이익 변경과 사회통념상 합리성', '해고를 다투는 중 정년·계약만료'], CT = [];      // 규칙의 순서가 바뀌어도 되도록 이름으로 적고, 번호(CT)는 use 에서 찾습니다
 
   function load() {
     P = P || Promise.all([
@@ -19,6 +19,10 @@
   }
   function use(d, cautions) {
     D = d; C = cautions.map(function (c) { return { c: c, re: new RegExp(c.re, 'g'), need: c.need && new RegExp(c.need) }; });
+    var at = function (id) { return cautions.findIndex(function (c) { return c.id === id; }); };
+    CT = COURT.map(at).filter(function (k) { return k >= 0; });
+    // conflict.gz 를 만든 뒤에 규칙이 더해지거나 빠졌으면 번호를 지금 순서로 고칩니다
+    if (d.cau) { Object.keys(d.w).forEach(function (i) { d.w[i] = d.w[i].map(function (k) { return at(d.cau[k]); }).filter(function (k) { return k >= 0; }); }); d.cau = null; }
     D.over = {}; D.cases.forEach(function (c, i) { c.o.forEach(function (n) { (D.over[n] = D.over[n] || []).push(i); }); });
     D.old = []; D.admin.forEach(function (a, i) { a.o.forEach(function (o) { D.old.push({ i: i, no: flat(o[0]), dates: o[1], ids: a.ids }); }); });
     D.nlrcBy = {}; D.nlrc.forEach(function (n) { n.k.forEach(function (k) { (D.nlrcBy[k] = D.nlrcBy[k] || []).push(n); }); });
@@ -89,6 +93,7 @@
         var a = D.admin[o.i]; if (admin[o.i]) return;
         var mine = String(x.no || '').split(/,\s*/).some(function (n) { return flat(n) === o.no; }) && o.dates.indexOf(date) >= 0 && (!o.ids || o.ids.indexOf(x.id) >= 0);
         if (mine) { admin[o.i] = 1; L.push(replaced(a, '이 회시가 뒤에 변경·폐기됨', '')); return; }
+        if (a.own) return;      // 여러 쟁점 가운데 하나만 바뀐 회시: 그 회시를 다른 쟁점으로 인용한 자료에는 달지 않습니다
         if (!before(a.n[1]) || t.indexOf(a.n[0]) >= 0) return;
         var re = new RegExp(o.no.split('').map(function (c) { return c.replace(/[-]/, '\\-'); }).join('\\s*') + '(?!\\d)', 'g'), h;
         while ((h = re.exec(s0))) {
@@ -99,10 +104,10 @@
     }
     // 4. 규칙(intent.json): 판례 변경, 행정해석 변경, 법 개정, 자료의 시점
     var court = x.set === 'p' || x.set === 's' || x.set === 'n', w = x.w || [], sq = null, ti;
-    if (x.set === 'n') w = Object.keys(COURT).filter(function (k) { return date && date < C[k].c.before; }).map(Number);
+    if (x.set === 'n') w = CT.filter(function (k) { return date && date < C[k].c.before; });
     if (x.set === 'i' || x.set === 'g') w = C.map(function (r, k) { return k; }).filter(function (k) { var c = C[k].c; return !x.unknown && (date || c.only) && date < c.before && c.doc !== (x.doc || '') && (!c.only || [].concat(c.only).indexOf(x.doc) >= 0); });
     w.forEach(function (k) {
-      if (!C[k] || k === 9 && Object.keys(admin).length) return;
+      if (!C[k] || C[k].c.id === '폐기된 회시' && Object.keys(admin).length) return;
       var c = C[k].c, u = (c.url || '') + (c.url2 ? c.url2[1] : '') + c.note, dup = Object.keys(said).some(function (i) { return u.indexOf(D.cases[i].n) >= 0; });
       if (dup) return;
       ti = ti == null ? plain(x.title) : ti; sq = sq || squeeze(t);
@@ -142,5 +147,5 @@
     var g = b.dataset.cfGo.split('|');
     if (W.NLRC_INTERP) { if (!/^#interp/.test(location.hash)) location.hash = '#interp'; W.NLRC_INTERP.go(g[0], g[1]); }
   });
-  W.NLRC_CONFLICT = { load: load, use: use, find: find, box: box, item: item, ruleHit: function (k, t, title) { return ruleHit(k, squeeze(t), plain(title), true, t); }, court: Object.keys(COURT).map(Number), ready: function () { return !!D; }, has: function (x) { return find(x).length > 0; }, marked: function (id) { return !!(D && D.mark[id]); }, wOf: function (id) { return (D && D.w[id]) || []; } };
+  W.NLRC_CONFLICT = { load: load, use: use, find: find, box: box, item: item, ruleHit: function (k, t, title) { return ruleHit(k, squeeze(t), plain(title), true, t); }, court: function () { return CT; }, ready: function () { return !!D; }, has: function (x) { return find(x).length > 0; }, marked: function (id) { return !!(D && D.mark[id]); }, wOf: function (id) { return (D && D.w[id]) || []; } };
 })(typeof window === 'undefined' ? globalThis : window);
