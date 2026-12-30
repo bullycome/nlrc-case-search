@@ -62,7 +62,8 @@
     guide: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 21H19v-3"/><circle cx="11.5" cy="9.5" r="2.7"/><path d="M13.5 11.5l2.2 2.2"/></svg>',
     interp: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-5 5v-5H6a2 2 0 0 1-2-2z"/><path d="M8 7.5h8"/><path d="M8 11.5h5"/></svg>',
     share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.2L12 10.7l2.5 2.5"/></svg>',
-    rules: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.3 2.3 4.7-4.8"/></svg>'
+    rules: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.3 2.3 4.7-4.8"/></svg>',
+    bully: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>'
   };
   // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
   // 브라우저 탭 이름은 어느 화면에서나 같습니다.
@@ -83,8 +84,11 @@
   // 「취업규칙 검토 시스템」(beta)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
   var RUL = window.NLRC_RULES || null;
   if (RUL) MODES.rules = { label: '취업규칙 검토 시스템', h1: '취업규칙 검토 시스템' };
+  // 「직장내 괴롭힘 판례 조사」(관리자 전용)는 bully.js 가 화면을 만들고 window.NLRC_BULLY 로 알려 줍니다.
+  var BUL = window.NLRC_BULLY || null;
+  if (BUL) MODES.bully = { label: '직장내 괴롭힘 판례 조사 (준비중)', h1: '직장내 괴롭힘 판례 조사 (준비중)' };
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
-  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share'].filter(function (m) { return MODES[m]; });
+  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share', 'bully'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
   // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -102,7 +106,7 @@
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
     else if (MODE === 'interp') v = ITP.checkedAt();
-    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules') v = '';
+    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'bully') v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     window.NLRC_HISTORY.show(el, MODE, v);                                    // 직접 올린 것까지 합친 최종 업데이트와 내역(history.js)
   }
@@ -163,6 +167,7 @@
       if (ITP && /^#interp/.test(location.hash) && MODE !== 'interp') setMode('interp', false);
       if (SHR && /^#share/.test(location.hash) && MODE !== 'share') setMode('share', false);
       if (RUL && /^#rules/.test(location.hash) && MODE !== 'rules') setMode('rules', false);
+      if (BUL && /^#bully/.test(location.hash) && MODE !== 'bully') setMode('bully', false);
     });
     if (ISS) ISS.onCheckedAt(drawAsof);
     if (ITP) ITP.onCheckedAt(drawAsof);
@@ -172,19 +177,21 @@
     else if (ITP && /^#interp/.test(location.hash)) setMode('interp', false);
     else if (SHR && /^#share/.test(location.hash)) setMode('share', false);
     else if (RUL && /^#rules/.test(location.hash)) setMode('rules', false);
+    else if (BUL && /^#bully/.test(location.hash)) setMode('bully', false);
   }
 
   function setMode(m, push) {
     MODE = m;
     var law = m === 'law', iss = m === 'issue';
     document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
-    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#guideWrap):not(#shareWrap):not(#interpWrap):not(#rulesWrap)').style.display = m === 'case' ? '' : 'none';
+    document.querySelector('body > .wrap:not(#lawWrap):not(#issueWrap):not(#guideWrap):not(#shareWrap):not(#interpWrap):not(#rulesWrap):not(#bullyWrap)').style.display = m === 'case' ? '' : 'none';
     $('lawWrap').style.display = law ? 'block' : 'none';
     if (ISS) ISS.show(iss);
     if (GUI) GUI.show(m === 'guide');
     if (ITP) ITP.show(m === 'interp');
     if (SHR) SHR.show(m === 'share');
     if (RUL) RUL.show(m === 'rules');
+    if (BUL) BUL.show(m === 'bully');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
     document.title = TAB_TITLE;
@@ -197,7 +204,8 @@
       else if (m === 'interp' && !/^#interp/.test(location.hash)) history.replaceState(null, '', '#interp');
       else if (m === 'share' && !/^#share/.test(location.hash)) history.replaceState(null, '', '#share');
       else if (m === 'rules' && !/^#rules/.test(location.hash)) history.replaceState(null, '', '#rules');
-      else if (m === 'case' && /^#(law|issue|guide|interp|share|rules)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (m === 'bully' && !/^#bully/.test(location.hash)) history.replaceState(null, '', '#bully');
+      else if (m === 'case' && /^#(law|issue|guide|interp|share|rules|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }
