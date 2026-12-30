@@ -207,6 +207,7 @@
 
   document.addEventListener('change', function(e){
     var t = e.target; if(!t || t.tagName !== 'SELECT' || !unlocked) return;
+    if(t.closest('[data-private]')) return;   // 관리자 전용 탭(회원사 서류 등)에서 고른 값은 기록하지 않음
     var o = t.options[t.selectedIndex]; if(!o) return;
     var lab = t.getAttribute('aria-label') || t.title || t.id;
     log('필터', lab + ': ' + (o.textContent || o.value));

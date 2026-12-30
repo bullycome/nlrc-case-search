@@ -45,7 +45,7 @@
       send({ t: 'login', pw: v }).then(function () { pw = v; i.value = ''; touch(); done(); })
         .catch(function (e) { b.disabled = false; m.className = 'sh-msg'; m.textContent = e.message; i.select(); });
     });
-    i.focus();
+    var lk = document.getElementById('lock'); if (!lk || getComputedStyle(lk).display === 'none') i.focus();   // 첫 화면 비밀번호 칸의 입력을 빼앗지 않게
   }
   window.NLRC_VAULT = { ready: function () { return !!API; }, on: function () { return !!pw; }, gate: gate, call: call, lock: lock, onLock: function (f) { locks.push(f); } };
 })();

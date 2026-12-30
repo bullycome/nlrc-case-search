@@ -1,0 +1,34 @@
+/* 왼쪽 탭 「회원사 각종 서식 및 규정」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다. */
+#formsWrap{display:none}
+#formsWrap .lw-top select{max-width:220px}
+.fm-doc{margin-bottom:10px;overflow-wrap:anywhere}
+.fm-doc p{margin:6px 0 0;font-size:13.5px;white-space:pre-wrap}
+.fm-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.fm-h h3{margin:0;font-size:16px;flex:1 1 260px}
+.fm-h h3 small{font-size:13.5px;font-weight:400;margin-left:4px}
+.fm-h button{padding:6px 12px}
+.fm-h .fm-sm{padding:3px 11px;font-size:12px;border-radius:999px;border-color:var(--acc);color:var(--acc)}
+.fm-art{border-top:1px dotted var(--dot);padding:10px 0;margin-top:8px}
+.fm-tx{white-space:pre-wrap;font-size:14px;line-height:1.8;margin-top:4px}
+.fm-warn{margin-top:8px;padding:7px 11px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:12.5px}
+.fm-pick{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.fm-edit:not(:empty){border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+#fmDlg{width:min(860px,calc(100vw - 24px));max-width:none;height:min(860px,calc(100dvh - 24px));max-height:none;padding:0;border:0;border-top:4px solid var(--brand);border-radius:14px;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#fmDlg.wide{width:min(1600px,calc(100vw - 24px))}
+#fmDlg[open]{display:flex;flex-direction:column}
+#fmDlg::backdrop{background:rgba(15,22,40,.5)}
+.fm-top{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:14px 56px 10px 20px;position:relative}
+.fm-top b{font-size:18px}
+.fm-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:24px;line-height:1;padding:6px 10px}
+.fm-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;padding:0 20px 10px}
+.fm-ctl label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.fm-ctl select,.fm-ctl input{display:block;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);max-width:min(340px,86vw)}
+.fm-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 12px;max-height:110px;overflow:auto;flex:none}
+.fm-bd{flex:1;overflow:auto;padding:0 20px 20px;border-top:1px solid var(--line)}
+.fm-cols{display:flex;gap:12px;align-items:flex-start;padding-top:14px;width:max-content;min-width:100%}
+.fm-col{flex:1 0 320px;max-width:560px;width:320px;border:1px solid var(--line);border-radius:12px;padding:0 14px 6px;overflow-wrap:anywhere}
+.fm-col h4{margin:0 -14px;padding:10px 14px;background:#eef3ec;border-radius:12px 12px 0 0;font-size:15px}
+.fm-col h4 small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.fm-col .fm-art:first-of-type{border-top:0;margin-top:0}
+.fm-none{position:sticky;left:0;margin-top:14px;font-size:13px;color:var(--muted)}
+@media (max-width:640px){#formsWrap .lw-top input[type=search]{flex:1 1 100%;min-width:0;width:100%}.fm-col{flex-basis:260px;width:260px}}
