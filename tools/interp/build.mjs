@@ -123,6 +123,8 @@ items.sort((a, b) => b.date.localeCompare(a.date) || a.id - b.id || String(a.id)
 { const r = dedupe(items); count.same = r.gone.length; count.sameAsk = r.ask.length; items.splice(0, items.length, ...r.items); }
 // 정리본에 다른 번호로 실려 있던 같은 글: 그 번호로도 찾아지게 합니다(alias.json: { 실린 해석의 출처+일련번호: [번호, …] })
 { const T = read(new URL('./alias.json', import.meta.url)); for (const x of items) { const n = T[x.s + x.id]; if (n) x.n = [...(x.n || []), ...n]; if (x.n) x.n = [...new Set(x.n)].filter(v => v !== x.no); if (x.n && !x.n.length) delete x.n; if (x.d) x.d = [...new Map(x.d.map(v => [v.join('|'), v])).values()]; } }
+// 받은 자료에 회시번호가 없어 노무사님이 알려 주신 번호를 적는 해석(numbers.json: { 출처+일련번호: { no, src: 원문출처에 보일 설명 } })
+{ const T = read(new URL('./numbers.json', import.meta.url)); for (const x of items) { const n = T[x.s + x.id]; if (n && !x.no) Object.assign(x, n); } }
 count.retitled = retitle(items).length;
 const used = new Set(items.flatMap(x => [...(x.a || []).map(a => a[0]), ...(x.v || [])]));
 const checkedAt = [M.checkedAt, X.checkedAt, B.checkedAt].sort()[0], bad = [...M.bad, ...X.bad, ...B.bad];

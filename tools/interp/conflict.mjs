@@ -107,14 +107,16 @@ const admin = JSON.parse(fs.readFileSync(new URL('./conflict.json', import.meta.
 const cautions = JSON.parse(fs.readFileSync(path.join(docs, 'guides/intent.json'), 'utf8')).cautions;
 const out = { cases, rev, nlrc: nlrc.map(({ kind, ...n }) => ({ ...n, kd: kind })), admin, w: {}, mark: {} };
 CF.use(out, cautions);
+const RK = CF.court(); if (RK.length !== 5) { console.log('판례에 쓰는 규칙의 이름이 intent.json 과 다릅니다(conflict.js 의 COURT 를 고치세요)', RK); process.exitCode = 1; }
 const stat = { 변경된판결: 0, 변경된판례인용: 0, 파기취소: 0, 규칙: 0, 표시: 0 };
 for (const x of ROWS) {
-  const w = CF.court.filter(k => x.d && x.d < cautions[k].before && CF.ruleHit(k, x.t, x.title)); if (w.length) out.w[x.id] = w;
+  const w = CF.court().filter(k => x.d && x.d < cautions[k].before && CF.ruleHit(k, x.t, x.title)); if (w.length) out.w[x.id] = w;
   const L = CF.find({ set: x.g, id: x.id, court: x.c, no: x.no, date: x.d, title: x.title, text: x.t, w }); if (!L.length) continue;
   out.mark[x.id] = 1; stat.표시++;
   if (L.some(l => /이 판결이 전원/.test(l.t))) stat.변경된판결++; if (L.some(l => /인용함/.test(l.t))) stat.변경된판례인용++; if (L.some(l => /상급심/.test(l.t))) stat.파기취소++; if (L.some(l => l.soft)) stat.규칙++;
 }
 for (const k of ['over', 'old', 'nlrcBy']) delete out[k];
+out.cau = cautions.map(c => c.id);      // w 의 번호가 가리키는 규칙 이름
 const f = path.join(docs, 'conflict.gz'), body = JSON.stringify(out), same = fs.existsSync(f) && zlib.gunzipSync(fs.readFileSync(f)).toString() === body;
 if (!same) fs.writeFileSync(f, zlib.gzipSync(body, { level: 9 }));
 console.log('판례를 변경한 전원합의체 판결', cases.length, '변경된 판결', new Set(cases.flatMap(c => c.o)).size, '파기·취소·변경된 하급심', Object.keys(rev).length, '취소된 재심판정', nlrc.length, '행정해석 변경', admin.length);
