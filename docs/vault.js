@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec). 비어 있으면 탭은 보이지만 열리지 않습니다.
-  var API = '';
+  var API = 'https://script.google.com/macros/s/AKfycbzeMWYlfyCEinvHvIAzAWfCx8ZeiQHZbyWFjxTUmv25tS6QwaaYOAYqH6SppzqB_t5yyg/exec';
   var IDLE = 30 * 60 * 1000;
   var pw = '', last = 0, locks = [];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
