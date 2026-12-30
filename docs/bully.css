@@ -1,0 +1,34 @@
+/* 관리자 전용 탭 「직장내 괴롭힘 판례 조사」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다. */
+#bullyWrap{display:none}
+#bullyWrap .lw-top input[type=search]{flex:1 1 320px}
+#bullyWrap .lw-top select{max-width:100%}
+.bl-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.bl-types input{width:100%;margin-bottom:6px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+.bl-types button{display:flex;gap:8px;width:100%;padding:5px 8px;border:0;border-radius:7px;background:none;text-align:left;font-size:13px}
+.bl-types button:hover{background:#f3f7f2}
+.bl-types button span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.bl-types button .n{color:var(--muted);font-size:12px}
+.bl-types button[aria-pressed=true]{background:var(--accbg);color:var(--brand);font-weight:700}
+.bl-sum{margin:0 2px 10px;font-size:13px}
+.bl-sum button{margin-left:8px;padding:3px 10px;font-size:12px;border-radius:999px}
+.bl-case .t{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.bl-case .t b{font-size:15px}
+.bl-case .t .s{color:var(--muted);font-size:12.5px}
+.bl-v{padding:1px 10px;border-radius:999px;background:#eef0ee;font-size:12.5px;font-weight:700}
+.bl-v.r{background:var(--redbg);color:var(--red)}
+.bl-v.g{background:var(--greenbg);color:var(--green)}
+.bl-k{margin-top:6px;font-size:13.5px;font-weight:700;color:var(--brand);overflow-wrap:anywhere}
+.bl-k small{margin-left:8px;color:var(--muted);font-weight:400;font-size:12px}
+.bl-f{margin-top:8px;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.bl-f>i{display:block;color:var(--muted);font-style:normal;font-size:12px;line-height:1.5}
+.bl-f.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
+.bl-more{margin-top:6px;padding:3px 12px;font-size:12px;border-radius:999px}
+.bl-case mark{background:#fff0a8;color:inherit;padding:0}
+.bl-table{overflow:auto}
+.bl-table table{min-width:640px}
+.bl-table th{cursor:default}
+.bl-table td{white-space:pre-wrap;overflow-wrap:anywhere}
+.bl-up{margin-bottom:14px}
+.bl-up ul{margin:8px 0 12px;padding-left:20px;font-size:13px}
+@media (max-width:640px){#bullyWrap .lw-top input[type=search]{flex:1 1 100%;min-width:0}}
+@media (max-width:900px){#bullyWrap .lw-body{flex-direction:column;align-items:stretch}#bullyWrap .lw-side{position:static;flex:none;max-height:210px}}
