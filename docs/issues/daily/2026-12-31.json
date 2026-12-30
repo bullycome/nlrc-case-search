@@ -1,0 +1,818 @@
+{
+ "date": "2026-12-31",
+ "from": "2026-12-30T01:50:19+09:00",
+ "to": "2026-12-31T01:50:25+09:00",
+ "checkedAt": "2026-12-31T01:50:25+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "「(약칭) 초광역특구법 관련 원포인트 사회적 대화」 제17차 실무협의체 개최",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20507",
+    "views": 130,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "노동정책총괄과 이규영(044-202-7752)",
+    "summary": "12.30. 「초광역특구법 관련 원포인트 사회적 대화」 제17차 실무협의체에서 초광역특구 노동시간·건강권, 기간제 근로자 등 고용형태 의제를 논의하고 향후 논의계획을 협의했습니다. 제18차는 '27.1.5.(화) 10:00 개최 예정입니다."
+   },
+   {
+    "title": "’27년 고용허가제 외국인력 7.5만명 도입",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20506",
+    "views": 682,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "외국인력담당관 최주현(044-202-7145), 김형우(044-202-7735)",
+    "summary": "12.30. 외국인력정책위원회에서 2027년 고용허가제(E-9) 외국인력 쿼터를 7.5만명으로 확정했습니다. 사업장별 고용한도는 단계적 하향방안을 추진하고(내년 상반기 확정 계획), 석재채취업에 외국인력을 시범 도입합니다."
+   },
+   {
+    "title": "고용노동부와 기후에너지환경부, 석탄발전 노동자 고용안정을 위해 힘 모은다",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20505",
+    "views": 513,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "산업전환일자리지원단 김지은(044-202-7222)",
+    "summary": "노동부·기후에너지환경부와 11개 기관이 12월 30일 「석탄발전 노동자 고용안정을 위한 업무협약」을 체결했습니다. 발전소 폐지일정 적시 안내, 노사와 함께 고용정보 DB 구축, 인별 밀착 관리 등을 추진합니다."
+   },
+   {
+    "title": "동료의 안전을 모국어로 지킨다! 2027년 외국인 안전리더 모집",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20504",
+    "views": 1021,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "외국인협력팀 조규찬(058-703-0384)",
+    "summary": "노동부와 안전보건공단이 외국인 노동자의 산재 예방을 위한 '2027년 외국인 안전리더'를 1월 2일~17일 이메일로 모집합니다(2025년 100명 시범, 2026년 250명 운영)."
+   },
+   {
+    "title": "반복되는 임금체불 엄단, 상습체불 사업주 명단공개·신용제재",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20503",
+    "views": 822,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "노동감독기획과 신유진(044-202-7971)",
+    "summary": "12월 30일 고액·상습 체불사업주 27명의 명단(성명·나이·상호·주소, 3년간 체불액)을 공개하고 신용제재 조치를 결정했습니다(근로기준법 제43조의2). 명단공개 사업주는 출국금지, 정부지원금·경쟁입찰·구인 제한 등을 받습니다."
+   },
+   {
+    "title": "퇴직연금사업자 평가 전면 개편",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20502",
+    "views": 816,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "퇴직연금복지과 김정아(044-202-7689)",
+    "summary": "퇴직연금사업자 평가제도를 전면 개편해 가입·유지·수령 단계별 평가지표를 도입하고 정량평가 비중을 55%에서 75%로 확대하며, 평가결과를 단계적으로 전면 공개합니다."
+   },
+   {
+    "title": "2026년 하반기 직종별사업체노동력조사 결과 발표",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20501",
+    "views": 614,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "노동시장조사과 우남민(044-202-7324)",
+    "summary": "'26.3분기 종사자 1인 이상 사업체 구인인원은 1,243천명(+2.5%), 채용인원은 1,139천명(+2.4%), 미충원인원은 105천명(미충원율 8.4%)입니다. '26.10.1. 기준 부족인원은 454천명입니다."
+   },
+   {
+    "title": "2026년 11월 사업체노동력조사 결과",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20500",
+    "views": 513,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "노동시장조사과 원영미(044-202-7239)",
+    "summary": "'26.11월 말 종사자 1인 이상 사업체 종사자 수(잠정)는 20,778천명으로 전년동월 대비 218천명(+1.1%) 늘었습니다. 11월 입직자는 1,010천명, 이직자는 1,011천명입니다."
+   },
+   {
+    "title": "「사람을 잇고, 내일을 열다」 「2026 고용 AWARDS」 개최… 국민 곁을 지킨 고용서비스 주역 시상",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20499",
+    "views": 582,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "고용서비스정책과 이은상(044-202-7333), 정용섭(044-202-7341), 김민지(044-202-7338)",
+    "summary": "「2026 고용 AWARDS」에서 6개 부서와 직원 28명에게 '올해의 고용서비스상'을, 지역·산업 특화 고용센터 7개소에 상을 수여했습니다."
+   },
+   {
+    "title": "공공분야 AI에이전트 전화상담 「긴급 가이드라인」 마련",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20498",
+    "views": 1638,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "직업건강증진팀 허관영(044-202-8893)",
+    "summary": "정부가 12월 30일 관계부처 합동으로 「공공분야 AI에이전트 전화상담 긴급 가이드라인」을 마련했습니다. 상담 노동자가 상황에 따라 상담을 제한·종료할 수 있도록 자율성을 부여하고, 본인확인이 필요한 사항은 답변하지 않도록 했습니다(긴급 신고는 우선 접수)."
+   },
+   {
+    "title": "한국장애인고용공단, 주거지원으로 발달장애인 직업훈련 기회 넓힌다",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20497",
+    "views": 746,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "능력개발운영부 오호준(031-728-7385)",
+    "summary": "한국장애인고용공단이 경북 구미시의 직업훈련 연계주택 '두드림하우스'로 장거리 통학이 어려운 발달장애인 훈련생에게 주거를 지원하고 있습니다."
+   },
+   {
+    "title": "노동 존중 일터를 위한 노동분야 인공지능 윤리원칙 수립",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20496",
+    "views": 1382,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "지능정보화기획팀 이상보(044-202-7833)",
+    "summary": "노동부가 12월 30일 「노동 존중 일터를 위한 노동분야 인공지능 윤리원칙」을 발표했습니다. 일터에 AI를 도입·활용할 때 사용자와 노동자가 함께 지켜야 할 원칙(인간중심성, 투명성, 소통·참여, 안전성 등)을 제시했습니다."
+   },
+   {
+    "title": "전국 17개 시·도 일·가정 양립제도 여건 개선 일·생활 균형 지수 전남 2년 연속 1위",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20495",
+    "views": 558,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "고용문화개선정책과 박찬영(044-202-7476)",
+    "summary": "「2025년 기준 지역별 일·생활 균형 지수」 전국 평균은 66.2점으로 전년보다 0.5점 올랐고, 전남이 2년 연속 1위입니다."
+   },
+   {
+    "title": "성평등가족부·고용노동부, 「2026년 여성경제활동 백서」 발간",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20494",
+    "views": 752,
+    "viewsAt": "2026-12-31T01:50:25+09:00",
+    "contact": "고용문화개선정책과 이치훈(044-202-7473)",
+    "summary": "성평등가족부와 노동부가 「2026년 여성경제활동백서」를 발간했습니다. 여성 고용률은 10년간 5.2%p 올랐고, 남성 대비 여성의 시간당 임금은 72.0% 수준입니다."
+   }
+  ],
+  "explain": [],
+  "policy": [
+   {
+    "title": "국민일자리 프로젝트(3대 민생 프로젝트 일자리 분야) 안내",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20261201808",
+    "dept": "고용정책총괄과",
+    "views": 398,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   }
+  ],
+  "notice": [
+   {
+    "title": "[기타] 2026년도 비공개 생산 기록물의 공개재분류 결과 안내",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201835",
+    "dept": "서무계",
+    "views": 138,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2027년 장애인고용개선장려금 사업 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201828",
+    "dept": "장애인고용과",
+    "views": 288,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2027년 사회적가치 청년일경험 지원사업 총괄지원기관 모집 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201826",
+    "dept": "사회적기업과",
+    "views": 279,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2027년도 고용창출장려금 및 고용안정장려금 사업 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201824",
+    "dept": "기업일자리지원과",
+    "views": 384,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 직업능력개발훈련 심사평가 훈련과정 반납 결과 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201817",
+    "dept": "인적자원개발과",
+    "views": 270,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2025년 선정 국가전략산업직종훈련 성과평가 결과 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201804",
+    "dept": "인적자원개발과",
+    "views": 291,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2025년도 선정 첨단？전략산업 핵심인력 양성사업 성과평가 결과 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201803",
+    "dept": "인적자원개발과",
+    "views": 255,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 K-디지털 트레이닝 성과평가 결과 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201802",
+    "dept": "인적자원개발과",
+    "views": 269,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 K-디지털 트레이닝 AI 캠퍼스 성과평가 결과 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201801",
+    "dept": "인적자원개발과",
+    "views": 245,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 하반기 K-디지털 트레이닝 변경심사 결과 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201798",
+    "dept": "인적자원개발과",
+    "views": 222,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2027년 지역상생형 격차완화 지원사업 공모",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201797",
+    "dept": "노동정책총괄과",
+    "views": 323,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2027년도 사회연대경제 지역생태계 활성화 사업 공모 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201796",
+    "dept": "사회적기업과",
+    "views": 248,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[공고] 2026년도 중앙부처 국가기간·전략산업직종훈련과정 선정 공고",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261201784",
+    "dept": "인적자원개발과",
+    "views": 273,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   }
+  ],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": [
+   {
+    "title": "[고시] 노무제공자의 출산전후급여등의 지급기간 중 소득허용금액에 관한 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201815",
+    "dept": "고용문화개선정책과",
+    "no": "고용노동부고시 제2026-122호",
+    "views": 152,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 예술인의 출산전후급여등의 지급기간 중 소득허용금액에 관한 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201814",
+    "dept": "고용문화개선정책과",
+    "no": "고용노동부고시 제2026-121호",
+    "views": 127,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 노무제공자 출산전후급여등 상한액 및 하한액 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201813",
+    "dept": "고용문화개선정책과",
+    "no": "고용노동부고시 제2026-120호",
+    "views": 171,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 예술인 출산전후급여등 상한액 및 하한액 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201812",
+    "dept": "고용문화개선정책과",
+    "no": "고용노동부고시 제2026-119호",
+    "views": 146,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 출산전후휴가 급여등 상한액 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201811",
+    "dept": "고용문화개선정책과",
+    "no": "고용노동부고시 제2026-118호",
+    "views": 540,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 고용·산재정보통신망 이용에 관한 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201571",
+    "dept": "고용보험기획과",
+    "no": "고용노동부고시 제2026-102호",
+    "views": 367,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 보험사무대행지원금 지급기준",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201570",
+    "dept": "고용보험기획과",
+    "no": "고용노동부고시 제2026-101호",
+    "views": 330,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 벌목업의 노무비율 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201569",
+    "dept": "고용보험기획과",
+    "no": "고용노동부고시 제2026-100호",
+    "views": 233,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 건설공사의 노무비율 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201568",
+    "dept": "고용보험기획과",
+    "no": "고용노동부고시 제2026-99호",
+    "views": 406,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 2027년도 건설업 월평균보수",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201567",
+    "dept": "고용보험기획과",
+    "no": "고용노동부훈령 제2026-97호",
+    "views": 456,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 예술인 및 노무제공자에 대한 고용보험료의 상한액 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201566",
+    "dept": "고용보험기획과",
+    "no": "고용노동부고시 제2026-96호",
+    "views": 408,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 근로자의 기준보수 고시",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201565",
+    "dept": "고용보험기획과",
+    "no": "고용노동부고시 제2026-95호",
+    "views": 486,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   },
+   {
+    "title": "[고시] 기업자격 정부인정 규정",
+    "date": "2026-12-30",
+    "url": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20261201561",
+    "dept": "직업능력평가과",
+    "no": "고용노동부고시 제117호",
+    "views": 162,
+    "viewsAt": "2026-12-31T01:50:25+09:00"
+   }
+  ]
+ },
+ "news": {
+  "scanned": 590,
+  "topics": [
+   {
+    "title": "'선수단 임금 8억4000만원 체불' 파주FC, K리그 라이선스 취소",
+    "summary": "프로축구연맹이 선수단 임금 8억4000만원을 체불한 파주 프런티어FC의 클럽 라이선스를 취소해, 파주는 2027시즌 K리그2에 참가하지 못합니다.",
+    "outlets": 8,
+    "articles": [
+     {
+      "title": "'선수단 임금 8억 4000만원 체불'…파주FC, K리그 사상 첫 라이선스 취소",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOOWw0Q2RDcFRGYXo5R2ozMHlPLUUzRlpIem1hWkttbXJoQUZVajRJdy0tZlNORnR5LWoxemZvTjJiYW5OSXBjVHN1b25ydHd0NURTbXJuX1g5U1BwN0VjWWNtaDF5eFN3dXhGbG5sYTE3SEhiZmJoZ1cxTU1KVUZVSQ?oc=5",
+      "pubDate": "2026-12-30T18:25:15+09:00"
+     },
+     {
+      "title": "'임금 체불' 파주, 사상 첫 K리그 자격 박탈",
+      "press": "SBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1scnNYVUdsTnVvVzZtWU93a1FwdkhUMTgtTnEtbzFnUk5zUEJFamluY1pBZk1sdHJEMGZWNnhDWERfNDJaY3VoUlNoMGZWaENyV0lpb2VkSEZoRDBzQ191Z1JuU1JmeGlQSHfSAWZBVV95cUxNNENCbmI4RXRXUDEyVnhtaG9mSFZpZm5KaDNpT2hVSEhaZnZfSVN4UUxhTGZxSE9qQzRqWE5XUHlmLWw2QWQ0NmhfTFpfMVN5cFBoTVByaGkzREgyRzVSQ0ZVZkJPZVE?oc=5",
+      "pubDate": "2026-12-30T21:20:09+09:00"
+     },
+     {
+      "title": "‘임금 체불’ 파주FC 프로 라이선스 취소…1년 만에 K리그2 퇴출",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5oeDhkTG1UeEhjMUxCYW1PeUpKWHBEelA1cG5vLTNMTWN3amduOXlXWkFaMXozaXBDNmV1b2p1R2NYcWZKVVVqY09VZDZvS0k4Qy1ZRk5CbUpBX3RDZHZxVC1vclA?oc=5",
+      "pubDate": "2026-12-30T19:23:00+09:00"
+     },
+     {
+      "title": "’임금 체불’ 파주FC K리그2 퇴출…김포FC는 ’조건부 생존’",
+      "press": "연합뉴스TV",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE4tc040TW43YURibkF1RTRVb3BFNGFPanZ2Y3owZGRvM3A5YWxrQjNPQ3lva2J4VE9YR0NPeC0tSFhDYkNNYWV1MDVxdG1rSUd6VDhYRVVheFh1WG92MjY0UlZtNkdQSWc?oc=5",
+      "pubDate": "2026-12-30T23:35:00+09:00"
+     },
+     {
+      "title": "'임금 체불' 파주FC, 내년 시즌 출전 자격 박탈",
+      "press": "MBC 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE15M2MxbTlzMVlWWFdMOXNwQ0RDaTBISjFCMm9rcjNFU3dBcUkzMEpXa2JxZHVqVUd2d3hEQjQ0UVQ4TjJSRnBxUXRCUTQ3NnM5OGJuYV9ycVZRWkpPM0thQzJ3cmFGMjdJWEd2SXhXN3g1RnB1VlVOMExn0gF6QVVfeXFMUHI2RlNnb05VdGR6UFpqS3lHRlJHbElJRDdzRUxTVVhZczNQaEoyWTVaakRtVUs5OFBXWHY0ay1xN0IyTHpoYk5nMnlTY0dJRDVRZWNqQkcxYmRCMXdWcVl6WkdlYlVoX2VHSVFDTVAyWEJMRnpCZW1kenc?oc=5",
+      "pubDate": "2026-12-30T20:46:28+09:00"
+     },
+     {
+      "title": "'임금 체불' 파주, 라이선스 취소…내년 K리그2 참가 불가(종합)",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5MWThvUXdLbTdISkQzWGdJOTRkYWJmUjNCdjA4VVBXX1pYNXVPc0xlWHFBbTdLaHlXVmNPYk1wWS1QanphSGJfNEdGVWdWNTd5Xy1XQkRYYTVOWHfSAWBBVV95cUxPMUI1ZWtBZUJ5SGZ0VlpEdUIwYzk0QzRfVW9ITk1TSkNNdHRRTjBBNmlHWHJMeldmSU1lM1FkM2xwcWJIZWpwa0IzNld1T01kYmV1Skg5cG1SaXJPUGc1U08?oc=5",
+      "pubDate": "2026-12-30T17:20:27+09:00"
+     },
+     {
+      "title": "‘임금 체불’ 파주, 2027시즌 K리그 못 뛴다…클럽 라이선스 박탈",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1nZDJiY1ZPQ1lpVEwxV2s4ZnBCSlpqVGNyNzQ4dmM1UUg0MlZPOUxseFdpMVNuZTRZVXZkV0tfSUZsNTJsOGFfWUh4NXlGbFlzQ1HSAVNBVV95cUxOWDlWYU1ELTZPMXVsdkNuZm82dTIyeHhJZnFSMlZ1c1V2Wm5QdzZVMi1jSmZtMGdoYzM5MWJUWk9qdlpGUnRYT2hRNFVQTFRIZ0phQQ?oc=5",
+      "pubDate": "2026-12-30T17:05:15+09:00"
+     },
+     {
+      "title": "‘임금 체불’ 파주FC, 클럽 라이선스 취소…내년 K리그2 참가 불가",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1Gc1IydFJkUE5CX3VIelZBSVJZR0hmOEZJYlNwTTRyNXRQQ3FfSDE3YVhjbWUzNWlCbDQwamtJa1NfQ2M0NzBXT09jTUZka3pQNW1vYS0tZ3Z0WTg?oc=5",
+      "pubDate": "2026-12-30T16:57:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "삼성바이오로직스 임단협 1년 만에 타결…임금 6.2% 인상",
+    "summary": "삼성바이오로직스 노조가 찬성률 80.61%로 임금 6.2% 인상 합의안을 가결해 1년 만에 임단협이 타결됐습니다.",
+    "outlets": 7,
+    "articles": [
+     {
+      "title": "삼성바이오 임단협 1년만에 타결…6.2%인상 합의(종합)",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFA2ZVlwLS1NMnBOdmVjSjRBVnFpaktQSEpFN3NqQTdNcV9QZWlPYkh2ZVBNM2JmTzdZb2JVd245dHRZdjJIR2FZb3Z1QVI0UXBmUlhNOXhCeDlvSEVjaHZpQ9IBeEFVX3lxTE1reEV3dU04Z0FLYXh5YS1vUmJ4VVhiZG81djdIMk1LOV9VSjBFUWRfT3h6QlNvVGtfWjBvODhKLUFsNTcxM3ZyTWpfYS1xc1RuQ0MyaTRfMjhfY0RTOXcxRVozUnZINWprX2RUVE1JVTczSmdncTFXTQ?oc=5",
+      "pubDate": "2026-12-30T13:21:32+09:00"
+     },
+     {
+      "title": "삼성바이오로직스 임단협 1년 만에 타결…찬성률 80.61%",
+      "press": "부산일보",
+      "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9jRmRQSVBRVUp1T19xTlRWaUxvZnh1WGZYUFVSYm1MOTVnWUxLSDYwSi1mYUhvYzF5cGx5ODFFUkdvR096cU1WNGVrRmlhMzhKYnVvbGdaZVBkRXk4RjZDb29CZnhpV2hlRjA1Z0tnUnIyODk5?oc=5",
+      "pubDate": "2026-12-30T17:26:55+09:00"
+     },
+     {
+      "title": "삼성바이오로직스, 1년 만에 임단협 타결…임금 6.2% 인상",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9QdWxNZjU2WVozWDBadEhIekIxeFVHX003TV81c3Rab2VQM2JoWHY1QXZndUFkaFItQU94T3JvRjdGTk9aeGhJczF6Tk1wbG1yTlHSAVNBVV95cUxQbUdaUWltaFg0NjNGNG4zMFFTRjhIT01TNS1NNWh2cjNxRGhoZFRMNkhXYWdURTlWTF82R01EbE82cnJtNjBoZjhCMFd2bjJBZ1QwRQ?oc=5",
+      "pubDate": "2026-12-30T14:24:28+09:00"
+     },
+     {
+      "title": "삼성바이오 임단협 타결… 조합원 80.6% 찬성, 1년 만에 교섭 마무리",
+      "press": "미디어파인",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE03VDE5dUtXR0M1ODc1ZVk5ZU1GTjhWVVY4RndEMEZvcEowM3ZXSi1UQTY4d2tOam9uenlFaGp4dk1DNF8wZERuWU1tMHhxanRKV1dQeU16VmozUkFnRGd2ekFxdG5GTHNjelg5QXp3?oc=5",
+      "pubDate": "2026-12-30T14:06:17+09:00"
+     },
+     {
+      "title": "두 차례 파업 겪은 삼성바이오로직스, 1년 만에 임단협 타결",
+      "press": "중앙일보",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBBLTdWVlQ3Zml1UzlXQm1Yby1VUE1BVVRSRnI4bElNMDZWc3pybWVELWxWeXF2QmZORHZtbm1GSzRFUDhwSFhxcS1BOUMzTEhHcS1xNWZn?oc=5",
+      "pubDate": "2026-12-30T16:04:37+09:00"
+     },
+     {
+      "title": "삼성바이오로직스 노사, 임단협 1년 만에 타결…임금 6.2% 인상",
+      "press": "이투데이",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1QTE1QWGxDWDAzSDVQT2V6cHBLVjJrZjdSNDFTTFlsS1dzak4wT2QwTzk2MmQ4ZExCbHYyOWZZWXVYUFR0NEoweW5fdGtDZFRvUTJ1dQ?oc=5",
+      "pubDate": "2026-12-30T17:20:00+09:00"
+     },
+     {
+      "title": "삼성바이오, 두 차례 파업에도 임금 6.2% 인상… 성과급 상한 유지",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFB4eFVRQ0d1V1FpekVoNmZ5RGNNaTFzOU5MY0liTklWdF9ZSEFjaFZBNXRQTGNUZXI4dzV5bGpMMGdubGd5Mnd3VThPb1FicUJjbWExM1FIc3MtNDJaM1NuNmk3MHJkLW05MTBUa3FR0gFzQVVfeXFMT3BYZXEwMEt2emdOMDdIVF9rQnhSU2x4RUdONTJEU2NoVTNxQWd6UjF0YVg3MHRxdGhtNjVwempIN2JST2RVZDVCWG9HWDlubDZ5TlFFMV83cG1GRFlhN1lzbHlmbWF4cFo1MTR4RHlUdnpTQQ?oc=5",
+      "pubDate": "2026-12-30T13:43:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "상습 임금체불 사업주 27명 명단 공개·44명 신용제재",
+    "summary": "노동부가 고액·상습 임금체불 사업주 27명의 명단을 공개하고 44명을 신용제재했으며, 상습체불 사업주 503명을 새로 선정해 대출·정부지원을 제한한다는 보도입니다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "상습 임금체불 사업주 27명 명단 공개·44명 신용제재…금융거래·출국 등 제약",
+      "press": "서울뉴스통신",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBoNDZFOTFuTkFtVy1UVXlfbHJhSEV1cWFtTlBuNGRFbE5TUHJaczM2c1cyYURtV3llYzVfOFFlUEkxcVh4XzR0UzUyc1ZkNm9keV8wV0NubGdVUkRuSGpiUkx3LXNpejZOU05YOA?oc=5",
+      "pubDate": "2026-12-30T14:10:06+09:00"
+     },
+     {
+      "title": "고액·상습 임금체불 사업주 27명 명단 공개…503명 대출·정부지원 제한",
+      "press": "우리경제신문",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFAzamZ5d2hkLW1ySzJLMUMyUjV6UnBXbVVzcjNzXzVPdVJDUGRpUGpfQVRuNkJWbDZOZTBmVi0xTWxLcHN3WjNha25aMUF4aEI4Rk1HOTJYZ3c?oc=5",
+      "pubDate": "2026-12-30T15:51:28+09:00"
+     },
+     {
+      "title": "상습체불 사업주 503명 신규 선정…유죄 확정 없어도 금융·공공지원 제재",
+      "press": "머니앤로",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBBMkVsajF1ZS1Oa2lsdXhyMWFfc3ItUGVGYjRqOEpuRlNqc0RZZDlkQVlzdW1GWWgtb0pNYlc5d21HUE56NUJ1OG5rakpEcEMwODdiZ0tRcXI5ZmFZQzQxZ3RDdW4zbXpEVnNpMw?oc=5",
+      "pubDate": "2026-12-30T17:14:46+09:00"
+     },
+     {
+      "title": "노동부, 상습 임금체불 사업주 27명 명단 공개…44명 신용제재",
+      "press": "news.sbs.co.kr",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOakJhS3dKd2ZDU0VoZGtzemNSUUp2Y250MVozZnBCVy1jUlhGemU5MzhaN2YxMzJzbjB2Q0NUSHd6cHpMWWpBWDBpc3REWGx0M0ZVZ215NHZzZlFmTFpvcVI2S3JoNHEwT2ZIZTBRUk5uV2NSSUROXzczdTBMQXZDNTNEbkZtQQ?oc=5",
+      "pubDate": "2026-12-30T13:49:17+09:00"
+     },
+     {
+      "title": "고액·상습 임금체불 사업주 27명 이름·상호 공개···503명 신용제재",
+      "press": "스마트비즈",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1BRWlvYjMyTG10Q3RGanNOb1E0Vk4wb0tJUWx3aWN6LWY2WkFETDRFMXVqbVdzZnBoejAzd2paTW5GeHcxazVwZzZnOXF0MVR4aXJLQzlHWW1Od2tpbTRqY3JlbnIyRDJuenZQcg?oc=5",
+      "pubDate": "2026-12-30T15:12:04+09:00"
+     },
+     {
+      "title": "노동부, 고액·상습 임금체불 사업주 27명 명단 공개 결정",
+      "press": "이즈보험",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9nbGluLVVsc1pJY1MwUVFHMHdyOWFZZXpZMmRmajJueGhEbzlnOTA3d1RMNXZWeDJ1VnNDUUtsNWluUG5PZkJfcHRiM2J5Y2FqZmtZLTBwTUF2TDg2MmtwM0JtQldPa3BTS2c?oc=5",
+      "pubDate": "2026-12-30T14:02:33+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20503"
+    ]
+   },
+   {
+    "title": "석탄발전 노동자 고용안정 업무협약…내년 석탄발전 7기 폐지",
+    "summary": "내년 석탄발전 7기 폐지를 앞두고 노동부·기후부와 발전5사 등이 노동자 고용정보 DB 구축 등 고용안정에 공동 대응합니다.",
+    "outlets": 6,
+    "articles": [
+     {
+      "title": "기후부·고용부, 석탄화력발전 노동자 고용안정 업무협약 체결",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE0yTzc4ZENYR3pyRGZJVkxCOXBRcGF2M1J0RU9UcUlaTjJjLTlSbmIzNjdWc19VZmRabUJxbVBYcy1LVDh4dzcyYzBwWm94MTE3bGlBVlZ1UzVGZ2vSAWBBVV95cUxPZTRSclNxUmJ5RVdMVVZOOFZjYnkzcC1jQkZpeDhacld1SWtsWW1GOXZ6SUNIWF9MM2pLLVIzUThJdXp6TzY5Q1NCLVJIeUtkMDY3aE9qTUYyc1Q2ZExSX3Y?oc=5",
+      "pubDate": "2026-12-30T16:15:39+09:00"
+     },
+     {
+      "title": "내년 석탄발전 7기 폐지…노동부·기후부 노동자 고용정보 DB 구축",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE5pckQtc2VLSE8tYXppcm9qOEdKa0xwOS1ydW1DZjZ3c2phbXU1OVhONy0zbjQwc19oblJQMmFzOEJidG1PZXpXUlJ3NHNDQW02WjVXRmlqa01TQkduemtEbGFLaw?oc=5",
+      "pubDate": "2026-12-30T14:49:40+09:00"
+     },
+     {
+      "title": "내년 석탄발전 7기 폐지…정부·발전5사, 노동자 고용안정 공동 대응",
+      "press": "전자신문",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9URU8weTVXLVNVdVN0SW5wd3hvTExYRUljeWJtZ3NPdUxfUUNBNHd0S1lfb19YT05PUUdZTU11dVlYU1ZIOVBxdmxRWUJvQQ?oc=5",
+      "pubDate": "2026-12-30T15:30:00+09:00"
+     },
+     {
+      "title": "정부, 석탄발전 폐지 앞두고 노동자 직무전환·재취업 지원",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE85X25pVWxmUzV0aHFqbVVHRW5HV0NELXdQRURMRjlieXdOMWZDWGRocHFFeWdyWHhsLVAwaThPdE5xVTgtMDZBMUhGZVBabFZIcWdRVFNqa0lmTVZZTmVydg?oc=5",
+      "pubDate": "2026-12-30T14:45:00+09:00"
+     },
+     {
+      "title": "석탄발전 폐지 앞두고…기후부·노동부, 발전노동자 고용안정 협약",
+      "press": "이데일리",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPNUZUclJHQnFQZjZPZm5LZEhOc0xnNk8xY09rOGJFTVA2ek1zaEgzeGVOQ0RfS1NMcGVucHVpLV8zVHR3TE5WcG9vQWhXcWU4MnpPdU1TQ3NZWmlvVFNvSVZ5bk5mU3VxOE50aHBvb3YzSFA1eF9JaHhESHhzRmhxOQ?oc=5",
+      "pubDate": "2026-12-30T14:47:53+09:00"
+     },
+     {
+      "title": "내년 석탄발전 7기 폐지...근로자 고용안정 대책 본격화",
+      "press": "에너지신문",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE54TXpFNUc1anlLa0NCcGV2NGlPZ0VrOTBfWDNiSllKVkdSb2V0MU9iZHk2REpJNmxpSkRaMDdKVFNncTVMbVc0N2dvYTZkanRLdjNtSkhscjVGSVNpdjdoRVYwTmdHYVA0eGtTcDdCbEVUdw?oc=5",
+      "pubDate": "2026-12-30T16:32:32+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20505"
+    ]
+   },
+   {
+    "title": "내년 고용허가제 외국인력 쿼터 7.5만명…사업장별 한도 단계적 하향 추진",
+    "summary": "2027년 고용허가제 쿼터가 7.5만명으로 정해지고 사업장별 고용한도 단계적 하향과 석재채취업 시범 허용이 추진됩니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "내년 고용허가제 쿼터 7.5만명…사업장별 한도 단계적 하향 추진",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5RVkpibk9WLWhvU2JUcHRZcExvSVZ5bnVrZWZJLWt4NHc3Q3h3c1BTSkFzTXFIUnVKMFBfQWs1N1JSOVJZdlFTTWNHWkJfcFVYTVRjdl94dmFYNEnSAWBBVV95cUxPd0xCbHlQUFBYUmtrQmwtbkZDNUtYZmk5UmlRTjEteDJWaDkxY3FCelZHYjVhbXJlUEZIdk11MTVJcHVMeThJeTh4R0NicmR0UEh5TGtLa2RYdWpfR2pjNy0?oc=5",
+      "pubDate": "2026-12-30T16:43:49+09:00"
+     },
+     {
+      "title": "내년 외국인력 19만 2천 명까지… 고용허가 5천 명 줄고 석재채취업은 시범 허용",
+      "press": "한국글로벌뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBXQmpTaVVZbEYxNzh5RDRZMlV2c3BELUIzdjE0YjN5WWsta0JlaTE4MFpRaVpKSVJ5dkVGZXZ4M0hYUGtDdEhWWTNQVGRXaFRMRWFIYjRaUmkzMkNLaFdpWg?oc=5",
+      "pubDate": "2026-12-30T18:43:22+09:00"
+     },
+     {
+      "title": "고용노동부, '27년 고용허가제 외국인력 7.5만명 도입",
+      "press": "OTN뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE84ZE42blM5aHNNWmhvcDFoSGFJSTM4ZmNPbjVjV2VPYnJLdmtWZXB2OG8xQzlMUmJEcmVqRFpxZHRyYnlMXzVwdi03NFRiN3NTdjlRY2ZGVkVIdXl3Mzh6bUxwbmxiNHNo?oc=5",
+      "pubDate": "2026-12-30T18:14:58+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20506"
+    ]
+   },
+   {
+    "title": "산재 '추정의 원칙' 확대 개정안에 경총 반발",
+    "summary": "퇴행성 관절염까지 산재 추정 대상으로 넓히는 정부 개정안을 두고 경총이 \"식당서 1년만 일해도 관절염 산재 인정\"이라며 반발했습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "경총 \"식당서 1년만 일해도 관절염 산재 인정이라니\"… 정부 개정안에 반발",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBsMHBORC1SR1BOTl9pSkZzQnkxSTRndjN0V1RIb1FSRnUxbjVJODBRZEFMa04tUjhJNjNUQTNZLWppMG1XSmkxN1VxNnhNRm1FczJuTTE4SEdyQzlEUEtlcVJ6QWZyYzRKR2UxdUNR0gFzQVVfeXFMTjhJTzloQnpETm02Q1NMaHpoV090Yjk2bkxFQTA5aFRJMHYtSjI5ZE4xUmkzY2VzXzlKNkN6QzY2eThkQ3ZnbHhveThoYVJDUGMtTHdFNG5Lc0NxRDFoZ2xWblMzSDlETlQ3QV93aXp5d011TQ?oc=5",
+      "pubDate": "2026-12-30T15:48:00+09:00"
+     },
+     {
+      "title": "식당서 1년 일 하고 퇴행성 관절염 걸려도 산재? 경영계 뿔났다",
+      "press": "중앙일보",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5MTGN5cEVLLXR3bVFWdXdmYUIxSF9hRGJZdGpyNVpNb1dkQm5qbkxSdExhalRnQW1OTmtoY21veXhwQmdtaTQwMURYMXZEbU90WTB6TmZR?oc=5",
+      "pubDate": "2026-12-30T17:10:09+09:00"
+     },
+     {
+      "title": "산재 ‘추정의 원칙’ 확대에…퇴행성 관절염까지 인정되나",
+      "press": "서울신문",
+      "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFA2REhqVV9La0VVaHFhMDgwSXR3T0RMcHF5V0lzdG1VWkFhMEp2UnV6X3FyOTljSWlwaHFIejMtSVVvcjhOS0lzZERyYmxCWmVuZnRmMHprWGU2ZlBQTUZnTXVZQlNlWndOX2gtSlNkVQ?oc=5",
+      "pubDate": "2026-12-30T18:31:59+09:00"
+     }
+    ]
+   },
+   {
+    "title": "보호감호자 노역 보상금 최저임금 미달, 헌재 전원재판부 회부",
+    "summary": "최저임금의 약 60%를 받은 피보호감호자의 재판취소 신청이 헌재 전원재판부에 회부돼 최저임금 적용 여부를 심리합니다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "피보호감호자도 최저임금 받나…헌재 전원재판부 회부",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFB5VHdsQk52VTBQOGphZUV3am8tOGh5a2VJdmgxcV9fZXRDNlMwRzNPZEdiSkF1WHpBNS1YWXBROTc5VmFRZ3dMODFwcmpWT2ZFbkxBM1hXWE5DeXZ1b081NERmOWk?oc=5",
+      "pubDate": "2026-12-30T17:51:17+09:00"
+     },
+     {
+      "title": "'보호감호' 보상금, 최저임금보다 낮아도 되나…헌재 심판대에",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1vSjlRRk9iN19YTFctUTZQa3Z3Qm9xOTlKSDREVUpRcGdyS2ZsaDBGd2VQdTg1dVAxdHppTmdXejRBaEs2alV0cFY5MFYzZDZaMGdia2xBZV90T3fSAWBBVV95cUxOdnhudkg2M29wZ0VnNU1oT0hCcjhiWElYNVpKQVZybWlBbkMtS3dCd0tQSXpjSE1aempSRXNrcVI0WGFmV04xTU5FMUJwcElIbDFrTHAxcDZmTVN3Tmh3dUo?oc=5",
+      "pubDate": "2026-12-30T18:13:58+09:00"
+     },
+     {
+      "title": "“보호감호자 노동, 최저임금 달라”…헌재, 재판 취소 사건 전원재판부 회부",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5yS2tyT294d3BHYjV5X3Z4Z0dmWXBrM0tnWW5jVHlxUTNTLVl0TjVSMmZLOUxLanlwRUNDOTl4UFMyNTRsOTFrQnRIUzhKX3Azd0hvMmVydVZFSlhfQUlRamI3blF2QzFWeTJPSnpB?oc=5",
+      "pubDate": "2026-12-30T17:59:00+09:00"
+     },
+     {
+      "title": "보호감호 노역에도 최저임금 줘야 할까…헌재, 재판소원 심리",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE43X0pIeGd1ek1hb2FQbVk2bXEyRktqRDRYQnc5Z3Rtd0l1eUFnWk1CbzI0QmU3WkdBZVBnNFRCb3BNVjdTY0NrMkgzSW5UV29wSENHcWd5dDl0SXdQUTJzUNIBeEFVX3lxTE04c1BRWDJJcHZyVkVLc1o0SlNCMm92SVdaNHptbFBlZTRkX2w3YU56Y2dIcGpneHdHdU5ocGprTkhHTzJ3RkJpdkpYbE1nS3MxVVJHSnBYNnhDQkVPSW92bUxLby1JUTFzLUp2Q0xRZ2ZtSnZZUzY3Uw?oc=5",
+      "pubDate": "2026-12-30T18:36:34+09:00"
+     },
+     {
+      "title": "보호감호 노동 보수, 최저임금 적용되나…헌재 심리 착수",
+      "press": "재경일보",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBENTAxdTM0cmhxbmVYeHppdXNUR3ZROVBkQ0FwcnduOFpJeU1YSk04Z3ZiZTJuMHJrejJRcFZQTHN2c1I5bmhTYVFUUQ?oc=5",
+      "pubDate": "2026-12-30T18:28:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "정년연장 입법 해 넘겨…노동계 압박",
+    "summary": "정년연장 입법이 해를 넘기게 되자 한국노총 위원장과 공무원연맹 등 노동계가 여야에 입법을 압박했습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "해 넘기는 정년연장…노동계, 與野에 입법 압박",
+      "press": "메트로신문",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9iTGhGT0FwcVgxaHlsM0hEaDNjOU1uLWRDM0lHZlA5aVBxRXZZdGRRTnRULXNzMzJETkJwcDNPdHVPWnZNR0RzN0NHVUhUX01vMXBQNWsxNVRwaTRsYUhEbQ?oc=5",
+      "pubDate": "2026-12-30T14:53:26+09:00"
+     },
+     {
+      "title": "한국노총 위원장, 정년연장 지연에 “민주당, 약속 져버린 세력” 비판",
+      "press": "서울경제",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5aV2hGSlZrV2REc0Z2TEVZbjBwZW5IVGlKYlVYT295b2p1RUJoRWk5RzVIWDIyX3VXaUdrdnN3UWVhVkhfZnE4aTVhUUZESzBxTFHSAVNBVV95cUxQbnZ1Q0VWMUxZX0ZpYTdjOGVONWRJUC1MQzVIXzAycDd2RGpsNlZPS2xNaFVHa2ZzcTl1bE1sdG1CZU4zS3dRMmxFZFVhdzA2SWtIYw?oc=5",
+      "pubDate": "2026-12-30T14:41:42+09:00"
+     },
+     {
+      "title": "해 넘기는 정년 연장 입법, 공무원연맹 “여야, 정치적 계산 멈추고 결단하라”",
+      "press": "산업일보",
+      "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE95Q0lxcGE2Ry1CX1U1Qmc1NkZWSno2eFRZRnpfaEpZamwxdm54a3pXbzQwUFJ5WFkyM3htYTFlbkotLUhZ?oc=5",
+      "pubDate": "2026-12-30T17:12:24+09:00"
+     },
+     {
+      "title": "해 넘기는 연금개혁·정년연장…野, 與 책임론 띄우며 정책 주도권 노린다",
+      "press": "파이낸셜뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1PamdjcVQySEFFb0prcVFkTVVqYkloZTJyYnNQRUdaa2hpVFY5dVZJSGY1WVA5MGhhem1pdHJ0VnFWemJ3LUpqbjZZX0dwSG9ua1JFMzhybXRxdw?oc=5",
+      "pubDate": "2026-12-30T16:02:13+09:00"
+     }
+    ]
+   },
+   {
+    "title": "샤힌프로젝트 하청 체불임금 50억 전액 지급…작업 재개",
+    "summary": "DL이앤씨가 울산 샤힌프로젝트 하청업체의 체불임금 50억 원을 전액 지급해 현장 작업이 재개됐습니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "DL이앤씨, 샤힌프로젝트 체불임금 50억 전액 지급",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTFByZW9pNmstZkVfZmdUVjc3RUxmX2tXZVduVGd5WUFxTWg3UExIdEh3VEthUnZVZzliWW1nM0NMUlh4Y1JmNkNFX01JOXNmZV9jRmlwajdwYjRITkhFbWRXZmQ0amV6STEtTGljRkQ0M29jdk1UX3FkWtIBeEFVX3lxTFByZW9pNmstZkVfZmdUVjc3RUxmX2tXZVduVGd5WUFxTWg3UExIdEh3VEthUnZVZzliWW1nM0NMUlh4Y1JmNkNFX01JOXNmZV9jRmlwajdwYjRITkhFbWRXZmQ0amV6STEtTGljRkQ0M29jdk1UX3FkWg?oc=5",
+      "pubDate": "2026-12-30T15:56:34+09:00"
+     },
+     {
+      "title": "울산 샤힌 프로젝트 하청업체 50억 체불임금 전액 지급…작업 재개",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1mYWVpQ28tR0k5QjExcExDaHJKSmo1cWJNNmJNZHZDSlZLdi1WakVzWlNRNDl0NUNGZnJTT1Q1dnZkY1JKbk5WUXdtQ0ZDY2Z5Z0E?oc=5",
+      "pubDate": "2026-12-30T17:28:55+09:00"
+     },
+     {
+      "title": "샤힌프로젝트 DL이앤씨 현장 하청업체 체불임금 50억 전액 지급, 노조 \"재발방지 약속 지켜야\"",
+      "press": "비즈니스포스트",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBHOFN0LXNHQ2tXVXNIQi1GQ1JCdlU4N2NsZVAxX3dQblctTzU2NmhQcUlzT3NsSkNTczlJUmpjMGdERXpXaGZJS0dlZ3JxZzVtMEowczlzYVBhbVRUY3JBS2doa0JHRlJlQVBWN0dXanRVeDg?oc=5",
+      "pubDate": "2026-12-30T17:26:44+09:00"
+     },
+     {
+      "title": "샤힌프로젝트 임금체불 사태 일단락, 노조 투쟁 중단",
+      "press": "문화저널21",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBLOXJQbmNnbHZqSElmVmg1MmJSOVJtbXFTTHRfa0l6aWdsRThaV2UwVW1JYmN0UW54emxFWnRIa2FZY0gzUlVDd2xPQ3FFemtsUkFpbHFxNWQ4aWtyYlRZV1dlOWEzdWM?oc=5",
+      "pubDate": "2026-12-30T15:56:07+09:00"
+     }
+    ]
+   },
+   {
+    "title": "빙그레·해태아이스크림 노조 통합",
+    "summary": "빙그레와 해태아이스크림 노조가 합병 9개월 만에 통합해 내년 1월부터 단일 노조 체제로 운영됩니다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "빙그레·해태아이스크림 노조 통합…합병 9개월 만에 단일 체제",
+      "press": "아주경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFBrT2hqZ0Y1VzBTQVRqQUluMVROaEI3Szh5aVZ5S3pJM0lXdGdub1RRM0pERkgxVlVVcndpUWIzTmJlN0w0OER0cHlVN05xaWRKdG52VFp6cE12QQ?oc=5",
+      "pubDate": "2026-12-30T16:44:56+09:00"
+     },
+     {
+      "title": "빙그레, 해태아이스크림 노조 통합… 내년 1월 단일 노조 체제 출범",
+      "press": "S저널",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE16RmZFLVJFQk1YSExUTkNwVUJyT1oxOTh2ZGswNUlJVlNranhrWlNmczlRLXhkTWZqb0hSSnFfUEtJeHpXTGF0blU4dXhqVUtaZ21pd2cwUF9mT0NJYnFsYWh5ZjRrLU5WRHlkRWRn?oc=5",
+      "pubDate": "2026-12-30T19:34:32+09:00"
+     },
+     {
+      "title": "빙그레·해태아이스크림 노조 통합…새해부터 단일 노조",
+      "press": "콕스뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9KaXZ6SHJXNTIxYlJYNjBURThUaVFDSHNlZ3R1UTlXVE9ueUgwTlZMUTVuckdra0wxUkd4WFA0Wld6emxtZ0RmVXJKMnNWRUdLUy1aTTg0RzlHY2xVRlJQOEs1UFQtYldBOGc?oc=5",
+      "pubDate": "2026-12-30T18:30:49+09:00"
+     },
+     {
+      "title": "빙그레·해태아이스크림 노동조합 통합…내년부터 단일 체제",
+      "press": "KPI뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE4xNlVleEFXNnNUR2RieGFrQTVIdnphMHBxb2dJTGl0RlgydWhSdVM5Wlk5UUpzMm5kam9rMHdaQmhmSndtN2tjSWtUR08wT3UyaU5HVm1JQdIBU0FVX3lxTE01a2tqRXl4d1dIMGJRTERBWXZpdnhqQ3NjMmUwQ3FpRGo3S3JDbTlBZGxuVWRwZU9vSEhPQ1Riam9zMmNLMTl2UzM5RVF3OWMzaHFv?oc=5",
+      "pubDate": "2026-12-30T16:02:04+09:00"
+     }
+    ]
+   },
+   {
+    "title": "초광역특구 사회적 대화 해 넘겨…주 52시간 특례 평행선",
+    "summary": "초광역특구 노사정 실무협의가 주 52시간 특례를 두고 평행선을 이어가며 해를 넘겼고, 다음 달 5일 후속 회의를 엽니다.",
+    "outlets": 2,
+    "articles": [
+     {
+      "title": "초광역특구 사회적 대화 결국 해 넘겨…주 52시간 특례 평행선",
+      "press": "연합뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9zU3V3Xzd2MmZVa3ZvYndNV1ZESnk0VVQxVVNQLS0yekxITS1fTnUwalhvSS0wM3FFNmNZY0RhamRvcWhUR2NzSnFQZHFXSGlkRUU3ZEQyOXoxSDDSAWBBVV95cUxNX2U0ai0wdU4wTkV4cGtNVEZTVHhIQ05nNjZaYUhZTnZCQ2hxSWxpU0tlYXRreTJxVGYwYU91TnRWYXk0MllFWlVJazRaRFBoS1p4anNtZ2NhOW9qS0RIMWQ?oc=5",
+      "pubDate": "2026-12-30T20:14:02+09:00"
+     },
+     {
+      "title": "노사정, 초광역특구 노동시간·고용형태 논의…내달 5일 후속 회의",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1wNm9iaTREVy04cC1pcnZiNDJhZFU4SUxHRkRPd2t5TkpLdHE1Z0NuTHFWb1BVRUZhR1ZDLUNBZ2NkY1l2UWJ6a3dYX3dLaVUxbEpDaHpFX3ZQcUZWTUlLbW1GbElMd1pfV2pfSDVvclNOWnJTZTJNbtIBeEFVX3lxTE1wNm9iaTREVy04cC1pcnZiNDJhZFU4SUxHRkRPd2t5TkpLdHE1Z0NuTHFWb1BVRUZhR1ZDLUNBZ2NkY1l2UWJ6a3dYX3dLaVUxbEpDaHpFX3ZQcUZWTUlLbW1GbElMd1pfV2pfSDVvclNOWnJTZTJNbg?oc=5",
+      "pubDate": "2026-12-30T20:03:54+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20507"
+    ]
+   },
+   {
+    "title": "노동부, 노동분야 AI 윤리원칙 발표",
+    "summary": "노동부가 일터에서 AI를 도입·활용할 때 지켜야 할 7가지 윤리원칙을 발표하며 주요 의사결정은 사람이 주도해야 한다고 밝혔습니다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "노동부, 노동분야 AI 윤리원칙 발표.. “주요 의사 결정, 사람이 주도해야”",
+      "press": "교육언론[창]",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTFBSQ0pWcFVreDJRWFVOeDAyeVRyc3BYbXNJVEd6dkZpWldDbWdubVJ6VEhUczJzd3U3NC1mS2tnckpFdHNLdllKUkdFcE5ucGwtbkpHWmZoaEQtMDRNN3l2ZG5kWW94M2pVTW9FV9IBcEFVX3lxTFBZN1NWVVhDZ096bzdvVk1XamlCMHoyeTdRRWZ1Vlc3cG5rakY3a1c2UGVvSVRnNXhXVXZWYnppaWZ0cWF2RXVWTndXb1I1cjY5ZkxuZmhfQ2ZFQ0s3RDF2U2Jab1NvVHVzZVhLcl9lWnM?oc=5",
+      "pubDate": "2026-12-30T15:39:12+09:00"
+     },
+     {
+      "title": "일터에 들어온 AI, 노동자는 수단이 아니다…고용노동부, 윤리원칙 7가지!",
+      "press": "뉴스N연합",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBVdmFhRnllUkYtZlhuNFljSlBFbGtHVndveENaNm1UTEI5NWFjS3pMT25tOXZNd0xjZFdkN1RUWmNWMXZ1TTVvUFhn?oc=5",
+      "pubDate": "2026-12-30T17:23:42+09:00"
+     },
+     {
+      "title": "고용부, ‘노동분야 AI 윤리원칙’ 수립",
+      "press": "뉴스후플러스",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5ndTYzOGNHQ3JKWXZ6MzRSWkZpcHM1OFp5ZHkyaDZVVWwxZHlHLW5jS1dkQXJEWFEyWWRLalZqTTRjV1F5WXF3R01Nd05rRk1TaE02LWNNOHVKbnU1N0cyMnRjN19lQmdXeWlUN3RR?oc=5",
+      "pubDate": "2026-12-30T14:30:00+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20496"
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
