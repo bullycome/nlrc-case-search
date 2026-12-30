@@ -220,6 +220,21 @@ def positions(pdf):
         return [[i, l[1], l[3], l[0], l[2], re.sub(r'\s', '', l[6])] for i, p in enumerate(d, 1) for l in page_chars(p)]
 
 
+def upright(path, meta, work):
+    """옆으로 누워 있는 쪽(docs.json 의 turn: [첫 쪽, 끝 쪽])을 오른쪽으로 돌려 바로 세운 PDF. 화면의 원본 보기도 이 파일을 씁니다."""
+    pdf, (a, z) = os.path.join(work, 'pdf', meta['id'] + '.pdf'), meta['turn']
+    if not os.path.exists(pdf):
+        os.makedirs(os.path.dirname(pdf), exist_ok=True)
+        with pymupdf.open(path) as d, pymupdf.open() as o:
+            o.insert_pdf(d, to_page=a - 2)
+            for i in range(a - 1, z):
+                r = d[i].rect
+                o.new_page(width=r.height, height=r.width).show_pdf_page(pymupdf.Rect(0, 0, r.height, r.width), d, i, rotate=-90)
+            o.insert_pdf(d, from_page=z)
+            o.save(pdf, garbage=3, deflate=True)
+    return pdf
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('src', nargs='+')
@@ -238,7 +253,7 @@ def main():
             m = hashlib.md5(open(path, 'rb').read()).hexdigest()
             if m not in docs or m in found:
                 continue
-            found[m] = path
+            found[m] = path = upright(path, docs[m], o.out) if docs[m].get('turn') else path
             if os.path.exists(target(docs[m]['id'])):
                 continue
             n = len(pymupdf.open(path)) if path.lower().endswith('.pdf') else 1

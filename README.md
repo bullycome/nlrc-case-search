@@ -52,6 +52,7 @@
   2. `KOREAN_REC=<한국어 인식 모델.onnx> python3 tools/guides/extract.py <원본 폴더…> --out <작업 폴더>` (pymupdf, olefile, rapidocr, onnxruntime, opencv 필요. 모델은 npm `@deepailab/ocr-recognizer-ko`)
      - 스캔본과 글꼴 부호가 깨진 쪽은 `ocr.py`가 읽습니다. 글머리표·동그라미 숫자는 `marks.py`가 모양으로 가립니다. 숫자는 추정해 고치지 않습니다.
      - 한글 파일은 PDF로 옮긴 `<작업 폴더>/pdf/<id>.pdf`를 먼저 두면(`node tools/guides/hwp2pdf.cjs <원본.hwp> <id>.pdf`, npm `@rhwp/core` 필요) 문단이 원본의 어디에 있는지도 적습니다.
+     - 옆으로 누워 인쇄된 쪽(신고 서식 등)은 `docs.json`의 `turn`에 첫 쪽과 끝 쪽을 적으면 바로 세운 PDF를 `<작업 폴더>/pdf`에 만들어 글자도 그대로 읽습니다.
   3. `python3 tools/guides/units.py <작업 폴더>` (질의회시 한 건 또는 소제목 단위로 나눔. 줄마다 끊긴 글을 문단으로 잇고 표를 칸대로 읽는 일은 `flow.py`) 판례집은 `docs.json`의 `headSize`(소제목 글자 크기)를 적으면 판결·소제목 단위로 나누고, 긴 판결은 같은 `g`로 묶습니다. 길어서 나뉜 같은 제목의 이어진 항목도 묶어 목록에 한 번만 보입니다.
      - 자료 한두 종만 더할 때는 새 자료만 2로 읽고 `python3 tools/guides/units.py <작업 폴더> --add <앞 units.json>`을 돌립니다(앞 결과는 지금 `data.bin`을 앱 비밀번호로 푼 것). 질문마다 「Q-1」이 따로 적힌 문답집은 `docs.json`에 `byQ`를 적어 질문 하나를 한 단위로 둡니다. 질문 줄이 번호로 시작하는 문답 자료는 `ask`(질문 줄의 꼴), 본문과 질의회시가 섞인 편람은 `heads`(소제목으로 볼 글자 크기 비율)와 `qa`(질의회시만 모은 쪽)를 적습니다.
   4. `node tools/guides/check.mjs <작업 폴더>/units.json` (예시 질문으로 순위 점검)
