@@ -62,6 +62,9 @@ button.primary:hover{background:#08561f}
 .stats .st b{color:var(--ink);font-weight:800;margin-left:2px}
 .stats .st.r b{color:var(--red)}
 .stats .st.g b{color:var(--green)}
+.stats:empty{display:none}
+.tabs:has(> .newn){flex:1 1 100%}
+.tabs .newn{margin-left:auto!important;align-self:center;padding:2px 10px;border-radius:999px;background:#d50000;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
 .qhint{font-size:12px;color:var(--brand);margin-top:8px;min-height:0}
 .qhint:empty{display:none}
 .blu{color:#1450c8;font-weight:700}
@@ -625,12 +628,13 @@ function render(keep){
 }
 function stats(list){
   if(PREP){$('stats').innerHTML='<span class="st" id="prepPct" role="status">'+prepText()+'</span>';qLabel();return}
-  var c={인정:0,기각:0,각하:0};list.forEach(function(r){var k=r.win.replace('(일부)','');if(c[k]!=null)c[k]++});
-  $('stats').innerHTML='<span class="st">표시 <b>'+list.length.toLocaleString()+'</b>건</span><span class="st r">인정 <b>'+c.인정.toLocaleString()+'</b></span><span class="st g">기각 <b>'+c.기각.toLocaleString()+'</b></span><span class="st g">각하 <b>'+c.각하.toLocaleString()+'</b></span>'+NLRC_NEW.count([['사례',ROWS.filter(function(r){return NLRC_NEW.isCase(r.key)}).length,'건']]);
+  $('stats').innerHTML='';
   qLabel()}
+// 거대분류 줄 오른쪽 끝 「NEW + 건수」: 24시간 안에 새로 올라온 사례 수(new.js). 0건이면 표시하지 않습니다
+var NEWN={n:-1,len:-1};function newCount(){if(NEWN.len!==ROWS.length){NEWN.len=ROWS.length;NEWN.n=ROWS.filter(function(r){return NLRC_NEW.isCase(r.key)}).length}return NEWN.n>0?'<span class="newn" title="24시간 안에 새로 올라온 사례">NEW + '+NEWN.n.toLocaleString()+'</span>':''}
 function renderFacets(){
   var all=ROWS.filter(function(r){return baseFilter(r,'all')});var tc={};all.forEach(function(r){tc[r.top]=(tc[r.top]||0)+1});
-  var h='<div class="tabs"><span class="lbl" style="align-self:center">거대분류</span><span class="tab'+(topSel===''?' on':'')+'" data-top="">전체<span class="n">'+(PREP?'…':all.length.toLocaleString())+'</span></span>'+TOPN.map(function(t){return '<span class="tab'+(topSel===t?' on':'')+'" data-top="'+t+'">'+t+'<span class="n">'+(PREP?'…':(tc[t]||0).toLocaleString())+'</span></span>'}).join('')+'</div>';
+  var h='<div class="tabs"><span class="lbl" style="align-self:center">거대분류</span><span class="tab'+(topSel===''?' on':'')+'" data-top="">전체<span class="n">'+(PREP?'…':all.length.toLocaleString())+'</span></span>'+TOPN.map(function(t){return '<span class="tab'+(topSel===t?' on':'')+'" data-top="'+t+'">'+t+'<span class="n">'+(PREP?'…':(tc[t]||0).toLocaleString())+'</span></span>'}).join('')+newCount()+'</div>';
   if(topSel){var base=ROWS.filter(function(r){return baseFilter(r,true)});var cc={};base.forEach(function(r){cc[r.cat]=(cc[r.cat]||0)+1});
     h+='<div class="tabs"><span class="lbl" style="align-self:center">대분류</span><span class="tab sm'+(catSel===''?' on':'')+'" data-cat="">'+esc(topSel)+' 전체<span class="n">'+(PREP?'…':base.length.toLocaleString())+'</span></span>'+TOPS[topSel].map(function(c){return '<span class="tab sm'+(catSel===c?' on':'')+'" data-cat="'+c+'">'+esc(catLabel(c))+'<span class="n">'+(PREP?'…':(cc[c]||0).toLocaleString())+'</span></span>'}).join('')+'</div>'}
   $('tabs').innerHTML=h;
