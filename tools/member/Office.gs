@@ -13,7 +13,7 @@ var OF_STEPS = 3;                                              // 결재는 3차
 var OF_YEARS = 1;                                              // 관리자가 아닌 사람이 볼 수 있는 기간(상신한 때부터, 년)
 var OF_LINE = { name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
 var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '반려 사유',
-  '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각'] };
+  '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '기타(사유 등)'] };
 var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고'] };
 
 function office_(r) {
@@ -48,7 +48,8 @@ function ofSubmit_(m, r) {
       if (!a) fail_('결재권자 ' + s.name + ' 님이 지금 회원이 아닙니다. 관리자에게 결재라인을 고쳐 달라고 해 주세요.');
       v.push(txt_(s.no), txt_(a.name), '', '');
     });
-    while (v.length < OF_DOC.head.length) v.push('');
+    while (v.length < OF_DOC.head.length - 1) v.push('');
+    v.push(txt_(clean_(r.memo, 500)));                         // 맨 끝 칸
     ofSheet_(OF_DOC).appendRow(v);
     return { ok: true, first: line.steps[0].name };
   });
@@ -77,14 +78,14 @@ function ofDecide_(m, r) {
 function ofTurn_(d, m) { return d.st === '진행' && d.cur >= 0 && d.steps[d.cur].no === m.no; }
 function ofDocs_() {
   return ofRows_(OF_DOC).map(function (x, i) {
-    var d = { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), name: String(x[3]), team: String(x[4]), kind: String(x[5]), from: String(x[6]), to: String(x[7]), st: String(x[8]), note: String(x[9]), steps: [], cur: -1 };
+    var d = { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), name: String(x[3]), team: String(x[4]), kind: String(x[5]), from: String(x[6]), to: String(x[7]), st: String(x[8]), note: String(x[9]), memo: String(x[10 + OF_STEPS * 4]), steps: [], cur: -1 };
     for (var s = 0; s < OF_STEPS; s++) { var c = 10 + s * 4; if (x[c]) d.steps.push({ no: String(x[c]), name: String(x[c + 1]), res: String(x[c + 2]), at: x[c + 3] }); }
     for (var k = 0; k < d.steps.length; k++) if (!d.steps[k].res) { d.cur = k; break; }
     return d;
   });
 }
 function ofShow_(d) {
-  return { id: d.id, at: iso_(d.at), name: d.name, team: d.team, kind: d.kind, from: d.from, to: d.to, st: d.st, note: d.note, cur: d.st === '진행' ? d.cur : -1,
+  return { id: d.id, at: iso_(d.at), name: d.name, team: d.team, kind: d.kind, from: d.from, to: d.to, st: d.st, note: d.note, memo: d.memo, cur: d.st === '진행' ? d.cur : -1,
     steps: d.steps.map(function (s) { return { name: s.name, res: s.res, at: iso_(s.at) }; }) };
 }
 
