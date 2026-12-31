@@ -1,6 +1,13 @@
 /* 왼쪽 탭 「회원사 각종 서식 및 규정」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다. */
 #formsWrap{display:none}
 #formsWrap .lw-top select{max-width:220px}
+.fm-seg{display:flex;gap:4px;margin-bottom:12px;border-bottom:2px solid var(--line)}
+.fm-seg button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;margin-bottom:-2px;padding:10px 18px;font-size:16px;font-weight:700;color:var(--muted)}
+.fm-seg button[aria-pressed=true]{border-bottom-color:var(--brand);color:var(--brand)}
+#formsWrap .pb-org{flex:0 1 200px;min-width:150px}
+.pb-src{font-size:13px;white-space:nowrap}
+.pb-more{text-align:center;padding:8px;flex:none}
+.pb-sum{position:sticky;left:0;padding-top:12px}
 .fm-doc{margin-bottom:10px;overflow-wrap:anywhere}
 .fm-doc p{margin:6px 0 0;font-size:13.5px;white-space:pre-wrap}
 .fm-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
