@@ -1,4 +1,4 @@
-// 세 번째 왼쪽 탭 「최근 노동이슈」 화면 (데이터: issues/index.json, issues/daily/<날짜>.json, issues/weekly/<날짜>.json)
+// 세 번째 왼쪽 탭 「최근 노동이슈」 화면 (데이터: issues/index.json, issues/daily/<날짜>.json, issues/weekly/<날짜>.json, issues/policy.json)
 // 데이터는 tools/issues/issues.mjs 가 고용노동부 누리집 게시판과 뉴스 목록에서 모은 것입니다.
 // laws.js 보다 먼저 불러야 합니다(laws.js 가 window.NLRC_ISSUES 를 보고 탭을 하나 더 만듭니다).
 (function () {
@@ -8,7 +8,7 @@
   var safeUrl = function (u) { return /^https:\/\//.test(u || '') ? u : '#'; };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
-  var IDX = null, IDXP = null, VIEW = 'day', DAY = '', WEEK = '', cb = [], shown = false;
+  var IDX = null, IDXP = null, VIEW = 'day', DAY = '', WEEK = '', POL = null, cb = [], shown = false;
   var cache = {};
 
   // ---------- 화면 뼈대 ----------
@@ -16,7 +16,7 @@
   w.className = 'wrap'; w.id = 'issueWrap';
   w.innerHTML =
     '<div class="panel is-top">' +
-    '<div class="lw-seg" id="isSeg"><button type="button" data-v="day" class="on">금일 노동이슈</button><button type="button" data-v="week">금주 주요 노동이슈</button></div>' +
+    '<div class="lw-seg" id="isSeg"><button type="button" data-v="day" class="on">금일 노동이슈</button><button type="button" data-v="week">금주 주요 노동이슈</button><button type="button" data-v="policy">주요 정책 동향</button></div>' +
     '<select id="isPick" title="날짜 고르기"></select>' +
     '<span class="is-sched" id="isSched">매일 02시 갱신</span>' +
     '</div>' +
@@ -29,6 +29,13 @@
     go(b.dataset.v, '');
   });
   $('isPick').addEventListener('change', function () { go(VIEW, this.value); });
+  $('isMain').addEventListener('click', function (e) {
+    var b = e.target.closest('.pl-more'); if (!b) return;
+    var box = document.getElementById(b.getAttribute('aria-controls')); if (!box) return;
+    var open = box.hidden; box.hidden = !open;
+    b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    b.textContent = open ? '접기' : '자세히';
+  });
 
   // ---------- 날짜 표시 ----------
   function d8(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])) : null; }
@@ -113,6 +120,50 @@
     return h;
   }
 
+  // ---------- 주요 정책 동향 ----------
+  function stageBar(stages, cur) {
+    return '<ol class="pl-bar" aria-label="진행 단계: ' + esc(cur >= 0 ? stages[cur] : '국회 법안 없음') + '">' + stages.map(function (s, i) {
+      return '<li class="' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '"' + (i === cur ? ' aria-current="step"' : '') + '><span>' + esc(s) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function drawPolicy(d) {
+    var stages = d.stages || [];
+    var h = '<div class="lw-card is-head"><div class="is-h"><b>주요 정책 동향</b><span class="is-rng">' + esc(fTs(d.checkedAt)) + ' 확인</span></div>' +
+      '<div class="is-note">단계 바는 정책마다 관련 법안 가운데 가장 많이 진행된 법안을 기준으로 합니다. 날짜와 결과는 국회 의안정보와 고용노동부 누리집에 기록된 것만 옮겼습니다.</div></div>';
+    h += failedNote((d.failed || []).map(function (f) { return { source: '국회 의안정보(' + f.what + ')' }; }));
+    h += (d.policies || []).map(function (p, n) {
+      var byNo = {}; (p.bills || []).forEach(function (b) { byNo[b.no] = b; });
+      var last = p.last;
+      var lastTxt = last ? fDay(last.date, true) + ' ' + esc(last.kind === 'bill' ? (byNo[last.bill] ? shortName(byNo[last.bill]) + ' ' : '') + last.text : last.text) : '';
+      var bills = (p.bills || []).map(function (b) {
+        return '<li class="is-it"><div class="t">' + link(b.url, esc(b.name)) + '</div>' +
+          '<div class="m">의안번호 ' + esc(b.no) + ' · ' + esc(b.proposer) + ' · 현재 ' + esc(b.ended ? b.endedText : stages[b.stage] || '') + (b.stale ? ' · 이번에 국회 자료를 읽지 못해 지난 확인 값' : '') + '</div>' +
+          (b.basis ? '<div class="m">정책과의 관련: ' + esc(b.basis.text) + ' (' + link(b.basis.url, esc(b.basis.src)) + ')</div>' : '') + '</li>';
+      }).join('');
+      var tl = (p.timeline || []).map(function (t) {
+        var b = t.kind === 'bill' ? byNo[t.bill] : null;
+        return '<li><span class="d">' + fDay(t.date, true) + '</span><span class="x">' +
+          (b ? '<span class="k">국회</span>' + link(t.url, esc(shortName(b))) + ' ' + esc(t.text) : '<span class="k g">정부</span>' + link(t.url, esc(t.text)) + ' <span class="pr">' + esc(t.src || '') + '</span>') + '</span></li>';
+      }).join('');
+      var id = 'plBox' + n;
+      return '<section class="lw-card pl-card"><div class="pl-h"><b>' + esc(p.title) + '</b><span class="pl-law">' + esc(p.law || '') + '</span></div>' +
+        stageBar(stages, p.stage) +
+        '<div class="pl-now">' + (p.stage >= 0 ? '현재 단계 <b>' + esc(p.stageName) + '</b>' : '<b>국회 법안 확인 안 됨</b>') + (lastTxt ? '<span class="pl-last">최근 동향 ' + lastTxt + '</span>' : '') +
+        '<button type="button" class="pl-more" aria-expanded="false" aria-controls="' + id + '">자세히</button></div>' +
+        '<div class="pl-box" id="' + id + '" hidden>' +
+        (p.empty ? '<div class="is-note">' + esc(p.empty) + '</div>' : '') +
+        (tl ? '<h4>시점별 동향</h4><ul class="pl-tl">' + tl + '</ul>' : '') +
+        (bills ? '<h4>관련 법안 <span class="n">' + p.bills.length + '건</span></h4><ul class="is-list">' + bills + '</ul>' : '') +
+        '</div></section>';
+    }).join('');
+    return h;
+  }
+  function shortName(b) {
+    var who = String(b.proposer || '').replace(/의원 등 \d+인$/, '의원안').replace(/^정부$/, '정부안');
+    var nm = String(b.name || '').replace(/^고용상 연령차별금지 및 고령자고용촉진에 관한 법률/, '고령자고용법').replace(/^근로자퇴직급여 보장법/, '퇴직급여법');
+    return '「' + nm + '」(' + who + ')';
+  }
+
   function drawWeek(d) {
     var h = '<div class="lw-card is-head"><div class="is-h"><b>금주 주요 노동이슈</b>' +
       '<span class="is-rng">' + esc(fTs(d.from)) + ' ~ ' + esc(fTs(d.to)) + '</span></div>' +
@@ -136,20 +187,31 @@
 
   // ---------- 이동 ----------
   function setPick() {
-    var list = (IDX && (VIEW === 'day' ? IDX.daily : IDX.weekly)) || [];
+    var list = (IDX && VIEW !== 'policy' && (VIEW === 'day' ? IDX.daily : IDX.weekly)) || [];
     var cur = VIEW === 'day' ? DAY : WEEK;
     $('isPick').innerHTML = list.map(function (x, i) {
       var label = VIEW === 'day' ? fDay(x) : fDay(x) + ' 발표';
       return '<option value="' + esc(x) + '"' + (x === cur ? ' selected' : '') + '>' + label + (i === 0 ? ' (최신)' : '') + '</option>';
     }).join('');
     $('isPick').style.display = list.length ? '' : 'none';
-    $('isSched').textContent = VIEW === 'day' ? '매일 02시 갱신' : '매주 화요일 20시 갱신';
+    $('isSched').textContent = VIEW === 'week' ? '매주 화요일 20시 갱신' : '매일 02시 갱신';
     $('isSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === VIEW); });
   }
   function go(v, date, keepHash) {
-    VIEW = v === 'week' ? 'week' : 'day';
+    VIEW = v === 'week' || v === 'policy' ? v : 'day';
     var main = $('isMain');
+    if (VIEW === 'policy') {
+      setPick();
+      if (!keepHash && location.hash !== '#issue=policy') history.replaceState(null, '', '#issue=policy');
+      main.innerHTML = '<div class="lw-card lw-empty">불러오는 중입니다.</div>';
+      getJson('issues/policy.json').then(function (d) {
+        POL = d; cb.forEach(function (f) { f(); });
+        if (VIEW === 'policy') main.innerHTML = drawPolicy(d);
+      }).catch(function (e) { main.innerHTML = '<div class="lw-card lw-empty">자료를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요. (' + esc(e.message) + ')</div>'; });
+      return;
+    }
     loadIndex().then(function () {
+      if (VIEW === 'policy') return;
       var list = (VIEW === 'day' ? IDX.daily : IDX.weekly) || [];
       var pick = date && list.indexOf(date) >= 0 ? date : list[0];
       if (VIEW === 'day') DAY = pick || ''; else WEEK = pick || '';
@@ -170,6 +232,7 @@
     var m = /^#issue(?:=(week|day))?(?::|=day:)?(\d{4}-\d{2}-\d{2})?/.exec(location.hash);
     if (!m) return;
     var h = location.hash, wk = /^#issue=week/.test(h), dt = (h.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+    if (/^#issue=policy/.test(h)) return go('policy', '', true);
     go(wk ? 'week' : 'day', dt, true);
   }
   window.addEventListener('hashchange', function () { if (shown && /^#issue/.test(location.hash)) fromHash(); });
@@ -180,7 +243,7 @@
       if (on && !shown) { shown = true; if (/^#issue/.test(location.hash)) fromHash(); else go(VIEW, ''); }
       if (!on) shown = false;
     },
-    checkedAt: function () { return IDX ? (VIEW === 'week' ? IDX.weeklyCheckedAt : IDX.dailyCheckedAt) || '' : ''; },
+    checkedAt: function () { if (VIEW === 'policy') return (POL && POL.checkedAt) || ''; return IDX ? (VIEW === 'week' ? IDX.weeklyCheckedAt : IDX.dailyCheckedAt) || '' : ''; },
     onCheckedAt: function (f) { cb.push(f); }
   };
 })();

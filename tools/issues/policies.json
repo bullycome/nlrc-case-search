@@ -1,0 +1,92 @@
+{
+  "_설명": "「주요 정책 동향」 정의. billNos 는 국회 의안번호이고, 날짜는 매일 국회 의안정보에서 다시 읽습니다. watch 는 법안 이름에 re 가 들어간 새 법안을 자동으로 더합니다. moel 은 고용노동부 보도자료·설명자료·정책자료·입법예고 제목에서 찾을 말입니다. basis 는 법안과 정책을 잇는 근거(법안 이름만으로 내용이 드러나지 않을 때)입니다.",
+  "policies": [
+    {
+      "id": "retire65",
+      "title": "법정 정년 65세 연장",
+      "law": "고용상 연령차별금지 및 고령자고용촉진에 관한 법률(고령자고용법) 개정 등",
+      "watch": [
+        {
+          "BILL_NAME": "정년",
+          "re": "정년"
+        }
+      ],
+      "moel": "정년 ?연장|계속고용|법정 ?정년",
+      "basis": {
+        "2223544": {
+          "text": "더불어민주당 정년연장특별위원회의 ‘2037년 법정 정년 65세’ 단계적 연장안이라고 보도됨",
+          "src": "연합뉴스 2026. 12. 3.",
+          "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBvRkVMVzVJcWpMU0RBcnZmcEQ4WkpGbVYtRVRfSExRQ2FMTk5VUUtld2ptMnNFVVdUcHVTWXBfU2thNXZIUHlUX05HSU9YLWstV2FjZTc0aDBSd3fSAWBBVV95cUxQQjlDX3NQRkxkeVhQeXFIVUVTNXYtYllNWlAyNXpVTXVZNWUxalg0UTZZbUdoTndGWHZlQW0xamVIWktXQzczaDRUa3Y0dFNmSG9ZRkticUkxSUdtODc3Y2I?oc=5"
+        }
+      },
+      "billNos": [
+        "2223544",
+        "2215652"
+      ]
+    },
+    {
+      "id": "workers",
+      "title": "일하는 사람 권리 기본법 제정",
+      "law": "일하는 사람의 권리에 관한 기본법안 등(제정)",
+      "billNos": [
+        "2215192",
+        "2215591",
+        "2216169",
+        "2218128",
+        "2220160"
+      ],
+      "watch": [
+        {
+          "BILL_NAME": "일하는 사람",
+          "re": "일하는 ?사람"
+        }
+      ],
+      "moel": "일하는 ?사람|일터 ?기본법"
+    },
+    {
+      "id": "presume",
+      "title": "근로자 추정제 도입",
+      "law": "근로기준법 개정(특수고용·플랫폼 종사자의 근로자 추정)",
+      "watch": [
+        {
+          "BILL_NAME": "추정",
+          "re": "(근로자|노동자).*추정"
+        }
+      ],
+      "moel": "근로자 ?추정|노동자 ?추정",
+      "empty": "국회 의안정보에서 근로자 추정 규정을 담았다고 법안 이름으로 확인되는 법안을 찾지 못했습니다. 근로기준법 일부개정법률안은 이름만으로 내용을 알 수 없어 넣지 않았습니다.",
+      "billNos": []
+    },
+    {
+      "id": "pension",
+      "title": "퇴직급여 제도 개편(퇴직연금 단계적 의무화)",
+      "law": "근로자퇴직급여 보장법 전부개정",
+      "billNos": [
+        "2224028"
+      ],
+      "watch": [
+        {
+          "BILL_NAME": "근로자퇴직급여 보장법 전부개정",
+          "re": "근로자퇴직급여 보장법 전부개정"
+        }
+      ],
+      "moel": "퇴직급여법|퇴직급여 ?제도|퇴직연금 ?(의무|도입|제도 ?개편)"
+    },
+    {
+      "id": "hours",
+      "title": "실근로시간 단축(주 4.5일제 등)",
+      "law": "실근로시간 단축 지원에 관한 법률안 등(제정)",
+      "billNos": [
+        "2216382",
+        "2222651"
+      ],
+      "watch": [
+        {
+          "BILL_NAME": "실근로시간",
+          "re": "실근로시간|실노동시간"
+        }
+      ],
+      "moel": "실근로시간|실노동시간|(근로|노동)시간 ?단축|주 ?4\\.5일"
+    }
+  ]
+}

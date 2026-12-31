@@ -1,0 +1,599 @@
+{
+ "checkedAt": "2026-12-31T14:43:58+09:00",
+ "stages": [
+  "발의",
+  "소관위 회부",
+  "소관위 상정",
+  "소관위 의결",
+  "법사위 회부",
+  "본회의 의결",
+  "공포"
+ ],
+ "source": "국회 의안정보(열린국회정보 공개 API)·고용노동부 누리집",
+ "policies": [
+  {
+   "id": "retire65",
+   "title": "법정 정년 65세 연장",
+   "law": "고용상 연령차별금지 및 고령자고용촉진에 관한 법률(고령자고용법) 개정 등",
+   "stage": 2,
+   "stageName": "소관위 상정",
+   "empty": "",
+   "bills": [
+    {
+     "no": "2215652",
+     "id": "PRC_J2K5I1I2Q2Q6P1Q0H5H4F5G1F0F0D2",
+     "name": "정년 후 계속고용에 관한 특별법안",
+     "proposer": "우재준의원 등 10인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2K5I1I2Q2Q6P1Q0H5H4F5G1F0F0D2",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2025-12-26",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2025-12-29",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-03-25",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    },
+    {
+     "no": "2223544",
+     "id": "PRC_D7C39F002EEC4E48BFFF35C3ADF761",
+     "name": "고용상 연령차별금지 및 고령자고용촉진에 관한 법률 일부개정법률안",
+     "proposer": "소병훈의원 등 62인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D7C39F002EEC4E48BFFF35C3ADF761",
+     "stage": 1,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-12-03",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-12-04",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      }
+     ],
+     "basis": {
+      "text": "더불어민주당 정년연장특별위원회의 ‘2037년 법정 정년 65세’ 단계적 연장안이라고 보도됨",
+      "src": "연합뉴스 2026. 12. 3.",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBvRkVMVzVJcWpMU0RBcnZmcEQ4WkpGbVYtRVRfSExRQ2FMTk5VUUtld2ptMnNFVVdUcHVTWXBfU2thNXZIUHlUX05HSU9YLWstV2FjZTc0aDBSd3fSAWBBVV95cUxQQjlDX3NQRkxkeVhQeXFIVUVTNXYtYllNWlAyNXpVTXVZNWUxalg0UTZZbUdoTndGWHZlQW0xamVIWktXQzczaDRUa3Y0dFNmSG9ZRkticUkxSUdtODc3Y2I?oc=5"
+     }
+    }
+   ],
+   "timeline": [
+    {
+     "date": "2026-12-04",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2223544",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D7C39F002EEC4E48BFFF35C3ADF761"
+    },
+    {
+     "date": "2026-12-03",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2223544",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D7C39F002EEC4E48BFFF35C3ADF761"
+    },
+    {
+     "date": "2026-03-25",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2215652",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2K5I1I2Q2Q6P1Q0H5H4F5G1F0F0D2"
+    },
+    {
+     "date": "2025-12-29",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2215652",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2K5I1I2Q2Q6P1Q0H5H4F5G1F0F0D2"
+    },
+    {
+     "date": "2025-12-26",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2215652",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2K5I1I2Q2Q6P1Q0H5H4F5G1F0F0D2"
+    }
+   ],
+   "last": {
+    "date": "2026-12-04",
+    "kind": "bill",
+    "stage": 1,
+    "text": "기후에너지환경노동위원회 회부",
+    "bill": "2223544",
+    "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D7C39F002EEC4E48BFFF35C3ADF761"
+   }
+  },
+  {
+   "id": "workers",
+   "title": "일하는 사람 권리 기본법 제정",
+   "law": "일하는 사람의 권리에 관한 기본법안 등(제정)",
+   "stage": 2,
+   "stageName": "소관위 상정",
+   "empty": "",
+   "bills": [
+    {
+     "no": "2215192",
+     "id": "PRC_C2L5L1J2K1I0H1H4P4P5O5O0N3N5M6",
+     "name": "일하는 사람의 권익 보호 활성화 등에 관한 법률안",
+     "proposer": "이용우의원 등 15인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_C2L5L1J2K1I0H1H4P4P5O5O0N3N5M6",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2025-12-12",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2025-12-15",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-03-25",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    },
+    {
+     "no": "2215591",
+     "id": "PRC_B2J5J1I2I2H3F1G0N4O5M4N7L7M4K2",
+     "name": "일하는 사람의 권리에 관한 기본법안",
+     "proposer": "김태선의원 등 10인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_B2J5J1I2I2H3F1G0N4O5M4N7L7M4K2",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2025-12-24",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2025-12-26",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-03-25",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    },
+    {
+     "no": "2216169",
+     "id": "PRC_T2R6N0O1M1M6L1M4K0K2S5T7R3R3Q5",
+     "name": "일하는 사람의 권리에 관한 기본법안",
+     "proposer": "박홍배의원 등 12인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_T2R6N0O1M1M6L1M4K0K2S5T7R3R3Q5",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-01-20",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-01-21",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-03-25",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    },
+    {
+     "no": "2218128",
+     "id": "PRC_L2J6I0I3H3P0N1O3N0M5U3S3R6Q2R8",
+     "name": "일하는 사람 기본법안",
+     "proposer": "신장식의원 등 11인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_L2J6I0I3H3P0N1O3N0M5U3S3R6Q2R8",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-04-06",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-04-07",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-09-01",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    },
+    {
+     "no": "2220160",
+     "id": "PRC_H2I6Q0Q7P2N4O1M1M4I1J1H7I1G7F4",
+     "name": "일하는 사람의 권리보장에 관한 기본법안",
+     "proposer": "이수진의원 등 10인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_H2I6Q0Q7P2N4O1M1M4I1J1H7I1G7F4",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-07-24",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-07-27",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-11-18",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    }
+   ],
+   "timeline": [
+    {
+     "date": "2026-11-18",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2220160",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_H2I6Q0Q7P2N4O1M1M4I1J1H7I1G7F4"
+    },
+    {
+     "date": "2026-09-01",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2218128",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_L2J6I0I3H3P0N1O3N0M5U3S3R6Q2R8"
+    },
+    {
+     "date": "2026-07-27",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2220160",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_H2I6Q0Q7P2N4O1M1M4I1J1H7I1G7F4"
+    },
+    {
+     "date": "2026-07-24",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2220160",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_H2I6Q0Q7P2N4O1M1M4I1J1H7I1G7F4"
+    },
+    {
+     "date": "2026-04-07",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2218128",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_L2J6I0I3H3P0N1O3N0M5U3S3R6Q2R8"
+    },
+    {
+     "date": "2026-04-06",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2218128",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_L2J6I0I3H3P0N1O3N0M5U3S3R6Q2R8"
+    },
+    {
+     "date": "2026-03-25",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2215192",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_C2L5L1J2K1I0H1H4P4P5O5O0N3N5M6"
+    },
+    {
+     "date": "2026-03-25",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2215591",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_B2J5J1I2I2H3F1G0N4O5M4N7L7M4K2"
+    },
+    {
+     "date": "2026-03-25",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2216169",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_T2R6N0O1M1M6L1M4K0K2S5T7R3R3Q5"
+    },
+    {
+     "date": "2026-01-21",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2216169",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_T2R6N0O1M1M6L1M4K0K2S5T7R3R3Q5"
+    },
+    {
+     "date": "2026-01-20",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2216169",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_T2R6N0O1M1M6L1M4K0K2S5T7R3R3Q5"
+    },
+    {
+     "date": "2025-12-26",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2215591",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_B2J5J1I2I2H3F1G0N4O5M4N7L7M4K2"
+    },
+    {
+     "date": "2025-12-24",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2215591",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_B2J5J1I2I2H3F1G0N4O5M4N7L7M4K2"
+    },
+    {
+     "date": "2025-12-15",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2215192",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_C2L5L1J2K1I0H1H4P4P5O5O0N3N5M6"
+    },
+    {
+     "date": "2025-12-12",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2215192",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_C2L5L1J2K1I0H1H4P4P5O5O0N3N5M6"
+    }
+   ],
+   "last": {
+    "date": "2026-11-18",
+    "kind": "bill",
+    "stage": 2,
+    "text": "기후에너지환경노동위원회 상정",
+    "bill": "2220160",
+    "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_H2I6Q0Q7P2N4O1M1M4I1J1H7I1G7F4"
+   }
+  },
+  {
+   "id": "presume",
+   "title": "근로자 추정제 도입",
+   "law": "근로기준법 개정(특수고용·플랫폼 종사자의 근로자 추정)",
+   "stage": -1,
+   "stageName": "",
+   "empty": "국회 의안정보에서 근로자 추정 규정을 담았다고 법안 이름으로 확인되는 법안을 찾지 못했습니다. 근로기준법 일부개정법률안은 이름만으로 내용을 알 수 없어 넣지 않았습니다.",
+   "bills": [],
+   "timeline": [],
+   "last": null
+  },
+  {
+   "id": "pension",
+   "title": "퇴직급여 제도 개편(퇴직연금 단계적 의무화)",
+   "law": "근로자퇴직급여 보장법 전부개정",
+   "stage": 1,
+   "stageName": "소관위 회부",
+   "empty": "",
+   "bills": [
+    {
+     "no": "2224028",
+     "id": "PRC_EC7BDCE3A7144C42ABF32012033C27",
+     "name": "근로자퇴직급여 보장법 전부개정법률안",
+     "proposer": "최기상의원 등 21인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_EC7BDCE3A7144C42ABF32012033C27",
+     "stage": 1,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-12-16",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-12-17",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      }
+     ]
+    }
+   ],
+   "timeline": [
+    {
+     "date": "2026-12-23",
+     "kind": "moel",
+     "text": "15년만의 퇴직급여법 전부개정 추진적립은 든든하게, 노동자의 선택은 더 넓게",
+     "src": "고용노동부 보도자료",
+     "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20462"
+    },
+    {
+     "date": "2026-12-17",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2224028",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_EC7BDCE3A7144C42ABF32012033C27"
+    },
+    {
+     "date": "2026-12-16",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2224028",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_EC7BDCE3A7144C42ABF32012033C27"
+    }
+   ],
+   "last": {
+    "date": "2026-12-23",
+    "kind": "moel",
+    "text": "15년만의 퇴직급여법 전부개정 추진적립은 든든하게, 노동자의 선택은 더 넓게",
+    "src": "고용노동부 보도자료",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20462"
+   }
+  },
+  {
+   "id": "hours",
+   "title": "실근로시간 단축(주 4.5일제 등)",
+   "law": "실근로시간 단축 지원에 관한 법률안 등(제정)",
+   "stage": 2,
+   "stageName": "소관위 상정",
+   "empty": "",
+   "bills": [
+    {
+     "no": "2216382",
+     "id": "PRC_J2H6H0F1N2N6M1M0K4L5K4K7S1T3R1",
+     "name": "실근로시간 단축 지원에 관한 법률안",
+     "proposer": "박해철의원 등 13인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2H6H0F1N2N6M1M0K4L5K4K7S1T3R1",
+     "stage": 2,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-01-28",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-01-29",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      },
+      {
+       "date": "2026-03-25",
+       "stage": 2,
+       "text": "기후에너지환경노동위원회 상정"
+      }
+     ]
+    },
+    {
+     "no": "2222651",
+     "id": "PRC_20C5318A143248F7A5A223EF51FAF0",
+     "name": "실근로시간 단축 및 과로사 등 방지를 위한 특별법안",
+     "proposer": "이용우의원 등 10인",
+     "committee": "기후에너지환경노동위원회",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_20C5318A143248F7A5A223EF51FAF0",
+     "stage": 1,
+     "ended": false,
+     "endedText": "",
+     "events": [
+      {
+       "date": "2026-11-10",
+       "stage": 0,
+       "text": "발의"
+      },
+      {
+       "date": "2026-11-11",
+       "stage": 1,
+       "text": "기후에너지환경노동위원회 회부"
+      }
+     ]
+    }
+   ],
+   "timeline": [
+    {
+     "date": "2026-11-11",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2222651",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_20C5318A143248F7A5A223EF51FAF0"
+    },
+    {
+     "date": "2026-11-10",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2222651",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_20C5318A143248F7A5A223EF51FAF0"
+    },
+    {
+     "date": "2026-03-25",
+     "kind": "bill",
+     "stage": 2,
+     "text": "기후에너지환경노동위원회 상정",
+     "bill": "2216382",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2H6H0F1N2N6M1M0K4L5K4K7S1T3R1"
+    },
+    {
+     "date": "2026-01-29",
+     "kind": "bill",
+     "stage": 1,
+     "text": "기후에너지환경노동위원회 회부",
+     "bill": "2216382",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2H6H0F1N2N6M1M0K4L5K4K7S1T3R1"
+    },
+    {
+     "date": "2026-01-28",
+     "kind": "bill",
+     "stage": 0,
+     "text": "발의",
+     "bill": "2216382",
+     "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_J2H6H0F1N2N6M1M0K4L5K4K7S1T3R1"
+    }
+   ],
+   "last": {
+    "date": "2026-11-11",
+    "kind": "bill",
+    "stage": 1,
+    "text": "기후에너지환경노동위원회 회부",
+    "bill": "2222651",
+    "url": "https://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_20C5318A143248F7A5A223EF51FAF0"
+   }
+  }
+ ],
+ "failed": []
+}
