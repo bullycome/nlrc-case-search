@@ -1,0 +1,162 @@
+/**
+ * 자문업무 도우미: 의견서 찾기(올리기, 검색, 다운로드, 회원별 권한)
+ *
+ * 회원 저장소(Code.gs)와 같은 Apps Script 프로젝트에서 돕니다. 이 파일에는 적을 비밀번호가 없습니다.
+ *
+ *  - 올리기: 로그인한 회원이면 누구나 할 수 있습니다.
+ *  - 검색(보기)과 다운로드: 처음에는 모두 막혀 있고, 관리자가 아이디별로 허용한 회원만 됩니다. 허용되지 않은 회원에게는 제목, 회사명, 건수도 보내지 않습니다.
+ *  - 누구인지는 로그인 표(member_), 관리자인지는 회원 관리 비밀번호(admin_)로 확인합니다. 화면에서 보낸 이름이나 권한은 믿지 않습니다.
+ *  - 원본과 검색용 본문은 드라이브의 비공개 폴더, 목록과 권한은 회원 시트와 같은 비공개 구글 시트에 둡니다. 다른 서비스나 AI로 보내지 않습니다.
+ */
+var OP_DIR = '자문업무 도우미 의견서(공유 금지)', OP_TEXT = '검색용 본문(지우지 마세요).json';
+var OP_DOC = { name: '의견서', head: ['등록번호', '등록 시각', '고친 시각', '올린 회원번호', '올린 사람', '회사명', '회사 성격', '제목', '작성자', '의견서 날짜', '목차', '원래 파일명', '확장자', '크기(바이트)', '파일ID', '본문 글자수'] };
+var OP_PERM = { name: '의견서 권한', head: ['회원번호', '아이디', '이름', '검색', '다운로드', '바꾼 시각'] };
+var OP_MAX = 20 * 1024 * 1024, OP_ONE = 400000, OP_ALL = 12000000, OP_TOPS = 3;        // 파일 하나의 크기, 의견서 하나와 전체의 글자 수, 목차 수
+
+function opinion_(r) {
+  // 이 부분보다 앞에서는 아무 자료도 읽지 않습니다
+  var c = { admin: false, see: false, dl: false, m: null };
+  if (r.pw) { admin_({ pw: r.pw }); c.admin = c.see = c.dl = true; if (r.act === 'add') c.m = member_(r.token); }
+  else { c.m = member_(r.token); var p = opPermOf_(c.m.no); c.see = p.see; c.dl = p.see && p.dl; }
+  switch (r.act) {
+    case 'list': return opList_(c);
+    case 'add': return opAdd_(c, r);
+    case 'edit': return opEdit_(c, r);
+    case 'del': return opDel_(c, r);
+    case 'get': return opGet_(c, r);
+    case 'members': return opMembers_(c);
+    case 'perm': return opSetPerm_(c, r);
+    default: fail_('알 수 없는 요청입니다.');
+  }
+}
+
+/* ---------- 권한 ---------- */
+function opPerms_() { return ofRows_(OP_PERM).map(function (x, i) { return { n: i + 2, no: String(x[0]), see: x[3] === 'O', dl: x[4] === 'O' }; }); }
+function opPermOf_(no) { return opPerms_().filter(function (x) { return x.no === no; })[0] || { see: false, dl: false }; }
+function opAdminOnly_(c) { if (!c.admin) fail_('관리자만 할 수 있습니다.', 'auth'); }
+function opMembers_(c) {
+  opAdminOnly_(c);
+  var P = opPerms_();
+  return { ok: true, members: rows_().map(view_).map(function (x) {
+    var p = P.filter(function (y) { return y.no === x.no; })[0] || {};
+    return { no: x.no, id: x.id, name: x.name, team: x.team, role: x.role, st: x.st, see: !!p.see, dl: !!(p.see && p.dl) };
+  }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }) };
+}
+// 다운로드를 허용하면 검색도 허용합니다(찾지 못하면 받을 수 없으므로). 검색을 끄면 다운로드도 꺼집니다
+function opSetPerm_(c, r) {
+  opAdminOnly_(c);
+  return locked_(function () {
+    var m = byNo_(String(r.no || '')); if (!m) fail_('회원을 찾을 수 없습니다. 새로 고쳐 확인해 주세요.');
+    var see = r.see === true, dl = see && r.dl === true, old = opPerms_().filter(function (x) { return x.no === m.no; })[0], sh = ofSheet_(OP_PERM);
+    var v = [txt_(m.no), txt_(m.id), txt_(m.name), see ? 'O' : '', dl ? 'O' : '', new Date()];
+    if (old) sh.getRange(old.n, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
+    return { ok: true, no: m.no, see: see, dl: dl };
+  });
+}
+// 탈퇴하거나 삭제된 회원의 권한과 「올린 사람」 이름을 지웁니다. 의견서는 남습니다(Code.gs 가 부름)
+function opOut_(m) {
+  locked_(function () {
+    opPerms_().filter(function (x) { return x.no === m.no; }).reverse().forEach(function (x) { ofSheet_(OP_PERM).deleteRow(x.n); });
+    opDocs_().forEach(function (x) { if (x.by === m.no) ofSheet_(OP_DOC).getRange(x.n, 4, 1, 2).setValues([['', '']]); });
+  });
+}
+
+/* ---------- 의견서 ---------- */
+function opDocs_() {
+  return ofRows_(OP_DOC).map(function (x, i) {
+    return { n: i + 2, id: String(x[0]), at: x[1], by: String(x[3]), who: String(x[4]), co: String(x[5]), type: String(x[6]), title: String(x[7]), author: String(x[8]), day: String(x[9]), top: String(x[10]).split(' | ').filter(String), orig: String(x[11]), ext: String(x[12]), size: Number(x[13]) || 0, file: String(x[14]), len: Number(x[15]) || 0 };
+  });
+}
+function opShow_(x, c) { return { id: x.id, at: iso_(x.at), who: x.who, co: x.co, type: x.type, title: x.title, by: x.author, day: x.day, top: x.top, orig: x.orig, ext: x.ext, size: x.size, len: x.len, own: opOwn_(x, c) }; }
+function opOwn_(x, c) { return c.admin || !!(c.see && c.m && x.by === c.m.no); }
+function opFind_(id) { var x = opDocs_().filter(function (y) { return id && y.id === id; })[0]; if (!x) fail_('의견서를 찾을 수 없습니다.'); return x; }
+function opList_(c) {
+  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin };
+  if (!c.see) return o;
+  o.items = opDocs_().reverse().map(function (x) { return opShow_(x, c); });
+  o.z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(opTexts_()), 'application/json', 't.json')).getBytes());
+  return o;
+}
+function opVals_(r) {
+  var f = { co: clean_(r.co, 60), type: clean_(r.type, 30), title: clean_(r.title, 100), author: clean_(r.by, 120), day: ofDay_(r.day),
+    top: (Array.isArray(r.top) ? r.top : []).map(function (t) { return clean_(t, 40).replace(/\|/g, ''); }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).slice(0, OP_TOPS) };
+  if (!f.co) fail_('회사명을 적어 주세요.');
+  if (!f.title) fail_('제목을 적어 주세요.');
+  if (!f.top.length) fail_('목차를 골라 주세요.');
+  return f;
+}
+function opAdd_(c, r) {
+  var f = opVals_(r), orig = clean_(r.file, 150), ext = (/\.([a-z0-9]+)$/i.exec(orig) || ['', ''])[1].toLowerCase(), b = opBytes_(r.data, ext), id = rand_().slice(0, 16);
+  return locked_(function () {
+    if (opDocs_().some(function (x) { return x.orig === orig && x.size === b.length && x.co === f.co; })) fail_('같은 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
+    var file = opDir_().createFile(Utilities.newBlob(b, 'application/octet-stream', opName_(f, ext)));
+    try {
+      var n = opPut_(id, r.pages);
+      ofSheet_(OP_DOC).appendRow([txt_(id), new Date(), '', txt_(c.m.no), txt_(c.m.name), txt_(f.co), txt_(f.type), txt_(f.title), txt_(f.author), txt_(f.day), txt_(f.top.join(' | ')), txt_(orig), ext, b.length, file.getId(), n]);
+    } catch (e) { file.setTrashed(true); opPut_(id, null); throw e; }
+    return c.see ? { ok: true, item: opShow_(opFind_(id), c) } : { ok: true };
+  });
+}
+// 고치기와 삭제: 관리자, 또는 검색이 허용된 회원 가운데 올린 본인
+function opMine_(c, id) { if (!c.see) fail_('의견서 검색 권한이 없습니다.', 'perm'); var x = opFind_(id); if (!opOwn_(x, c)) fail_('올린 사람과 관리자만 할 수 있습니다.', 'perm'); return x; }
+function opEdit_(c, r) {
+  var f = opVals_(r);
+  return locked_(function () {
+    var x = opMine_(c, r.id), sh = ofSheet_(OP_DOC);
+    sh.getRange(x.n, 3).setValue(new Date());
+    sh.getRange(x.n, 6, 1, 6).setValues([[f.co, f.type, f.title, f.author, f.day, f.top.join(' | ')].map(txt_)]);
+    try { DriveApp.getFileById(x.file).setName(opName_(f, x.ext)); } catch (e) { console.error(e); }
+    return { ok: true, item: opShow_(opFind_(r.id), c) };
+  });
+}
+function opDel_(c, r) {
+  return locked_(function () {
+    var x = opMine_(c, r.id);
+    opPut_(x.id, null);
+    try { DriveApp.getFileById(x.file).setTrashed(true); } catch (e) { }
+    ofSheet_(OP_DOC).deleteRow(x.n);
+    return { ok: true };
+  });
+}
+function opGet_(c, r) {
+  if (!c.dl) fail_('의견서 다운로드 권한이 없습니다. 관리자에게 요청해 주세요.', 'perm');
+  var x = opFind_(r.id), f = null;
+  try { f = DriveApp.getFileById(x.file); } catch (e) { }
+  if (!f || f.isTrashed()) fail_('드라이브에서 파일을 찾을 수 없습니다.');
+  return { ok: true, name: x.orig, data: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+function opName_(f, ext) { return [f.co, f.title, f.day].filter(String).join('_').replace(/[\\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 180) + '.' + ext; }
+
+/* ---------- 드라이브 폴더와 검색용 본문 ---------- */
+function opDir_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('OP_DIR');
+  if (id) try { var o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) { }
+  var d = DriveApp.createFolder(OP_DIR); p.setProperty('OP_DIR', d.getId()); return d;
+}
+function opTextFile_() { var id = PropertiesService.getScriptProperties().getProperty('OP_TEXT'); return id ? DriveApp.getFileById(id) : null; }
+function opTexts_() { var f = opTextFile_(); return f ? JSON.parse(f.getBlob().getDataAsString('UTF-8') || '{}') : {}; }
+// 쪽별 글을 넣고(pages 가 null 이면 빼고) 글자 수를 돌려줍니다
+function opPut_(id, pages) {
+  var f = opTextFile_(), all = opTexts_(), n = 0, sum = 0;
+  if (!pages && !all[id]) return 0;
+  delete all[id];
+  if (pages) {
+    var a = (Array.isArray(pages) ? pages : []).slice(0, 2000).map(function (s) { s = String(s).slice(0, OP_ONE - n); n += s.length; return s; });
+    if (n) all[id] = a; else if (!f) return 0;
+  }
+  Object.keys(all).forEach(function (k) { all[k].forEach(function (s) { sum += s.length; }); });
+  if (pages && sum > OP_ALL) fail_('검색용 본문을 더 담을 수 없습니다. 관리자에게 알려 주세요.');
+  if (f) f.setContent(JSON.stringify(all));
+  else PropertiesService.getScriptProperties().setProperty('OP_TEXT', opDir_().createFile(Utilities.newBlob(JSON.stringify(all), 'application/json', OP_TEXT)).getId());
+  return n;
+}
+// 확장자와 파일 앞부분이 맞는지 봅니다
+function opBytes_(data, ext) {
+  var KIND = { pdf: ['25504446'], hwp: ['d0cf11e0', '48575020'], hwpx: ['504b0304'], docx: ['504b0304'], doc: ['d0cf11e0'], jpg: ['ffd8ff'], jpeg: ['ffd8ff'], png: ['89504e47'], txt: [''] }, b;
+  if (!KIND.hasOwnProperty(ext)) fail_('올릴 수 없는 파일 형식입니다.');
+  data = String(data || ''); if (data.length > Math.ceil(OP_MAX / 3) * 4 + 4) fail_('파일이 20MB를 넘습니다.');
+  try { b = Utilities.base64Decode(data); } catch (e) { fail_('파일을 읽지 못했습니다.'); }
+  if (!b.length) fail_('빈 파일입니다.');
+  var h = hex_(b.slice(0, 8)); if (!KIND[ext].some(function (k) { return h.indexOf(k) === 0; })) fail_('파일 내용이 확장자(' + ext + ')와 맞지 않습니다. 암호가 걸렸거나 손상된 파일일 수 있습니다.');
+  return b;
+}
