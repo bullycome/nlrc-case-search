@@ -442,7 +442,31 @@
   }
 
   // ---------- 팝업: 각사별 비교 ----------
-  function pool() { return ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || (a.at < b.at ? 1 : -1); }); }
+  // 업종·상시근로자수는 서류에 적힌 값이고, 비어 있으면 같은 회사의 가장 최근 서류에 적힌 값을 씁니다
+  function of(x, f) { return x[f] || (ITEMS.filter(function (y) { return y.ck === x.ck && y[f]; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; })[0] || {})[f] || ''; }
+  var NONE = '적지 않음', SIZES = [['5명 미만', 0, 5], ['5명 이상 10명 미만', 5, 10], ['10명 이상 30명 미만', 10, 30], ['30명 이상 50명 미만', 30, 50], ['50명 이상 100명 미만', 50, 100], ['100명 이상 300명 미만', 100, 300], ['300명 이상', 300, Infinity]];
+  function sizeOf(x) {                                       // 「17,667명(근로복지공단 …)」처럼 적힌 값의 첫 숫자
+    var v = of(x, 'num'), m = /(\d[\d,]*(?:\.\d+)?)\s*(만|천)?\s*(?:명|인)?\s*(미만)?/.exec(v); if (!m) return NONE;
+    var n = +m[1].replace(/,/g, '') * (m[2] === '만' ? 10000 : m[2] === '천' ? 1000 : 1) - (m[3] ? 1 : 0);
+    return SIZES.filter(function (z) { return n >= z[1] && n < z[2]; })[0][0];
+  }
+  function lastOf(b) { var m = /([가-힣]+업)$/.exec(b); return m ? m[1] : ''; }       // 「전자부품 제조업」 → 제조업
+  function fits(x) {
+    var b = of(x, 'biz') || NONE;
+    return (!CMP.biz || (CMP.biz.charAt(0) === '*' ? lastOf(b) === CMP.biz.slice(1) : b === CMP.biz)) && (!CMP.size || sizeOf(x) === CMP.size);
+  }
+  function filters() {                                       // 지금 고른 종류의 서류에 있는 업종과 인원 구간만 보여 줍니다
+    var D = ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind); }), B = {}, Z = {}, G = {};
+    D.forEach(function (x) { var b = of(x, 'biz') || NONE, l = lastOf(b), z = sizeOf(x); (B[b] = B[b] || {})[x.ck] = 1; (Z[z] = Z[z] || {})[x.ck] = 1; if (l) { G[l] = G[l] || { b: {}, c: {} }; G[l].b[b] = 1; G[l].c[x.ck] = 1; } });
+    function n(o) { return Object.keys(o).length; }
+    function o(v, t, c, sel) { return '<option value="' + esc(v) + '"' + (v === sel ? ' selected' : '') + '>' + esc(t) + ' (' + n(c) + '개사)</option>'; }
+    var g = Object.keys(G).filter(function (l) { return n(G[l].b) > 1; }).sort(ko), b = Object.keys(B).filter(function (k) { return k !== NONE; }).sort(ko);
+    if (CMP.biz && !B[CMP.biz] && g.indexOf(CMP.biz.slice(1)) < 0) CMP.biz = '';
+    if (CMP.size && !Z[CMP.size]) CMP.size = '';
+    $('cmBiz').innerHTML = '<option value="">모든 업종</option>' + g.map(function (l) { return o('*' + l, l + ' 전체', G[l].c, CMP.biz); }).join('') + b.concat(B[NONE] ? [NONE] : []).map(function (k) { return o(k, k, B[k], CMP.biz); }).join('');
+    $('cmSize').innerHTML = '<option value="">모든 인원</option>' + SIZES.map(function (z) { return z[0]; }).concat(NONE).filter(function (z) { return Z[z]; }).map(function (z) { return o(z, z, Z[z], CMP.size); }).join('');
+  }
+  function pool() { return ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind) && fits(x); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || (a.at < b.at ? 1 : -1); }); }
   function keysOf(D) {                                       // 조항 이름마다 몇 개 회사에 있는지
     var m = {};
     D.forEach(function (x) { arts(x.id).forEach(function (a) { if (a.key) { m[a.key] = m[a.key] || {}; m[a.key][x.ck] = 1; } }); });
@@ -459,18 +483,21 @@
     return hit.length ? [hit, false] : [re ? A.filter(function (a) { return re.test(a.text); }).slice(0, 3) : [], true];
   }
   function compare(k, kind) {
-    CMP = { key: k || '', kind: kind === undefined ? KINDS[0] : kind, word: '', off: {} };
+    CMP = { key: k || '', kind: kind === undefined ? KINDS[0] : kind, word: '', off: {}, biz: '', size: '' };
     if (!pool().length) { var h = KINDS.filter(function (c) { return ITEMS.some(function (x) { return x.len && x.kind === c; }); })[0]; CMP.kind = h || CMP.kind; }
     dlg.className = 'wide';
-    dlg.innerHTML = top('각사별 비교', '같은 조항을 회사별로 나란히 봅니다') + '<div class="fm-ctl"><label>서류<select id="cmKind">' + opts(KINDS, CMP.kind, '모든 서류') + '</select></label><label>조항<select id="cmKey"></select></label><label>직접 찾기<input type="search" id="cmWord" placeholder="예) 경조금"></label></div><div class="fm-chips" id="cmCo"></div><div class="fm-bd" id="cmBody"></div>';
-    $('cmKind').addEventListener('change', function () { CMP.kind = this.value; CMP.off = {}; keys(); show(); });
+    dlg.innerHTML = top('각사별 비교', '같은 조항을 회사별로 나란히 봅니다') + '<div class="fm-ctl"><label>서류<select id="cmKind">' + opts(KINDS, CMP.kind, '모든 서류') + '</select></label><label>업종<select id="cmBiz"></select></label><label>상시근로자수<select id="cmSize"></select></label><label>조항<select id="cmKey"></select></label><label>직접 찾기<input type="search" id="cmWord" placeholder="예) 경조금"></label></div><div class="fm-chips" id="cmCo"></div><div class="fm-bd" id="cmBody"></div>';
+    $('cmKind').addEventListener('change', function () { CMP.kind = this.value; CMP.off = {}; filters(); keys(); show(); });
+    $('cmBiz').addEventListener('change', function () { CMP.biz = this.value; keys(true); show(); });
+    $('cmSize').addEventListener('change', function () { CMP.size = this.value; keys(true); show(); });
     $('cmKey').addEventListener('change', function () { CMP.key = this.value; CMP.word = $('cmWord').value = ''; show(); });
     $('cmWord').addEventListener('input', function () { CMP.word = this.value.trim(); show(); });
-    keys(); show();
+    filters(); keys(); show();
     if (!dlg.open) dlg.showModal();
   }
-  function keys() {
+  function keys(stay) {                                      // stay: 업종·인원을 바꿔도 보던 조항을 그대로 둡니다
     var K = keysOf(pool());
+    if (stay && CMP.key && !K.some(function (k) { return k[0] === CMP.key; })) K.push([CMP.key, 0]);
     if (!K.some(function (k) { return k[0] === CMP.key; })) CMP.key = K.length ? K[0][0] : '';
     $('cmKey').innerHTML = K.map(function (k) { return '<option value="' + esc(k[0]) + '"' + (k[0] === CMP.key ? ' selected' : '') + '>' + esc(k[0]) + ' (' + k[1] + '개사)</option>'; }).join('');
   }
@@ -483,7 +510,7 @@
       cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + (byOcr(x) ? '<br>스캔본에서 읽은 글(원본 확인)' : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
-    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : '비교할 서류가 없습니다.') + '</div>') +
+    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz || CMP.size ? '고른 업종과 상시근로자수에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
       (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.nm + ' ' + x.tt); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
   }
 
