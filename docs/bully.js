@@ -269,5 +269,13 @@
   }
   function open() { if (!V.on()) V.gate(w, '직장내 괴롭힘 판례', load); else if (!ROWS.length && !$('blFile')) load(); }
   V.onLock(function () { gen++; ROWS = []; SUB = {}; page = 1; w.innerHTML = ''; if (on) open(); });
-  window.NLRC_BULLY = { show: function (v) { on = v; w.style.display = v ? 'block' : 'none'; if (v) open(); } };
+  // 이 탭은 정해 둔 회원 아이디로 로그인했을 때만 나옵니다(laws.js 가 물어봄). 아이디는 적지 않고 바꾼 값만 둡니다.
+  // 화면에서 감추는 장치일 뿐이고, 자료를 막는 것은 vault 의 비밀번호입니다. 값 만드는 법은 README.md 에 있습니다.
+  var WHO = '6cfb46bf2e73f045194ff54f6515db50f33812e6a4f73c16da210d5da7f0c6bf';
+  async function mine(id) {
+    var t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(String(id).normalize('NFC').trim().toLowerCase()), 'PBKDF2', false, ['deriveBits']);
+    var b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode('nlrc-bully-tab-v1'), iterations: 250000 }, k, 256);
+    return Array.from(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('') === WHO;
+  }
+  window.NLRC_BULLY = { mine: mine, show: function (v) { on = v; w.style.display = v ? 'block' : 'none'; if (v) open(); } };
 })();

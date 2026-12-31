@@ -108,7 +108,7 @@ try {
   await shot(a, '6_외근_달력'); const ev = a.locator('.of-ev', { hasText: '가상물류' }); await ev.locator('button').click(); await ev.locator('button').click(); await ev.waitFor({ state: 'detached' }); await a.click('[data-of=next]'); ok(await text(a, '2027년 2월') && await text(a, '등록된 외근이 없습니다'), '지우기와 다음 달');
   await a.evaluate(() => NLRC_VAULT.lock()); ok(await a.locator('#officeWrap .sh-login').count() === 1 && !await a.locator('.of-ev').count(), '잠기면 내용이 지워짐');
   await a.click('#sideNav [data-mode=case]'); ok(!await a.locator('#officeWrap').isVisible() && !await a.evaluate(() => location.hash), '업무관리 탭으로 돌아감');
-  await a.setViewportSize({ width: 1360, height: 560 }); await a.click('#sideNav [data-mode=bully]'); ok(true, '창이 낮아도 마지막 탭까지 누를 수 있음');
+  await a.setViewportSize({ width: 1360, height: 560 }); await a.click('#sideNav [data-mode=forms]'); ok(true, '창이 낮아도 마지막 탭까지 누를 수 있음');
   old = true; await go(b, 'leave'); ok(await text(b, '내부관리 코드가 아직 없습니다'), '구글 코드를 넣기 전에는 안내'); old = false;
   const m = await open('u1', '', { viewport: { width: 390, height: 780 } }); await shot(m, '7_휴대폰_메뉴'); await go(m, 'outing'); await m.waitForSelector('.of-g'); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 390), '휴대폰 폭에서 옆으로 넘치지 않음'); await shot(m, '8_휴대폰_외근');
   ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));

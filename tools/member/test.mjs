@@ -38,6 +38,7 @@ const srv = http.createServer((q, s) => {
   if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
   s.setHeader('content-type', type[f.split('.').pop()] || 'application/octet-stream');
   if (u === '/s/member.js') { return s.end(fs.readFileSync(f, 'utf8').replace(/var API = '[^']*'/, "var API = '/api'").replace(/var OPEN = \w+/, 'var OPEN = ' + !process.env.OFF)); }
+  if (u === '/s/bully.js') return s.end(fs.readFileSync(f, 'utf8').replace(/var WHO = '\w+'/, "var WHO = '" + crypto.pbkdf2Sync('hong2', 'nlrc-bully-tab-v1', 250000, 32, 'sha256').toString('hex') + "'"));   // 시험에서는 hong2 가 정해 둔 회원
   fs.createReadStream(f).pipe(s);
 }); const sent = [];
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/`;
@@ -76,8 +77,16 @@ try {
   await p2.reload(); await opened(p2); await q.reload(); ok(await said(q, '다시 로그인'), '비밀번호를 바꾸면 다른 브라우저는 다시 로그인');
   down = true; await p2.reload(); ok(await said(p2, '연결하지 못했습니다'), '서버가 답하지 않으면 다시 시도 안내'); down = false; await p2.click('[data-mb=again]'); await opened(p2);
   const p3 = await c.newPage(); await p3.goto(base); await opened(p3); await p3.click('#mbMe [data-a=out]'); await p3.waitForSelector('#mbForm'); await p2.waitForSelector('#mbForm'); ok(await locked(p2) && await locked(p3), '로그아웃하면 다른 탭도 잠김');
+  // 괴롭힘 판례 탭: 정해 둔 회원에게만
+  const bl = q => q.locator('#sideNav [data-mode=bully]').count();
+  { const q = await (await ctx0()).newPage(); await q.goto(base + '#bully'); await q.waitForSelector('#mbForm'); ok(!await bl(q) && !await q.locator('#bullyWrap').isVisible(), '로그인 전에는 괴롭힘 판례 탭이 없음');
+    await login(q, 'hong', 'pw2'); await opened(q); await q.waitForFunction(() => !location.hash); await q.evaluate(() => { location.hash = '#bully'; }); await q.waitForTimeout(400);
+    ok(!await bl(q) && !await q.locator('#bullyWrap').isVisible() && !(await q.locator('body').innerText()).includes('괴롭힘 판례'), '다른 회원에게는 탭도, #bully 주소도, 이름도 안 나옴'); }
   // 관리
   await join(p3, 'hong2', '홍길동', APP); await said(p3, '가입했습니다');
+  { const q = await (await ctx0()).newPage(); await q.goto(base + '#bully'); await login(q, 'HONG2', 'pw1'); await opened(q); await q.waitForSelector('#sideNav [data-mode=bully].on');
+    ok(await q.locator('#bullyWrap input[type=password]').isVisible(), '정해 둔 회원은 탭이 보이고 관리자 비밀번호를 물음'); await q.click('#sideNav [data-mode=case]'); await q.click('#sideNav [data-mode=bully]'); ok(await q.locator('#bullyWrap').isVisible(), '탭을 눌러 엶');
+    await q.click('#mbMe [data-a=out]'); await q.waitForSelector('#mbForm'); ok(!await bl(q), '로그아웃하면 탭이 사라짐'); }
   await p3.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:40px;z-index:999"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); });
   await p3.fill('#tst input', 'x'); await p3.click('#tst [type=submit]'); await p3.waitForFunction(() => /맞지 않/.test(document.querySelector('#tst .st-err').textContent)); ok(true, '회원 관리 비밀번호가 틀리면 막힘');
   await p3.fill('#tst input', ADM); await p3.click('#tst [type=submit]'); await p3.waitForSelector('#tst tbody tr'); ok(await p3.locator('.mb-dup').count() === 2, '이름이 같은 가입을 표시'); await p3.locator('#tst').screenshot(shots ? { path: path.join(shots, '4_회원관리.png') } : {});
