@@ -7,7 +7,7 @@
   if (!V || !CHK) return;
   var KINDS = ['취업규칙', '근로계약서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'];
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024;
-  var ITEMS = null, TEXT = {}, ARTS = {}, PICK = [], busy = false, CMP = null, CKS = [];
+  var ITEMS = null, TEXT = {}, ARTS = {}, PICK = [], busy = false, CMP = null, CKS = [], SENT = '';
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
@@ -95,8 +95,13 @@
     var tail = { '은': '는', '이': '가', '을': '를', '과': '와' };
     return function (t) { return String(t).replace(new RegExp(re.source + '(?:(은|이|을|과)(?=[\\s,]))?', 'gi'), function (m, j) { return to + (j ? tail[j] : ''); }); };
   }
-  // 화면에 쓰는 값(nm 회사, tt 제목, mm 메모)을 붙입니다. co, title, memo 는 적은 그대로이고 저장할 때만 씁니다
-  function dress(x) { var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); x.mm = m(x.memo); return x; }
+  // 업종·상시근로자수·비고는 대장의 「메모」 칸에 세 줄로 함께 적습니다(구글 쪽 코드를 바꾸지 않으려고). 이 꼴이 아닌 메모는 비고로 봅니다
+  function pack(b, n, t) { b = one(b); n = one(n); t = String(t || '').trim(); return b || n ? '업종: ' + b + '\n상시근로자수: ' + n + '\n비고: ' + t : t; }
+  function one(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  function unpack(m) { var x = /^업종: ?(.*)\n상시근로자수: ?(.*)\n비고: ?([\s\S]*)$/.exec(m || ''); return x ? [x[1], x[2], x[3]] : ['', '', m || '']; }
+  function info(x) { return [x.biz, x.num ? '상시근로자 ' + x.num + (/\d$/.test(x.num) ? '명' : '') : '', x.mm].filter(Boolean).join(' · '); }
+  // 화면에 쓰는 값(nm 회사, tt 제목, biz 업종, num 상시근로자수, mm 비고)을 붙입니다. co, title, memo 는 적은 그대로이고 저장할 때만 씁니다
+  function dress(x) { var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); var u = unpack(x.memo); x.biz = u[0]; x.num = u[1]; x.note = u[2]; x.mm = m(x.note); return x; }
 
   // ---------- 찾기 ----------
   // 띄어쓰기가 달라도 찾습니다
@@ -183,7 +188,7 @@
   }
   function card(x) {
     return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">고치기</button></div>' +
-      '<div class="sh-meta">' + meta(x) + '</div>' + (x.memo ? '<p>' + esc(x.mm) + '</p>' : '') +
+      '<div class="sh-meta">' + meta(x) + '</div>' + (info(x) ? '<p>' + esc(info(x)) + '</p>' : '') +
       (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「고치기」에서 본문을 붙여 넣으면 나옵니다.</div>') + '<div class="fm-edit"></div></div>';
   }
 
@@ -194,10 +199,17 @@
     if (!on) { if (!busy) { f.innerHTML = ''; PICK = []; } return; }
     f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2><p>노무사님 구글 드라이브의 비공개 폴더에 저장하고, 비밀번호를 넣은 화면에서만 보입니다. 근로자 이름과 주민등록번호가 적힌 서류는 지우고 올려 주세요.</p>' +
       '<label>회사<input id="fmNewCo" maxlength="60" required placeholder="회사명"><small><b>자료 업로드 시 회사명은 자동으로 이니셜 처리됩니다.</b> 원본 파일은 그대로 보관됩니다.</small></label>' +
+      '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="30" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' +
       '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔본과 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
       '<div id="fmPick"></div><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="fmMsg" role="status"></span></div></form>';
     $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); });
     f.querySelector('form').addEventListener('submit', send);
+    $('fmNewCo').addEventListener('change', function () {     // 이미 올린 회사면 빈칸을 지난번에 적은 값으로 채웁니다
+      var k = same(this.value);
+      if (SENT && SENT !== k) { SENT = ''; ['fmBiz', 'fmNum', 'fmNote'].forEach(function (i) { $(i).value = ''; }); }      // 앞에 올린 회사의 값이 다른 회사에 남지 않게
+      var x = this.value.trim() && ITEMS.filter(function (y) { return y.ck === k && y.memo; })[0]; if (!x) return;
+      [['fmBiz', x.biz], ['fmNum', x.num], ['fmNote', x.note]].forEach(function (v) { if (!$(v[0]).value) $(v[0]).value = v[1]; });
+    });
     $('fmNewCo').focus();
   }
   function picks() {
@@ -214,7 +226,7 @@
   async function send(e) {
     e.preventDefault();
     if (busy) return;
-    var co = $('fmNewCo').value.normalize('NFC').trim(), todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
+    var co = $('fmNewCo').value.normalize('NFC').trim(), memo = pack($('fmBiz').value, $('fmNum').value, $('fmNote').value), todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
     if (!co) return say($('fmMsg'), '회사명을 적어 주세요.');
     if (!todo.length) return say($('fmMsg'), '파일을 골라 주세요.');
     $('fmPick').querySelectorAll('[data-f]').forEach(function (i) { PICK[+i.closest('[data-i]').dataset.i][i.dataset.f] = i.value; });
@@ -228,7 +240,7 @@
         if (!p.f.size) throw new Error('빈 파일입니다.');
         if (p.f.size > MAX) throw new Error('파일이 20MB를 넘습니다.');
         if (ITEMS.some(function (x) { return x.ck === same(co) && x.orig === p.name && x.size === p.f.size; })) throw new Error('이 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
-        var pages = await extract(p.f, ext), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, file: p.name, data: await b64(p.f), pages: pages });
+        var pages = await extract(p.f, ext), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, memo: memo, file: p.name, data: await b64(p.f), pages: pages });
         if (!ITEMS) return;                                   // 올리는 사이 잠김
         ITEMS.unshift(dress(d.item)); if (pages.length) TEXT[d.item.id] = pages;
         p.done = true; n++; p.st = d.item.len ? '올렸습니다' : '올렸습니다. 글자를 읽지 못해 보관만 됩니다';
@@ -236,6 +248,7 @@
       picks();
     }
     busy = false; w.querySelector('#fmForm button[type=submit]').disabled = false;
+    if (n) SENT = same(co);
     say($('fmMsg'), n + '개를 올렸습니다.' + (bad ? ' ' + bad + '개는 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad);
     companies(); list();
   }
@@ -245,7 +258,7 @@
     var b = c.querySelector('.fm-edit');
     if (b.innerHTML) { b.innerHTML = ''; return; }
     b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.tt) + '"></label><label>회사(바꿀 때만 적기)<input data-f="co" maxlength="60" placeholder="' + esc(x.nm) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day) + '"></label></div>' +
-      '<label>메모<input data-f="memo" maxlength="500" value="' + esc(x.mm) + '"></label><label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
+      '<div class="sh-row fm-co"><label>업종<input data-f="biz" maxlength="60" value="' + esc(x.biz) + '"></label><label>상시근로자수<input data-f="num" maxlength="30" inputmode="numeric" value="' + esc(x.num) + '"></label><label>비고(그룹 등)<input data-f="note" maxlength="300" value="' + esc(x.mm) + '"></label></div><label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
       '<div class="sh-acts"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
     b.querySelector('.fm-body').value = shown(x);
   }
@@ -253,7 +266,7 @@
   function save(x, c) {
     var req = { t: 'edit', id: x.id }, m = c.querySelector('.fm-edit .sh-msg'), body = c.querySelector('.fm-body').value, was = shown(x);
     c.querySelectorAll('[data-f]').forEach(function (i) { req[i.dataset.f] = i.value; });
-    if (!req.co.trim()) req.co = x.co; if (req.title === x.tt) req.title = x.title; if (req.memo === x.mm) req.memo = x.memo;     // 고치지 않은 칸은 적었던 원래 값을 지킵니다
+    if (!req.co.trim()) req.co = x.co; if (req.title === x.tt) req.title = x.title; req.memo = pack(req.biz, req.num, req.note === x.mm ? x.note : req.note);     // 고치지 않은 칸은 적었던 원래 값을 지킵니다
     lockBtns(c, true); say(m, '저장하는 중입니다.', true);
     V.call(req).then(function (d) {
       if (body === was) return d;
@@ -324,7 +337,7 @@
     D.forEach(function (x) {
       if (CMP.off[x.id]) return;
       var r = pick(x); if (!r[0].length) return none.push(x);
-      cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
+      cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
     $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : '비교할 서류가 없습니다.') + '</div>') +
