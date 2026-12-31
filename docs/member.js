@@ -63,6 +63,13 @@
   function field(id, label, type, ac, hint) {
     return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '" required' + (type === 'text' ? ' maxlength="40"' : '') + '>' + (hint ? '<small>' + hint + '</small>' : '');
   }
+  // 이메일·직책·소속팀(결재 알림과 결재라인에 씀). 구글 쪽 코드가 이 칸을 받을 수 있을 때만 보입니다
+  var canProfile = send({ t: 'info' }).then(function (d) { return !!d.profile; }, function () { return false; });
+  var PROF = '이메일, 직책, 소속팀', PROFWHY = '결재 문서 알림과 결재라인 확인';
+  function profile(p) {
+    return '<label for="mbMail">이메일</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '"><label for="mbRole">직책</label><input id="mbRole" type="text" autocomplete="organization-title" maxlength="40" required value="' + esc(p.role) + '">' +
+      '<label for="mbTeam">소속팀</label><input id="mbTeam" type="text" autocomplete="off" maxlength="40" required list="mbTeams" value="' + esc(p.team) + '"><datalist id="mbTeams"></datalist>';
+  }
   function show(what, note) {
     if (what === 'wait') { box.innerHTML = '<p class="mb-wait" role="status">' + esc(note) + '</p>'; return; }
     if (what === 'retry') {
@@ -71,15 +78,16 @@
     box.innerHTML = tabs(what) + '<form id="mbForm">' + (what === 'login' ?
       field('mbId', '아이디', 'text', 'username') + field('mbPw', '비밀번호', 'password', 'current-password') + '<button type="submit" class="primary">로그인</button>' :
       field('mbApp', '구성원 확인', 'password', 'off', '지금까지 첫 화면에 넣던 비밀번호입니다. 가입할 때 한 번만 넣습니다.') +
-      field('mbName', '이름', 'text', 'name') + field('mbId', '아이디', 'text', 'username') +
+      field('mbName', '이름', 'text', 'name') + '<div id="mbProf"></div>' + field('mbId', '아이디', 'text', 'username') +
       field('mbPw', '비밀번호', 'password', 'new-password') + field('mbPw2', '비밀번호 확인', 'password', 'new-password') +
       '<div class="mb-ck"><input type="checkbox" id="mbT" required><label for="mbT">' + '이용약관에 동의합니다.</label>' + TERMS.replace('이용약관<', '보기<') + '</div>' +
       '<div class="mb-ck"><input type="checkbox" id="mbP" required><label for="mbP">개인정보 수집·이용에 동의합니다.</label>' + PRIV + '보기</button></div>' +
-      '<div class="mb-info">수집 항목: 이름, 아이디, 비밀번호(암호화) / 목적: 회원 확인과 로그인 / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 회원가입이 되지 않습니다.</div>' +
+      '<div class="mb-info">수집 항목: 이름, <span id="mbItems"></span>아이디, 비밀번호(암호화) / 목적: 회원 확인과 로그인<span id="mbWhy"></span> / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 회원가입이 되지 않습니다.</div>' +
       '<button type="submit" class="primary">가입하기</button>') +
       '</form><div class="mb-msg' + (note ? ' ok' : '') + '" role="status">' + esc(note) + '</div>' +
       (what === 'login' ? '<div class="tm-agree">비밀번호를 잊었으면 관리자에게 알려 주세요.<br>허락 없는 자동 수집과 AI를 통한 수집·반출·이용은 금지됩니다. ' + TERMS + ' · ' + PRIV + '개인정보 처리방침</button></div>' : '');
     var i = box.querySelector('input'); if (i) i.focus();
+    if (what === 'join') canProfile.then(function (y) { var e = box.querySelector('#mbProf'); if (y && e && !e.innerHTML) { e.innerHTML = profile({}); box.querySelector('#mbItems').textContent = PROF + ', '; box.querySelector('#mbWhy').textContent = ', ' + PROFWHY; } });
   }
   function msg(t, ok) { var m = box.querySelector('.mb-msg'); if (m) { m.textContent = t; m.classList.toggle('ok', !!ok); } }
 
@@ -89,7 +97,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until }; pill(); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; pill(); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -113,7 +121,9 @@
     b.disabled = true; msg('확인하는 중입니다.', true);
     derive(id, pw).then(function (p) {
       if (!join) return send({ t: 'login', id: id, p: p }).then(function (d) { keep(d.token); return enter(d); });
-      return send({ t: 'join', id: id, name: v('mbName'), p: p, app: v('mbApp'), agree: true }).then(function (d) {
+      var o = { t: 'join', id: id, name: v('mbName'), p: p, app: v('mbApp'), agree: true };
+      if (box.querySelector('#mbMail')) { o.mail = v('mbMail'); o.role = v('mbRole'); o.team = v('mbTeam'); }
+      return send(o).then(function (d) {
         show('login', d.until ? '가입했습니다. 관리자 승인 전에도 ' + when(d.until) + '까지 쓸 수 있습니다. 로그인해 주세요.' : d.wait ? '가입 신청을 마쳤습니다. 관리자가 승인하면 로그인할 수 있습니다.' : '가입했습니다. 로그인해 주세요.');
         box.querySelector('#mbId').value = id; box.querySelector('#mbPw').focus();
       });
@@ -133,22 +143,31 @@
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
-    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '</button><button type="button" data-a="out">로그아웃</button>';
+    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + (me.profile && !me.profile.mail ? ' <small id="mbNeed">이메일·직책·소속팀 입력 필요</small>' : '') + '</button><button type="button" data-a="out">로그아웃</button>';
     s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else info(); });
     h.appendChild(s);
   }
   function out() { keep(''); location.reload(); }
   function info() {
-    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')</p><form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
+    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')</p>' + (me.profile ? '<form data-f="profile"><h4>이메일·직책·소속팀</h4>' + profile(me.profile) +
+      '<div class="mb-ck"><input type="checkbox" id="mbPA" required' + (me.profile.mail ? ' checked' : '') + '><label for="mbPA">위 항목의 수집·이용에 동의합니다.</label></div><p class="mb-note">목적: ' + PROFWHY + ' / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 결재 알림을 받지 못합니다.</p>' +
+      '<button type="submit" class="primary">저장</button><div class="mb-msg" role="status"></div></form>' : '') + '<form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
       '<input type="text" autocomplete="username" value="' + esc(me.id) + '" hidden>' +
       field('mbO', '지금 비밀번호', 'password', 'current-password') + field('mbN', '새 비밀번호', 'password', 'new-password') + field('mbN2', '새 비밀번호 확인', 'password', 'new-password') +
       '<button type="submit" class="primary">바꾸기</button><div class="mb-msg" role="status"></div></form>' +
       '<form data-f="leave"><h4>회원 탈퇴</h4><p>탈퇴하면 회원 정보가 바로 지워지고 로그아웃됩니다.</p>' + field('mbL', '비밀번호', 'password', 'current-password') +
       '<button type="submit">탈퇴하기</button><div class="mb-msg" role="status"></div></form>' +
       '<p>' + PRIV + '개인정보 처리방침</button></p>');
+    if (me.profile) office({ act: 'teams' }).then(function (r) { d.querySelector('#mbTeams').innerHTML = r.teams.map(function (t) { return '<option value="' + esc(t.team) + '">'; }).join(''); }, function () { });   // 등록된 팀 이름을 골라 적을 수 있게
     d.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, m = f.querySelector('.mb-msg'), b = f.querySelector('[type=submit]'), v = function (i) { return d.querySelector('#' + i).value; }, say = function (t, ok) { m.textContent = t; m.classList.toggle('ok', !!ok); };
+      if (f.dataset.f === 'profile') {
+        b.disabled = true; say('저장하는 중입니다.', true);
+        return send({ t: 'profile', token: token(), mail: v('mbMail'), role: v('mbRole'), team: v('mbTeam'), agree: d.querySelector('#mbPA').checked }).then(function (r) {
+          me.profile = r.profile; var n = document.getElementById('mbNeed'); if (n) n.remove(); b.disabled = false; say('저장했습니다.', true);
+        }, function (x) { b.disabled = false; say(x.message); });
+      }
       var pw = f.dataset.f === 'pw'; if (pw && v('mbN') !== v('mbN2')) return say('새 비밀번호와 확인이 다릅니다.');
       b.disabled = true; say('처리하는 중입니다.', true);
       Promise.all([derive(me.id, v(pw ? 'mbO' : 'mbL')), pw ? derive(me.id, v('mbN')) : '']).then(function (p) {
@@ -161,13 +180,13 @@
   // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
   function policy() {
     var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
-    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리</li>' +
-      '<li><b>처리 항목</b>: 이름, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다.</li>' +
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 결재 문서 알림과 결재라인 확인</li>' +
+      '<li><b>처리 항목</b>: 이름, 이메일, 직책, 소속팀, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다.</li>' +
       '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지</li>' +
       '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지웁니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
-      '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인할 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
-      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
+      '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꿀 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
+      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·직책·소속팀·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
       '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다.</li>' +
       '<li><b>안전성 확보 조치</b>: 비밀번호 일방향 암호화, 전송 구간 암호화, 회원 시트 비공개, 로그인 실패 횟수 제한</li>' +
       '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT) + '</li></ol><p>시행일: 2026. 12. 31.</p>';
@@ -199,11 +218,11 @@
       if (lines.hidden && window.NLRC_OFFICE) { lines.hidden = false; window.NLRC_OFFICE.lines(lines); }
       var n = {}; d.items.forEach(function (x) { n[x.name] = (n[x.name] || 0) + 1; });
       var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
-      w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
+      w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>소속팀, 직책, 이메일</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
         d.items.map(function (x) {
-          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + (x.over ? '<br><small>기한 지나 막힘</small>' : x.until ? '<br><small>' + when(x.until) + '까지 사용</small>' : '') + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
+          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td>' + ([x.team, x.role].filter(Boolean).map(esc).join(', ') + (x.mail ? '<br><small>' + esc(x.mail) + '</small>' : '') || '-') + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + (x.over ? '<br><small>기한 지나 막힘</small>' : x.until ? '<br><small>' + when(x.until) + '까지 사용</small>' : '') + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
             (x.st === '정상' ? '<button type="button" data-a="stop">정지</button>' : '<button type="button" data-a="ok">' + (x.st === '대기' ? '승인' : '정지 해제') + '</button>') + '<button type="button" data-a="reset">임시 비밀번호</button><button type="button" data-a="del">삭제</button></td></tr>';
-        }).join('') + (d.items.length ? '' : '<tr><td colspan="6">아직 회원이 없습니다.</td></tr>') + '</tbody></table></div><div class="st-err" role="status"></div>';
+        }).join('') + (d.items.length ? '' : '<tr><td colspan="7">아직 회원이 없습니다.</td></tr>') + '</tbody></table></div><div class="st-err" role="status"></div>';
       w.querySelector('tbody').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var no = b.closest('tr').dataset.no, x = d.items.filter(function (i) { return i.no === no; })[0], a = b.dataset.a;

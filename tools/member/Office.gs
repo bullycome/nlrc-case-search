@@ -11,6 +11,7 @@
  */
 var OF_STEPS = 3;                                              // 결재는 3차까지
 var OF_YEARS = 1;                                              // 관리자가 아닌 사람이 볼 수 있는 기간(상신한 때부터, 년)
+var OF_SITE = 'https://bullycome.github.io/nlrc-case-search/#approve';
 var OF_LINE = { name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
 var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
   '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
@@ -20,7 +21,7 @@ function office_(r) {
   if (/^admin/.test(r.act || '')) return ofAdmin_(r);
   var m = member_(r.token);                                    // 이 줄보다 앞에서는 아무 자료도 읽지 않습니다
   switch (r.act) {
-    case 'teams': return { ok: true, name: m.name, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
+    case 'teams': return { ok: true, name: m.name, team: m.team, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
     case 'submit': return ofSubmit_(m, r);
     case 'docs': return ofMyDocs_(m);
     case 'decide': return ofDecide_(m, r);
@@ -38,7 +39,7 @@ function ofSubmit_(m, r) {
   if (!kind) fail_('휴가 종류를 적어 주세요.');
   if (!from || !to) fail_('휴가기간을 적어 주세요.');
   if (to < from) fail_('휴가 종료일이 시작일보다 빠릅니다.');
-  return locked_(function () {
+  var out = locked_(function () {
     var line = ofLines_().filter(function (x) { return x.team === team; })[0];
     if (!line || !line.steps.length) fail_('이 팀의 결재라인이 아직 없습니다. 관리자에게 알려 주세요.');
     var all = rows_().map(view_), v = [txt_(rand_().slice(0, 16)), new Date(), txt_(m.no), txt_(m.name), txt_(team), txt_(kind), txt_(from), txt_(to), '진행', txt_(clean_(r.memo, 500))];
@@ -50,8 +51,9 @@ function ofSubmit_(m, r) {
     });
     while (v.length < OF_DOC.head.length) v.push('');
     ofSheet_(OF_DOC).appendRow(v);
-    return { ok: true, first: line.steps[0].name };
+    return { ok: true, first: line.steps[0].name, no: line.steps[0].no };
   });
+  return { ok: true, first: out.first, mailed: ofMail_(out.no, m.name, team) };
 }
 function ofMyDocs_(m) {
   var since = new Date(); since.setFullYear(since.getFullYear() - OF_YEARS);
@@ -66,14 +68,25 @@ function ofDecide_(m, r) {
   if (r.ok !== true && r.ok !== false) fail_('승인인지 반려인지 알 수 없습니다.');
   var note = clean_(r.note, 300);
   if (!r.ok && !note) fail_('반려 사유를 적어 주세요.');
-  return locked_(function () {
+  var out = locked_(function () {
     var d = ofDocs_().filter(function (x) { return r.id && x.id === r.id; })[0];
     if (!d || !ofTurn_(d, m)) fail_('지금 결재할 수 있는 문서가 아닙니다. 새로 고쳐 확인해 주세요.');
     var sh = ofSheet_(OF_DOC), i = d.cur, last = i === d.steps.length - 1;
     sh.getRange(d.n, 13 + i * 5, 1, 3).setValues([[r.ok ? '승인' : '반려', new Date(), note ? txt_(note) : '']]);
     if (!r.ok || last) sh.getRange(d.n, 9).setValue(r.ok ? '승인' : '반려');
-    return { ok: true, next: r.ok && !last ? d.steps[i + 1].name : '' };
+    var n = r.ok && !last ? d.steps[i + 1] : null;
+    return { next: n ? n.name : '', no: n ? n.no : '', name: d.name, team: d.team };
   });
+  return { ok: true, next: out.next, mailed: out.no ? ofMail_(out.no, out.name, out.team) : false };
+}
+// 결재 차례가 된 사람에게 메일로 알립니다. 휴가 종류와 사유는 메일에 적지 않습니다. 메일을 못 보내도 상신과 결재는 그대로 됩니다
+function ofMail_(no, name, team) {
+  try {
+    var a = byNo_(no); if (!a || !a.mail) return false;
+    MailApp.sendEmail({ to: a.mail, name: '자문업무 도우미', subject: '[자문업무 도우미] 결재할 문서가 있습니다: ' + name,
+      body: a.name + ' 님,\n\n' + name + ' 님(' + team + ')이 올린 휴가 등 신청 문서가 결재를 기다리고 있습니다.\n아래 주소에서 로그인한 뒤 「결재/승인」의 「결재 대기」에서 확인해 주세요.\n\n' + OF_SITE });
+    return true;
+  } catch (e) { console.error(e && e.stack || e); return false; }
 }
 function ofTurn_(d, m) { return d.st === '진행' && d.cur >= 0 && d.steps[d.cur].no === m.no; }
 function ofDocs_() {
@@ -121,7 +134,7 @@ function ofAdmin_(r) {
   if (r.act === 'adminSave') ofLineSave_(r, who);
   else if (r.act === 'adminDel') locked_(function () { ofSheet_(OF_LINE).deleteRow(ofLineAt_(r.old).n); });
   else if (r.act !== 'adminLines') fail_('알 수 없는 요청입니다.');
-  return { ok: true, lines: ofLines_().map(function (x) { return { team: x.team, steps: x.steps }; }), members: who.filter(function (x) { return x.st !== '정지'; }).map(function (x) { return { no: x.no, id: x.id, name: x.name }; }) };
+  return { ok: true, lines: ofLines_().map(function (x) { return { team: x.team, steps: x.steps }; }), members: who.filter(function (x) { return x.st !== '정지'; }).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: !!x.mail }; }) };
 }
 function ofLineSave_(r, who) {
   var team = clean_(r.team, 40), v = [txt_(team)];

@@ -10,7 +10,7 @@ const books = {}, props = {}, cache = {}, bytes = b => [...b].map(x => x > 127 ?
 const mk = grid => ({ getLastRow: () => grid.length, appendRow: v => { grid.push([...v].map(strip)); }, deleteRow: n => { grid.splice(n - 1, 1); }, setFrozenRows() { },
   getRange: (r, c, nr = 1, nc = 1) => { const o = { getValues: () => grid.slice(r - 1, r - 1 + nr).map(x => Array.from({ length: nc }, (_, i) => x[c - 1 + i] ?? '')), setValue: v => { grid[r - 1][c - 1] = strip(v); return o; }, setValues: v => { v.forEach((x, i) => { grid[r - 1 + i] ||= []; x.forEach((y, j) => { grid[r - 1 + i][c - 1 + j] = strip(y); }); }); return o; }, setFontWeight: () => o }; return o; } });
 const ss = { getId: () => 'S', getUrl: () => 'S', getSheetByName: n => books[n] ? mk(books[n]) : null, insertSheet: n => { books[n] = []; return mk(books[n]); } };
-const g = { console, Date, Logger: { log() { } }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
+const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail: o => { if (mailDown) throw new Error('quota'); mails.push(o); } }, Date, Logger: { log() { } }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ waitLock() { }, releaseLock() { } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
@@ -22,9 +22,10 @@ const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) 
 
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const derive = (id, pw) => crypto.pbkdf2Sync(pw, 'x' + id, 1, 32, 'sha256').toString('hex'), T = {};
-for (const [id, name] of [['shin', '신청인'], ['il', '일차장'], ['i', '이차장'], ['sam', '삼차장']]) { post({ t: 'join', id, name, p: derive(id, 'p'), app: APP, agree: true }); T[id] = post({ t: 'login', id, p: derive(id, 'p') }).token; }
+for (const [id, name] of [['shin', '신청인'], ['il', '일차장'], ['i', '이차장'], ['sam', '삼차장']]) { post({ t: 'join', id, name, p: derive(id, 'p'), app: APP, agree: true, ...(id === 'sam' ? {} : { mail: id + '@example.com', role: '노무사', team: '자문 1팀' }) }); T[id] = post({ t: 'login', id, p: derive(id, 'p') }).token; }
 const no = Object.fromEntries(adm('adminLines').members.map(m => [m.id, m.no]));
 
+const mails = []; let mailDown = false;
 /* 저장소 */
 ok(!post({ t: 'office', act: 'adminDocs', pw: 'x' }).ok && !post({ t: 'office', act: 'adminSave', pw: '', team: '가', nos: [no.il] }).ok, '회원 관리 비밀번호가 없으면 관리자 기능 안 됨');
 ok(['teams', 'submit', 'docs', 'decide', 'outs', 'outadd', 'outdel'].every(a => post({ t: 'office', act: a, ym: '2027-01' }).code === 'login'), '로그인하지 않으면 아무것도 안 됨');
@@ -33,15 +34,17 @@ adm('adminSave', { team: '자문2팀', nos: [no.i] });
 const D = { team: '자문1팀', kind: '연차휴가', from: '2027-01-04', to: '2027-01-05' };
 ok(!of(T.shin, 'submit', { ...D, to: '2027-01-03' }).ok && !of(T.shin, 'submit', { ...D, team: '없는팀' }).ok && !of(T.shin, 'submit', { ...D, from: '2027-02-30', to: '2027-03-02' }).ok, '거꾸로 된 기간, 없는 팀, 없는 날짜는 거절');
 ok(of(T.shin, 'submit', { ...D, name: '다른사람' }).first === '일차장' && books['휴가 등 신청'][1][3] === '신청인', '성명은 로그인한 회원 이름으로 저장');
+ok(mails.length === 1 && mails[0].to === 'il@example.com' && !/연차/.test(JSON.stringify(mails[0])), '상신하면 1차에게만 메일, 휴가 종류는 적지 않음');
 const seen = () => ['il', 'i', 'sam'].map(k => of(T[k], 'docs').wait.length).join(), id = of(T.shin, 'docs').mine[0].id;
 ok(seen() === '1,0,0', '1차가 결재하기 전에는 1차에게만 보임');
 ok(!of(T.i, 'decide', { id, ok: true }).ok && !of(T.shin, 'decide', { id, ok: true }).ok, '차례가 아닌 사람과 신청인은 결재 안 됨');
 of(T.il, 'decide', { id, ok: true, note: '인수인계 확인' }); ok(seen() === '0,1,0' && !of(T.il, 'decide', { id, ok: false }).ok, '1차 승인 뒤 2차에게만 보이고, 한 번 한 결재는 못 바꿈');
 adm('adminSave', { old: '자문1팀', team: '자문1팀', nos: [no.il] });
-of(T.i, 'decide', { id, ok: true }); ok(seen() === '0,0,1' && of(T.shin, 'docs').mine[0].st === '진행', '라인을 바꿔도 이미 올린 문서는 3차까지 감');
+ok(mails.length === 2 && mails[1].to === 'i@example.com', '1차가 승인하면 2차에게 메일');
+ok(of(T.i, 'decide', { id, ok: true }).mailed === false && mails.length === 2, '이메일이 없는 결재권자는 메일 없이 진행'); ok(seen() === '0,0,1' && of(T.shin, 'docs').mine[0].st === '진행', '라인을 바꿔도 이미 올린 문서는 3차까지 감');
 of(T.sam, 'decide', { id, ok: true }); ok(of(T.shin, 'docs').mine[0].st === '승인' && of(T.il, 'docs').done.length === 1, '3차까지 승인하면 완료, 1차는 결재한 문서로 확인');
 adm('adminSave', { old: '자문1팀', team: '자문1팀', nos: [no.il, no.i, no.sam] });
-of(T.shin, 'submit', D); const id2 = of(T.shin, 'docs').mine[0].id; ok(!of(T.il, 'decide', { id: id2, ok: false, note: ' ' }).ok && of(T.il, 'docs').wait.length === 1, '사유 없이는 반려 안 됨'); of(T.il, 'decide', { id: id2, ok: false, note: '=1+1' });
+mailDown = true; ok(of(T.shin, 'submit', D).ok, '메일을 못 보내도 상신은 됨'); mailDown = false; const id2 = of(T.shin, 'docs').mine[0].id; ok(!of(T.il, 'decide', { id: id2, ok: false, note: ' ' }).ok && of(T.il, 'docs').wait.length === 1, '사유 없이는 반려 안 됨'); of(T.il, 'decide', { id: id2, ok: false, note: '=1+1' });
 ok(seen() === '0,0,0' && of(T.shin, 'docs').mine[0].st === '반려' && of(T.shin, 'docs').mine[0].steps[0].note === '=1+1' && of(T.sam, 'docs').done[0].steps[0].note === '인수인계 확인', '반려하면 멈추고 신청인이 사유를 봄');
 books['휴가 등 신청'][1][1] = new Date(Date.now() - 367 * 86400000);
 ok(of(T.shin, 'docs').mine.length === 1 && of(T.il, 'docs').done.length === 1 && adm('adminDocs').docs.length === 2, '1년이 지나면 본인과 결재권자에게는 안 보이고 관리자에게는 보임');
@@ -68,7 +71,7 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.
 const open = async (user, name, o) => {
   const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
-  if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('[data-mb=login][aria-selected=true]'); }
+  if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbMail', user + '@example.com'); await p.fill('#mbRole', '노무사'); await p.fill('#mbTeam', '자문 1팀'); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('[data-mb=login][aria-selected=true]'); }
   await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 }); return p;
 };
 const go = async (p, m) => { await p.click(`#sideNav [data-mode=${m}]`); await p.mouse.move(700, 5); if (await p.locator('#officeWrap .sh-login input').count() && !await p.locator('#ofAdm').count()) { await p.fill('#officeWrap .sh-login input', VPW); await p.click('#officeWrap .sh-login button'); } };
@@ -84,7 +87,7 @@ try {
   await a.fill('#tst input', ADM); await a.click('#tst [type=submit]'); await a.waitForSelector('.of-lines tbody tr');
   const nr = a.locator('.of-lines tbody tr').last(); await nr.locator('input').fill('자문1팀'); await nr.locator('select').nth(0).selectOption({ label: '박일차 (u2)' }); await nr.locator('select').nth(1).selectOption({ label: '최이차 (u3)' }); await nr.locator('[data-l=save]').click();
   await a.waitForFunction(() => document.querySelectorAll('.of-lines tbody tr').length === 2); ok(true, '관리자 창에서 결재라인 등록'); await shot(a, '2_결재라인_관리'); await a.evaluate(() => document.getElementById('tst').remove());
-  await go(a, 'work'); ok(await text(a, '개발 중'), '업무현황은 안내만'); await go(a, 'leave'); await a.selectOption('[name=team]', '자문1팀'); ok(await text(a, '1차 박일차 → 2차 최이차'), '팀을 고르면 결재라인 표시');
+  await go(a, 'work'); ok(await text(a, '개발 중'), '업무현황은 안내만'); await go(a, 'leave'); await a.waitForSelector('#ofLeave'); ok(await a.locator('[name=team]').inputValue() === '자문1팀', '회원 정보의 소속팀을 미리 골라 둠'); ok(await text(a, '1차 박일차 → 2차 최이차'), '팀을 고르면 결재라인 표시');
   await a.selectOption('[name=kind]', '연차휴가'); await a.fill('[name=from]', '2027-01-11'); await a.fill('[name=to]', '2027-01-12'); await a.fill('[name=memo]', '가족 행사 참석'); await shot(a, '3_휴가_신청'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다. 1차 결재권자 박일차'), '상신');
   await a.selectOption('[name=kind]', '*'); await a.fill('[name=etc]', '포상휴가'); await a.fill('[name=from]', '2027-01-20'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다'), '기타 휴가 상신');
   await go(c, 'approve'); await c.click('[data-box=wait]'); ok(await text(c, '결재할 문서가 없습니다'), '2차 화면에는 아직 없음');
