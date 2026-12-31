@@ -175,17 +175,28 @@
 
   /* ---------- 회원 관리(관리자 팝업, stats.js 가 부름) ---------- */
   var apw = '';
+  // 내부관리(office.js)가 씁니다. 로그인 표와 회원 관리 비밀번호는 이 파일 밖으로 내주지 않습니다
+  function office(o) { o.t = 'office'; o.token = token(); return send(o); }
+  function officeAdmin(o, pw) {
+    var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error(''), { code: 'auth' }));
+    o.t = 'office'; o.pw = p;
+    return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
+  }
   function mount(parent) {
     var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
+    var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true; parent.appendChild(lines);   // 결재라인(office.js)
     function login(t) {
+      lines.hidden = true; lines.innerHTML = '';
       w.innerHTML = '<h4>회원 관리</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
       w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); apw = w.querySelector('input').value; act({}); });
     }
     function act(o) {
+      if (!apw) return login('비밀번호를 다시 넣어 주세요.');
       o.t = 'admin'; o.pw = apw; var m = w.querySelector('.st-err'); if (m) m.textContent = '불러오는 중입니다.';
       return send(o).then(draw, function (e) { if (e.code === 'auth') { apw = ''; login(e.message); } else if (m) m.textContent = e.message; });
     }
     function draw(d) {
+      if (lines.hidden && window.NLRC_OFFICE) { lines.hidden = false; window.NLRC_OFFICE.lines(lines); }
       var n = {}; d.items.forEach(function (x) { n[x.name] = (n[x.name] || 0) + 1; });
       var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
       w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
@@ -206,6 +217,6 @@
     }
     if (apw) { w.innerHTML = '<h4>회원 관리</h4><div class="st-err"></div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { mount: mount };
+  window.NLRC_MEMBER = { mount: mount, me: function () { return me; }, office: office, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();

@@ -1,0 +1,55 @@
+/* 왼쪽 메뉴의 「내부관리」「업무관리」 묶음과 내부관리 화면(office.js). 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다 */
+#sideNav{gap:2px;overflow-y:auto;scrollbar-width:none}
+#sideNav .sn-item{flex-shrink:0}
+#sideNav .sn-grp{flex:none;padding:4px 0 3px;color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:-.4px;text-align:center;white-space:nowrap}
+#sideNav .sn-grp~.sn-grp{margin-top:8px;padding-top:11px;border-top:2px solid var(--dot)}
+@media (min-width:901px){#sideNav:hover .sn-grp,#sideNav:has(:focus-visible) .sn-grp{padding-left:9px;font-size:13px;color:var(--brand);text-align:left}}
+@media (max-width:900px){
+  #sideNav .sn-grp{display:flex;align-items:center;width:22px;padding:0;font-size:10.5px;line-height:1.25;white-space:normal;word-break:break-all;color:var(--brand)}
+  #sideNav .sn-grp~.sn-grp{width:32px;margin:0 0 0 6px;padding:0 0 0 8px;border-top:0;border-left:2px solid var(--dot)}
+}
+#officeWrap [hidden]{display:none!important}
+.of-form h2,.of-calh h2{margin:0;font-size:17px}
+.of-form h2{margin-bottom:12px}
+.of-row label,.of-row label:first-child{flex:1 1 170px}
+.of-form input[readonly]{background:#f4f6f3}
+.of-form .sh-guide{margin:0 0 12px}
+.of-line{min-height:22px;margin-bottom:10px;font-size:13.5px}
+.of-cal{margin-top:14px}
+.of-calh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.of-calh h2{min-width:112px;text-align:center}
+.of-calh button{padding:5px 12px}
+.of-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--line)}
+.of-w{border-top:1px solid var(--line);background:#f4f6f3;font-size:12.5px;font-weight:700;text-align:center}
+.of-w div{padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.of-w div:first-child,.of-d.sun .n{color:var(--red)}
+.of-w div:last-child,.of-d.sat .n{color:#1450c8}
+.of-d{min-height:112px;padding:5px 6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.of-d.no{background:#fafbf9}
+.of-d .n{display:inline-block;margin-bottom:3px;font-size:12.5px;font-weight:700}
+.of-d .n i{display:none;font-style:normal}
+.of-d.today{background:var(--accbg)}
+.of-ev{position:relative;margin-bottom:4px;padding:4px 22px 4px 7px;border-left:3px solid var(--brand2);border-radius:5px;background:#eef5ef;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.of-d.today .of-ev{background:#fff}
+.of-ev small{display:block;color:var(--muted);font-size:11.5px}
+.of-ev button{position:absolute;top:2px;right:2px;padding:0 5px;border:0;background:none;color:var(--muted);font-size:14px;line-height:18px}
+.of-ev button[data-sure]{border-radius:4px;background:var(--red);color:#fff;font-size:11.5px}
+.of-none{text-align:center}
+#officeWrap .tabs .n{margin-left:5px}
+.of-scroll{overflow-x:auto;margin-top:10px}
+.of-t{width:100%;min-width:900px;border-collapse:collapse;font-size:13.5px}
+.of-t th,.of-t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;cursor:default}
+.of-t th{background:#f4f6f3;font-size:12.5px;white-space:nowrap}
+.of-t small{color:var(--muted);font-size:11.5px}
+.of-s{white-space:nowrap}
+.of-t .y{color:var(--green)}.of-t .x{color:var(--red)}
+.of-act{white-space:nowrap}
+.of-act button{padding:6px 13px}
+.of-act input{width:170px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+.of-lines select{max-width:170px;padding:5px 6px;font-size:12.5px}
+@media (max-width:700px){
+  .of-w,.of-d.no,.of-d.empty:not(.today){display:none}
+  .of-g{display:block;border-top:1px solid var(--line)}
+  .of-d{min-height:0}
+  .of-d .n i{display:inline}
+}

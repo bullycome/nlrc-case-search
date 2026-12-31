@@ -56,6 +56,10 @@
 
   // ---------- 화면 뼈대 ----------
   var ICON = {
+    leave: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M4 10h16"/><path d="M9 15.5l2 2 4-4"/></svg>',
+    outing: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+    work: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V9"/><path d="M17 20V4"/></svg>',
+    approve: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V6a3 3 0 0 1 6 0v5"/><path d="M6 11h12l1 5H5z"/><path d="M5 20h14"/></svg>',
     case: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="11.5" cy="14" r="2.6"/><path d="M13.5 16l2 2"/></svg>',
     law: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 21h10"/><path d="M4 7h16"/><path d="M6 7l-3 6a3 3 0 0 0 6 0z"/><path d="M18 7l-3 6a3 3 0 0 0 6 0z"/></svg>',
     issue: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a2 2 0 0 1 2 2v11a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M19 9h2v9a2 2 0 0 1-2 2"/><path d="M8 9h7"/><path d="M8 13h7"/><path d="M8 17h4"/></svg>',
@@ -91,7 +95,12 @@
   // 「직장내 괴롭힘 판례」도 관리자 전용이며 bully.js 가 화면을 만들고 window.NLRC_BULLY 로 알려 줍니다.
   var BUL = window.NLRC_BULLY || null;
   if (BUL) MODES.bully = { label: '직장내 괴롭힘 판례 (준비중)', h1: '직장내 괴롭힘 판례 (준비중)' };
+  // 「내부관리」의 네 탭은 office.js 가 화면을 만들고 window.NLRC_OFFICE 로 알려 줍니다. 다 열리면 office.js 의 READY 를 바꿉니다.
+  var OFC = window.NLRC_OFFICE || null, INNER = OFC ? Object.keys(OFC.tabs) : [];
+  INNER.forEach(function (m) { MODES[m] = { label: OFC.tabs[m], h1: OFC.tabs[m] }; });
+  function hashMode() { var h = location.hash.slice(1); return INNER.indexOf(h) >= 0 ? h : ''; }
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
+  // 내부관리 묶음이 위, 지금까지의 업무용 탭은 모두 업무관리 묶음입니다.
   var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share', 'forms', 'bully'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
   // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
@@ -110,7 +119,7 @@
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
     else if (MODE === 'interp') v = ITP.checkedAt();
-    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'forms' || MODE === 'bully') v = '';
+    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'forms' || MODE === 'bully' || INNER.indexOf(MODE) >= 0) v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     window.NLRC_HISTORY.show(el, MODE, v);                                    // 직접 올린 것까지 합친 최종 업데이트와 내역(history.js)
   }
@@ -121,11 +130,13 @@
     // 휴대폰 아래 메뉴는 좁아서 이름 끝(.lx)을 뺍니다. OPENTAB 은 새로 연 기능 표시(Open)로, 시간이 지나도 남습니다(뺄 때는 빈 배열로).
     // 나머지 탭에는 24시간 안에 올라온 자료가 있을 때만 New 를 답니다(new.js 의 tabs)
     var OPENTAB = ['rules'], mark = '<span class="sn-open">Open</span>', hid = function (s) { return s.replace('>', ' aria-hidden="true">'); };
-    nav.innerHTML = ORDER.map(function (m) {
+    function item(m) {
       return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + (OPENTAB.indexOf(m) >= 0 ? hid(mark) : '') + '</span><span class="lb">' + MODES[m].label.replace(/( ?\((?!준비중).*\)| 시스템)$/, '<span class="lx">$1</span>') + (OPENTAB.indexOf(m) >= 0 ? mark : '') + '</span></button>';
-    }).join('');
+    }
+    nav.innerHTML = (INNER.length ? '<div class="sn-grp">내부관리</div>' + INNER.map(item).join('') + '<div class="sn-grp">업무관리</div>' : '') + ORDER.map(item).join('');
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
+    navTo();
     nav.addEventListener('click', function (e) { var b = e.target.closest('.sn-item'); if (b) setMode(b.dataset.mode, true); });
     setTimeout(function () {                                                  // 첫 화면을 그린 뒤에 확인
       NLRC_NEW.tabs(function (m) {
@@ -173,6 +184,7 @@
       if (RUL && /^#rules/.test(location.hash) && MODE !== 'rules') setMode('rules', false);
       if (FRM && /^#forms/.test(location.hash) && MODE !== 'forms') setMode('forms', false);
       if (BUL && /^#bully/.test(location.hash) && MODE !== 'bully') setMode('bully', false);
+      if (hashMode() && MODE !== hashMode()) setMode(hashMode(), false);
     });
     if (ISS) ISS.onCheckedAt(drawAsof);
     if (ITP) ITP.onCheckedAt(drawAsof);
@@ -184,13 +196,17 @@
     else if (RUL && /^#rules/.test(location.hash)) setMode('rules', false);
     else if (FRM && /^#forms/.test(location.hash)) setMode('forms', false);
     else if (BUL && /^#bully/.test(location.hash)) setMode('bully', false);
+    else if (hashMode()) setMode(hashMode(), false);
   }
+
+  // 휴대폰 아래 메뉴에서 고른 탭이 보이게
+  function navTo() { var nv = $('sideNav'), ob = nv && nv.querySelector('.on'); if (ob && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = ob.offsetLeft - (nv.clientWidth - ob.offsetWidth) / 2; }
 
   function setMode(m, push) {
     MODE = m;
     var law = m === 'law', iss = m === 'issue';
     document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });
-    var nv = $('sideNav'), ob = nv && nv.querySelector('.on'); if (ob && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = ob.offsetLeft - (nv.clientWidth - ob.offsetWidth) / 2;   // 휴대폰 아래 메뉴에서 고른 탭이 보이게
+    navTo();
     document.querySelector('body > .wrap:not([id])').style.display = m === 'case' ? '' : 'none';
     $('lawWrap').style.display = law ? 'block' : 'none';
     if (ISS) ISS.show(iss);
@@ -200,6 +216,7 @@
     if (RUL) RUL.show(m === 'rules');
     if (FRM) FRM.show(m === 'forms');
     if (BUL) BUL.show(m === 'bully');
+    if (OFC) OFC.show(INNER.indexOf(m) >= 0 ? m : '');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.textContent = MODES[m].h1;
     document.title = TAB_TITLE;
@@ -214,7 +231,8 @@
       else if (m === 'rules' && !/^#rules/.test(location.hash)) history.replaceState(null, '', '#rules');
       else if (m === 'forms' && !/^#forms/.test(location.hash)) history.replaceState(null, '', '#forms');
       else if (m === 'bully' && !/^#bully/.test(location.hash)) history.replaceState(null, '', '#bully');
-      else if (m === 'case' && /^#(law|issue|guide|interp|share|rules|forms|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (INNER.indexOf(m) >= 0) history.replaceState(null, '', '#' + m);
+      else if (m === 'case' && /^#(leave|outing|work|approve|law|issue|guide|interp|share|rules|forms|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }
