@@ -21,13 +21,14 @@
   nav.innerHTML = LIST.map(function (o, i) { return '<button type="button" data-ls="' + i + '" aria-label="' + o.name + '" title="' + o.name + '"><i></i></button>'; }).join('') + '<button type="button" data-ls="p"></button>'; lock.appendChild(nav);
 
   /* ---------- 왼쪽 공지·업데이트 칸 ---------- */
-  // 내용은 updates.js 가 넘겨줍니다(updates.json 과 날마다의 건수). 로그인하지 않은 사람도 보므로 관리자만 보는 탭(괴롭힘 판례)은 걸러 냅니다
-  var PRIVATE = /괴롭힘\s*판례/, NOTICE = 30;                                     // 공지(종류 「안내」)는 30일 동안 위에 둡니다
+  // 내용은 updates.js 가 넘겨줍니다(updates.json 과 날마다의 건수). 로그인하지 않은 사람도 보므로 관리자만 보는 탭(괴롭힘 판례)은 걸러 냅니다.
+  // 약관 안내도 여기에는 넣지 않습니다(로그인 뒤의 「업데이트 안내」 창에는 나옴)
+  var SKIP = /괴롭힘\s*판례|약관/, NOTICE = 30;                                     // 공지(종류 「안내」)는 30일 동안 위에 둡니다
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function day(s) { var p = s.split('-'); return +p[1] + '. ' + +p[2] + '.'; }
   window.NLRC_BOARD = function (all, cut) {
     if (closed || lock.querySelector('.ls-b')) return;
-    var it = all.filter(function (x) { return x && x.text && x.date && !PRIVATE.test(x.text); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var it = all.filter(function (x) { return x && x.text && x.date && !SKIP.test(x.text); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
     var from = new Date(Date.parse(cut) - (NOTICE - 7) * 864e5).toISOString().slice(0, 10);
     var notes = it.filter(function (x) { return x.type === '안내' && x.date >= from; }), rest = it.filter(function (x) { return x.type !== '안내'; });
     var ups = rest.filter(function (x) { return x.date >= cut; }); if (!ups.length) ups = rest.slice(0, 10);
