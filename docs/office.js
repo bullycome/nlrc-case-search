@@ -46,6 +46,7 @@
         '<label>휴가 종류<select name="kind" required><option value="">고르기</option>' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '<option value="*">기타(직접 적기)</option></select></label>' +
         '<label id="ofEtc" hidden>종류 적기<input name="etc" maxlength="40"></label></div>' +
         '<div class="sh-row of-row"><label>휴가 시작일<input type="date" name="from" required></label><label>휴가 종료일<input type="date" name="to" required></label></div>' +
+        '<label>기타(사유 등)<textarea name="memo" rows="2" maxlength="500" placeholder="필요한 경우에만 적습니다."></textarea></label>' +
         '<div class="of-line" id="ofLine"></div><div class="sh-acts"><button type="submit" class="primary">상신</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form>';
       line();
     });
@@ -59,9 +60,9 @@
     if (!kind) return say('#ofMsg', '휴가 종류를 적어 주세요.');
     if (v('to') < v('from')) return say('#ofMsg', '휴가 종료일이 시작일보다 빠릅니다.');
     b.disabled = true; team = v('team'); say('#ofMsg', '상신하는 중입니다.', true);
-    call({ act: 'submit', team: team, kind: kind, from: v('from'), to: v('to') }).then(function (d) {
+    call({ act: 'submit', team: team, kind: kind, from: v('from'), to: v('to'), memo: v('memo') }).then(function (d) {
       if (g !== gen) return;
-      ['kind', 'etc', 'from', 'to'].forEach(function (n) { f.elements[n].value = ''; }); $('#ofEtc').hidden = true; b.disabled = false;
+      ['kind', 'etc', 'from', 'to', 'memo'].forEach(function (n) { f.elements[n].value = ''; }); $('#ofEtc').hidden = true; b.disabled = false;
       say('#ofMsg', '상신했습니다. 1차 결재권자 ' + d.first + ' 님에게 올라갔습니다. 결과는 「결재/승인」에서 볼 수 있습니다.', true);
     }, function (e) { if (g === gen) { b.disabled = false; say('#ofMsg', why(e)); } });
   }
@@ -113,10 +114,10 @@
       '<div class="sh-meta">' + (box === 'all' ? '기간 제한 없이 모든 문서를 봅니다.' : '상신한 날부터 1년 안의 문서를 봅니다.') + '</div><span class="sh-msg ok" id="ofMsg" role="status">' + esc(note || '') + '</span><div id="ofList"></div></div>';
     if (box === 'all' && !DOCS.all) return all();
     var a = DOCS[box], none = { mine: '올린 문서가 없습니다.', wait: '결재할 문서가 없습니다.', done: '결재한 문서가 없습니다.', all: '문서가 없습니다.' }[box];
-    $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>상신</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
-      return '<tr data-id="' + esc(d.id) + '"><td>' + time(d.at) + '</td><td>' + esc(d.name) + '</td><td>' + esc(d.team) + '</td><td>' + esc(d.kind) + '</td><td>' + day(d.from) + (d.to !== d.from ? ' ~ ' + day(d.to) : '') + '</td><td>' + d.steps.map(function (s, i) {
+    $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>상신</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>기타(사유 등)</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
+      return '<tr data-id="' + esc(d.id) + '"><td>' + time(d.at) + '</td><td>' + esc(d.name) + '</td><td>' + esc(d.team) + '</td><td>' + esc(d.kind) + '</td><td>' + day(d.from) + (d.to !== d.from ? ' ~ ' + day(d.to) : '') + '</td><td class="of-memo">' + esc(d.memo) + '</td><td>' + d.steps.map(function (s, i) {
         return '<div class="of-s"><b>' + (i + 1) + '차</b> ' + esc(s.name) + ' <span class="' + (s.res === '승인' ? 'y' : s.res ? 'x' : '') + '">' + (s.res || (d.cur === i ? '결재 대기' : '-')) + '</span>' + (s.at ? ' <small>' + time(s.at) + '</small>' : '') + '</div>';
-      }).join('') + '</td><td><b class="of-st ' + (d.st === '승인' ? 'y' : d.st === '반려' ? 'x' : '') + '">' + (d.st === '진행' ? '결재 중' : esc(d.st)) + '</b>' + (d.note ? '<div class="sh-meta">사유: ' + esc(d.note) + '</div>' : '') + '</td>' +
+      }).join('') + '</td><td><b class="of-st ' + (d.st === '승인' ? 'y' : d.st === '반려' ? 'x' : '') + '">' + (d.st === '진행' ? '결재 중' : esc(d.st)) + '</b>' + (d.note ? '<div class="sh-meta">반려 사유: ' + esc(d.note) + '</div>' : '') + '</td>' +
         (box === 'wait' ? '<td class="of-act"><button type="button" class="primary" data-of="yes">승인</button> <button type="button" data-of="no">반려</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>' : '<div class="lw-empty">' + none + '</div>';
   }
