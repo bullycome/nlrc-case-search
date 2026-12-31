@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="rules.css?v=20261225j">
 <link rel="stylesheet" href="forms.css?v=20261231i">
 <link rel="stylesheet" href="terms.css?v=20261224t">
+<link rel="stylesheet" href="member.css?v=20261231a">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
 *{box-sizing:border-box}
@@ -625,9 +626,14 @@ async function start(){
   store.main=[];idbSet('store',null);await NLRC_NEW.ready;
   refreshAll();$('loading').style.display='none';if(window.NLRC_CONFLICT)NLRC_CONFLICT.load().then(render);
 }
+// 자료를 여는 비밀번호로 사건 데이터를 풀고 화면을 엽니다. 회원 로그인(member.js)도 씁니다
+async function openWith(pw,say){
+  if(!EMBED_ENC){say('사건 데이터를 받는 중입니다');try{EMBED_ENC=await DATA_P}catch(e){var x=new Error('data');x.code='data';throw x}say('확인 중입니다')}
+  var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';say('');await start()}
+window.NLRC_OPEN=function(pw){return openWith(pw,function(){})};
 $('lockForm').onsubmit=async function(ev){ev.preventDefault();var pw=$('pw').value;if(!pw)return;$('pwErr').textContent='확인 중입니다';$('pwBtn').disabled=true;
-  try{if(!EMBED_ENC){$('pwErr').textContent='사건 데이터를 받는 중입니다';try{EMBED_ENC=await DATA_P}catch(e){$('pwErr').textContent='사건 데이터를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요.';return}$('pwErr').textContent='확인 중입니다'}var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';$('pwErr').textContent='';await start()}
-  catch(err){$('pwErr').textContent=(window.crypto&&crypto.subtle)?'비밀번호가 맞지 않습니다.':'이 브라우저에서는 암호를 풀 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.';$('pw').select()}
+  try{await openWith(pw,function(t){$('pwErr').textContent=t})}
+  catch(err){if(err.code==='data'){$('pwErr').textContent='사건 데이터를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요.';return}$('pwErr').textContent=(window.crypto&&crypto.subtle)?'비밀번호가 맞지 않습니다.':'이 브라우저에서는 암호를 풀 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.';$('pw').select()}
   finally{$('pwBtn').disabled=false}};
 setTimeout(function(){try{$('pw').focus()}catch(e){}},50);
 // ===== 체크 선택과 의견서 문장 =====
@@ -739,7 +745,8 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="bully.js?v=20261231c"></script>
 <script src="history.js?v=20261228b"></script>
 <script src="laws.js?v=20261231a"></script>
-<script src="stats.js?v=20261231c"></script>
+<script src="stats.js?v=20261231m"></script>
+<script src="member.js?v=20261231a"></script>
 <script src="updates.js?v=20261225b"></script>
 
 </body>

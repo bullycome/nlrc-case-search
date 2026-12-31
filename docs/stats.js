@@ -226,6 +226,7 @@
     body.appendChild(foot);
     var U = window.NLRC_USAGE, detail = null;
     if(U){ box.classList.add('wide'); detail = U.mount(body, adminPw); }
+    if(window.NLRC_MEMBER){ box.classList.add('wide'); window.NLRC_MEMBER.mount(body); }   // 회원 관리(member.js)
     re.addEventListener('click', function(){ if(detail) detail.reload(); });
     refresh();
     if(timer) clearInterval(timer);

@@ -1,0 +1,210 @@
+// 회원가입·로그인. 첫 화면(#lock)의 비밀번호 칸 대신 로그인·회원가입 칸을 보여 줍니다. 저장소는 tools/member/Code.gs.
+// OPEN 이 false 이면 아무것도 바꾸지 않고, 첫 화면은 지금처럼 공용 비밀번호로 열립니다.
+//
+// 로그인 유지: 로그인 표는 localStorage 에 두되, 브라우저를 닫으면 사라지는 쿠키(세션 쿠키)가 함께 있을 때만 씁니다.
+//   그래서 새로 고치거나 탭을 새로 열어도 이어지고, 브라우저를 닫으면 다시 로그인해야 합니다. 쿠키에는 표시만 넣고 로그인 표는 넣지 않습니다.
+// 비밀번호 원문은 이 브라우저 밖으로 보내지 않습니다(PBKDF2 로 바꾼 값만 보냄).
+(function () {
+  'use strict';
+  // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
+  var API = 'https://script.google.com/macros/s/AKfycbzlXS4WbbIjIaVMYlTY7mvgOLbzw958djyeukwdobp4cjUFxPenrEiMo0E2EnwAnFuy9g/exec';
+  // ▼ true 로 바꾸면 모두에게 적용됩니다. false 인 동안은 주소 끝에 ?member=test 를 붙인 경우에만 보입니다(시험용)
+  var OPEN = false;
+  // ▼ 개인정보 처리방침에 적을 문의처(부서나 이름, 전화번호 등). 적용할 때 함께 적습니다.
+  var CONTACT = '';
+
+  if (!API || !(OPEN || /[?&]member=test\b/.test(location.search))) return;
+  var TOKEN = 'nlrcMember', MARK = 'nlrcLogin', PATH = location.pathname.replace(/[^/]*$/, '');
+  var lb = document.querySelector('#lock .lb'), old = document.getElementById('lockForm');
+  if (!lb || !old) return;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var me = null;
+
+  /* ---------- 로그인 유지 ---------- */
+  function mark(on) { document.cookie = MARK + '=' + (on ? '1' : '; max-age=0') + '; path=' + PATH + '; samesite=strict' + (location.protocol === 'https:' ? '; secure' : ''); }
+  function marked() { return new RegExp('(?:^|; )' + MARK + '=1').test(document.cookie); }
+  function token() {
+    try {
+      var t = localStorage.getItem(TOKEN);
+      if (t && !marked()) { localStorage.removeItem(TOKEN); t = null; }       // 브라우저를 닫았다가 다시 연 경우
+      return t || '';
+    } catch (e) { return ''; }
+  }
+  function keep(t) { try { mark(!!t); if (t) localStorage.setItem(TOKEN, t); else localStorage.removeItem(TOKEN); } catch (e) { } }
+  // 한 탭에서 로그아웃하면 다른 탭도 잠급니다
+  window.addEventListener('storage', function (e) { if (me && e.key === TOKEN && !e.newValue) location.reload(); });
+
+  /* ---------- 저장소 ---------- */
+  function send(o) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .catch(function () { throw new Error('로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.'); })
+      .then(function (d) { if (!d.ok) { var e = new Error(d.error || '처리하지 못했습니다.'); e.code = d.code; throw e; } return d; });
+  }
+  function normId(v) { return String(v).normalize('NFC').trim().slice(0, 40).toLowerCase(); }
+  function derive(id, pw) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('이 브라우저에서는 로그인할 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.'));
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey('raw', enc.encode(String(pw).normalize('NFC')), 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('nlrc-member-v1:' + normId(id)), iterations: 250000 }, k, 256);
+    }).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); });
+  }
+
+  /* ---------- 첫 화면 ---------- */
+  lb.querySelector('p').hidden = true; old.hidden = true;
+  var agree = lb.querySelector('.tm-agree'), err0 = document.getElementById('pwErr'); if (agree) agree.hidden = true; if (err0) err0.hidden = true;
+  var box = document.createElement('div'); box.id = 'mbBox'; lb.appendChild(box);
+  var TERMS = '<button type="button" class="tm-link" data-terms>이용약관</button>', PRIV = '<button type="button" class="tm-link" data-mbpriv>';
+
+  function tabs(on) {
+    return '<div class="mb-tabs" role="tablist"><button type="button" role="tab" data-mb="login" aria-selected="' + (on === 'login') + '">로그인</button><button type="button" role="tab" data-mb="join" aria-selected="' + (on === 'join') + '">회원가입</button></div>';
+  }
+  function field(id, label, type, ac, hint) {
+    return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '" required' + (type === 'text' ? ' maxlength="40"' : '') + '>' + (hint ? '<small>' + hint + '</small>' : '');
+  }
+  function show(what, note) {
+    if (what === 'wait') { box.innerHTML = '<p class="mb-wait" role="status">' + esc(note) + '</p>'; return; }
+    if (what === 'retry') {
+      box.innerHTML = '<p class="mb-wait" role="alert">' + esc(note) + '</p><button type="button" class="primary" data-mb="again">다시 시도</button>'; return;
+    }
+    box.innerHTML = tabs(what) + '<form id="mbForm">' + (what === 'login' ?
+      field('mbId', '아이디', 'text', 'username') + field('mbPw', '비밀번호', 'password', 'current-password') + '<button type="submit" class="primary">로그인</button>' :
+      field('mbApp', '구성원 확인', 'password', 'off', '지금까지 첫 화면에 넣던 비밀번호입니다. 가입할 때 한 번만 넣습니다.') +
+      field('mbName', '이름', 'text', 'name') + field('mbId', '아이디', 'text', 'username') +
+      field('mbPw', '비밀번호', 'password', 'new-password') + field('mbPw2', '비밀번호 확인', 'password', 'new-password') +
+      '<div class="mb-ck"><input type="checkbox" id="mbT" required><label for="mbT">' + '이용약관에 동의합니다.</label>' + TERMS.replace('이용약관<', '보기<') + '</div>' +
+      '<div class="mb-ck"><input type="checkbox" id="mbP" required><label for="mbP">개인정보 수집·이용에 동의합니다.</label>' + PRIV + '보기</button></div>' +
+      '<div class="mb-info">수집 항목: 이름, 아이디, 비밀번호(암호화) / 목적: 회원 확인과 로그인 / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 회원가입이 되지 않습니다.</div>' +
+      '<button type="submit" class="primary">가입하기</button>') +
+      '</form><div class="mb-msg' + (note ? ' ok' : '') + '" role="status">' + esc(note) + '</div>' +
+      (what === 'login' ? '<div class="tm-agree">비밀번호를 잊었으면 관리자에게 알려 주세요.<br>허락 없는 자동 수집과 AI를 통한 수집·반출·이용은 금지됩니다. ' + TERMS + ' · ' + PRIV + '개인정보 처리방침</button></div>' : '');
+    var i = box.querySelector('input'); if (i) i.focus();
+  }
+  function msg(t, ok) { var m = box.querySelector('.mb-msg'); if (m) { m.textContent = t; m.classList.toggle('ok', !!ok); } }
+
+  // 접속 차단·허용(usage.js)에서 막힌 브라우저면 풀릴 때까지 자료를 열지 않습니다
+  function gateOk() { var g = null; try { g = localStorage.getItem('nlrcGate'); } catch (e) { } return !g || g === 'ok'; }
+  function whenGate() { return new Promise(function (res) { (function f() { if (gateOk()) res(); else setTimeout(f, 1000); })(); }); }
+
+  function enter(d) {
+    show('wait', d.name + ' 님, 자료를 여는 중입니다.');
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name }; pill(); }, function (e) {
+      show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
+    });
+  }
+  function resume() {
+    var t = token(); if (!t) return show('login');
+    show('wait', '로그인 상태를 확인하는 중입니다.');
+    send({ t: 'me', token: t }).then(enter, function (e) { if (e.code === 'login') { keep(''); show('login', e.message); } else show('retry', e.message); });
+  }
+
+  box.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mb]'); if (!b) return;
+    if (b.dataset.mb === 'again') location.reload(); else show(b.dataset.mb);
+  });
+  box.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = function (id) { return box.querySelector('#' + id).value; }, b = box.querySelector('#mbForm [type=submit]'), join = !!box.querySelector('#mbName');
+    var id = v('mbId'), pw = v('mbPw');
+    if (!id.trim()) return msg('아이디를 적어 주세요.');
+    if (join && !v('mbName').trim()) return msg('이름을 적어 주세요.');
+    if (join && pw !== v('mbPw2')) return msg('비밀번호와 비밀번호 확인이 다릅니다.');
+    b.disabled = true; msg('확인하는 중입니다.', true);
+    derive(id, pw).then(function (p) {
+      if (!join) return send({ t: 'login', id: id, p: p }).then(function (d) { keep(d.token); return enter(d); });
+      return send({ t: 'join', id: id, name: v('mbName'), p: p, app: v('mbApp'), agree: true }).then(function (d) {
+        show('login', d.wait ? '가입 신청을 마쳤습니다. 관리자가 승인하면 로그인할 수 있습니다.' : '가입했습니다. 로그인해 주세요.');
+        box.querySelector('#mbId').value = id; box.querySelector('#mbPw').focus();
+      });
+    }).catch(function (x) { b.disabled = false; msg(x.message); });
+  });
+
+  /* ---------- 창(내 정보, 개인정보 처리방침) ---------- */
+  function dialog(title, html) {
+    var d = document.createElement('dialog'); d.className = 'mb-dlg'; d.setAttribute('aria-label', title);
+    d.innerHTML = '<div class="mb-h"><b>' + title + '</b><button type="button" class="mb-x" aria-label="닫기">×</button></div><div class="mb-c">' + html + '</div>';
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.mb-x')) d.close(); });
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d); d.showModal(); return d;
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-mbpriv]')) dialog('개인정보 처리방침', policy()); });
+
+  function pill() {
+    var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
+    var s = document.createElement('div'); s.id = 'mbMe';
+    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님</button><button type="button" data-a="out">로그아웃</button>';
+    s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else info(); });
+    h.appendChild(s);
+  }
+  function out() { keep(''); location.reload(); }
+  function info() {
+    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')</p><form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
+      '<input type="text" autocomplete="username" value="' + esc(me.id) + '" hidden>' +
+      field('mbO', '지금 비밀번호', 'password', 'current-password') + field('mbN', '새 비밀번호', 'password', 'new-password') + field('mbN2', '새 비밀번호 확인', 'password', 'new-password') +
+      '<button type="submit" class="primary">바꾸기</button><div class="mb-msg" role="status"></div></form>' +
+      '<form data-f="leave"><h4>회원 탈퇴</h4><p>탈퇴하면 회원 정보가 바로 지워지고 로그아웃됩니다.</p>' + field('mbL', '비밀번호', 'password', 'current-password') +
+      '<button type="submit">탈퇴하기</button><div class="mb-msg" role="status"></div></form>' +
+      '<p>' + PRIV + '개인정보 처리방침</button></p>');
+    d.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = e.target, m = f.querySelector('.mb-msg'), b = f.querySelector('[type=submit]'), v = function (i) { return d.querySelector('#' + i).value; }, say = function (t, ok) { m.textContent = t; m.classList.toggle('ok', !!ok); };
+      var pw = f.dataset.f === 'pw'; if (pw && v('mbN') !== v('mbN2')) return say('새 비밀번호와 확인이 다릅니다.');
+      b.disabled = true; say('처리하는 중입니다.', true);
+      Promise.all([derive(me.id, v(pw ? 'mbO' : 'mbL')), pw ? derive(me.id, v('mbN')) : '']).then(function (p) {
+        return send(pw ? { t: 'pw', token: token(), p: p[0], np: p[1] } : { t: 'leave', token: token(), p: p[0] });
+      }).then(function (r) { if (!pw) return out(); keep(r.token); f.reset(); b.disabled = false; say('비밀번호를 바꿨습니다.', true); })
+        .catch(function (x) { b.disabled = false; say(x.message); });
+    });
+  }
+
+  // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
+  function policy() {
+    var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리</li>' +
+      '<li><b>처리 항목</b>: 이름, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다.</li>' +
+      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지</li>' +
+      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지웁니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
+      '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
+      '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인할 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
+      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
+      '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다.</li>' +
+      '<li><b>안전성 확보 조치</b>: 비밀번호 일방향 암호화, 전송 구간 암호화, 회원 시트 비공개, 로그인 실패 횟수 제한</li>' +
+      '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT || '(적용 전에 채울 자리)') + '</li></ol>';
+  }
+
+  /* ---------- 회원 관리(관리자 팝업, stats.js 가 부름) ---------- */
+  var apw = '';
+  function mount(parent) {
+    var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
+    function login(t) {
+      w.innerHTML = '<h4>회원 관리</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
+      w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); apw = w.querySelector('input').value; act({}); });
+    }
+    function act(o) {
+      o.t = 'admin'; o.pw = apw; var m = w.querySelector('.st-err'); if (m) m.textContent = '불러오는 중입니다.';
+      return send(o).then(draw, function (e) { if (e.code === 'auth') { apw = ''; login(e.message); } else if (m) m.textContent = e.message; });
+    }
+    function draw(d) {
+      var n = {}; d.items.forEach(function (x) { n[x.name] = (n[x.name] || 0) + 1; });
+      var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
+      w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
+        d.items.map(function (x) {
+          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
+            (x.st === '정상' ? '<button type="button" data-a="stop">정지</button>' : '<button type="button" data-a="ok">' + (x.st === '대기' ? '승인' : '정지 해제') + '</button>') + '<button type="button" data-a="reset">임시 비밀번호</button><button type="button" data-a="del">삭제</button></td></tr>';
+        }).join('') + (d.items.length ? '' : '<tr><td colspan="6">아직 회원이 없습니다.</td></tr>') + '</tbody></table></div><div class="st-err" role="status"></div>';
+      w.querySelector('tbody').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var no = b.closest('tr').dataset.no, x = d.items.filter(function (i) { return i.no === no; })[0], a = b.dataset.a;
+        // 되돌릴 수 없는 일은 단추를 한 번 더 누르게 합니다
+        if ((a === 'del' || a === 'reset') && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = a === 'del' ? '정말 삭제' : '새로 발급'; return; }
+        w.querySelectorAll('button').forEach(function (i) { i.disabled = true; });
+        if (a !== 'reset') return act({ act: a, no: no });
+        var r = crypto.getRandomValues(new Uint8Array(10)), tmp = Array.prototype.map.call(r, function (c) { return 'abcdefghjkmnpqrstuvwxyz23456789'[c % 31]; }).join('');
+        derive(x.id, tmp).then(function (p) { return act({ act: 'reset', no: no, np: p }); }).then(function () { var m = w.querySelector('.st-err'); if (apw && m && !m.textContent) m.textContent = x.name + ' 님의 임시 비밀번호: ' + tmp + ' (본인에게만 알려 주세요. 이 창을 닫으면 다시 볼 수 없습니다.)'; });
+      });
+    }
+    if (apw) { w.innerHTML = '<h4>회원 관리</h4><div class="st-err"></div>'; act({}); } else login('');
+  }
+  window.NLRC_MEMBER = { mount: mount };
+  resume();
+})();
