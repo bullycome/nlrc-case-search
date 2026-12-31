@@ -1,0 +1,164 @@
+/**
+ * 자문업무 도우미: 회원가입·로그인 저장소 (구글 시트 + Apps Script)
+ *
+ * 설정 순서는 같은 폴더의 README.md에 있습니다.
+ *
+ * 하는 일
+ *  - 회원의 아이디, 이름, 비밀번호 확인값을 노무사님 구글 계정의 비공개 시트 「자문업무 도우미 회원」에 저장합니다.
+ *  - 로그인이 맞으면 사이트가 자료를 여는 데 쓰는 비밀번호(APP_PASSWORD)를 그 브라우저에 내줍니다.
+ *  - 비밀번호 원문은 받지 않습니다. 브라우저가 PBKDF2로 바꾼 값을 받아, 회원마다 다른 솔트로 한 번 더 바꿔 저장합니다.
+ */
+
+// ▼ 지금 첫 화면에 넣는 비밀번호(자료를 여는 비밀번호). 가입할 때 구성원인지 확인하는 데도 씁니다.
+var APP_PASSWORD = '여기에_첫_화면_비밀번호';
+// ▼ 회원 관리 비밀번호. 이 코드는 노무사님 구글 계정 안에만 있어 바깥에서 보이지 않습니다.
+var ADMIN_PASSWORD = '여기에_회원_관리_비밀번호';
+// ▼ true 로 바꾸면 관리자가 승인한 회원만 로그인됩니다. false 면 가입한 뒤 바로 로그인됩니다.
+var APPROVE = false;
+
+var SHEET = '회원';
+var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대'];
+var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9 };
+var FAIL_MAX = 10, FAIL_SEC = 600;                             // 10번 틀리면 10분 동안 로그인을 받지 않음
+var TOKEN_DAYS = 30;                                           // 브라우저를 계속 열어 두어도 이 날수가 지나면 다시 로그인
+
+/** 처음 한 번 편집기에서 실행합니다. 시트를 만들고 권한을 허용받습니다. 다시 실행해도 회원은 그대로 있습니다. */
+function setup() {
+  var p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('SHEET_ID')) p.setProperty('SHEET_ID', SpreadsheetApp.create('자문업무 도우미 회원').getId());
+  if (!p.getProperty('SECRET')) p.setProperty('SECRET', rand_() + rand_());
+  sheet_();
+  Logger.log(unset_() || '준비되었습니다. 회원 시트: ' + SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getUrl());
+}
+
+function doGet() { return out_({ ok: true, msg: '회원 저장소가 동작 중입니다.' }); }
+
+function doPost(e) {
+  var r;
+  try { r = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, error: '요청을 읽지 못했습니다.' }); }
+  try {
+    var bad = unset_(); if (bad) fail_(bad);
+    switch (r.t) {
+      case 'join': return out_(join_(r));
+      case 'login': return out_(login_(r));
+      case 'me': return out_(enter_(member_(r.token)));
+      case 'pw': return out_(password_(r));
+      case 'leave': return out_(leave_(r));
+      case 'admin': return out_(admin_(r));
+      default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
+    }
+  } catch (err) {
+    if (!err.user) console.error(err && err.stack || err);
+    return out_({ ok: false, error: err.user ? err.message : '처리하지 못했습니다. 잠시 뒤 다시 해 주세요.', code: err.code || '' });
+  }
+}
+
+/* ---------- 가입·로그인 ---------- */
+function join_(r) {
+  var id = id_(r.id), name = clean_(r.name, 40), p = derived_(r.p);
+  if (!id || !name) fail_('아이디와 이름을 적어 주세요.');
+  if (r.agree !== true) fail_('이용약관과 개인정보 수집·이용에 동의해 주세요.');
+  if (String(r.app || '') !== APP_PASSWORD) fail_('구성원 확인용 비밀번호가 맞지 않습니다.');
+  return locked_(function () {
+    var a = rows_();
+    if (a.some(function (x) { return String(x[C.id]) === id; })) fail_('이미 쓰고 있는 아이디입니다.');
+    var now = new Date(), salt = rand_(), v = [];
+    v[C.no] = rand_().slice(0, 16); v[C.id] = txt_(id); v[C.name] = txt_(name); v[C.st] = APPROVE ? '대기' : '정상';
+    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1;
+    var no = v[C.no]; v[C.no] = txt_(no);
+    sheet_().appendRow(v);
+    return APPROVE ? { ok: true, wait: true } : { ok: true };
+  });
+}
+
+function login_(r) {
+  var id = id_(r.id), m = check_(id, derived_(r.p));
+  if (m.st === '대기') fail_('관리자 승인을 기다리고 있습니다.', 'wait');
+  if (m.st !== '정상') fail_('이용이 정지된 아이디입니다. 관리자에게 문의해 주세요.', 'stop');
+  locked_(function () { var x = byNo_(m.no); if (x) cell_(x, C.last, new Date()); });
+  var o = enter_(m); o.token = token_(m); return o;
+}
+
+// 아이디와 비밀번호를 맞춰 봅니다. 아이디가 없는 경우와 비밀번호가 틀린 경우를 같은 말로 답합니다.
+function check_(id, p) {
+  var c = CacheService.getScriptCache(), k = 'f:' + sha_(id), n = Number(c.get(k)) || 0;
+  if (n >= FAIL_MAX) fail_('비밀번호를 여러 번 틀려 잠시 로그인을 받지 않습니다. 10분 뒤 다시 해 주세요.', 'many');
+  var m = rows_().map(view_).filter(function (x) { return x.id === id; })[0];
+  if (!m || hash_(m.salt, p) !== m.hash) { c.put(k, String(n + 1), FAIL_SEC); fail_('아이디나 비밀번호가 맞지 않습니다.', 'bad'); }
+  c.remove(k);
+  return m;
+}
+
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD }; }
+
+function password_(r) {
+  var m = member_(r.token); check_(m.id, derived_(r.p));
+  return locked_(function () {
+    var x = byNo_(m.no); setPw_(x, derived_(r.np));
+    m.gen = x.gen + 1; return { ok: true, token: token_(m) };  // 다른 기기의 로그인은 풀리고 이 브라우저만 이어집니다
+  });
+}
+
+function leave_(r) {
+  var m = member_(r.token); check_(m.id, derived_(r.p));
+  return locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
+}
+
+/* ---------- 회원 관리 ---------- */
+function admin_(r) {
+  var c = CacheService.getScriptCache(), n = Number(c.get('admin')) || 0;
+  if (n >= FAIL_MAX) fail_('비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤 다시 해 주세요.', 'auth');
+  if (String(r.pw || '') !== ADMIN_PASSWORD) { c.put('admin', String(n + 1), FAIL_SEC); fail_('회원 관리 비밀번호가 맞지 않습니다.', 'auth'); }
+  c.remove('admin');
+  if (r.act && r.act !== 'list') locked_(function () {
+    var x = byNo_(String(r.no || '')); if (!x) fail_('회원을 찾을 수 없습니다.');
+    if (r.act === 'ok') cell_(x, C.st, '정상');
+    else if (r.act === 'stop') cell_(x, C.st, '정지');
+    else if (r.act === 'del') sheet_().deleteRow(x.n);
+    else if (r.act === 'reset') setPw_(x, derived_(r.np));
+    else fail_('알 수 없는 요청입니다.');
+  });
+  return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, st: x.st, at: iso_(x.at), last: iso_(x.last) }; }).reverse() };
+}
+
+/* ---------- 로그인 표 ---------- */
+// 표에는 회원번호·세대·만든 시각과 서명만 들어 있습니다. 비밀번호를 바꾸면 세대가 올라가 앞의 표는 쓸 수 없습니다.
+function token_(m) { var b = m.no + '.' + m.gen + '.' + Date.now(); return b + '.' + sign_(b); }
+function member_(t) {
+  var p = String(t || '').split('.'), out = function () { fail_('다시 로그인해 주세요.', 'login'); };
+  if (p.length !== 4 || sign_(p.slice(0, 3).join('.')) !== p[3]) out();
+  if (Date.now() - Number(p[2]) > TOKEN_DAYS * 86400000) out();
+  var m = byNo_(p[0]);
+  if (!m || String(m.gen) !== p[1] || m.st !== '정상') out();
+  return m;
+}
+function sign_(s) { return hex_(Utilities.computeHmacSha256Signature(s, prop_('SECRET'))); }
+
+/* ---------- 도우미 ---------- */
+function unset_() {
+  if (APP_PASSWORD.indexOf('여기에_') === 0 || ADMIN_PASSWORD.indexOf('여기에_') === 0) return 'Code.gs의 APP_PASSWORD와 ADMIN_PASSWORD를 먼저 적어 주세요.';
+  return '';
+}
+function prop_(k) { var v = PropertiesService.getScriptProperties().getProperty(k); if (!v) fail_('저장소 설정이 끝나지 않았습니다. setup을 먼저 실행해 주세요.'); return v; }
+function sheet_() {
+  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), sh = ss.getSheetByName(SHEET);
+  if (!sh) { sh = ss.insertSheet(SHEET); sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
+function rows_() { var sh = sheet_(), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues(); }
+function view_(x, i) { return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0 }; }
+function byNo_(no) { return rows_().map(view_).filter(function (x) { return no && x.no === no; })[0] || null; }
+function cell_(x, col, v) { sheet_().getRange(x.n, col + 1).setValue(v); }
+function setPw_(x, p) { var s = rand_(); sheet_().getRange(x.n, C.salt + 1, 1, 3).setValues([[txt_(s), txt_(hash_(s, p)), x.gen + 1]]); }
+function hash_(salt, p) { return hex_(Utilities.computeHmacSha256Signature(p, salt)); }
+function sha_(s) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)); }
+function hex_(b) { return b.map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join(''); }
+function rand_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''); }
+function derived_(p) { p = String(p || ''); if (!/^[0-9a-f]{64}$/.test(p)) fail_('비밀번호를 적어 주세요.'); return p; }
+function id_(v) { return clean_(v, 40).toLowerCase(); }
+function clean_(v, max) { return String(v == null ? '' : v).normalize('NFC').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
+function txt_(s) { return "'" + s; }                           // 시트에서 수식·숫자로 바뀌지 않고 글자 그대로 저장
+function iso_(d) { return d instanceof Date ? Utilities.formatDate(d, 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss") : ''; }
+function locked_(fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { var v = fn(); SpreadsheetApp.flush(); return v; } finally { l.releaseLock(); } }
+function fail_(msg, code) { var e = new Error(msg); e.user = true; e.code = code; throw e; }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

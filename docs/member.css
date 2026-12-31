@@ -1,0 +1,34 @@
+/* 회원가입·로그인(member.js) */
+#mbBox{text-align:left}
+#lock .lb:has(#mbBox){max-height:94vh;overflow:auto}
+#mbBox .mb-tabs{display:flex;gap:6px;margin:10px 0 14px}
+#lock .mb-tabs button{flex:1;padding:8px;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none;color:var(--muted);font-weight:700}
+#lock .mb-tabs button[aria-selected=true]{color:var(--brand);border-color:var(--brand)}
+#mbForm label,.mb-dlg label{display:block;margin:0 0 3px;font-size:12.5px;font-weight:700}
+#lock #mbForm input:not([type=checkbox]){text-align:left;letter-spacing:0;padding:9px 11px;margin-bottom:9px}
+#mbForm small{display:block;margin:-5px 0 9px;color:var(--muted);font-size:11.5px;word-break:keep-all}
+#mbForm .mb-ck{display:flex;align-items:center;gap:6px;margin:4px 0}
+#lock #mbForm .mb-ck input{width:auto;margin:0}
+#mbForm .mb-ck label{margin:0;font-weight:400}
+#mbForm .mb-info{margin:6px 0 12px;padding:8px 10px;background:#f4f6f3;border-radius:8px;color:var(--muted);font-size:11.5px;line-height:1.6;word-break:keep-all}
+.mb-msg{min-height:18px;margin-top:8px;color:var(--red);font-size:12.5px;text-align:center;word-break:keep-all}
+.mb-msg.ok{color:var(--brand)}
+#lock #mbBox .mb-wait{margin:14px 0;text-align:center;font-size:13.5px}
+#mbBox .tm-agree{text-align:center}
+#mbMe{display:flex;gap:6px;align-items:center;white-space:nowrap}
+#mbMe button{padding:5px 11px;font-size:12.5px;border-radius:999px}
+.mb-dlg{padding:0;border:0;border-top:4px solid var(--brand);border-radius:14px;width:560px;max-width:94vw;max-height:86vh;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.25)}
+.mb-dlg::backdrop{background:rgba(15,22,40,.45)}
+.mb-h{display:flex;align-items:center;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.mb-h b{font-size:17px}
+.mb-h .mb-x{margin-left:auto;padding:0 4px;border:0;background:none;font-size:22px;line-height:1;color:#888}
+.mb-c{padding:12px 20px 18px;font-size:13.5px;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.mb-c ol{margin:0;padding-left:20px}.mb-c li{margin:5px 0}
+.mb-c h4{margin:14px 0 8px;font-size:14.5px}
+.mb-c input{width:100%;padding:9px 11px;margin-bottom:9px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.mb-c .tm-link{padding:0;border:0;background:none;color:var(--acc);text-decoration:underline}
+.mb-al{display:flex;gap:6px}.st-box .mb-al input{width:auto;flex:1;margin:0;text-align:left;letter-spacing:0}
+.mb-dup{color:#a15c00;font-size:11.5px}
+#lock [hidden],.mb-dlg [hidden]{display:none!important}
+/* 휴대폰: 떠 있는 「이용약관」「관리자」 단추가 입력칸을 가리지 않게 */
+@media (max-width:900px){#lock:not([style*="none"]):has(#mbBox)~#termsBtn{display:none}body:has(#lock:not([style*="none"]) #mbBox) #stAdminBtn{bottom:4px!important;right:8px!important}#lock .lb:has(#mbBox){padding-bottom:44px;max-height:92vh}}
