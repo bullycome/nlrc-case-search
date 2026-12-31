@@ -258,7 +258,7 @@
       // 전문은 볼 때 받습니다. 받는 동안은 요지를 보여 줍니다
       if (r.tx == null && !r.bad) text(x.i).then(function (t) { r.tx = t; }, function () { r.bad = 1; }).then(function () { if (me === RUN) VIEW.redraw(n); });
       return '<div class="gd-card" data-n="' + n + '"><h3>' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + (x.date ? '' : ' · 선고일 표시 없음') + '</div>' +
-        '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button><button type="button" data-chat="interp|' + key + '|' + esc(x.no) + '" data-t="' + esc(x.title || cite(x)) + '" data-s="' + esc(cite(x)) + '">채팅에 보내기</button></div>' +
+        '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button><button type="button" data-chat="interp|' + key + '|' + esc(x.no) + '" data-t="' + esc(x.title || cite(x)) + '" data-s="' + esc(cite(x)) + '">메신저로 보내기</button></div>' +
         source([['출처', origin(x)], [key === 'h' ? '분류' : '재해 유형', x.types.join(', ')], ['참조법령', x.tags.join(', ')]]) +
         (CF ? CF.box({ set: key, id: x.id, court: x.court, no: x.no, date: x.date, title: x.title, text: r.tx || '', w: CF.wOf(x.id) }) : '') +
         (r.tx != null && window.NLRC_GUIDES && key !== 'h' ? window.NLRC_GUIDES.related({ set: key, no: x.no, date: x.date, text: r.tx }) : '') +

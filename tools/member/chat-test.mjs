@@ -97,7 +97,7 @@ const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p
 const type_ = async (p, t) => { await p.fill('#chSend textarea', t); await p.press('#chSend textarea', 'Enter'); };
 try {
   const a = await open('u1', '김가상'), b = await open('u2', '박가상'), c = await open('u3', '최가상');
-  ok(!await a.locator('[data-chat]:visible').count(), '채팅에 들어가기 전에는 「채팅에 보내기」가 보이지 않음');
+  ok(!await a.locator('[data-chat]:visible').count(), '채팅에 들어가기 전에는 「메신저로 보내기」가 보이지 않음');
   await a.click('#sideNav [data-mode=chat]'); await a.fill('#officeWrap .sh-login input', VPW); const say = [];
   for (const [m, t] of [['ADMIN_ONLY_OPERATION', '「익명」 로그인이 꺼져'], ['OPERATION_NOT_ALLOWED', '「익명」 로그인이 꺼져'], ['CONFIGURATION_NOT_FOUND', '아직 시작되지 않았습니다'], ['API key not valid. Please pass a valid API key.', 'apiKey가 맞지 않습니다'], ['SOMETHING_NEW', '연결하지 못했습니다. (auth/']]) { deny = m; await a.locator('#officeWrap button').first().click(); const y = await text(a, t); if (!y) console.log(m, await a.locator('#officeWrap').innerText()); say.push(y); }
   deny = ''; ok(say.every(Boolean), 'Firebase 설정이 빠지면 고칠 곳을 알려 줌'); await a.click('[data-ch=again]'); await a.waitForSelector('.ch'); await go(b); await go(c);
@@ -109,8 +109,8 @@ try {
   await a.click('[data-ch=new]'); await a.fill('#chNew [name=name]', '가상전자 자문'); await a.locator('.ch-pick label', { hasText: '박가상' }).click(); await shot(a, '1_단체방_만들기'); await a.click('#chNew [type=submit]'); await a.waitForSelector('#chSend'); ok(await text(b, '가상전자 자문', '.ch-r'), '단체방 만들기, 초대받은 사람에게 바로 나옴');
   await type_(a, '취업규칙 개정 건으로 방을 만들었습니다.'); await a.click('[data-ch=invite]'); await a.locator('.ch-pick label', { hasText: '최가상' }).click(); await a.click('#chInv [type=submit]'); await c.locator('.ch-r', { hasText: '가상전자' }).click(); ok(await text(c, '최가상 님을 초대했습니다', '.ch-n') && !await text2(c, '방을 만들었습니다'), '나중에 초대, 초대 전 대화는 안 보임');
   await b.locator('.ch-r', { hasText: '가상전자' }).click(); await a.setInputFiles('#chFile', { name: '가상_검토의견.txt', mimeType: 'text/plain', buffer: Buffer.from('가상의 내용') }); await b.waitForSelector('[data-get]'); const [dl] = await Promise.all([b.waitForEvent('download'), b.click('[data-get]')]); ok(dl.suggestedFilename() === '가상_검토의견.txt' && fs.readFileSync(await dl.path(), 'utf8') === '가상의 내용', '파일 올리고 내려받기');
-  await a.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="tst" data-chat="#law=x" data-t="근로기준법" data-s="가상 표시" style="position:fixed;top:0;left:50%;z-index:9">채팅에 보내기</button>'); });
-  await a.click('#tst'); await a.fill('#chSend textarea', '이 자료를 봐 주세요.'); await a.click('#chSend [type=submit]'); ok(await text(b, '근로기준법', '.ch-k') && await text(b, '이 자료를 봐 주세요'), '다른 화면의 자료를 채팅에 보내기');
+  await a.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="tst" data-chat="#law=x" data-t="근로기준법" data-s="가상 표시" style="position:fixed;top:0;left:50%;z-index:9">메신저로 보내기</button>'); });
+  await a.click('#tst'); await a.fill('#chSend textarea', '이 자료를 봐 주세요.'); await a.click('#chSend [type=submit]'); ok(await text(b, '근로기준법', '.ch-k') && await text(b, '이 자료를 봐 주세요'), '다른 화면의 자료를 메신저로 보내기');
   await a.evaluate(() => document.getElementById('tst').remove()); await type_(b, '제94조 절차도 함께 보겠습니다.'); await type_(c, '저도 확인하겠습니다.'); await text(a, '저도 확인', '.ch-m'); await shot(a, '2_단체_채팅');
   await a.click('[data-ch=link]'); await a.fill('#chLink [name=t]', '가상 링크'); await a.fill('#chLink [name=u]', 'https://www.moel.go.kr/'); await a.click('#chLink [type=submit]'); await a.click('#chSend [type=submit]'); ok(await text(c, '가상 링크', '.ch-k'), '링크 보내기');
   await c.click('[data-ch=quit]'); await c.click('[data-ch=quit]'); ok(await text(a, '최가상 님이 나갔습니다', '.ch-n') && await c.waitForFunction(() => !document.querySelector('.ch-r')).then(() => true, () => false), '나가기');

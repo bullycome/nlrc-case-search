@@ -22,12 +22,12 @@
 <link rel="stylesheet" href="share.css?v=20261222u">
 <link rel="stylesheet" href="rules.css?v=20261225j">
 <link rel="stylesheet" href="forms.css?v=20261231p">
-<link rel="stylesheet" href="opinions.css?v=20270101a">
+<link rel="stylesheet" href="opinions.css?v=20270101b">
 <link rel="stylesheet" href="terms.css?v=20261224t">
 <link rel="stylesheet" href="member.css?v=20261231d">
 <link rel="stylesheet" href="office.css?v=20261231e">
 <link rel="stylesheet" href="work.css?v=20261231b">
-<link rel="stylesheet" href="chat.css?v=20261231a">
+<link rel="stylesheet" href="chat.css?v=20270101m">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
 *{box-sizing:border-box}
@@ -618,7 +618,7 @@ function render(keep){
     '<td><div class="src" style="margin-bottom:2px">'+esc(r.top)+'</div><span class="tag cat">'+esc(catLabel(r.cat))+'</span><div class="src">'+esc(r.sub.join(', '))+(r.htypes.length?' / 괴롭힘 유형: '+esc(r.htypes.join(', ')):'')+'</div></td>'+
     '<td class="sum">'+keyMark(r.summary,q,r)+cf+'</td>'+
     '<td>'+r.disc.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</td>'+
-    '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a> <button type="button" data-chat="case|'+esc(r.key)+'" data-t="'+esc(r.sahang)+'" data-s="'+esc(r.comm+' '+r.caseNo)+'">채팅에 보내기</button></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
+    '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a> <button type="button" data-chat="case|'+esc(r.key)+'" data-t="'+esc(r.sahang)+'" data-s="'+esc(r.comm+' '+r.caseNo)+'">메신저로 보내기</button></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
   var p='<span class="muted">'+list.length.toLocaleString()+'건 중 '+(list.length?((page-1)*PER+1).toLocaleString()+'–'+Math.min(page*PER,list.length).toLocaleString():0)+'</span> <button data-pg="1">≪</button><button data-pg="'+(page-1)+'">‹</button> <span>'+page+' / '+pages+'</span> <button data-pg="'+(page+1)+'">›</button><button data-pg="'+pages+'">≫</button> <select id="per">'+[25,50,100,200].map(function(n){return '<option'+(n===PER?' selected':'')+'>'+n+'</option>'}).join('')+'</select>건씩';
   $('pager').innerHTML=PREP&&!pair?'':p;stats(list);renderFacets();updSel();window.__pageKeys=slice.map(function(r){return r.key});
   var pb=$('pairbar');if(pair){pb.style.display='block';pb.innerHTML='초심·재심 연결 사건만 보는 중입니다 <button id="pairOff">전체 목록으로 돌아가기</button>'}else pb.style.display='none';
@@ -793,8 +793,8 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="issues.js?v=20261231"></script>
 <script src="guides-search.js?v=20270101a"></script>
 <script src="conflict.js?v=20261230a"></script>
-<script src="prec.js?v=20261231a"></script>
-<script src="interp.js?v=20261231a"></script>
+<script src="prec.js?v=20270101m"></script>
+<script src="interp.js?v=20270101m"></script>
 <script src="guides-pdf.js?v=20261225p"></script>
 <script src="guides.js?v=20261231b"></script>
 <script src="share.js?v=20261231y"></script>
@@ -807,19 +807,19 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="vault.js?v=20261231c"></script>
 <script src="firms.js?v=20261231a"></script>
 <script src="pubrules.js?v=20261231c"></script>
-<script src="forms.js?v=20261231s"></script>
-<script src="opinions-toc.js?v=20261231a"></script>
-<script src="opinions-laws.js?v=20270101a"></script>
-<script src="opinions-read.js?v=20270101a"></script>
-<script src="opinions-map.js?v=20270101a"></script>
-<script src="opinions.js?v=20270101a"></script>
+<script src="forms.js?v=20270101m"></script>
+<script src="opinions-toc.js?v=20270101m"></script>
+<script src="opinions-laws.js?v=20270101m"></script>
+<script src="opinions-read.js?v=20270101m"></script>
+<script src="opinions-map.js?v=20270101b"></script>
+<script src="opinions.js?v=20270101m"></script>
 <script src="bully.js?v=20261231d"></script>
-<script src="chat.js?v=20261231b"></script>
+<script src="chat.js?v=20270101m"></script>
 <script src="work.js?v=20261231d"></script>
-<script src="office.js?v=20261231g"></script>
+<script src="office.js?v=20270101m"></script>
 <script src="history.js?v=20261228b"></script>
-<script src="laws.js?v=20261231e"></script>
-<script src="stats.js?v=20261231q"></script>
+<script src="laws.js?v=20270101m"></script>
+<script src="stats.js?v=20270101m"></script>
 <script src="member.js?v=20261231l"></script>
 <script src="login-scene.js?v=20261231e"></script>
 <script src="updates.js?v=20261231a"></script>

@@ -29,7 +29,7 @@ for t in d.tables:
 out = [c for c in out if c['items']]
 dst = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/opinions-toc.js')
 with open(dst, 'w', encoding='utf-8') as f:
-    f.write('// 「의견서 찾기」 탭의 목차. tools/opinions/toc.py 가 만들었습니다(직접 고치지 않음). [이름, 제목, 시작 쪽]\n')
+    f.write('// 「법인 의견서」 탭의 목차. tools/opinions/toc.py 가 만들었습니다(직접 고치지 않음). [이름, 제목, 시작 쪽]\n')
     f.write('// 기준: 근로기준법 주해 제2판 수정증보판(전 3권), 노동법실무연구회, 박영사, 2025. 4. 30. 노무사님이 주신 목차 파일을 옮긴 것입니다.\n')
     f.write('window.NLRC_OPTOC = [\n' + ',\n'.join(json.dumps(c, ensure_ascii=False, separators=(',', ':')) for c in out) + '\n];\n')
 for c in out:

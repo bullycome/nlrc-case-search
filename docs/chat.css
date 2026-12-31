@@ -1,4 +1,4 @@
-/* 내부관리 「채팅」(chat.js). 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다 */
+/* 내부관리 「메신저」(chat.js). 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다 */
 .ch{display:flex;gap:14px;height:calc(100vh - 150px);min-height:460px}
 .ch>.lw-card{margin:0}
 .ch-side{flex:0 0 270px;overflow-y:auto}

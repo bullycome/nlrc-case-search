@@ -54,7 +54,7 @@
 
 # 채팅 설정 (Firebase 무료 요금제 + Apps Script)
 
-화면은 `docs/chat.js`(내부관리의 「채팅 (준비중)」), 저장소 코드는 `Chat.gs`입니다. `Code.gs`, `Office.gs`와 같은 프로젝트에 넣습니다.
+화면은 `docs/chat.js`(내부관리의 「메신저 (준비중)」), 저장소 코드는 `Chat.gs`입니다. `Code.gs`, `Office.gs`와 같은 프로젝트에 넣습니다.
 
 1. https://console.firebase.google.com 에서 Apps Script와 같은 구글 계정으로 프로젝트를 만듭니다. 애널리틱스는 끕니다. 요금제는 Spark(무료) 그대로 둡니다.
 2. 실시간 데이터베이스(Realtime Database)를 만듭니다. 위치는 싱가포르, 보안 규칙은 「잠금 모드」. Firestore가 아닙니다.
@@ -73,7 +73,7 @@
 - 점검: `node tools/member/chat-test.mjs <firebase-database-emulator.jar>`
 - `docs/vendor/firebase`는 npm `firebase` 13.5.1의 compat 파일입니다(Apache-2.0).
 
-# 의견서 찾기
+# 법인 의견서
 
 화면은 `docs/opinions.js`, 저장소 코드는 `Opinion.gs`입니다. `Code.gs`, `Office.gs`와 같은 프로젝트에 넣습니다(`Office.gs`의 함수를 함께 씀).
 

@@ -94,9 +94,9 @@
   // 관리자 전용 탭. 「회원사 각종 서식 및 규정」은 forms.js 가 화면을 만들고 window.NLRC_FORMS 로 알려 줍니다. 이름 뒤 (준비중)은 다 열리면 뺍니다.
   var FRM = window.NLRC_FORMS || null;
   if (FRM) MODES.forms = { label: '회원사 각종 서식 및 규정 (준비중)', h1: '회원사 각종 서식 및 규정 (준비중)' };
-  // 「의견서 찾기」 탭은 opinions.js 가 화면을 만들고 window.NLRC_OPINIONS 로 알려 줍니다. 회원이면 올릴 수 있고, 검색·다운로드는 허용된 회원만 됩니다.
+  // 「법인 의견서」 탭은 opinions.js 가 화면을 만들고 window.NLRC_OPINIONS 로 알려 줍니다. 회원이면 올릴 수 있고, 검색·다운로드는 허용된 회원만 됩니다.
   var OPN = window.NLRC_OPINIONS || null;
-  if (OPN) MODES.opinion = { label: '의견서 찾기', h1: '의견서 찾기' };
+  if (OPN) MODES.opinion = { label: '법인 의견서', h1: '법인 의견서' };
   // 「직장내 괴롭힘 판례」(bully.js)는 정해 둔 회원이 로그인한 뒤에만 넣습니다(아래 bullyTab). 그 전과 다른 회원에게는 BUL 이 비어 있어 탭도, #bully 주소도 없는 것과 같습니다.
   var BUL = null;
   // 「내부관리」의 네 탭은 office.js 가 화면을 만들고 window.NLRC_OFFICE 로 알려 줍니다. 다 열리면 office.js 의 READY 를 바꿉니다.
@@ -510,7 +510,7 @@
     return loadDoc(id).then(function (d) {
       var chs = [], seen = {};
       d.articles.forEach(function (a) { var c = a.ch.split(' > ')[0]; if (c && !seen[c]) { seen[c] = 1; chs.push([c, a.k]); } });
-      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span> <button type="button" data-chat="#law=' + esc(id) + '" data-t="' + esc(d.name) + '" data-s="' + esc(d.head) + '">채팅에 보내기</button></div>' +
+      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span> <button type="button" data-chat="#law=' + esc(id) + '" data-t="' + esc(d.name) + '" data-s="' + esc(d.head) + '">메신저로 보내기</button></div>' +
         '<div class="lw-meta">조문 ' + d.articles.length + '개 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a> · 받은 날 ' + esc(d.fetchedAt) + '</div>' +
         // 본문이 첨부파일(PDF·HWP)로만 올라온 행정규칙(예: 최저임금 고시): 받은 글은 담당 부서 한 줄뿐이라 원문 첨부파일을 보라고 알립니다.
         (/폐지\]\s*$/.test(d.head || '') ? '<div class="lw-notice lw-repeal"><b>폐지 고시</b> 이 고시는 다른 고시를 폐지하는 고시입니다. 시행일(' + esc((d.head.match(/시행\s*([\d.\s]+?)\.?\]/) || ['', ''])[1]) + '.)부터 폐지 대상 고시는 효력을 잃습니다.</div>' : '') +
