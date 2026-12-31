@@ -9,9 +9,9 @@
   // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
   var API = 'https://script.google.com/macros/s/AKfycbzlXS4WbbIjIaVMYlTY7mvgOLbzw958djyeukwdobp4cjUFxPenrEiMo0E2EnwAnFuy9g/exec';
   // ▼ true 로 바꾸면 모두에게 적용됩니다. false 인 동안은 주소 끝에 ?member=test 를 붙인 경우에만 보입니다(시험용)
-  var OPEN = false;
+  var OPEN = true;
   // ▼ 개인정보 처리방침에 적을 문의처(부서나 이름, 전화번호 등). 적용할 때 함께 적습니다.
-  var CONTACT = '';
+  var CONTACT = '편민수(010-9544-5447)';
 
   if (!API || !(OPEN || /[?&]member=test\b/.test(location.search))) return;
   var TOKEN = 'nlrcMember', MARK = 'nlrcLogin', PATH = location.pathname.replace(/[^/]*$/, '');
@@ -170,7 +170,7 @@
       '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
       '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다.</li>' +
       '<li><b>안전성 확보 조치</b>: 비밀번호 일방향 암호화, 전송 구간 암호화, 회원 시트 비공개, 로그인 실패 횟수 제한</li>' +
-      '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT || '(적용 전에 채울 자리)') + '</li></ol>';
+      '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT) + '</li></ol><p>시행일: 2026. 12. 31.</p>';
   }
 
   /* ---------- 회원 관리(관리자 팝업, stats.js 가 부름) ---------- */
