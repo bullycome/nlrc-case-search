@@ -75,12 +75,13 @@
 
   /* ---------- 외근 등록 ---------- */
   function outing() {
-    ym = ym || today().slice(0, 7);
+    ym = ym || today().slice(0, 7); editing = '';
     var me = M() && M().me();
-    w.innerHTML = '<form class="lw-card sh-form of-form" id="ofOut"><h2>외근 등록</h2><div class="sh-row of-row"><label>날짜<input type="date" name="day" value="' + today() + '" required></label>' +
+    w.innerHTML = '<form class="lw-card sh-form of-form" id="ofOut"><h2 id="ofOutH">외근 등록</h2><div class="sh-row of-row"><label>날짜<input type="date" name="day" value="' + today() + '" required></label>' +
       '<label>이름<input name="name" maxlength="40" value="' + esc(me ? me.name : '') + '" required></label><label>외근지<input name="place" maxlength="100" required></label>' +
       '<label>소요시간<input name="time" maxlength="40" placeholder="예: 2시간, 14:00~16:00" required></label><label>비고(선택)<input name="memo" maxlength="200"></label></div>' +
-      '<div class="sh-acts"><button type="submit" class="primary">등록</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form><div class="lw-card of-cal" id="ofCal"></div>';
+      '<div class="of-mate" id="ofMate" hidden><label><input type="checkbox" name="withck"> 동행자 있음</label><input name="mates" maxlength="200" aria-label="동행자 이름" placeholder="동행자 이름 (여러 명이면 쉼표로 구분)" disabled></div>' +
+      '<div class="sh-acts"><button type="submit" class="primary">등록</button><button type="button" data-of="outcancel" hidden>취소</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form><div class="lw-card of-cal" id="ofCal"></div>';
     month();
   }
   function month(then) {
@@ -89,12 +90,14 @@
     c.innerHTML = head + '<div class="lw-empty">불러오는 중입니다.</div>';
     return call({ act: 'outs', ym: ym }).then(function (d) {
       if (g !== gen) return;
+      OUTS = d.items; EDIT = !!d.edit; $('#ofMate').hidden = !EDIT;                       // 구글 코드가 옛 버전이면 동행자 칸과 수정은 나오지 않습니다
       var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, m, 0)).getUTCDate(), W = '일월화수목금토', by = {}, h = '', t = today();
       d.items.forEach(function (x) { (by[x.day] = by[x.day] || []).push(x); });
       for (var i = 0; i < Math.ceil((first + last) / 7) * 7; i++) {
         var n = i - first + 1, k = ym + '-' + two(n), a = n > 0 && n <= last ? by[k] || [] : null, wd = i % 7;
         h += !a ? '<div class="of-d no"></div>' : '<div class="of-d' + (a.length ? '' : ' empty') + (k === t ? ' today' : '') + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + '"><span class="n">' + n + '<i> (' + W[wd] + ')</i></span>' + a.map(function (x) {
-          return '<div class="of-ev" title="' + esc([x.name, x.place, x.time, x.memo].filter(Boolean).join(' / ')) + '"><b>' + esc(x.name) + '</b> ' + esc(x.place) + '<small>' + esc(x.time) + (x.memo ? ', ' + esc(x.memo) : '') + '</small>' + (x.mine ? '<button type="button" data-of="outdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name + ' ' + x.place) + ' 외근 지우기">×</button>' : '') + '</div>';
+          var can = EDIT && x.mine;
+          return '<div class="of-ev' + (can ? ' can" role="button" tabindex="0" data-of="outedit" data-id="' + esc(x.id) : '') + '" title="' + esc([x.name, x.mates && '동행 ' + x.mates, x.place, x.time, x.memo].filter(Boolean).join(' / ') + (can ? ' (눌러서 수정)' : '')) + '"><b>' + esc([x.name, x.mates].filter(Boolean).join(', ')) + '</b> ' + esc(x.place) + '<small>' + esc(x.time) + (x.memo ? ', ' + esc(x.memo) : '') + '</small>' + (x.mine ? '<button type="button" data-of="outdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name + ' ' + x.place) + ' 외근 지우기">×</button>' : '') + '</div>';
         }).join('') + '</div>';
       }
       c.innerHTML = head + '<div class="of-g of-w">' + W.split('').map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="of-g">' + h + '</div>' + (d.items.length ? '' : '<p class="sh-meta of-none">이 달에 등록된 외근이 없습니다.</p>');
@@ -102,13 +105,24 @@
     }, function (e) { if (g === gen) c.innerHTML = head + '<div class="lw-empty">' + esc(why(e)) + '</div>'; });
   }
   function shift(n) { var d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)); ym = d.toISOString().slice(0, 7); month(); }
+  // 달력의 외근을 누르면 위 칸에 불러와 고칩니다. 본인이 등록한 것만 됩니다
+  var OUTS = [], EDIT = false, editing = '';
+  function outform(x) {
+    var f = $('#ofOut'), E = f.elements; editing = x ? x.id : '';
+    $('#ofOutH').textContent = x ? '외근 수정' : '외근 등록'; f.querySelector('[type=submit]').textContent = x ? '수정 저장' : '등록'; f.querySelector('[data-of=outcancel]').hidden = !x;
+    if (x) { E.day.value = x.day; E.name.value = x.name; }
+    ['place', 'time', 'memo'].forEach(function (n) { E[n].value = x ? x[n] : ''; });
+    E.withck.checked = !!(x && x.mates); E.mates.disabled = !E.withck.checked; E.mates.value = x ? x.mates : '';
+    if (x) { say('#ofMsg', ''); f.scrollIntoView({ block: 'center' }); E.place.focus({ preventScroll: true }); }
+  }
   function outadd(f) {
-    var o = { act: 'outadd' }, b = f.querySelector('[type=submit]'); ['day', 'name', 'place', 'time', 'memo'].forEach(function (n) { o[n] = f.elements[n].value; });
-    b.disabled = true; say('#ofMsg', '등록하는 중입니다.', true);
+    var id = editing, o = { act: id ? 'outedit' : 'outadd', id: id, mates: f.elements.withck.checked ? f.elements.mates.value : '' }, b = f.querySelector('[type=submit]'); ['day', 'name', 'place', 'time', 'memo'].forEach(function (n) { o[n] = f.elements[n].value; });
+    if (f.elements.withck.checked && !o.mates.trim()) { say('#ofMsg', '동행자 이름을 적어 주세요.'); return f.elements.mates.focus(); }
+    b.disabled = true; say('#ofMsg', id ? '고치는 중입니다.' : '등록하는 중입니다.', true);
     call(o).then(function () {
       if (!f.isConnected) return;
-      b.disabled = false; ['place', 'time', 'memo'].forEach(function (n) { f.elements[n].value = ''; });
-      ym = o.day.slice(0, 7); say('#ofMsg', day(o.day) + ' 외근을 등록했습니다.', true); month();
+      b.disabled = false; if (editing === id) { outform(null); if (id) f.elements.name.value = M().me().name; }
+      ym = o.day.slice(0, 7); say('#ofMsg', day(o.day) + ' 외근을 ' + (id ? '고쳤습니다.' : '등록했습니다.'), true); month();
     }, function (e) { if (f.isConnected) { b.disabled = false; say('#ofMsg', why(e)); } });
   }
 
@@ -158,7 +172,9 @@
     var a = b.dataset.of, tr = b.closest('tr');
     if (a === 'again') view();
     else if (a === 'prev') shift(-1); else if (a === 'next') shift(1); else if (a === 'now') { ym = today().slice(0, 7); month(); }
-    else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (w.contains(b)) month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
+    else if (a === 'outedit') { var ev = OUTS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (ev) outform(ev); }
+    else if (a === 'outcancel') { outform(null); $('#ofOut').elements.name.value = M().me().name; say('#ofMsg', ''); }
+    else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (!w.contains(b)) return; if (editing === b.dataset.id) outform(null); month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
     else if (a === 'docdel') { if (sure(b, '정말 삭제')) erase(b); }
     else if (a === 'yes' || a === 'no') { var y = a === 'yes', ph = y ? '의견(선택)' : '반려 사유(필수)'; b.closest('td').innerHTML = '<textarea rows="2" maxlength="300" aria-label="' + ph + '" placeholder="' + ph + '"></textarea><button type="button" class="primary" data-of="' + (y ? 'accept">승인' : 'reject">반려') + ' 확정</button> <button type="button" data-of="back">취소</button>'; tr.querySelector('textarea').focus(); }
     else if (a === 'back') docs();
@@ -171,9 +187,11 @@
     var f = e.target; if (f.id === 'ofLeave') submit(f); else if (f.id === 'ofOut') outadd(f); else if (f.id === 'ofAdm') { if (f.querySelector('input').value) all(f.querySelector('input').value); } else return;
     e.preventDefault();
   });
+  w.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.of-ev.can')) { e.preventDefault(); e.target.click(); } });
   w.addEventListener('change', function (e) {
     var t = e.target;
     if (t.name === 'team') line();
+    if (t.name === 'withck') { var ma = $('#ofOut [name=mates]'); ma.disabled = !t.checked; if (t.checked) ma.focus(); }
     if (t.name === 'kind') { $('#ofEtc').hidden = t.value !== '*'; if (t.value === '*') $('#ofEtc input').focus(); }
     if (t.name === 'from') { var to = $('#ofLeave [name=to]'); to.min = t.value; if (!to.value || to.value < t.value) to.value = t.value; }
   });

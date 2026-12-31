@@ -31,6 +31,12 @@
 .of-d.today{background:var(--accbg)}
 .of-ev{position:relative;margin-bottom:4px;padding:4px 22px 4px 7px;border-left:3px solid var(--brand2);border-radius:5px;background:#eef5ef;font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
 .of-d.today .of-ev{background:#fff}
+.of-ev.can{cursor:pointer}
+.of-ev.can:hover{background:#dcebdf}
+.of-mate{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-bottom:12px}
+.sh-form .of-mate label{display:inline-flex;gap:7px;align-items:center;margin:0}
+.sh-form .of-mate input[name=mates]{flex:0 1 420px;width:auto;margin:0}
+.of-mate input:disabled{background:#f4f6f3}
 .of-ev small{display:block;color:var(--muted);font-size:11.5px}
 .of-ev button{position:absolute;top:2px;right:2px;padding:0 5px;border:0;background:none;color:var(--muted);font-size:14px;line-height:18px}
 .of-ev button[data-sure]{border-radius:4px;background:var(--red);color:#fff;font-size:11.5px}
