@@ -435,7 +435,18 @@ async function nlrcCollect(post, st, FROM, known){
 
 </script>
 <script>
-var EMBED_ENC=null;var DATA_P=fetch("data.txt",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("data "+r.status);return r.text()});DATA_P.catch(function(){});var EMBED_SALT="c7hl/INroip8Lzq064OMHg==";var KEY=null;
+var EMBED_ENC=null;
+// 사건 자료(암호화된 data.txt 그대로)를 브라우저에 보관하고, 바뀌었을 때만 다시 받습니다. GitHub Pages 는 무엇이든 새로 올리면 모든 파일을 새 파일로 표시해 HTTP 캐시만으로는 매번 다시 받게 됩니다.
+// 바뀌었는지는 앞 64글자와 길이로 봅니다. 앞부분은 암호화할 때마다 새로 뽑는 값(iv)이라, 자료를 다시 만들면 반드시 달라집니다. 확인하지 못하면 전처럼 전부 받습니다.
+async function loadData(){
+  var box=null,old='';
+  try{box=await caches.open('nlrc-data');var m=await box.match('data.txt');if(m)old=await m.text()}catch(e){}
+  if(old)try{var h=await fetch('data.txt',{cache:'no-store',headers:{Range:'bytes=0-63'}});
+    if(h.status===206&&+((h.headers.get('content-range')||'').split('/')[1])===old.length&&await h.text()===old.slice(0,64))return old}catch(e){}
+  var r=await fetch('data.txt',{cache:box?'no-store':'no-cache'});if(!r.ok)throw new Error('data '+r.status);
+  var t=await r.text();if(box)box.put('data.txt',new Response(t)).catch(function(){});
+  return t}
+var DATA_P=loadData();DATA_P.catch(function(){});var EMBED_SALT="c7hl/INroip8Lzq064OMHg==";var KEY=null;
 var TOPS={'개별 노동분쟁':['징계','통상해고','합의퇴직','인사발령','기타'],'집단 노동분쟁':['부당노동행위','공정대표의무','집단 기타'],'차별':['기간제','단시간','파견','차별 기타']};
 var TOPN=Object.keys(TOPS);var CATS=[].concat.apply([],TOPN.map(function(k){return TOPS[k]}));
 function catLabel(c){return c==='집단 기타'||c==='차별 기타'?'기타':c}
@@ -461,7 +472,7 @@ function toRow(x,isMain){
   var key=isMain?'main|'+x.sn:keyOf(x);var o=store.overrides[key]||{};
   var src=isMain?{sahang:x['판정사항']||x.title,yoji:x['판정요지']||'',result:'',caseNm:x.cat||'',g:'BH'}:x;
   var c=x._c;if(!c){c=x._c=nlrcClassify(src);if(c.ok&&(c.cat==='부당노동행위'||c.cat==='집단 기타')){var tx=(src.sahang||'')+' '+(src.yoji||'');if(/원청|원사업주|도급인|하청|수급인|협력업체|사내\s*하도급/.test(tx)&&/교섭|사용자성|사용자\s*지위|사용자에\s*해당/.test(tx)){c.sub=['원하청 교섭(노란봉투법)'].concat(c.sub.filter(function(s){return s!=='기타'}));c.won=1}}}if(!c.ok)return null;
-  var r={key:key,src:'판정·결정요지',date:x.date||'',isMain:isMain,comm:isMain?'노동위원회(주요판정사례)':(x.comm||''),caseNo:isMain?('주요판정사례 '+(x.no||'')+'번'):(x.caseNo||''),result:isMain?(x.cat||''):(x.result||''),
+  var r={i:x._i,key:key,src:'판정·결정요지',date:x.date||'',isMain:isMain,comm:isMain?'노동위원회(주요판정사례)':(x.comm||''),caseNo:isMain?('주요판정사례 '+(x.no||'')+'번'):(x.caseNo||''),result:isMain?(x.cat||''):(x.result||''),
     nature:o.nature||c.nature,res:c.res,guess:c.guess,win:c.win,top:c.top,cat:c.cat,sub:c.sub,htypes:c.htypes,disc:c.disc,summary:c.summary,sahang:src.sahang||'',yoji:src.yoji||'',k:x.k,sn:x.sn,cho:x.cho||null,up:[],down:null,blue:c.won?'won':(c.sub.indexOf('괴롭힘')>=0||c.sub.indexOf('성희롱')>=0||c.sub.indexOf('성차별·직장 내 성희롱')>=0||(c.htypes&&c.htypes.length))?'har':''};
   return r}
 // 초심·재심 연결과 재심 결과 확정
@@ -477,8 +488,32 @@ function linkCases(){
     else r.win=r.guess||'확인불가';
     if(!d&&/^초심/.test(r.result))r.winNote='판정사항 문언 기준';});
 }
-function build(){ROWS=[];BYKEY={};store.yoji.forEach(function(x){var r=toRow(x,false);if(r){r.caseNm=x.caseNm||'';ROWS.push(r)}});ROWS.forEach(function(r){BYKEY[r.key]=r});linkCases();
-  ROWS.forEach(function(r){r.hay=nz(r.date+' '+r.caseNo+' '+r.comm+' '+r.nature+' '+r.win+' '+r.top+' '+r.cat+' '+r.sub.join(' ')+' '+r.disc.join(' ')+' '+r.sahang+' '+r.yoji+' '+r.result);r.sah2=nz(r.sahang+' '+r.summary);r.tag2=nz(r.cat+' '+r.sub.join(' ')+' '+r.disc.join(' '))})}
+function build(L){ROWS=[];BYKEY={};(L||store.yoji).forEach(function(x){var r=toRow(x,false);if(r){r.caseNm=x.caseNm||'';ROWS.push(r)}});ROWS.forEach(function(r){BYKEY[r.key]=r});linkCases();
+  ROWS.forEach(hay)}
+function hay(r){r.hay=nz(r.date+' '+r.caseNo+' '+r.comm+' '+r.nature+' '+r.win+' '+r.top+' '+r.cat+' '+r.sub.join(' ')+' '+r.disc.join(' ')+' '+r.sahang+' '+r.yoji+' '+r.result);r.sah2=nz(r.sahang+' '+r.summary);r.tag2=nz(r.cat+' '+r.sub.join(' ')+' '+r.disc.join(' '))}
+// 첫 쪽을 먼저 보여 주고 나머지는 화면이 멈추지 않게 나누어 정리합니다. 끝나기 전에는 건수를 비워 두고, 찾기·거르기는 끝난 뒤에 결과를 보여 줍니다(일부만 찾은 결과를 보이지 않게).
+var PREP=null,HEAD=100;      // PREP: 정리하는 동안만 {pct}
+function choKey(x){var m=x.cho&&x.cho.n&&x.cho.n.match(/^(\w+?)_(\d{4})[A-Z]+(\d+)$/);return m?m[1]+'|'+m[2]+'|'+(+m[3]):''}
+// 최근 사건 HEAD 건과, 판정결과를 정하고 연결을 보이는 데 필요한 초심·재심 사건
+function headRows(){
+  var all=store.yoji,need={},keys={},n=0,by=all.map(function(x,i){return i}).sort(function(a,b){var x=all[a].date||'',y=all[b].date||'';return x<y?1:x>y?-1:b-a});
+  var own=function(x){return x.k&&!/재심/.test(x.caseNm||'')?caseKey(x.k.k1,x.caseNo):''};
+  for(var j=0;j<by.length&&n<HEAD;j++){var x=all[by[j]];if(!toRow(x,false))continue;n++;need[by[j]]=1;[own(x),choKey(x)].forEach(function(k){if(k)keys[k]=1})}
+  // 초심 사건을 가리키는 재심은 같은 번호의 초심 후보를 모두 놓고 골라야 전체를 정리했을 때와 같습니다
+  all.forEach(function(x,i){var c=choKey(x),o=own(x);if((c&&keys[c])||(o&&keys[o]))need[i]=1});
+  return all.filter(function(x,i){return need[i]})}
+function waiting(){return !!PREP&&!pair&&!!(QON||topSel||page*PER>HEAD||sortKey!=='date'||sortDir!==-1||['fComm','fWin','fDisc','fNat','fFrom','fTo'].some(function(id){return gv(id)}))}
+function prepText(){return '나머지 사건을 정리하는 중입니다('+PREP.pct+'%)'}
+async function prepare(){
+  var me=PREP={pct:0},all=store.yoji,rows=[],by={},t=0;
+  var ch=new MessageChannel(),go=null;ch.port1.onmessage=function(){go()};
+  async function each(L,from,f){t=performance.now();for(var i=0;i<L.length;i++){f(L[i]);if((i&31)===31&&performance.now()-t>24){me.pct=from+Math.floor(i/L.length*50);var e=$('prepPct');if(e)e.textContent=prepText();await new Promise(function(r){go=r;ch.port2.postMessage(0)});if(PREP!==me)return false;t=performance.now()}}return true}
+  try{
+    if(!await each(all,0,function(x){var r=toRow(x,false);if(r){r.caseNm=x.caseNm||'';rows.push(r);by[r.key]=r}}))return;
+    var a=ROWS,b=BYKEY;ROWS=rows;BYKEY=by;try{linkCases()}finally{ROWS=a;BYKEY=b}
+    if(!await each(rows,50,hay))return;
+    ROWS=rows;BYKEY=by;PREP=null;fillSelects();render(true);
+  }catch(e){console.error(e);if(PREP===me)refreshAll()}finally{ch.port1.close()}}
 var COLS=[['_ck',''],['date','판정일'],['caseNo','사건번호'],['nature','회사성격'],['comm','위원회'],['win','판정결과'],['top','분류'],['summary','주요 내용 (원문 발췌, 노란색은 판단 근거)'],['disc','처분 종류'],['sahang','판정문 원문 발췌']];
 function val(r,k){var v=r[k];return Array.isArray(v)?v.join(','):(v||'')}
 function gv(id){return $(id).value}
@@ -496,7 +531,8 @@ function filtered(){
   QI=parseQuery($('q').value);QON=!!$('q').value.trim();Q=[].concat.apply([],QI.groups).slice(0,40);
   var ss=Object.keys(subSel).filter(function(k){return subSel[k]}),hs=Object.keys(hSel).filter(function(k){return hSel[k]});
   return ROWS.filter(function(r){if(!baseFilter(r))return false;if(pair)return true;if(ss.length&&!ss.every(function(t){return r.sub.indexOf(t)>=0}))return false;if(hs.length&&!hs.every(function(t){return r.htypes.indexOf(t)>=0}))return false;return true})
-    .map(function(r){if(sortKey==='_rel')r._s=relScore(r);return r}).sort(function(a,b){if(sortKey==='_rel')return (b._s-a._s)||(a.date<b.date?1:-1);var x=val(a,sortKey),y=val(b,sortKey);return x<y?-sortDir:x>y?sortDir:(a.date<b.date?1:-1)})}
+    .map(function(r){if(sortKey==='_rel')r._s=relScore(r);return r}).sort(function(a,b){if(sortKey==='_rel')return (b._s-a._s)||newer(a,b);var x=val(a,sortKey),y=val(b,sortKey);return x<y?-sortDir:x>y?sortDir:newer(a,b)})}
+function newer(a,b){return a.date<b.date?1:a.date>b.date?-1:b.i-a.i}      // 판정일이 같으면 나중에 실린 사건부터
 function hl(s,q){s=esc(s);q.forEach(function(w){if(!w)return;var re=new RegExp(esc(w).split('').map(function(ch){return ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('\\s*'),'gi');s=s.replace(re,function(m){return '<mark>'+m+'</mark>'})});return s}
 // 판단 근거 강조
 // 판단 근거(노란색)와 주요 발언·안건(파란색) 표시
@@ -543,12 +579,14 @@ function qLabel(){if(!$('q').value.trim()){$('qhint').textContent='';return}var 
 function cfOf(r){return {set:'n',id:r.key,court:r.comm,no:r.caseNo,date:r.date,title:'',text:r.sahang+'\n'+r.yoji,over:r.up.map(function(u){return BYKEY[u]}).filter(function(u){return /^초심(일부)?취소/.test(u.result)}).map(function(u){
   var s=u.sahang.replace(/\s+/g,' ').trim();return {t:'이 초심 판정이 중앙노동위원회 재심에서 '+(u.result==='초심일부취소'?'일부 취소됨':'취소됨'),meSay:'판정결과 '+r.win,by:'중앙노동위원회 '+u.caseNo+', '+u.date.split('-').map(Number).join('. ')+'. 판정, 사건결과: '+u.result,q:s?[s.length>300?s.slice(0,300)+' …':s]:[],qn:'판정사항',a:[],x:''}})}}
 function winCls(w){return /^인정/.test(w)?'res-red':/^(기각|각하)/.test(w)?'res-green':'res-u'}
-function render(){
-  var list=filtered(),q=Q;
+function render(keep){
+  var list=filtered(),q=Q,wait=waiting();if(wait)list=[];
   var pages=Math.max(1,Math.ceil(list.length/PER));if(page>pages)page=pages;var slice=list.slice((page-1)*PER,page*PER);
   var allOn=slice.length&&slice.every(function(r){return SEL[r.key]});
   var th='';COLS.forEach(function(c){if(c[0]==='_ck'){th+='<th class="ck" title="이 쪽 사건 모두 체크"><input type="checkbox" id="ckAll"'+(allOn?' checked':'')+'></th>';return}th+='<th data-k="'+c[0]+'">'+c[1]+'<span class="ar">'+(sortKey===c[0]?(sortDir>0?'▲':'▼'):'↕')+'</span></th>'});$('thead').innerHTML=th;
-  $('tbody').innerHTML=slice.map(function(r){
+  // 정리가 끝났을 때 보던 쪽이 그대로면 표를 다시 그리지 않습니다(펼쳐 둔 판정요지가 접히지 않게)
+  if(wait)$('tbody').innerHTML='<tr><td colspan="'+COLS.length+'" style="padding:28px;text-align:center">사건을 모두 정리하면 결과가 바로 나옵니다.</td></tr>';
+  else if(keep!==true||slice.map(function(r){return r.key}).join()!==(window.__pageKeys||[]).join())$('tbody').innerHTML=slice.map(function(r){
     var links='';
     if(r.cho&&r.cho.n){links+=r.down?'<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(r.down)+'">초심 사건 보기 ('+esc(BYKEY[r.down].caseNo)+')</span></div>':'';links+='<div><span class="lk" data-cho="'+esc(r.key)+'">초심 원문 ↗</span></div>'}
     if(r.up.length)links+=r.up.map(function(u){return '<div><span class="lk" data-pair="'+esc(r.key)+'|'+esc(u)+'">재심 사건 보기 ('+esc(BYKEY[u].caseNo)+')</span></div>'}).join('');
@@ -562,20 +600,21 @@ function render(){
     '<td>'+r.disc.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</td>'+
     '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a> <button type="button" data-chat="case|'+esc(r.key)+'" data-t="'+esc(r.sahang)+'" data-s="'+esc(r.comm+' '+r.caseNo)+'">채팅에 보내기</button></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
   var p='<span class="muted">'+list.length.toLocaleString()+'건 중 '+(list.length?((page-1)*PER+1).toLocaleString()+'–'+Math.min(page*PER,list.length).toLocaleString():0)+'</span> <button data-pg="1">≪</button><button data-pg="'+(page-1)+'">‹</button> <span>'+page+' / '+pages+'</span> <button data-pg="'+(page+1)+'">›</button><button data-pg="'+pages+'">≫</button> <select id="per">'+[25,50,100,200].map(function(n){return '<option'+(n===PER?' selected':'')+'>'+n+'</option>'}).join('')+'</select>건씩';
-  $('pager').innerHTML=p;stats(list);renderFacets();updSel();window.__pageKeys=slice.map(function(r){return r.key});
+  $('pager').innerHTML=PREP&&!pair?'':p;stats(list);renderFacets();updSel();window.__pageKeys=slice.map(function(r){return r.key});
   var pb=$('pairbar');if(pair){pb.style.display='block';pb.innerHTML='초심·재심 연결 사건만 보는 중입니다 <button id="pairOff">전체 목록으로 돌아가기</button>'}else pb.style.display='none';
 }
 function stats(list){
+  if(PREP){$('stats').innerHTML='<span class="st" id="prepPct" role="status">'+prepText()+'</span>';qLabel();return}
   var c={인정:0,기각:0,각하:0};list.forEach(function(r){var k=r.win.replace('(일부)','');if(c[k]!=null)c[k]++});
   $('stats').innerHTML='<span class="st">표시 <b>'+list.length.toLocaleString()+'</b>건</span><span class="st r">인정 <b>'+c.인정.toLocaleString()+'</b></span><span class="st g">기각 <b>'+c.기각.toLocaleString()+'</b></span><span class="st g">각하 <b>'+c.각하.toLocaleString()+'</b></span>'+NLRC_NEW.count([['사례',ROWS.filter(function(r){return NLRC_NEW.isCase(r.key)}).length,'건']]);
   qLabel()}
 function renderFacets(){
   var all=ROWS.filter(function(r){return baseFilter(r,'all')});var tc={};all.forEach(function(r){tc[r.top]=(tc[r.top]||0)+1});
-  var h='<div class="tabs"><span class="lbl" style="align-self:center">거대분류</span><span class="tab'+(topSel===''?' on':'')+'" data-top="">전체<span class="n">'+all.length.toLocaleString()+'</span></span>'+TOPN.map(function(t){return '<span class="tab'+(topSel===t?' on':'')+'" data-top="'+t+'">'+t+'<span class="n">'+(tc[t]||0).toLocaleString()+'</span></span>'}).join('')+'</div>';
+  var h='<div class="tabs"><span class="lbl" style="align-self:center">거대분류</span><span class="tab'+(topSel===''?' on':'')+'" data-top="">전체<span class="n">'+(PREP?'…':all.length.toLocaleString())+'</span></span>'+TOPN.map(function(t){return '<span class="tab'+(topSel===t?' on':'')+'" data-top="'+t+'">'+t+'<span class="n">'+(PREP?'…':(tc[t]||0).toLocaleString())+'</span></span>'}).join('')+'</div>';
   if(topSel){var base=ROWS.filter(function(r){return baseFilter(r,true)});var cc={};base.forEach(function(r){cc[r.cat]=(cc[r.cat]||0)+1});
-    h+='<div class="tabs"><span class="lbl" style="align-self:center">대분류</span><span class="tab sm'+(catSel===''?' on':'')+'" data-cat="">'+esc(topSel)+' 전체<span class="n">'+base.length.toLocaleString()+'</span></span>'+TOPS[topSel].map(function(c){return '<span class="tab sm'+(catSel===c?' on':'')+'" data-cat="'+c+'">'+esc(catLabel(c))+'<span class="n">'+(cc[c]||0).toLocaleString()+'</span></span>'}).join('')+'</div>'}
+    h+='<div class="tabs"><span class="lbl" style="align-self:center">대분류</span><span class="tab sm'+(catSel===''?' on':'')+'" data-cat="">'+esc(topSel)+' 전체<span class="n">'+(PREP?'…':base.length.toLocaleString())+'</span></span>'+TOPS[topSel].map(function(c){return '<span class="tab sm'+(catSel===c?' on':'')+'" data-cat="'+c+'">'+esc(catLabel(c))+'<span class="n">'+(PREP?'…':(cc[c]||0).toLocaleString())+'</span></span>'}).join('')+'</div>'}
   $('tabs').innerHTML=h;
-  if(!catSel||pair){$('subwrap').style.display='none';$('hwrap').style.display='none';return}
+  if(!catSel||pair||PREP){$('subwrap').style.display='none';$('hwrap').style.display='none';return}
   var inCat=ROWS.filter(function(r){return baseFilter(r,true)&&r.cat===catSel});var ss=Object.keys(subSel).filter(function(k){return subSel[k]});
   var cur=inCat.filter(function(r){return ss.every(function(t){return r.sub.indexOf(t)>=0})});var sc={};cur.forEach(function(r){r.sub.forEach(function(s){sc[s]=(sc[s]||0)+1})});
   $('subwrap').style.display='block';
@@ -591,9 +630,9 @@ function fillSelects(){
   opts('fWin',['인정','기각','각하','확인불가'],'판정결과 전체');
   opts('fDisc',['해고','해임','파면','강등','정직','감봉','견책','경고','직위해제','대기발령','전보','직책해제','권고사직','사직','계약갱신 거절','본채용 거부','기타'].filter(function(d){return discs[d]}),'처분 전체');
   opts('fNat',Object.keys(nats).sort(),'회사성격 전체');
-  var asof='출처: 노동위원회 홈페이지, 작성자 : 편민수 노무사, 데이터 시점 : '+new Date(store.fetchedAt).toLocaleDateString('ko-KR')+' 사건 '+ROWS.length.toLocaleString()+'건';if($('asof'))$('asof').textContent=asof;$('foot').textContent=asof;
+  var asof='출처: 노동위원회 홈페이지, 작성자 : 편민수 노무사, 데이터 시점 : '+new Date(store.fetchedAt).toLocaleDateString('ko-KR')+(PREP?'':' 사건 '+ROWS.length.toLocaleString()+'건');if($('asof'))$('asof').textContent=asof;$('foot').textContent=asof;
 }
-function refreshAll(){build();fillSelects();render()}
+function refreshAll(){PREP=null;build();fillSelects();render()}
 var tmr;$('q').addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(function(){var on=!!$('q').value.trim();if(on&&(sortKey==='date'&&sortDir===-1))sortKey='_rel';if(!on&&sortKey==='_rel'){sortKey='date';sortDir=-1}page=1;render()},250)});
 ['fComm','fWin','fDisc','fNat','fFrom','fTo'].forEach(function(id){$(id).addEventListener('input',function(){page=1;render()})});
 document.addEventListener('change',function(e){var t=e.target;
@@ -626,8 +665,11 @@ var saveT;function saveStore(){if(!KEY)return;clearTimeout(saveT);saveT=setTimeo
 async function start(){
   $('loading').style.display='flex';
   var s=await idbGet('store-enc');if(s&&s.salt===EMBED_SALT&&s.f>store.fetchedAt){try{var e2=JSON.parse(await decText(s.d,KEY));var ov=store.overrides;store=Object.assign(store,e2);store.overrides=Object.assign({},ov,e2.overrides||{})}catch(err){}}
-  store.main=[];idbSet('store',null);await NLRC_NEW.ready;
-  refreshAll();$('loading').style.display='none';if(window.NLRC_CONFLICT)NLRC_CONFLICT.load().then(render);
+  store.yoji.forEach(function(x,i){x._i=i});store.main=[];idbSet('store',null);await NLRC_NEW.ready;
+  var L=store.yoji.length>HEAD*3?headRows():null;
+  if(L){PREP={pct:0};build(L);fillSelects();render()}else refreshAll();
+  $('loading').style.display='none';if(window.NLRC_CONFLICT)NLRC_CONFLICT.load().then(function(){render()});
+  if(L)setTimeout(prepare,50);
 }
 // 자료를 여는 비밀번호로 사건 데이터를 풀고 화면을 엽니다. 회원 로그인(member.js)도 씁니다
 async function openWith(pw,say){
@@ -752,7 +794,7 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="laws.js?v=20261231c"></script>
 <script src="stats.js?v=20261231o"></script>
 <script src="member.js?v=20261231i"></script>
-<script src="login-scene.js?v=20261231b"></script>
+<script src="login-scene.js?v=20261231c"></script>
 <script src="updates.js?v=20261225b"></script>
 
 </body>
