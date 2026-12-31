@@ -636,6 +636,52 @@ def book_units(rows, size, head='$^', least=700):
     return out
 
 
+def issue_units(rows):
+    """판단·회시 사례(issues): 기관마다 「불인정 의제 / 인정 의제」 표가 있고 의제(①②…)마다 판단이 이어집니다. 의제 하나를 한 단위로 두고, 제목에 표의 구분과 기관을 함께 적습니다."""
+    CASE, ITEM, YES = re.compile(r'^[0ㅇ]{2,}\S*\s*\('), re.compile(r'^(?:[①-⑳]|\[(?!\s?(?:불|인)))'), re.compile(r'^\[\s?인\s?정\s?의\s?제\s?\]')
+    LABEL, line = re.compile(r'^\[\s?(?:불\s?)?인\s?정\s?의\s?제\s?\]\s*'), lambda t: re.sub(r'\s+', ' ', t).strip()
+    out, chap, case, box, cur, title = [], '', None, [], [], ''
+
+    def flush():
+        if cur:
+            out.extend(unit(x, title or line(cur[0]['t']), None, chap) for x in split_long(cur, MAXLEN))
+        cur.clear()
+
+    def table():                                                          # 표: 칸 이름을 칸의 첫 줄 위로 올립니다(원본은 칸 가운데에 놓여 줄 사이에 낍니다)
+        at = next(i for i, r in enumerate(box) if YES.match(r['t']))
+        got, new = [], [case]
+        for name, part in (('[불인정 의제]', box[:at]), ('[인정 의제]', box[at:])):
+            part = [dict(r, t=LABEL.sub('', r['t'])) for r in part]
+            got.append(set(re.findall('[①-⑳]', ' '.join(r['t'] for r in part if ITEM.match(r['t'])))))
+            new += [dict(part[0], t=name)] + [r for r in part if r['t']]
+        out.append(unit(new, '판단 결과 · ' + line(case['t']), None, chap))
+        return got
+
+    got = [set(), set()]
+    for i, r in enumerate(rows):
+        if r['z'] > 15.5 and r['z'] < 17:                                 # 「Ⅰ」「중앙정부」
+            flush()
+            chap, case = r['t'] if not re.fullmatch('[Ⅰ-Ⅹ]', r['t']) else chap, None
+        elif CASE.match(r['t']) and r['x0'] < .11:
+            flush()
+            case, box, title = r, [], ''
+        elif case and r['b'] and r['x0'] < .115 and ITEM.match(r['t']):
+            flush()
+            if box:
+                got, box = table(), []
+            no = r['t'][0]
+            tag = '일부 인정·일부 불인정' if no in got[0] and no in got[1] else '인정 의제' if no in got[1] else '불인정 의제' if no in got[0] or not got[1] else ''
+            more = ' ' + rows[i + 1]['t'] if r['t'].endswith(',') and rows[i + 1]['b'] else ''
+            title = (f'[{tag}] ' if tag else '') + line(re.sub(r'[①-⑳]\s*', '', r['t'] + more).strip('[]')) + ' · ' + line(case['t'])
+            cur.append(r)
+        elif case and not title:
+            box.append(r)
+        else:
+            cur.append(r)
+    flush()
+    return out
+
+
 def main():
     meta = json.load(open(os.path.join(HERE, 'docs.json'), encoding='utf8'))
     res = []
@@ -656,6 +702,8 @@ def main():
         if d.get('heads'):                                                # 편람: 질의회시만 모은 쪽은 한 건씩, 나머지는 소제목마다
             inside = lambda r: any(a <= r['p'] <= z for a, z in d.get('qa', ()))
             us = [u for q, g in itertools.groupby(rows, inside) for u in (book_qa(list(g)) if q else book_units(list(g), d['heads'], d.get('head', '$^'), d.get('least', 700)))]
+        if d.get('issues'):
+            us = issue_units(rows)
         if d.get('ask'):
             us = ask_units(rows, d['ask'])
         if d.get('noPath'):

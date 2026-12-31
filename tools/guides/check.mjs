@@ -133,6 +133,11 @@ const T = [
   ['보육교사 휴게시간 연장보육 전담교사', /^childcare/, /휴게/],
   ['연장보육 보육료 추가 부담', /^childcare/, /보육료/],
   ['산재 발생하면 언제까지 보고해야 하나', /./, /산업재해조사표/],
+  ['단체교섭 판단지원위원회 사례', /^dangyo/, /판단지원위원회/],
+  ['시중노임단가 조정 자회사 원청 사용자성', /^dangyo/, /시중노임단가/],
+  ['생활폐기물 민간위탁 지자체 사용자성', /^dangyo/, /징계·교체 요구권/],
+  ['병원 미화업무 도급 휴게실 교섭 원청', /^dangyo/, /휴게공간/],
+  ['콜센터 자회사 모니터링 공사 사용자성', /^dangyo/, /모니터링/],
 ];
 const show = (q, r) => { console.log('■', q, '→', r.parsed.slots.map(s => s.label).join(' + '), `(${r.total}건)`); r.list.slice(0, 5).forEach(x => console.log('   ', x.x.u.id, x.x.u.title.slice(0, 80))); };
 if (own) show(own, E.search(own));
