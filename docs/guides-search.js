@@ -286,8 +286,48 @@
       (S || []).forEach(function (s) { (s.terms || []).forEach(function (t) { if (t[1] >= 0.6 && t[0].length > 1) o[t[0]] = 1; }); });
       return Object.keys(o).sort(function (a, b) { return b.length - a.length; });
     }
-    return { parse: parse, search: search, passage: passage, terms: terms, docs: docs, size: N, units: U };
+    // 검색 결과에 보여 줄 제목. 자료의 소제목은 「Ⅲ. 의의」, 「나. 절차」처럼 그것만으로는 무엇인지 알 수 없는 것이 많습니다.
+    // 앞 번호를 떼고, 찾은 말이 들어 있는 제목(질의회시·판결은 뜻이 통하는 길이면)은 그대로 쓰고, 아니면 본문에서 찾은 말이 가장 많이 모인 문장을 옮깁니다.
+    // → { t: 제목, cut: 본문에서 옮겼는지, sec: 번호를 뗀 원래 소제목 }
+    function heading(u, S, best) {
+      var bare = plain(u.title), sec = bare.split(/\s*\|\s*/).filter(Boolean)[0] || '', own = !!(u.r || u.j || u.q || u.c && u.c.length), len = sq(sec).length;
+      var got = function (t) { var w = sq(t), n = 0; (S || []).forEach(function (s) { var m = 0; s.terms.forEach(function (x) { if (x[1] > m && w.indexOf(x[0]) >= 0) m = x[1]; }); n += m * s.idf; }); return n; };
+      var L = u.t.split('\n'), T = sq(u.title), out = { t: sec || u.title, cut: false, sec: sec, weak: false }, hit = got(sec) > 0;
+      // 본문의 첫 문장이 제목 자리에 잘려 들어간 것
+      var torn = BROKEN.test(sec) || len > 12 && TAIL.test(sec) || !own && T.length > 24 && L.slice(0, 3).some(function (l) { l = sq(l); return l.length > T.length + 6 && l.indexOf(T) >= 0; });
+      if (!S || !S.length || !torn && (own && len >= 8 || hit && len >= 6)) return out;
+      out.weak = torn || len < 6;
+      var pick = null, end = u.q || L.length, from = best ? best.a : 0, to = best ? best.z : end;
+      for (var i = 0; i < end; i++) {
+        if (!torn && T.indexOf(sq(L[i])) >= 0) continue;                                             // 제목 줄
+        L[i].replace(/\|/g, '  ').split(/([가-힣][.?!])\s+(?=\S)/).reduce(function (o, x, k) { if (k % 2) o[o.length - 1] += x; else o.push(x); return o; }, []).forEach(function (x) {
+          x = plain(x); if (sq(x).length < 10) return;
+          var n = got(x); if (!n) return;
+          n *= (i >= from && i < to ? 1.15 : 1) * (sq(x).length < 16 ? 0.7 : 1) * (/^(?:따라서|다만|그러나|또한|이 경우|이때|이에|즉)|^【|^첨부/.test(x) ? 0.85 : 1);
+          if (!pick || n > pick.n + 1e-9) pick = { n: n, t: x };
+        });
+      }
+      if (!pick) return out;
+      out.t = clip(pick.t, S); out.cut = true;
+      return out;
+    }
+    // 긴 문장은 찾은 말이 보이는 자리부터 어절 단위로 자릅니다
+    function clip(t, S) {
+      var MAX = 78, W = t.split(' '), a = 0, z, n;
+      if (t.length <= MAX) return t;
+      var has = function (w) { w = sq(w); return S.some(function (s) { return s.terms.some(function (x) { return x[1] >= 0.6 && w.indexOf(x[0]) >= 0; }); }); };
+      for (z = 1; z < W.length && !has(W.slice(0, z).join(' ')); z++);
+      if (W.slice(0, z).join(' ').length > MAX - 25) for (a = z - 1, n = 0; a > 0 && n < 22; a--) n += W[a].length + 1;
+      for (z = a, n = 0; z < W.length && n + W[z].length < MAX; z++) n += W[z].length + 1;
+      return (a ? '… ' : '') + W.slice(a, z).join(' ') + (z < W.length ? ' …' : '');
+    }
+    return { parse: parse, search: search, passage: passage, terms: terms, heading: heading, docs: docs, size: N, units: U };
   }
+  // 줄 앞의 번호와 글머리표를 뗍니다. 「1년」, 「2026. 1. 1.」, 「4대보험」 같은 말의 숫자는 두고 「제3조(…)」도 그대로 둡니다
+  var LEAD = /^(?:[\s|\-–—∙•●○〇◈◦◌◎▶▷►▸☞✓✔※❏❍■□▪◆◇*·ㆍ:]+|ㅇ\s+|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+(?:[.．\-]\d*)?\s*|[IVX]{1,4}[.．]\s*|제\s?\d+\s?[장절]\s*|\(\s?(?:\d{1,2}|[가-하])\s?\)\s*|\d{1,2}(?:-\d{1,2})?\)\s*|\d{1,2}(?:-\d{1,2})?[.．](?!\s?\d)\s*|\d{1,2}(?:-\d{1,2})?\s+(?=[가-힣「｢『“‘])(?!(?:개월|이상|이하|미만|이내|시간|년|월|일|주|명|인|개|차|회|만|천|억)(?:$|[^가-힣]|[가-힣]?\s))|[가-하][.)]\s*|[①-⑳❶-❿➊-➓⑴-⒇㉮-㉻]\s*|Q\s?-?\s?\d{0,3}[.．:)]\s*|Q-\d{1,3}\s+|질의\s?\d*\)\s*)/;
+  function plain(t) { t = t.replace(/\s+/g, ' ').trim(); for (var b; (b = t.replace(LEAD, '')) !== t && b.length > 1;) t = b; return t.replace(/ … 제\d+[장절].*$/, '').trim(); }
+  // 문장 중간에서 시작하거나 서식의 칸 이름만 모인 제목
+  var BROKEN = /^(?:및|또는|등|위와|이에|이를|그러나|다만|따라서|이 경우|경우)[\s,]|귀하$|^\[ ?\]/, TAIL = /[가-힣](?:의|을|를|은|는|에|에게|에서|와|과|으로|로서|하여|하고|하며|및|,)$/;
   var api = { create: create, sq: sq };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NLRC_GUIDE_SEARCH = api;
 })(typeof window !== 'undefined' ? window : this);
