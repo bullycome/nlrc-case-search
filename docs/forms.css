@@ -31,6 +31,11 @@
 .fm-x{position:absolute;right:12px;top:8px;border:0;background:none;font-size:24px;line-height:1;padding:6px 10px}
 .fm-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;padding:0 20px 10px}
 .fm-ctl label{font-size:12.5px;font-weight:700;color:var(--muted)}
+.fm-biz{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0 20px 10px;border:0;max-height:132px;overflow:auto;min-width:0;flex:none}
+.fm-biz legend{padding:0;margin-bottom:3px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.fm-biz legend small{font-weight:400}
+.fm-biz label{display:flex;align-items:flex-start;gap:6px;padding:4px 0;font-size:14px;cursor:pointer}
+.fm-biz input{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--green,#16713a)}
 .fm-ctl select,.fm-ctl input{display:block;margin-top:3px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;font-weight:400;color:var(--ink);max-width:min(340px,86vw)}
 .fm-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 12px;max-height:110px;overflow:auto;flex:none}
 .fm-bd{flex:1;overflow:auto;padding:0 20px 20px;border-top:1px solid var(--line)}
