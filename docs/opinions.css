@@ -22,15 +22,14 @@
 .op-slot,.op-leaf{position:absolute;top:0;bottom:0;width:50%}
 .op-slot{overflow:hidden}
 /* 종이: 살짝 누런 흰색에 옅은 결 */
-.op-slot,.op-face{background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.op-slot{background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 .op-slot.l{left:0}.op-slot.r{left:50%}
 .op-leaf{z-index:2;left:50%;transform-style:preserve-3d;pointer-events:none}
 .op-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
 .op-face{position:absolute;top:0;bottom:0;left:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .op-face.b{transform:rotateY(180deg)}
-.op-face>i{position:absolute;inset:0}
-.op-cast{position:absolute;z-index:1;top:0;bottom:0;background:linear-gradient(90deg,#2a2418,rgba(42,36,24,.75) 70%,transparent);opacity:0;pointer-events:none}
-.op-cast.l{background:linear-gradient(270deg,#2a2418,rgba(42,36,24,.75) 70%,transparent)}
+.op-face{background:#fffdf8;contain:strict}.op-face>i{position:absolute;inset:0;opacity:0;will-change:opacity;background:linear-gradient(90deg,#3a3222,rgba(58,50,34,0))}.op-face>i:last-child{background:linear-gradient(270deg,#3a3222,rgba(58,50,34,0))}
+.op-cast{position:absolute;z-index:1;top:0;bottom:0;background:linear-gradient(90deg,#2a2418,rgba(42,36,24,.75) 70%,transparent);opacity:0;pointer-events:none;transform-origin:0 50%;will-change:transform,opacity}
 .op-page{position:absolute;inset:0;padding:18px 30px 0;overflow:hidden}
 /* 책등 쪽 그늘 */
 .op-slot.l .op-page,.op-face.b .op-page{background:linear-gradient(270deg,rgba(28,42,33,.17),rgba(28,42,33,.05) 22px,transparent 64px)}
