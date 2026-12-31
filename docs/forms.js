@@ -205,7 +205,7 @@
     if (!on) { if (!busy) { f.innerHTML = ''; PICK = []; } return; }
     f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2>' +
       '<label>회사<input id="fmNewCo" maxlength="60" required placeholder="회사명"><small><b>자료 업로드 시 회사명은 자동으로 이니셜 처리됩니다.</b> 원본 파일은 그대로 보관됩니다.</small></label>' +
-      '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="30" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' + NAVER +
+      '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="60" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' + NAVER + '<div class="fm-firm" id="fmFirm" role="status">' + ASK + '</div>' +
       '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔한 PDF와 사진(jpg·png)은 이 컴퓨터 안에서 글자를 읽어 검색되게 합니다. 쪽수가 많으면 시간이 걸립니다. 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
       '<div id="fmPick"></div><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="fmMsg" role="status"></span></div></form>';
     $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); PICK.forEach(function (p) { p.wait = dated(p); }); });
@@ -219,8 +219,11 @@
     $('fmNewCo').addEventListener('change', function () {     // 이미 올린 회사면 빈칸을 지난번에 적은 값으로 채웁니다
       var k = same(this.value);
       if (SENT && SENT !== k) { SENT = ''; ['fmBiz', 'fmNum', 'fmNote'].forEach(function (i) { $(i).value = ''; }); }      // 앞에 올린 회사의 값이 다른 회사에 남지 않게
-      var x = this.value.trim() && ITEMS.filter(function (y) { return y.ck === k && y.memo; })[0]; if (!x) return;
-      [['fmBiz', x.biz], ['fmNum', x.num], ['fmNote', x.note]].forEach(function (v) { if (!$(v[0]).value) $(v[0]).value = v[1]; });
+      for (var i in AUTO) if ($(i).value === AUTO[i]) $(i).value = '';      // 저절로 채운 값은 회사가 바뀌면 지웁니다(직접 고친 값은 둠)
+      AUTO = {};
+      var x = this.value.trim() && ITEMS.filter(function (y) { return y.ck === k && y.memo; })[0];
+      if (x) [['fmBiz', x.biz], ['fmNum', x.num], ['fmNote', x.note]].forEach(function (v) { if (!$(v[0]).value) $(v[0]).value = v[1]; });
+      firm(this.value);
     });
     $('fmNewCo').focus();
   }
@@ -297,6 +300,28 @@
     var c = $('fmPick') && $('fmPick').querySelector('[data-i="' + PICK.indexOf(p) + '"]'); if (!c) return;
     c.querySelector('[data-f=day]').value = p.day; c.querySelector('.fm-hint').textContent = hints(p);
   }
+  // 회사명으로 공개 자료를 찾아 빈칸을 채웁니다. 이름이 같은 사업장이 여럿이면 고르게 하고, 없으면 비워 둡니다
+  var FIRM = null, FQ = 0, AUTO = {}, FP = null;       // ASK: 찾는 동안 아래 단추가 밀려 눌리지 않는 일이 없게 늘 한 줄을 차지합니다
+  var ASK = '회사명을 적으면 근로복지공단과 국민연금공단의 공개 자료에서 업종과 상시근로자수를 찾아 채웁니다.';
+  function firm(name) {
+    var q = ++FQ, box = $('fmFirm'); box.textContent = ASK; FIRM = FP = null;
+    if (!window.NLRC_FIRMS || !name.trim() || $('fmBiz').value && $('fmNum').value) return;
+    box.textContent = '업종과 상시근로자수를 찾는 중입니다.';
+    FP = window.NLRC_FIRMS.find(name).then(function (d) {
+      if (q !== FQ || !$('fmFirm')) return;
+      FIRM = d;
+      if (!d.rows.length) { box.textContent = '근로복지공단과 국민연금공단 공개 자료에서 이 회사를 찾지 못해 비워 두었습니다. 위 버튼으로 네이버에서 확인해 주세요.'; return; }
+      if (d.rows.length === 1) return fill(0);
+      box.innerHTML = '이름이 같은 사업장이 ' + d.rows.length + '곳입니다. 맞는 곳을 고르면 채워집니다.<div class="fm-firms">' + d.rows.slice(0, 200).map(function (f, i) { return '<button type="button" data-act="firm" data-i="' + i + '">' + esc([f.name, f.addr, f.n.toLocaleString('ko-KR') + '명', f.biz].filter(Boolean).join(' · ')) + '</button>'; }).join('') + '</div>' + (d.rows.length > 200 ? '인원이 많은 200곳만 보입니다.' : '');
+    }).catch(function (e) { if (q === FQ && $('fmFirm')) box.textContent = e.message + ' 위 버튼으로 네이버에서 확인해 주세요.'; });
+  }
+  function on(d) { var m = /^(\d{4})-(\d{2})$/.exec(d); return m ? m[1] + '. ' + +m[2] + '.' : ymd(d); }      // 국민연금공단 자료는 달까지만 있습니다
+  function fill(i) {
+    var f = FIRM.rows[i], many = FIRM.rows.length > 1;
+    if (many || !$('fmBiz').value) AUTO.fmBiz = $('fmBiz').value = f.biz;
+    if (many || !$('fmNum').value) AUTO.fmNum = $('fmNum').value = f.n.toLocaleString('ko-KR') + '명(' + f.src.tag + ', ' + on(f.src.day) + ')';
+    $('fmFirm').innerHTML = esc(f.name + (f.addr ? ' · ' + f.addr : '')) + '의 값으로 채웠습니다. 출처는 <a href="' + esc(f.src.url) + '" target="_blank" rel="noopener">' + esc(f.src.name) + '</a>(' + on(f.src.day) + ' 기준)이며, ' + esc(f.src.what) + ' 근로기준법의 상시근로자수와 다를 수 있습니다.';
+  }
   function picks() {
     $('fmPick').innerHTML = PICK.map(function (p, i) {
       return '<div class="fm-pick" data-i="' + i + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label><label>종류<select data-f="kind" aria-label="종류">' + opts(KINDS, p.kind) + '</select></label><label>기준일(선택)<input type="date" data-f="day" value="' + p.day + '"></label></div><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="sh-msg' + (p.bad ? '' : ' ok') + '">' + esc(p.st) + '</span></div><div class="fm-hint" role="status">' + esc(hints(p)) + '</div></div>';
@@ -311,11 +336,14 @@
   async function send(e) {
     e.preventDefault();
     if (busy) return;
-    var co = $('fmNewCo').value.normalize('NFC').trim(), memo = pack($('fmBiz').value, $('fmNum').value, $('fmNote').value), todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
+    var co = $('fmNewCo').value.normalize('NFC').trim(), memo, todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
     if (!co) return say($('fmMsg'), '회사명을 적어 주세요.');
     if (!todo.length) return say($('fmMsg'), '파일을 골라 주세요.');
     $('fmPick').querySelectorAll('[data-f]').forEach(function (i) { PICK[+i.closest('[data-i]').dataset.i][i.dataset.f] = i.value; });
     busy = true; w.querySelector('#fmForm button[type=submit]').disabled = true;
+    await FP;                                                 // 업종·상시근로자수를 찾는 중이면 끝난 뒤에 읽습니다
+    if (!ITEMS) { busy = false; return; }
+    memo = pack($('fmBiz').value, $('fmNum').value, $('fmNote').value);
     for (var k = 0; k < todo.length; k++) {
       var p = todo[k];
       p.bad = false; p.st = '올리는 중입니다'; if ($('fmPick')) picks();
@@ -345,7 +373,7 @@
     if (b.innerHTML) { b.innerHTML = ''; return; }
     var rv = !x.day && x.kind === KINDS[0] && TEXT[x.id] ? revised(shown(x)) : { day: '' }; if (rv.eff !== undefined && !rv.day) rv.none = true;
     b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.tt) + '"></label><label>회사(바꿀 때만 적기)<input data-f="co" maxlength="60" placeholder="' + esc(x.nm) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day || rv.day) + '"></label></div>' + (rv.src || rv.none ? '<div class="fm-hint">' + esc(told(rv)) + '</div>' : '') +
-      '<div class="sh-row fm-co"><label>업종<input data-f="biz" maxlength="60" value="' + esc(x.biz) + '"></label><label>상시근로자수<input data-f="num" maxlength="30" inputmode="numeric" value="' + esc(x.num) + '"></label><label>비고(그룹 등)<input data-f="note" maxlength="300" value="' + esc(x.mm) + '"></label></div>' + NAVER + '<label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
+      '<div class="sh-row fm-co"><label>업종<input data-f="biz" maxlength="60" value="' + esc(x.biz) + '"></label><label>상시근로자수<input data-f="num" maxlength="60" inputmode="numeric" value="' + esc(x.num) + '"></label><label>비고(그룹 등)<input data-f="note" maxlength="300" value="' + esc(x.mm) + '"></label></div>' + NAVER + '<label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
       '<div class="sh-acts"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
     b.querySelector('.fm-body').value = shown(x);
   }
@@ -439,6 +467,7 @@
     if (act === 'lock') return V.lock();
     if (act === 'up') return form();
     if (act === 'naver') return naver(x ? c.querySelector('[data-f="co"]').value || x.co : $('fmNewCo').value, b);
+    if (act === 'firm') return fill(+b.dataset.i);
     if (act === 'co') { CMP.off[x.id] = !CMP.off[x.id]; return show(); }
     if (act === 'cmp') { var a = b.dataset.art !== undefined && x && arts(x.id)[+b.dataset.art]; return a ? compare(a.key, x.kind) : compare('', $('fmKind').value || undefined); }
     if (!x) return;
