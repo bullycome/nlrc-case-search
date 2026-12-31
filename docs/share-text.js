@@ -156,6 +156,7 @@
   function clean(t) { return t.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u200b\ufeff\ufffd\ue000-\uf8ff]/g, ' ').replace(/[ \u00a0\u3000]{2,}/g, '  ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim(); }
 
   window.NLRC_TEXT = {
+    unzip: unzip,                                  // 업무현황의 엑셀 올리기(work.js)가 씁니다
     extract: async function (u, ext) {
       var f = { pdf: pdf, hwp: hwp, txt: txt }[ext] || (/^(hwpx|docx|xlsx|pptx)$/.test(ext) ? office : null);
       if (!f) return [];

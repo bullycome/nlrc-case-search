@@ -137,8 +137,8 @@ function leave_(r) {
   var o = locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
   chatEnd_(m, true); return o;
 }
-// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs)도 지웁니다
-function chatEnd_(m, gone) { if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
+// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs)도 지웁니다
+function chatEnd_(m, gone) { if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
 
 /* ---------- 회원 관리 ---------- */
 function admin_(r) {

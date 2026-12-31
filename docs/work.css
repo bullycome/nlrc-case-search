@@ -1,0 +1,33 @@
+/* 내부관리의 업무현황(work.js). 공통 모양은 laws.css 의 lw-*, share.css 의 sh-*, office.css 의 of-* 를 같이 씁니다 */
+#wkRoot>*+*{margin-top:14px}
+.wk-h{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.wk-h h2,.wk-sec h2{margin:0;font-size:17px}
+.wk-h .sp{flex:1}
+.wk-h p{flex-basis:100%;margin:0;color:var(--muted);font-size:13px}
+.wk-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.wk-f select,.wk-f input{width:auto;max-width:100%;margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13.5px}
+.wk-f input{flex:1 1 200px}
+.wk-b{display:grid;grid-template-columns:minmax(110px,190px) minmax(90px,1fr) minmax(210px,auto);gap:4px 14px;align-items:center;width:100%;padding:7px 8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-size:13.5px;text-align:left}
+button.wk-b{cursor:pointer}
+button.wk-b:hover{background:#f4f6f3}
+.wk-b.on{background:var(--accbg)}
+.wk-b small{color:var(--muted);font-size:12px}
+.wk-bar{display:block;height:12px;border-radius:4px;background:#d5e6d8;overflow:hidden}
+.wk-bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--brand2)}
+.wk-n{font-variant-numeric:tabular-nums}
+.wk-t{min-width:1080px}
+.wk-t .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wk-t .d{white-space:nowrap}
+.wk-t .w{min-width:200px;max-width:320px;overflow-wrap:anywhere}
+.wk-t .done{color:var(--green)}.wk-t .ing{color:var(--warn)}
+.wk-form .of-row label{flex:1 1 150px}
+.wk-form .wide{flex-basis:100%}
+.wk-x{max-height:420px;overflow:auto;margin:10px 0}
+.wk-x tr.dim td{color:var(--muted)}
+.wk-more{display:block;margin:12px auto 0}
+.wk-p select{padding:5px 6px;font-size:12.5px}
+.st-box .wk-p input{width:130px;margin:0;padding:6px 8px;font-size:12.5px;letter-spacing:normal;text-align:left}
+.wk-t td{word-break:keep-all}
+#wkBox .sh-guide{margin-bottom:12px}
+@media (max-width:700px){.wk-b{grid-template-columns:1fr}}
+@media (forced-colors:active){.wk-bar{border:1px solid}.wk-bar i{background:Highlight;forced-color-adjust:none}}

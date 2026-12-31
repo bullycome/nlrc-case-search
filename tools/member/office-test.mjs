@@ -17,7 +17,7 @@ const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail: o 
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g);
-vm.runInContext(fs.readFileSync(path.join(here, 'Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(fs.readFileSync(path.join(here, 'Office.gs'), 'utf8'), g); g.setup(); g.APPROVE = false;
+vm.runInContext(fs.readFileSync(path.join(here, 'Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(fs.readFileSync(path.join(here, 'Office.gs'), 'utf8'), g); vm.runInContext(fs.readFileSync(path.join(here, 'Work.gs'), 'utf8'), g); g.setup(); g.APPROVE = false;
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), of = (token, act, o = {}) => post({ t: 'office', token, act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
 
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
@@ -90,7 +90,7 @@ try {
   await a.fill('#tst input', ADM); await a.click('#tst [type=submit]'); await a.waitForSelector('.of-lines tbody tr');
   const nr = a.locator('.of-lines tbody tr').last(); await nr.locator('input').fill('자문1팀'); await nr.locator('select').nth(0).selectOption({ label: '박일차 (u2)' }); await nr.locator('select').nth(1).selectOption({ label: '최이차 (u3)' }); await nr.locator('[data-l=save]').click();
   await a.waitForFunction(() => document.querySelectorAll('.of-lines tbody tr').length === 2); ok(true, '관리자 창에서 결재라인 등록'); await shot(a, '2_결재라인_관리'); await a.evaluate(() => document.getElementById('tst').remove());
-  await go(a, 'work'); ok(await text(a, '개발 중'), '업무현황은 안내만'); await go(a, 'leave'); await a.waitForSelector('#ofLeave'); ok(await a.locator('[name=team]').inputValue() === '자문1팀', '회원 정보의 소속팀을 미리 골라 둠'); ok(await text(a, '1차 박일차 → 2차 최이차'), '팀을 고르면 결재라인 표시');
+  await go(a, 'work'); ok(await text(a, '업무 진척도'), '업무현황이 열림(자세한 점검은 work-test.mjs)'); await go(a, 'leave'); await a.waitForSelector('#ofLeave'); ok(await a.locator('[name=team]').inputValue() === '자문1팀', '회원 정보의 소속팀을 미리 골라 둠'); ok(await text(a, '1차 박일차 → 2차 최이차'), '팀을 고르면 결재라인 표시');
   await a.selectOption('[name=kind]', '연차휴가'); await a.fill('[name=from]', '2027-01-11'); await a.fill('[name=to]', '2027-01-12'); await a.fill('[name=memo]', '가족 행사 참석'); await shot(a, '3_휴가_신청'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다. 1차 결재권자 박일차'), '상신');
   await a.selectOption('[name=kind]', '*'); await a.fill('[name=etc]', '포상휴가'); await a.fill('[name=from]', '2027-01-20'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다'), '기타 휴가 상신');
   await go(c, 'approve'); await c.click('[data-box=wait]'); ok(await text(c, '결재할 문서가 없습니다'), '2차 화면에는 아직 없음');
