@@ -19,8 +19,8 @@ var APPROVE = true;
 var TRIAL_DAYS = 7;
 
 var SHEET = '회원';
-var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀'];
-var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12 };
+var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분'];
+var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14 };
 var FAIL_MAX = 10, FAIL_SEC = 600;                             // 10번 틀리면 10분 동안 로그인을 받지 않음
 var TOKEN_DAYS = 30;                                           // 브라우저를 계속 열어 두어도 이 날수가 지나면 다시 로그인
 
@@ -42,11 +42,12 @@ function doPost(e) {
   try {
     var bad = unset_(); if (bad) fail_(bad);
     switch (r.t) {
-      case 'info': return out_({ ok: true, profile: true });    // 화면이 이메일·직책·소속팀 칸을 보일지 정하는 데 씁니다
+      case 'info': return out_({ ok: true, profile: true, birth: true });   // 화면이 이메일·직책·소속팀·생일 칸을 보일지 정하는 데 씁니다
       case 'join': return out_(join_(r));
       case 'login': return out_(login_(r));
       case 'me': return out_(enter_(member_(r.token)));
       case 'profile': return out_(profile_(r));
+      case 'birth': return out_(birth_(r));
       case 'pw': return out_(password_(r));
       case 'leave': return out_(leave_(r));
       case 'admin': return out_(admin_(r));
@@ -68,12 +69,13 @@ function join_(r) {
   if (r.agree !== true) fail_('이용약관과 개인정보 수집·이용에 동의해 주세요.');
   if (String(r.app || '') !== APP_PASSWORD) fail_('구성원 확인용 비밀번호가 맞지 않습니다.');
   var f = r.mail === undefined ? null : profileOf_(r);          // 칸이 없던 옛 화면에서 가입하면 비워 둡니다
+  var b = birthOf_(r);
   return locked_(function () {
     var a = rows_();
     if (a.some(function (x) { return String(x[C.id]) === id; })) fail_('이미 쓰고 있는 아이디입니다.');
     var now = new Date(), salt = rand_(), v = [];
     v[C.no] = rand_().slice(0, 16); v[C.id] = txt_(id); v[C.name] = txt_(name); v[C.st] = APPROVE ? '대기' : '정상';
-    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1; v[C.mail] = f ? txt_(f.mail) : ''; v[C.role] = f ? txt_(f.role) : ''; v[C.team] = f ? txt_(f.team) : '';
+    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1; v[C.mail] = f ? txt_(f.mail) : ''; v[C.role] = f ? txt_(f.role) : ''; v[C.team] = f ? txt_(f.team) : ''; v[C.bd] = b ? txt_(b.d) : ''; v[C.bk] = b ? txt_(b.k) : '';
     var no = v[C.no]; v[C.no] = txt_(no);
     head_(); sheet_().appendRow(v);
     return APPROVE ? { ok: true, wait: true, until: TRIAL_DAYS > 0 ? iso_(until_({ at: now })) : '' } : { ok: true };
@@ -103,7 +105,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, role: m.role, team: m.team } }; }
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, role: m.role, team: m.team, birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m) }; }
 
 // 이메일·직책·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다
 function profileOf_(r) {
@@ -120,6 +122,49 @@ function profile_(r) {
     return { ok: true, profile: f };
   });
 }
+
+/* ---------- 생일(선택 항목) ---------- */
+// 월·일과 양력·음력·음력 윤달만 받습니다. 태어난 해는 받지 않습니다. 비워 두면 null
+var BKIND = ['양력', '음력', '음력 윤달'];
+function birthOf_(r) {
+  var b = r.birth; if (!b) return null;
+  var d = String(b.d || ''), k = String(b.k || ''), p = d.split('-'), mo = Number(p[0]), da = Number(p[1]);
+  if (!/^\d\d-\d\d$/.test(d) || BKIND.indexOf(k) < 0 || mo < 1 || mo > 12 || da < 1 || da > (k === '양력' ? [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1] : 30)) fail_('생일의 월과 일을 확인해 주세요.');
+  if (r.birthAgree !== true) fail_('생일을 적으려면 생일의 수집·이용에 동의해 주세요.');
+  return { d: d, k: k };
+}
+function birth_(r) {
+  var m = member_(r.token), b = birthOf_(r);
+  return locked_(function () { head_(); sheet_().getRange(byNo_(m.no).n, C.bd + 1, 1, 2).setValues([[b ? txt_(b.d) : '', b ? txt_(b.k) : '']]); return { ok: true, birth: b }; });
+}
+// 오늘(한국시간) 생일인 회원의 이름. 여기서 잘못되어도 로그인은 됩니다
+function bday_(m) {
+  try {
+    var day = iso_(new Date()).slice(0, 10), hit = rows_().map(view_).filter(function (x) { return x.bd && usable_(x) && isBday_(x.bd, x.bk, day); });
+    return { day: day, me: hit.some(function (x) { return x.no === m.no; }), names: hit.filter(function (x) { return x.no !== m.no; }).map(function (x) { return x.name; }) };
+  } catch (e) { console.error(e); return null; }
+}
+// 양력 2월 29일은 윤년이 아니면 2월 28일에, 음력 30일은 그달이 29일까지면 29일에, 윤달은 그해에 그 윤달이 없으면 평달에 알립니다
+function isBday_(d, k, day) {
+  if (k === '양력') { var y = Number(day.slice(0, 4)); return d === day.slice(5) || (d === '02-29' && day.slice(5) === '02-28' && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))); }
+  var l = lunar_(day), p = d.split('-').map(Number); if (!l) return false;
+  return l.m === p[0] && l.leap === (k === '음력 윤달' && l.yleap === p[0]) && (l.d === p[1] || (p[1] === 30 && l.len === 29 && l.d === 29));
+}
+// 음력 표: 해마다 「정월 초하루의 양력 월일, 윤달(0 은 없음), 달마다 큰달 1·작은달 0(윤달 포함 차례대로)」. 2050년 음력 섣달까지 있습니다
+var LUNAR = { 2026: '0217 0 101001010111', 2027: '0207 0 010100100111', 2028: '0127 5 0110100100110', 2029: '0213 0 110110010011', 2030: '0203 0 010110101010', 2031: '0123 3 1010101101010', 2032: '0211 0 100101101101', 2033: '0131 11 0100101011101', 2034: '0219 0 010010101110', 2035: '0208 0 101001001101', 2036: '0128 6 1101001001101', 2037: '0215 0 110100100101', 2038: '0204 0 110101010010', 2039: '0124 5 1101101010100', 2040: '0212 0 101101101010', 2041: '0201 0 100101101101', 2042: '0122 2 0100101011011', 2043: '0210 0 010010011011', 2044: '0130 7 1010010010111', 2045: '0217 0 101001001011', 2046: '0206 0 101100100101', 2047: '0126 5 1011010100101', 2048: '0214 0 011011010100', 2049: '0202 0 101011011010', 2050: '0123 3 1001010110110' };
+function lunar_(day) {
+  var t = Date.parse(day + 'T00:00:00Z'), y = Number(day.slice(0, 4)), at = function (k) { return Date.parse(k + '-' + LUNAR[k].slice(0, 2) + '-' + LUNAR[k].slice(2, 4) + 'T00:00:00Z'); };
+  if (!LUNAR[y] || t < at(y)) y--;
+  if (!LUNAR[y] || t < at(y)) return null;
+  var a = LUNAR[y].split(' '), lp = Number(a[1]), n = Math.round((t - at(y)) / 86400000);
+  for (var i = 0; i < a[2].length; i++) {
+    var len = a[2][i] === '1' ? 30 : 29;
+    if (n < len) return { m: lp && i >= lp ? i : i + 1, leap: lp > 0 && i === lp, d: n + 1, len: len, yleap: lp };
+    n -= len;
+  }
+  return null;
+}
+
 // 이메일·직책·소속팀이 없던 때 만든 시트의 머리글을 채웁니다
 function head_() { sheet_().getRange(1, 1, 1, HEAD.length).setValues([HEAD]); }
 
@@ -186,7 +231,7 @@ function sheet_() {
   return sh;
 }
 function rows_() { var sh = sheet_(), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues(); }
-function view_(x, i) { return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: String(x[C.role] || ''), team: String(x[C.team] || '') }; }
+function view_(x, i) { return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: String(x[C.role] || ''), team: String(x[C.team] || ''), bd: String(x[C.bd] || ''), bk: String(x[C.bk] || '') }; }
 function byNo_(no) { return rows_().map(view_).filter(function (x) { return no && x.no === no; })[0] || null; }
 function cell_(x, col, v) { sheet_().getRange(x.n, col + 1).setValue(v); }
 function setPw_(x, p) { var s = rand_(); sheet_().getRange(x.n, C.salt + 1, 1, 3).setValues([[txt_(s), txt_(hash_(s, p)), x.gen + 1]]); }

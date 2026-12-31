@@ -64,11 +64,26 @@
     return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '" required' + (type === 'text' ? ' maxlength="40"' : '') + '>' + (hint ? '<small>' + hint + '</small>' : '');
   }
   // 이메일·직책·소속팀(결재 알림과 결재라인에 씀). 구글 쪽 코드가 이 칸을 받을 수 있을 때만 보입니다
-  var canProfile = send({ t: 'info' }).then(function (d) { return !!d.profile; }, function () { return false; });
+  var canInfo = send({ t: 'info' }).then(function (d) { return d; }, function () { return {}; });
+  var canProfile = canInfo.then(function (d) { return !!d.profile; });
   var PROF = '이메일, 직책, 소속팀', PROFWHY = '결재 문서 알림과 결재라인 확인';
   function profile(p) {
     return '<label for="mbMail">이메일</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '"><label for="mbRole">직책</label><input id="mbRole" type="text" autocomplete="organization-title" maxlength="40" required value="' + esc(p.role) + '">' +
       '<label for="mbTeam">소속팀</label><input id="mbTeam" type="text" autocomplete="off" maxlength="40" required list="mbTeams" value="' + esc(p.team) + '"><datalist id="mbTeams"></datalist>';
+  }
+  // 생일(선택 항목. 개인정보 보호법 제16조제2항·제3항, 제22조제5항: 적지 않아도 가입되고, 동의를 따로 받습니다). 월·일만 받고 태어난 해는 받지 않습니다
+  function birth(b) {
+    var p = b ? b.d.split('-') : ['', ''], opt = function (n, v, u) { var h = '<option value="">' + u + '</option>'; for (var i = 1; i <= n; i++) { var s = ('0' + i).slice(-2); h += '<option value="' + s + '"' + (s === v ? ' selected' : '') + '>' + i + u + '</option>'; } return h; };
+    return '<fieldset class="mb-bd"><legend>생일 <span>(선택)</span></legend><div><select id="mbBK" aria-label="양력·음력 구분">' + ['양력', '음력', '음력 윤달'].map(function (k) { return '<option' + (b && b.k === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select><select id="mbBM" aria-label="생일의 월">' + opt(12, p[0], '월') + '</select><select id="mbBD" aria-label="생일의 일">' + opt(31, p[1], '일') + '</select></div>' +
+      '<div class="mb-ck"><input type="checkbox" id="mbBA"' + (b ? ' checked' : '') + '><label for="mbBA">생일 수집·이용에 동의합니다(선택).</label></div><p class="mb-note">목적: 생일에 로그인한 구성원에게 이름을 알림 / 보유 기간: 지우거나 탈퇴할 때까지. 적지 않거나 동의하지 않아도 가입과 이용에 불이익이 없습니다.</p></fieldset>';
+  }
+  // 적은 생일을 { birth, birthAgree } 로. 비워 두면 빈 값, 덜 적었으면 오류
+  function birthIn(root) {
+    var v = function (i) { return root.querySelector('#' + i).value; }, m = v('mbBM'), d = v('mbBD'), ag = root.querySelector('#mbBA').checked;
+    if (!m && !d) return { birth: null };
+    if (!m || !d) throw new Error('생일의 월과 일을 모두 골라 주세요.');
+    if (!ag) throw new Error('생일을 적으려면 생일 수집·이용에 동의해 주세요. 원하지 않으면 생일을 비워 두세요.');
+    return { birth: { d: m + '-' + d, k: v('mbBK') }, birthAgree: true };
   }
   function show(what, note) {
     if (what === 'wait') { box.innerHTML = '<p class="mb-wait" role="status">' + esc(note) + '</p>'; return; }
@@ -79,7 +94,7 @@
       field('mbId', '아이디', 'text', 'username') + field('mbPw', '비밀번호', 'password', 'current-password') + '<button type="submit" class="primary">로그인</button>' :
       field('mbApp', '구성원 확인', 'password', 'off', '지금까지 첫 화면에 넣던 비밀번호입니다. 가입할 때 한 번만 넣습니다.') +
       field('mbName', '이름', 'text', 'name') + '<div id="mbProf"></div>' + field('mbId', '아이디', 'text', 'username') +
-      field('mbPw', '비밀번호', 'password', 'new-password') + field('mbPw2', '비밀번호 확인', 'password', 'new-password') +
+      field('mbPw', '비밀번호', 'password', 'new-password') + field('mbPw2', '비밀번호 확인', 'password', 'new-password') + '<div id="mbBirth"></div>' +
       '<div class="mb-ck"><input type="checkbox" id="mbT" required><label for="mbT">' + '이용약관에 동의합니다.</label>' + TERMS.replace('이용약관<', '보기<') + '</div>' +
       '<div class="mb-ck"><input type="checkbox" id="mbP" required><label for="mbP">개인정보 수집·이용에 동의합니다.</label>' + PRIV + '보기</button></div>' +
       '<div class="mb-info">수집 항목: 이름, <span id="mbItems"></span>아이디, 비밀번호(암호화) / 목적: 회원 확인과 로그인<span id="mbWhy"></span> / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 회원가입이 되지 않습니다.</div>' +
@@ -87,6 +102,7 @@
       '</form><div class="mb-msg' + (note ? ' ok' : '') + '" role="status">' + esc(note) + '</div>' +
       (what === 'login' ? '<div class="tm-agree">비밀번호를 잊었으면 관리자에게 알려 주세요.<br>허락 없는 자동 수집과 AI를 통한 수집·반출·이용은 금지됩니다. ' + TERMS + ' · ' + PRIV + '개인정보 처리방침</button></div>' : '');
     var i = box.querySelector('input'); if (i) i.focus();
+    if (what === 'join') canInfo.then(function (d) { var e = box.querySelector('#mbBirth'); if (d.birth && e && !e.innerHTML) e.innerHTML = birth(null); });
     if (what === 'join') canProfile.then(function (y) { var e = box.querySelector('#mbProf'); if (y && e && !e.innerHTML) { e.innerHTML = profile({}); box.querySelector('#mbItems').textContent = PROF + ', '; box.querySelector('#mbWhy').textContent = ', ' + PROFWHY; } });
   }
   function msg(t, ok) { var m = box.querySelector('.mb-msg'); if (m) { m.textContent = t; m.classList.toggle('ok', !!ok); } }
@@ -97,7 +113,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; pill(); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -118,11 +134,13 @@
     if (!id.trim()) return msg('아이디를 적어 주세요.');
     if (join && !v('mbName').trim()) return msg('이름을 적어 주세요.');
     if (join && pw !== v('mbPw2')) return msg('비밀번호와 비밀번호 확인이 다릅니다.');
+    var bd = {}; if (join && box.querySelector('#mbBM')) try { bd = birthIn(box); } catch (x) { return msg(x.message); }
     b.disabled = true; msg('확인하는 중입니다.', true);
     derive(id, pw).then(function (p) {
       if (!join) return send({ t: 'login', id: id, p: p }).then(function (d) { keep(d.token); return enter(d); });
       var o = { t: 'join', id: id, name: v('mbName'), p: p, app: v('mbApp'), agree: true };
       if (box.querySelector('#mbMail')) { o.mail = v('mbMail'); o.role = v('mbRole'); o.team = v('mbTeam'); }
+      if (bd.birth) { o.birth = bd.birth; o.birthAgree = true; }
       return send(o).then(function (d) {
         show('login', d.until ? '가입했습니다. 관리자 승인 전에도 ' + when(d.until) + '까지 쓸 수 있습니다. 로그인해 주세요.' : d.wait ? '가입 신청을 마쳤습니다. 관리자가 승인하면 로그인할 수 있습니다.' : '가입했습니다. 로그인해 주세요.');
         box.querySelector('#mbId').value = id; box.querySelector('#mbPw').focus();
@@ -147,11 +165,21 @@
     s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else info(); });
     h.appendChild(s);
   }
+  // 오늘 생일인 구성원 알림. 이 브라우저에서 하루에 한 번만 띄웁니다
+  function bday(b) {
+    if (!b || !(b.me || b.names.length)) return;
+    var k = b.day + '|' + me.id + '|' + b.me + '|' + b.names.join(','); try { if (localStorage.getItem('nlrcBday') === k) return; localStorage.setItem('nlrcBday', k); } catch (e) { }
+    var who = b.names.map(function (n) { return '<b>' + esc(n) + '</b> 님'; }).join(', ');
+    var d = dialog('생일 알림', '<svg viewBox="0 0 120 104" aria-hidden="true"><path d="M60 8c5 7 8 10 8 15a8 8 0 0 1-16 0c0-5 3-8 8-15z" fill="#f5a623"/><path d="M60 17c2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2-5 4-8z" fill="#fff1c2"/><rect x="56" y="32" width="8" height="20" rx="2" fill="#24a042"/><path d="M24 58a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8v12H24z" fill="#fff" stroke="#dfe7dc"/><path d="M24 58v8c4 6 10 6 14 0 4 6 11 6 15 0 4 6 11 6 15 0 4 6 10 6 14 0 4 6 10 6 14 0v-8a8 8 0 0 0-8-8H32a8 8 0 0 0-8 8z" fill="#f08fa6"/><path d="M16 80a8 8 0 0 1 8-8h72a8 8 0 0 1 8 8v16H16z" fill="#0b6a2d"/><circle cx="32" cy="84" r="3" fill="#fff"/><circle cx="46" cy="84" r="3" fill="#fff"/><circle cx="60" cy="84" r="3" fill="#fff"/><circle cx="74" cy="84" r="3" fill="#fff"/><circle cx="88" cy="84" r="3" fill="#fff"/><rect x="8" y="96" width="104" height="4" rx="2" fill="#c9d3c5"/></svg>' +
+      '<p class="mb-day">' + +b.day.slice(5, 7) + '월 ' + +b.day.slice(8, 10) + '일</p>' + (b.me ? '<p class="mb-who"><b>' + esc(me.name) + '</b> 님, 생일을 축하합니다!</p>' : '') + (who ? '<p class="mb-who">' + (b.me ? '' : '오늘은 ') + who + (b.me ? '도 오늘 생일입니다.' : '의 생일입니다.') + '</p>' : '') + (who && !b.me ? '<p>따뜻한 축하 인사를 전해 주세요.</p>' : '') + '<button type="button" class="primary mb-x2">닫기</button>');
+    d.classList.add('mb-bday'); d.querySelector('.mb-x2').addEventListener('click', function () { d.close(); }); d.querySelector('.mb-x2').focus();
+  }
   function out() { keep(''); location.reload(); }
   function info() {
     var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')</p>' + (me.profile ? '<form data-f="profile"><h4>이메일·직책·소속팀</h4>' + profile(me.profile) +
       '<div class="mb-ck"><input type="checkbox" id="mbPA" required' + (me.profile.mail ? ' checked' : '') + '><label for="mbPA">위 항목의 수집·이용에 동의합니다.</label></div><p class="mb-note">목적: ' + PROFWHY + ' / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 결재 알림을 받지 못합니다.</p>' +
-      '<button type="submit" class="primary">저장</button><div class="mb-msg" role="status"></div></form>' : '') + '<form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
+      '<button type="submit" class="primary">저장</button><div class="mb-msg" role="status"></div></form>' : '') +
+      (me.profile && me.profile.birth !== undefined ? '<form data-f="birth"><h4>생일</h4>' + birth(me.profile.birth) + '<button type="submit" class="primary">저장</button><p class="mb-note">지우려면 월과 일을 비우고 저장하세요.</p><div class="mb-msg" role="status"></div></form>' : '') + '<form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
       '<input type="text" autocomplete="username" value="' + esc(me.id) + '" hidden>' +
       field('mbO', '지금 비밀번호', 'password', 'current-password') + field('mbN', '새 비밀번호', 'password', 'new-password') + field('mbN2', '새 비밀번호 확인', 'password', 'new-password') +
       '<button type="submit" class="primary">바꾸기</button><div class="mb-msg" role="status"></div></form>' +
@@ -165,8 +193,13 @@
       if (f.dataset.f === 'profile') {
         b.disabled = true; say('저장하는 중입니다.', true);
         return send({ t: 'profile', token: token(), mail: v('mbMail'), role: v('mbRole'), team: v('mbTeam'), agree: d.querySelector('#mbPA').checked }).then(function (r) {
-          me.profile = r.profile; var n = document.getElementById('mbNeed'); if (n) n.remove(); b.disabled = false; say('저장했습니다.', true);
+          me.profile = Object.assign({}, me.profile, r.profile); var n = document.getElementById('mbNeed'); if (n) n.remove(); b.disabled = false; say('저장했습니다.', true);
         }, function (x) { b.disabled = false; say(x.message); });
+      }
+      if (f.dataset.f === 'birth') {
+        var o; try { o = birthIn(d); } catch (x) { return say(x.message); }
+        o.t = 'birth'; o.token = token(); b.disabled = true; say('저장하는 중입니다.', true);
+        return send(o).then(function (r) { me.profile.birth = r.birth; if (!r.birth) d.querySelector('#mbBA').checked = false; b.disabled = false; say(r.birth ? '저장했습니다.' : '생일을 지웠습니다.', true); }, function (x) { b.disabled = false; say(x.message); });
       }
       var pw = f.dataset.f === 'pw'; if (pw && v('mbN') !== v('mbN2')) return say('새 비밀번호와 확인이 다릅니다.');
       b.disabled = true; say('처리하는 중입니다.', true);
@@ -180,16 +213,16 @@
   // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
   function policy() {
     var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
-    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리</li>' +
-      '<li><b>처리 항목</b>: 이름, 이메일, 직책, 소속팀, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하면 그 권한을 기록합니다.</li>' +
-      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지</li>' +
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 구성원 생일 알림</li>' +
+      '<li><b>처리 항목</b>: 이름, 이메일, 직책, 소속팀, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하면 그 권한을 기록합니다.</li>' +
+      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 생일은 본인이 지울 때까지(늦어도 탈퇴할 때까지). 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지</li>' +
       '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록에서는 올린 사람의 이름과 권한을 지웁니다. 올린 의견서는 남습니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
       '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꿀 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
-      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·직책·소속팀·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
+      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·직책·소속팀·생일·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
       '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다.</li>' +
       '<li><b>안전성 확보 조치</b>: 비밀번호 일방향 암호화, 전송 구간 암호화, 회원 시트 비공개, 로그인 실패 횟수 제한</li>' +
-      '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT) + '</li></ol><p>시행일: 2026. 12. 31.</p>';
+      '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT) + '</li></ol><p>시행일: 2027. 1. 1.</p>';
   }
 
   /* ---------- 회원 관리(관리자 팝업, stats.js 가 부름) ---------- */
