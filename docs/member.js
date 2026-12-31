@@ -97,7 +97,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; pill(); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; pill(); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
