@@ -137,7 +137,7 @@ async function main() {
     timeline.sort((a, b) => b.date.localeCompare(a.date) || (b.stage ?? -1) - (a.stage ?? -1));
     const live = bills.filter((b) => !b.ended);
     const stage = bills.length ? Math.max(...(live.length ? live : bills).map((b) => b.stage)) : -1;
-    policies.push({ id: p.id, title: p.title, law: p.law, stage, stageName: stage >= 0 ? STAGES[stage] : '', empty: bills.length ? '' : (p.empty || ''), bills, timeline, last: timeline[0] || null });
+    policies.push({ id: p.id, title: p.title, law: p.law, stage, stageName: stage >= 0 ? STAGES[stage] : '', empty: p.empty || '', bills, timeline, last: timeline[0] || null });
     report.policies.push({ id: p.id, bills: bills.length, stage: stage >= 0 ? STAGES[stage] : '-', last: timeline[0] ? timeline[0].date + ' ' + timeline[0].text : '' });
   }
   const out = { checkedAt: kstIso(new Date()), stages: STAGES, source: '국회 의안정보(열린국회정보 공개 API)·고용노동부 누리집', policies, failed };
