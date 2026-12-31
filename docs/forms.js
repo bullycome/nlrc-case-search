@@ -166,7 +166,7 @@
     s.innerHTML = '<option value="">모든 회사</option>' + K.map(function (k, i) { return '<option value="' + i + '">' + esc(C[k]) + '</option>'; }).join('');
     s.value = K.indexOf(CKS[+v]) >= 0 && v !== '' ? String(K.indexOf(CKS[+v])) : ''; CKS = K;
   }
-  function meta(x) { return [x.kind, x.day ? '기준일 ' + ymd(x.day) : '', x.ext.toUpperCase() + ' ' + size(x.size), ymd(x.at) + ' 등록'].filter(Boolean).map(esc).join(' · '); }
+  function meta(x) { return [x.kind, byOcr(x) ? '스캔본 인식(원본 확인)' : '', x.day ? '기준일 ' + ymd(x.day) : '', x.ext.toUpperCase() + ' ' + size(x.size), ymd(x.at) + ' 등록'].filter(Boolean).map(esc).join(' · '); }
   function list() {
     var q = terms($('fmQ').value), co = $('fmCo').value === '' ? '' : CKS[+$('fmCo').value], kind = $('fmKind').value, box = $('fmList');
     var D = ITEMS.filter(function (x) { return (!co || x.ck === co) && (!kind || x.kind === kind); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.at < b.at ? 1 : -1); });
@@ -195,7 +195,7 @@
   function card(x) {
     return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">고치기</button></div>' +
       '<div class="sh-meta">' + meta(x) + '</div>' + (info(x) ? '<p>' + esc(info(x)) + '</p>' : '') +
-      (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「고치기」에서 본문을 붙여 넣으면 나옵니다.</div>') + '<div class="fm-edit"></div></div>';
+      (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「고치기」에서 본문을 붙여 넣으면 나옵니다.</div>' + (/^(pdf|jpe?g|png)$/.test(x.ext) ? '<div class="fm-scan"><button type="button" data-act="scan">스캔본 글자 읽기</button><span class="sh-msg" role="status"></span></div>' : '')) + '<div class="fm-edit"></div></div>';
   }
 
   // ---------- 올리기 ----------
@@ -206,7 +206,7 @@
     f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2>' +
       '<label>회사<input id="fmNewCo" maxlength="60" required placeholder="회사명"><small><b>자료 업로드 시 회사명은 자동으로 이니셜 처리됩니다.</b> 원본 파일은 그대로 보관됩니다.</small></label>' +
       '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="30" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' + NAVER +
-      '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔본과 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
+      '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔한 PDF와 사진(jpg·png)은 이 컴퓨터 안에서 글자를 읽어 검색되게 합니다. 쪽수가 많으면 시간이 걸립니다. 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
       '<div id="fmPick"></div><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="fmMsg" role="status"></span></div></form>';
     $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); PICK.forEach(function (p) { p.wait = dated(p); }); });
     $('fmPick').addEventListener('change', function (e) {
@@ -252,7 +252,34 @@
   }
   function told(r) { return r.day ? '본문의 「' + r.src.slice(0, 60) + '」에서 최근 개정일 ' + ymd(r.day) + '을 넣었습니다. 맞는지 확인해 주세요.' : '본문에서 개정일을 찾지 못했습니다. 기준일을 직접 입력해 주세요.' + (r.eff ? ' 본문에 적힌 시행일은 ' + ymd(r.eff) + '입니다.' : ''); }
   function ext(n) { return (/\.([a-z0-9]+)$/i.exec(n) || ['', ''])[1].toLowerCase(); }
-  function read(p) { return p.pages || (p.pages = p.f.size > MAX ? Promise.resolve([]) : extract(p.f, ext(p.name)).catch(function (e) { p.pages = null; throw e; })); }
+  function read(p) { return p.pages || (p.pages = p.f.size > MAX ? Promise.resolve([]) : extract(p.f, ext(p.name)).then(async function (g) {
+    var x = ext(p.name); if (!scanned(g, x)) return g;
+    try { g = await ocr(new Uint8Array(await p.f.arrayBuffer()), x, g, function (t) { p.scan = t; hint(p); }, function () { return PICK.indexOf(p) >= 0; }); p.scan = g.length ? OCRED : ''; }
+    catch (e) { p.scan = '스캔본의 글자를 읽지 못했습니다.'; }
+    hint(p); return g;
+  }).catch(function (e) { p.pages = null; throw e; })); }
+  // ---------- 스캔본 글자 인식(ocr.js, 이 브라우저 안에서만) ----------
+  var MARK = '[스캔본에서 읽은 글]', OCRED = '스캔본에서 글자를 읽었습니다. 잘못 읽은 글자가 있을 수 있으니 인용할 때는 원본을 확인해 주세요.', OCRJS = null;
+  function byOcr(x) { return !!TEXT[x.id] && String(TEXT[x.id][0]).indexOf(MARK) === 0; }
+  function weak(t) { return (String(t).match(/[가-힣A-Za-z]/g) || []).length < 20; }
+  function scanned(g, x) { return /^(jpe?g|png)$/.test(x) || x === 'pdf' && g.filter(weak).length * 2 >= g.length; }        // 글자가 거의 없는 쪽이 절반 이상인 PDF
+  async function ocr(u, x, g, tell, on) {
+    tell('스캔본의 글자를 읽을 준비를 하는 중입니다.');
+    if (!window.NLRC_OCR) await (OCRJS = OCRJS || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ocr.js?v=20261231a'; s.onload = ok; s.onerror = function () { OCRJS = null; s.remove(); no(new Error('글자 인식 도구를 불러오지 못했습니다.')); }; document.head.appendChild(s); }));
+    var out = await window.NLRC_OCR(u, x, g, { on: on, step: function (n, all) { tell('스캔본의 글자를 읽는 중입니다. ' + all + '쪽 가운데 ' + n + '쪽을 읽었습니다.'); } });
+    if (out.length) out[0] = MARK + '\n' + out[0];
+    return out;
+  }
+  // 이미 올린 스캔본: 원본을 받아 글자를 읽고 검색용 본문으로 저장합니다
+  function scan(b, x, c) {
+    var m = c.querySelector('.fm-scan .sh-msg'), tell = function (t, ok) { if (m.isConnected) say(m, t, ok); };
+    lockBtns(c, true); tell('원본을 받는 중입니다.', true);
+    V.call({ t: 'get', id: x.id }).then(async function (d) {
+      var u = bytes(d.data), g = await ocr(u, x.ext, await extract(new Blob([u]), x.ext), function (t) { tell(t, true); }, function () { return !!ITEMS; });
+      if (!g.length) throw new Error('읽을 수 있는 글자가 없습니다.');
+      return V.call({ t: 'text', id: x.id, pages: g }).then(function (d) { if (!ITEMS) return; ITEMS[ITEMS.indexOf(x)] = dress(d.item); TEXT[x.id] = g; delete ARTS[x.id]; companies(); list(); });
+    }).catch(function (e) { if (m.isConnected) { lockBtns(c, false); c.querySelector('[data-act=view]').disabled = true; } tell(e.message); });
+  }
   // 고른 파일이 취업규칙이면 기준일을 채웁니다. 직접 적은 날짜는 건드리지 않습니다
   async function dated(p) {
     if (p.done || p.kind !== KINDS[0] || p.day && p.day !== p.auto) return;
@@ -265,13 +292,14 @@
     } catch (e) { p.hint = '파일을 읽지 못했습니다. 기준일을 직접 입력해 주세요.'; }
     hint(p);
   }
+  function hints(p) { return [p.scan, p.hint].filter(Boolean).join(' '); }
   function hint(p) {
     var c = $('fmPick') && $('fmPick').querySelector('[data-i="' + PICK.indexOf(p) + '"]'); if (!c) return;
-    c.querySelector('[data-f=day]').value = p.day; c.querySelector('.fm-hint').textContent = p.hint || '';
+    c.querySelector('[data-f=day]').value = p.day; c.querySelector('.fm-hint').textContent = hints(p);
   }
   function picks() {
     $('fmPick').innerHTML = PICK.map(function (p, i) {
-      return '<div class="fm-pick" data-i="' + i + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label><label>종류<select data-f="kind" aria-label="종류">' + opts(KINDS, p.kind) + '</select></label><label>기준일(선택)<input type="date" data-f="day" value="' + p.day + '"></label></div><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="sh-msg' + (p.bad ? '' : ' ok') + '">' + esc(p.st) + '</span></div><div class="fm-hint" role="status">' + esc(p.hint || '') + '</div></div>';
+      return '<div class="fm-pick" data-i="' + i + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label><label>종류<select data-f="kind" aria-label="종류">' + opts(KINDS, p.kind) + '</select></label><label>기준일(선택)<input type="date" data-f="day" value="' + p.day + '"></label></div><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="sh-msg' + (p.bad ? '' : ' ok') + '">' + esc(p.st) + '</span></div><div class="fm-hint" role="status">' + esc(hints(p)) + '</div></div>';
     }).join('');
   }
   function b64(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); }; r.readAsDataURL(file); }); }
@@ -396,7 +424,7 @@
     D.forEach(function (x) {
       if (CMP.off[x.id]) return;
       var r = pick(x); if (!r[0].length) return none.push(x);
-      cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
+      cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + (byOcr(x) ? '<br>스캔본에서 읽은 글(원본 확인)' : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
     $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : '비교할 서류가 없습니다.') + '</div>') +
@@ -414,7 +442,7 @@
     if (act === 'co') { CMP.off[x.id] = !CMP.off[x.id]; return show(); }
     if (act === 'cmp') { var a = b.dataset.art !== undefined && x && arts(x.id)[+b.dataset.art]; return a ? compare(a.key, x.kind) : compare('', $('fmKind').value || undefined); }
     if (!x) return;
-    if (act === 'view') view(x); else if (act === 'get') down(b, x); else if (act === 'edit') edit(x, c); else if (act === 'save') save(x, c); else if (act === 'del') del(b, x, c);
+    if (act === 'view') view(x); else if (act === 'get') down(b, x); else if (act === 'edit') edit(x, c); else if (act === 'save') save(x, c); else if (act === 'del') del(b, x, c); else if (act === 'scan') scan(b, x, c);
   }
   w.addEventListener('click', click); dlg.addEventListener('click', click);
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
