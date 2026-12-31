@@ -195,9 +195,9 @@
     return '<div class="fm-art"><div class="fm-h"><b>' + hl(headOf(a), re) + '</b>' + (a.extra ? '<span class="sh-meta">' + esc(a.extra) + '</span>' : '') + (a.key ? '<button type="button" class="fm-sm" data-act="cmp" data-art="' + i + '">각사별 비교</button>' : '') + '</div><div class="fm-tx">' + hl(cut(a.text, re), re) + '</div></div>';
   }
   function card(x) {
-    return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">고치기</button></div>' +
+    return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">관리</button></div>' +
       '<div class="sh-meta">' + meta(x) + '</div>' + (info(x) ? '<p>' + esc(info(x)) + '</p>' : '') +
-      (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「고치기」에서 본문을 붙여 넣으면 나옵니다.</div>' + (/^(pdf|jpe?g|png)$/.test(x.ext) ? '<div class="fm-scan"><button type="button" data-act="scan">스캔본 글자 읽기</button><span class="sh-msg" role="status"></span></div>' : '')) + '<div class="fm-edit"></div></div>';
+      (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「관리」에서 본문을 붙여 넣으면 나옵니다.</div>' + (/^(pdf|jpe?g|png)$/.test(x.ext) ? '<div class="fm-scan"><button type="button" data-act="scan">스캔본 글자 읽기</button><span class="sh-msg" role="status"></span></div>' : '')) + '<div class="fm-edit"></div></div>';
   }
 
   // ---------- 올리기 ----------
