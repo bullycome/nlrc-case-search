@@ -1,10 +1,11 @@
 // 의견서 읽기 시험(지어낸 의견서만 씁니다): node tools/opinions/test.mjs
-import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import assert from 'node:assert/strict';
+import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'; import assert from 'node:assert/strict'; import { text } from './laws.mjs';
 const D = path.join(path.dirname(new URL(import.meta.url).pathname), '../../docs/');
 const w = {}; vm.createContext(w); w.window = w;
-for (const f of ['opinions-toc.js', 'opinions-read.js']) vm.runInContext(fs.readFileSync(D + f, 'utf8'), w);
-const R = w.NLRC_OPREAD, ids = new Set(w.NLRC_OPTOC.flatMap(c => c.items.map(t => t[0])));
-for (const k of Object.keys(R.WORD)) assert(k === R.ETC || ids.has(k), '목차에 없는 이름: ' + k);
+for (const f of ['opinions-toc.js', 'opinions-laws.js', 'opinions-read.js']) vm.runInContext(fs.readFileSync(D + f, 'utf8'), w);
+const R = w.NLRC_OPREAD, ids = new Set([...w.NLRC_OPTOC.flatMap(c => c.items.map(t => t[0])), ...w.NLRC_OPLAWS.flatMap(b => b.laws.flatMap(l => l.ch.flatMap(c => c.items.filter(t => t[1] !== '삭제').map(t => l.abbr + ' ' + t[0]))))]);
+assert(fs.readFileSync(D + 'opinions-laws.js', 'utf8') === text(), '법령이 바뀌었습니다. node tools/opinions/laws.mjs 를 다시 돌리세요');
+for (const k of Object.keys(R.WORD)) assert(ids.has(k), '목차에 없는 이름: ' + k);
 const J = x => JSON.parse(JSON.stringify(x));
 const T = [
   { n: '표지형 PDF', f: '검토_최종.pdf', p: ['정기상여금의 통상임금 산입 여부에 관한\n의 견 서\n2025. 3. 12.\n주식회사 가나다전자 귀중\n노무법인 한빛\n공인노무사 홍 길 동\n공인노무사 김영희', '1. 질의 요지\n주식회사 가나다전자는 2024. 1. 5. 노동조합과 합의하였다. 통상임금 통상임금 통상임금 통상임금', '근로기준법 제2조 제1항 제6호 및 근로기준법 제56조에 따라 정기상여금은 통상임금에 해당한다.\n끝.'],
@@ -17,14 +18,27 @@ const T = [
     title: '직장 내 괴롭힘 성립 여부', day: '', co: '학교법인 차카학원', a: ['정다은', '강하늘'], top: '제76조의2' },
   { n: '아무것도 없음', f: '메모.txt', p: ['이 문서는 회의 내용을 옮긴 것으로 2023. 5. 6. 회의에서 나온 말을 적었습니다. 공인노무사 의견을 받기로 하였다. 회사직원이 전보다 이상 계속 근무하였다.'],
     title: '메모', day: '', co: '', a: [], top: undefined },
-  { n: '목차 밖', f: 'c.txt', p: ['교섭창구 단일화 절차 검토의견서\n교섭창구 단일화 절차에서 교섭대표노동조합을 정한다. 단체교섭 단체교섭 부당노동행위'], title: '교섭창구 단일화 절차 검토의견서', day: '', co: '', a: [], top: R.ETC }
+  { n: '노동조합법', book: 1, f: 'c.txt', p: ['교섭창구 단일화 절차 검토의견서\n교섭창구 단일화 절차에서 교섭대표노동조합을 정한다. 단체교섭 단체교섭 부당노동행위'], title: '교섭창구 단일화 절차 검토의견서', day: '', co: '', a: [], top: '노동조합법 제29조의2' },
+  { n: '부당노동행위', book: 1, f: 'd.txt', p: ['조합원 전보의 부당노동행위 해당 여부 검토의견서\n「노동조합 및 노동관계조정법」 제81조 제1항 제1호의 불이익 취급에 해당하는지 본다. 노조법 제81조. 단체교섭'], title: '조합원 전보의 부당노동행위 해당 여부 검토의견서', day: '', co: '', a: [], top: '노동조합법 제81조' },
+  { n: '기간제', book: 2, f: 'e.txt', p: ['계약직 갱신 거절 검토의견서\n기간제법 제4조에 따라 2년을 초과하여 사용한 경우 무기계약으로 본다. 근로기준법 제23조 해고'], title: '계약직 갱신 거절 검토의견서', day: '', co: '', a: [], top: '기간제법 제4조' },
+  { n: '파견', book: 2, f: 'f.txt', p: ['사내하도급의 불법파견 해당 여부 검토의견서\n파견근로자 보호 등에 관한 법률 제2조, 파견법 제6조의2에 따른 직접고용 의무가 있는지 본다. 근로자파견에 해당'], title: '사내하도급의 불법파견 해당 여부 검토의견서', day: '', co: '', a: [], top: '파견법 제2조' },
+  { n: '대분류와 맞지 않으면 추천 안 함', book: 2, f: 'g.txt', p: ['연차휴가 검토의견서\n연차휴가 연차휴가 연차휴가 근로기준법 제60조'], title: '연차휴가 검토의견서', day: '', co: '', a: [], top: undefined }
 ];
 let bad = 0;
 for (const t of T) {
-  const r = J(R.read(t.p, t.f));
+  const r = J(R.read(t.p, t.f)); r.topics = J(R.suggest(r.title.title, t.p, t.f, t.book || 0));
   try { assert.deepEqual([r.title.title, r.day.day, r.company.co, r.authors.list, r.topics[0]?.id], [t.title, t.day, t.co, t.a, t.top]); console.log('통과', t.n, '|', r.topics.map(x => x.id + ' ' + x.score + ' ' + x.why).join(' / ')); }
   catch (e) { bad++; console.log('실패', t.n, JSON.stringify(r, null, 1)); }
 }
+// 첫 장 오른쪽 위의 날짜: [이름, 첫 쪽, 따로 읽은 위쪽 줄, 날짜]
+for (const [n, p, top, want] of [
+  ['본문에 없고 머리글에만 있음', '의견서\n주식회사 가나다 귀중\n공인노무사 홍길동', ['2025. 3. 12.'], '2025-03-12'],
+  ['법인명과 같은 줄', '홍익노무법인  2025. 3. 12.\n의견서', [], '2025-03-12'],
+  ['위쪽 날짜가 서명 날짜보다 먼저', '의견서\n' + '내용입니다. '.repeat(400) + '\n2025. 4. 1.\n공인노무사 홍길동', ['문서번호 제10호', '2025.03.12'], '2025-03-12'],
+  ['두 자리 연도', '의견서', ['25. 3. 12.'], '2025-03-12'],
+  ['문장 중간에 줄이 바뀐 날짜는 쓰지 않음', '질의 요지\n귀사는 해당 근로자를 2024. 5. 1.\n채용하였습니다.', [], ''],
+  ['시행일·기간은 쓰지 않음', '근로기준법 시행 2025. 2. 23.\n기간 2024. 1. 1. ~ 2024. 12. 31.', [], '']
+]) { const d = R.read([p], 'a.pdf', top).day.day; if (d !== want) bad++; console.log(d === want ? '통과' : '실패 ' + d, '위쪽 날짜:', n); }
 // 본문 시작 줄: [이름, 줄, 시작하는 줄 번호]
 const S = '귀사는 징계해고의 정당성에 관하여 질의하셨습니다.', P = '회사는 이 건 취업규칙의 적용 범위와 절차에 관하여 다음과 같은 사정을 설명하고 있습니다.';
 for (const [n, L, at] of [
@@ -45,4 +59,11 @@ for (const [n, L, want] of [
   ['본문의 공인노무사', ['공인노무사 김하나는 다음과 같이 답변합니다.', '노무법인', '끝으로 절차를 살펴봅니다.', S], '----'],
   ['표지의 이름', ['홍익노무법인', '공인노무사 김하나', ...Array(20).fill(P)], '-'.repeat(22)]
 ]) { const e = R.ending(L), r = L.map((_, i) => e[i] || '-').join(''); if (r !== want) bad++; console.log(r === want ? '통과' : '실패 ' + r, '끝부분 정렬:', n); }
+// 질문 문항: [이름, 줄, 줄마다 Q(문항 첫 줄)·q(이어지는 줄)·-(그대로)]
+for (const [n, L, want] of [
+  ['여러 줄 질문', ['Ⅰ. 질의 요지', '1. 휴가 사용 가능 기간에는 갑 휴가를 을 휴가보다 먼저 사용하도록 강제하는 취지의 근로자대표 서면합의가 유효한지', '2. 서면합의에 휴가 사용 순서가 명시되어 있지 않음에도 갑 휴가를 우선하여 사용하도록 강제하는 경우,', '이는 근로기준법 위반에 해당하는지', '3. 진정을 제기하는 경우, 통상적으로 어떤 형태의 시정지시가 이루어지는지', 'Ⅱ. 검토 의견', S], '-QQqQ--'],
+  ['번호가 빠진 질문', ['질의 내용', '징계해고가 정당한지 여부', '해고예고를 하여야 하는지?', '검토 의견', S], '-QQ--'],
+  ['평서문은 그대로', ['Ⅰ. 질의 요지', '1. 회사는 2025년에 합의하였습니다.', S, 'Ⅱ. 검토 의견', '1. 쟁점', S], '------'],
+  ['본문의 줄바꿈', ['Ⅱ. 검토 의견', '대법원은 정당한 이유가 있는지', '여부를 개별적으로 판단한다.', '1. 해고가 정당한지 여부', S], '---Q-']
+]) { const e = R.questions(L), r = L.map((_, i) => ({ 'q first': 'Q', q: 'q' })[e[i]] || '-').join(''); if (r !== want) bad++; console.log(r === want ? '통과' : '실패 ' + r, '질문 문항:', n); }
 process.exit(bad ? 1 : 0);

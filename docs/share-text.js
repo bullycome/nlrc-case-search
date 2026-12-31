@@ -135,7 +135,7 @@
   }
 
   // ---------- PDF ----------
-  async function pdf(u) {
+  async function pdf(u, first) {                    // first(글 조각들, 쪽 크기)를 주면 1쪽만 읽습니다
     var base = new URL('vendor/pdfjs/', document.baseURI).href, L, out = [];
     try { L = await import(base + 'pdf.min.mjs'); } catch (e) { e = new Error('PDF 읽기 도구를 불러오지 못했습니다.'); e.retry = true; throw e; }
     L.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
@@ -145,6 +145,7 @@
       var d = await task.promise;
       for (var i = 1; i <= Math.min(d.numPages, 2000); i++) {
         var g = await d.getPage(i), c = await g.getTextContent();
+        if (typeof first === 'function') { first(c.items, g.view); break; }
         out.push(c.items.map(function (x) { return x.str + (x.hasEOL ? '\n' : ''); }).join(''));
         g.cleanup();
       }
@@ -152,11 +153,29 @@
     return out;
   }
 
+  // 첫 장 위쪽의 글(의견서 날짜를 찾는 데 씁니다). 본문 글에는 없거나 순서가 뒤섞이는 곳을 따로 읽습니다.
+  // 워드는 머리글, PDF 는 1쪽 위 3분의 1에서 오른쪽 글을 먼저, 이어서 줄 전체를 돌려줍니다. 나머지 형식은 본문 첫 줄들로 충분해 빈 배열입니다
+  async function top(u, ext) {
+    var out = [];
+    if (ext === 'docx') {
+      var z = unzip(u), h = z.names.filter(function (n) { return /^word\/header\d*\.xml$/.test(n); }).sort();
+      for (var i = 0; i < h.length; i++) out.push(flow(await z.text(h[i])));
+    } else if (ext === 'pdf') await pdf(u, function (items, box) {
+      var L = [], W = box[2] - box[0], H = box[3] - box[1];
+      items.forEach(function (x) { var X = x.transform[4] - box[0], Y = x.transform[5] - box[1]; if (!x.str.trim() || Y < H * .66) return; var l = L.filter(function (l) { return Math.abs(l.y - Y) < 4; })[0]; if (!l) L.push(l = { y: Y, a: [] }); l.a.push({ x: X, w: x.width || 0, s: x.str }); });
+      L.sort(function (a, b) { return b.y - a.y; });
+      function join(a) { return a.sort(function (p, q) { return p.x - q.x; }).map(function (p, k) { return (k && p.x - a[k - 1].x - a[k - 1].w > 1.5 ? ' ' : '') + p.s; }).join(''); }
+      out = L.map(function (l) { return join(l.a.filter(function (p) { return p.x > W * .45; })); }).concat(L.map(function (l) { return join(l.a); }));
+    });
+    return clean(out.join('\n')).split('\n').filter(Boolean);
+  }
+
   function txt(u) { try { return [new TextDecoder('utf-8', { fatal: true }).decode(u)]; } catch (e) { return [new TextDecoder('euc-kr').decode(u)]; } }
   function clean(t) { return t.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u200b\ufeff\ufffd\ue000-\uf8ff]/g, ' ').replace(/[ \u00a0\u3000]{2,}/g, '  ').replace(/ *\n */g, '\n').replace(/\n{2,}/g, '\n').trim(); }
 
   window.NLRC_TEXT = {
     unzip: unzip,                                  // 업무현황의 엑셀 올리기(work.js)가 씁니다
+    top: top,
     extract: async function (u, ext) {
       var f = { pdf: pdf, hwp: hwp, txt: txt }[ext] || (/^(hwpx|docx|xlsx|pptx)$/.test(ext) ? office : null);
       if (!f) return [];
