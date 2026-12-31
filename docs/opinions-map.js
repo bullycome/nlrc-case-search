@@ -6,12 +6,14 @@
   var TOC = window.NLRC_OPTOC, ETC = window.NLRC_OPREAD.ETC;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var ROW = 29, ROWN = 34, HEAD = 46, GAP = 20, FLIP = 720;     // 조문 한 줄(휴대폰은 ROWN)과 장 제목의 높이, 장 사이 간격, 넘기는 시간(ms). opinions.css 와 맞춥니다
-  // BOOKS[0] 근로기준법, [1] 노동조합법, [2] 기간제/파견법. 장(area)의 vol 은 색과 새 쪽을 나누는 번호, part 는 장 목록의 머리말, run 은 쪽 위의 책 이름입니다
+  // BOOKS[0] 근로기준법, [1] 노동조합법, [2] 기간제/파견법, [3] 기타 법령. 장(area)의 vol 은 색과 새 쪽을 나누는 번호, part 는 장 목록의 머리말, run 은 쪽 위의 책 이름입니다
   // 목차 값(id)은 근로기준법은 「제60조」, 다른 법은 「노동조합법 제81조」처럼 법 이름을 붙입니다. 저장되는 값이라 바꾸면 안 됩니다
-  var BOOKS = [TOC.map(function (c) { return { vol: c.vol, part: '제' + c.vol + '권', run: '근로기준법 주해 제' + c.vol + '권', name: c.name, items: c.items }; }).concat([{ vol: 0, part: '', run: '', name: ETC, items: [[ETC, '산업안전보건법, 남녀고용평등법 등', 0]] }])]
+  var BOOKS = [TOC.map(function (c) { return { vol: c.vol, part: '제' + c.vol + '권', run: '근로기준법 주해 제' + c.vol + '권', name: c.name, items: c.items }; })]
     .concat(window.NLRC_OPLAWS.map(function (b, n) {
       return [].concat.apply([], b.laws.map(function (l, i) { return l.ch.map(function (c) { return { vol: n ? i * 2 + 1 : 2, part: l.part, run: l.name, law: l, name: c.name, items: c.items.map(function (t) { return [l.abbr + ' ' + t[0], t[1], 0]; }) }; }); }));
     }));
+  // [3] 기타 법령. 법률 하나가 한 줄이고, 두 쪽에 반씩 나눕니다(half). 맨 끝에 어디에도 맞지 않는 의견서 자리를 둡니다
+  var REST = window.NLRC_OPREST; BOOKS.push([{ vol: 2, part: '', run: '기타 법령', name: '기타 법령', half: Math.ceil(REST.length / 2), items: REST.map(function (r) { return [r[0], r[1].replace(/\s/g, '') === r[0] ? '' : r[1], 0]; }) }, { vol: 0, part: '', run: '기타 법령', name: '그 밖', items: [[ETC, '', 0]] }]);
   var INFO = {}; BOOKS.forEach(function (B, n) { B.forEach(function (A) { A.items.forEach(function (t) { INFO[t[0]] = { no: A.law ? t[0].slice(A.law.abbr.length + 1) : t[0], title: t[1], vol: A.vol, ch: A.name, page: t[2], book: n, law: A.law }; }); }); });
   // 장 번호, 이름, 조문 범위(모두 목차에 있는 말)
   BOOKS.forEach(function (B) { B.forEach(function (A) {
@@ -20,10 +22,10 @@
     A.items.forEach(function (t) { (t[0].match(/제\d+조(?:의\d+)?/g) || []).forEach(function (k) { var d = k.match(/\d+/g); N.push([+d[0] * 100 + +(d[1] || 0), k]); }); });
     N.sort(function (a, b) { return a[0] - b[0]; }); A.range = !N.length ? '' : N[0][1] === N[N.length - 1][1] ? N[0][1] : N[0][1] + '~' + N[N.length - 1][1];
   }); });
-  function label(id) { var t = INFO[id]; return !t || id === ETC ? ETC : t.title ? id + ' ' + t.title : id; }
+  function label(id) { var t = INFO[id]; return !t || id === ETC ? ETC : t.title && t.book < 3 ? id + ' ' + t.title : id; }
 
   // 높이 h 인 쪽에 권 > 장 > 조문을 차례로 채웁니다. 권이 바뀌면 새 쪽에서 시작합니다. → [{ vol, parts: [{ i: 장 번호, from, to }] }]
-  function paginate(AREAS, h, row) {
+  function paginate(AREAS, h, row, two) {
     var out = [], pg = null, left = 0;
     function turn(v) { pg = { vol: v, parts: [] }; out.push(pg); left = h; }
     AREAS.forEach(function (A, i) {
@@ -31,7 +33,7 @@
       for (var k = 0; k < A.items.length;) {
         var top = (pg.parts.length ? GAP : 0) + HEAD, n = Math.floor((left - top) / row), rest = A.items.length - k;
         if (n < Math.min(rest, 3) && pg.parts.length) { turn(A.vol || pg.vol); continue; }          // 제목만 남거나 두 줄만 들어가면 다음 쪽으로
-        n = Math.max(1, Math.min(n, rest)); pg.parts.push({ i: i, from: k, to: k + n }); left -= top + n * row; k += n;
+        n = Math.max(1, Math.min(n, rest, A.half && !k && two ? A.half : n)); pg.parts.push({ i: i, from: k, to: k + n }); left -= top + n * row; k += n; if (A.half && two && k < A.items.length) turn(A.vol);
       }
     });
     return out;
@@ -51,7 +53,7 @@
   // o: { book: 책 번호(BOOKS), pick: 고르기 창인지, mute: 건수를 보이지 않을지, count(id) → 건수, on(id) → 누른 목차, picked(id) → 골랐는지 }
   function mount(box, o) {
     var AREAS = BOOKS[o.book || 0], pages = [], at = 0, two = true, leaf = null, gone = false;                                   // at: 펼친 왼쪽(휴대폰은 한 쪽)의 번호
-    box.className = 'op-map' + (o.pick ? ' pick' : '') + (o.mute ? ' mute' : ''); box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '목차 책. 왼쪽과 오른쪽 화살표로 책장을 넘깁니다');
+    box.className = 'op-map' + (o.pick ? ' pick' : '') + (o.mute ? ' mute' : '') + (o.book === 3 ? ' flat' : ''); box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', '목차 책. 왼쪽과 오른쪽 화살표로 책장을 넘깁니다');
     box.innerHTML = '<nav class="op-nav" aria-label="장 바로가기">' + AREAS.map(function (A, i) { return (A.vol && (!i || AREAS[i - 1].vol !== A.vol) ? '<div class="v' + A.vol + '">' + esc(A.part) + '</div>' : '') + '<button type="button" data-nav="' + i + '" class="v' + A.vol + '" title="' + esc(A.name) + '">' + (A.no ? '<b>' + esc(A.no.replace(/제/g, '')) + '</b>' : '') + '<span>' + esc(A.nm) + '</span><i></i></button>'; }).join('') + '</nav>' +
       '<div class="op-desk"><button type="button" class="op-turn prev" data-turn="-1" aria-label="앞 쪽으로" title="앞 쪽으로"></button><div class="op-book"><div class="op-edge l"></div><div class="op-edge r"></div><div class="op-slot l"></div><div class="op-slot r"></div></div><button type="button" class="op-turn next" data-turn="1" aria-label="다음 쪽으로" title="다음 쪽으로"></button><span class="op-where" role="status"></span></div>';
     var book = box.querySelector('.op-book'), L = book.querySelector('.op-slot.l'), R = book.querySelector('.op-slot.r');
@@ -60,7 +62,7 @@
     function layout() {                                        // 크기가 바뀌면 쪽을 다시 나누고, 보던 조문이 있는 쪽을 폅니다
       var w = box.clientWidth; if (!w) return; settle();
       var keep = pages[at] && pages[at].querySelector('.op-row'); two = w >= 760; box.classList.toggle('one', !two);
-      var P = paginate(AREAS, book.clientHeight - 88, two ? ROW : ROWN);
+      var P = paginate(AREAS, book.clientHeight - 88, two ? ROW : ROWN, two);
       pages = P.map(function (pg, n) { var d = document.createElement('article'); d.className = 'op-page'; d.innerHTML = pageHtml(AREAS, pg, n); return d; });
       at = keep ? spread(find(keep.dataset.id)) : 0; paint(); show();
     }
