@@ -12,7 +12,9 @@
 var WK_GRADES = ['일반', '팀장', '파트너보', '준파트너', '파트너'];
 var WK_PERM = { name: '업무현황 권한', head: ['회원번호', '아이디', '이름', '권한', '팀', '바꾼 시각'] };
 var WK_DOC = { name: '업무현황', head: ['등록번호', '등록 시각', '고친 시각', '고친 사람', '회원번호', '성명', '진행상황', '착수일자', '완료일자', '업무분류1', '업무분류2', '세부 업무 내용', '회사명', '관련기관',
-  '착수금', '완료금', '총금액', '계약자1', '계약자2', '계약자3', '계약자4', '수행자1', '수행자2', '수행자3', '수행자4', '수행인원', '비고'] };
+  '착수금', '완료금', '총금액', '계약자1', '계약자2', '계약자3', '계약자4', '수행자1', '수행자2', '수행자3', '수행자4', '수행인원', '비고', '유형'] };
+// 진척도의 「현재 업무량」을 나누는 유형(노무사님이 정함). docs/work.js 의 TYPES 와 같아야 합니다
+var WK_TYPES = ['노동위원회 사건', '노동부 사건', '컨설팅(인사제도)', '규정 검토', '괴롭힘/성희롱/징계조사', '강의', '팀업무', '기타'];
 var WK_MANY = 1000;                                            // 엑셀로 한 번에 올리는 줄 수
 
 function work_(m, r) {
@@ -40,6 +42,14 @@ function wkCan_(P, m, no) {
 function wkKey_(no) { return sign_('work:' + no).slice(0, 16); }  // 회원번호 대신 화면에 보내는 번호
 
 /* ---------- 업무 ---------- */
+// 구글의 새 시트는 26칸, 1000줄입니다. 업무현황은 그보다 넓고, 엑셀을 올리면 길어질 수 있어 모자라는 칸과 줄을 먼저 늘립니다
+function wkSheet_(more) {
+  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), h = WK_DOC.head, sh = ss.getSheetByName(WK_DOC.name) || ss.insertSheet(WK_DOC.name), c = sh.getMaxColumns(), r = sh.getMaxRows(), last = Math.max(sh.getLastRow(), 1);
+  if (c < h.length) sh.insertColumnsAfter(c, h.length - c);
+  if (r < last + more) sh.insertRowsAfter(r, last + more - r);
+  if (sh.getLastRow() < 1) { sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold'); sh.setFrozenRows(1); }
+  return sh;
+}
 function wkList_(m) {
   var P = wkPerms_(), me = wkOf_(P, m.no), who = {}, items = [];
   var add = function (no, name, gone) {
@@ -59,7 +69,7 @@ function wkList_(m) {
 }
 function wkShow_(x) {
   var s = x.slice(6).map(function (y) { return y instanceof Date ? iso_(y).slice(0, 10) : y === '' || y == null ? '' : typeof y === 'number' ? y : String(y); }), nm = function (a) { return a.filter(String); };
-  return { st: s[0], from: s[1], to: s[2], c1: s[3], c2: s[4], title: s[5], co: s[6], org: s[7], fee1: s[8], fee2: s[9], sum: s[10], con: nm(s.slice(11, 15)), per: nm(s.slice(15, 19)), memo: s[20] };
+  return { st: s[0], from: s[1], to: s[2], c1: s[3], c2: s[4], title: s[5], co: s[6], org: s[7], fee1: s[8], fee2: s[9], sum: s[10], con: nm(s.slice(11, 15)), per: nm(s.slice(15, 19)), memo: s[20], type: s[21] };
 }
 // 화면이 보낸 값을 시트의 「진행상황」부터 「비고」까지로 바꿉니다
 function wkVals_(v) {
@@ -67,11 +77,12 @@ function wkVals_(v) {
   var st = String(v.st || ''), title = clean_(v.title, 200), d = function (s, t) { if (!s) return ''; var y = ofDay_(s); if (!y) fail_(t + '를 확인해 주세요.'); return y; };
   if (st !== '진행중' && st !== '완료') fail_('진행상황을 골라 주세요.');
   if (!title) fail_('세부 업무 내용을 적어 주세요.');
+  var type = String(v.type || ''); if (type && WK_TYPES.indexOf(type) < 0) fail_('유형을 골라 주세요.');
   var from = d(v.from, '착수일자'), to = d(v.to, '완료일자'), f1 = wkFee_(v.fee1), f2 = wkFee_(v.fee2);
   var four = function (a) { a = (Array.isArray(a) ? a : []).map(function (s) { return clean_(s, 40); }).filter(String).slice(0, 4); while (a.length < 4) a.push(''); return a; }, per = four(v.per);
   // 1보다 작은 금액은 성공보수 비율(0.1 = 10%)이라 총금액에 더하지 않습니다
   var sum = f1 === '' && f2 === '' ? '' : [f1, f2].reduce(function (s, x) { return s + (x >= 1 ? x : 0); }, 0), t = function (s) { return s === '' ? '' : txt_(s); };
-  return [st, t(from), t(to), t(clean_(v.c1, 40)), t(clean_(v.c2, 40)), txt_(title), t(clean_(v.co, 100)), t(clean_(v.org, 100)), f1, f2, sum].concat(four(v.con).map(t), per.map(t), [per.filter(String).length, t(clean_(v.memo, 500))]);
+  return [st, t(from), t(to), t(clean_(v.c1, 40)), t(clean_(v.c2, 40)), txt_(title), t(clean_(v.co, 100)), t(clean_(v.org, 100)), f1, f2, sum].concat(four(v.con).map(t), per.map(t), [per.filter(String).length, t(clean_(v.memo, 500)), type]);
 }
 function wkFee_(x) { if (x === '' || x == null) return ''; var n = Number(x); if (!isFinite(n) || n < 0 || n > 1e12) fail_('금액을 확인해 주세요.'); return n; }
 function wkAdd_(m, r) {
@@ -87,7 +98,7 @@ function wkAdd_(m, r) {
       if (r.skip === true && seen[k]) { skip++; return; }
       add.push([txt_(rand_().slice(0, 16)), now, '', '', txt_(m.no), txt_(m.name)].concat(v));
     });
-    if (add.length) { var sh = ofSheet_(WK_DOC); sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add); }
+    if (add.length) { var sh = wkSheet_(add.length); sh.getRange(sh.getLastRow() + 1, 1, add.length, add[0].length).setValues(add); }
     return { ok: true, added: add.length, skipped: skip };
   });
 }
