@@ -62,7 +62,18 @@
     return d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[3] && y >= 1990 && d.getTime() < Date.now() + 40 * 864e5 ? d.toISOString().slice(0, 10) : '';
   }
   // 날짜만 적힌 줄(표지·서명란)을 찾습니다. 문장 속 날짜(판결 선고일, 입사일 등)는 의견서 날짜로 쓰지 않습니다
-  function day(E) {
+  // 첫 장 오른쪽 위의 날짜를 먼저 봅니다. 법인명이나 문서번호 뒤에 붙어 있어도 줄 끝에 있으면 읽습니다
+  function topDay(L, max) {
+    var end = new RegExp('^(.{0,45}?)' + DATE + "\\s*\\.?\\s*(?:[(（][월화수목금토일][)）])?\\s*[->)\\]]?$"), m, d;
+    for (var i = 0; i < L.length && i < max; i++) {
+      var l = L[i].replace(/\s+/g, ' ').trim();
+      if ((m = end.exec(l)) && !/시행|선고|입사|퇴사|개정|제정|고시|까지|부터|생년|기간|접수|기준|[~∼]/.test(m[1]) && !/\d\s*$/.test(m[1]) && !/[가-힣][은는이가을를의에과와로서]\s+$/.test(m[1]) && (d = iso(m[2]))) return { day: d, src: cite(l), at: '첫 장 위쪽' };
+      if ((m = /^['’‘]?(\d\d)\s*[.\/]\s*(\d{1,2})\s*[.\/]\s*(\d{1,2})\s*\.?$/.exec(l)) && (d = iso(m[1] + '.' + m[2] + '.' + m[3]))) return { day: d, src: l, at: '첫 장 위쪽' };
+    }
+    return null;
+  }
+  function day(E, top) {
+    var t = topDay(top || [], 99) || topDay(E.head, 8); if (t) return t;
     var own = new RegExp('^[-–<(\\[]?\\s*(?:' + LAB + ')?' + DATE + "\\s*\\.?\\s*(?:[(（][월화수목금토일][)）])?\\s*[->)\\]]?$"), lab = new RegExp(LAB + DATE), m, i, d;
     for (i = 0; i < E.head.length; i++) if ((m = own.exec(E.head[i])) && (d = iso(m[1]))) return { day: d, src: E.head[i], at: '앞장' };
     for (i = E.tail.length - 1; i >= 0; i--) if ((m = own.exec(E.tail[i])) && (d = iso(m[1]))) return { day: d, src: E.tail[i], at: '뒷장' };
@@ -159,13 +170,107 @@
     '제9장 전론': '취업규칙의 법적 성질|취업규칙의 해석', '제93조': '취업규칙의? 작성|취업규칙 신고|취업규칙의 신고|취업규칙 필수', '제94조': '불이익 ?변경|불이익하게 변경|과반수의 동의|집단적 동의|집단적 의사 ?결정|사회 ?통념상 합리성|임금 ?피크제|근로자 ?과반수', '제95조': '감급|감봉',
     '제96조': '단체 ?협약|단체 협약의 효력|협약 ?자치', '제97조': '유리한 조건 우선|유리의 원칙|취업규칙에 미달|취업규칙에서 정한 기준에 미달', '제98조': '기숙사', '제101조': '근로 ?감독관', '제102조': '근로감독관의 권한|수시 감독|특별 감독|정기 감독', '제104조': '감독 기관에 대한 신고|신고를 이유로'
   };
-  WORD[ETC] = '부당 노동 ?행위|단체 ?교섭|교섭 창구 단일화|교섭 대표 ?노동조합|근로시간 ?면제|타임 ?오프|근로자 ?파견|불법 ?파견|파견법|직접 고용 의무|직장 ?내 ?성희롱|노사 ?협의회|개인정보';
+  // 노동조합법, 기간제법, 파견법. 이름은 opinions-map.js 의 목차 값과 같습니다
+  var MORE = {
+    '노동조합법 제2조': '노동조합법상의? 근로자|노조법상의? 근로자|노동조합법상의? 사용자|노조법상의? 사용자|실질적이고 구체적으로 지배|실질적 지배력|노동조합의 정의|노동쟁의의 정의|사용자 개념',
+    '노동조합법 제3조': '손해배상 청구의? 제한|파업 손해배상|쟁의행위로 인한 손해|노란봉투법',
+    '노동조합법 제3조의2': '책임의 면제',
+    '노동조합법 제4조': '정당 행위|형사 면책',
+    '노동조합법 제5조': '종사 근로자|비종사 조합원|해고된 조합원|노동조합 가입',
+    '노동조합법 제7조': '법외 노조|노조 아님 통보',
+    '노동조합법 제10조': '설립 신고|노동조합 설립|노조 설립',
+    '노동조합법 제11조': '노동조합 규약|조합 규약|노조 규약',
+    '노동조합법 제12조': '신고증|설립신고 반려',
+    '노동조합법 제16조': '총회 의결|총회의 의결|조직형태 변경|조직형태의 변경|위원장 선출',
+    '노동조합법 제17조': '대의원',
+    '노동조합법 제18조': '임시 총회',
+    '노동조합법 제21조': '규약의? 시정|결의처분',
+    '노동조합법 제22조': '조합비|조합원의 권리|조합원 자격',
+    '노동조합법 제23조': '임원의 자격|조합 임원',
+    '노동조합법 제24조': '근로시간 면제|타임 오프|노조 전임자?|전임자',
+    '노동조합법 제24조의2': '근로시간면제심의위원회|면제 한도 고시',
+    '노동조합법 제25조': '회계 감사',
+    '노동조합법 제26조': '결산 결과의? 공표|회계 공시',
+    '노동조합법 제28조': '노동조합의? 해산|노조 해산',
+    '노동조합법 제29조': '교섭권한|체결권한|협약 체결권|교섭권 위임|인준 투표',
+    '노동조합법 제29조의2': '교섭 창구 단일화|교섭 대표 노동조합|교섭 대표 노조|교섭 요구|과반수 노동조합|개별 교섭',
+    '노동조합법 제29조의3': '교섭 단위',
+    '노동조합법 제29조의4': '공정 대표 의무',
+    '노동조합법 제30조': '단체 교섭|성실 교섭|교섭 사항|교섭 거부|교섭 해태',
+    '노동조합법 제31조': '단체협약의? 작성|단체협약의? 신고|단체협약의? 시정',
+    '노동조합법 제32조': '단체협약의? 유효기간|협약의? 유효기간|단체협약의? 해지|자동 연장|자동 갱신',
+    '노동조합법 제33조': '규범적 효력|규범적 부분|단체협약의? 효력|협약 자치',
+    '노동조합법 제34조': '단체협약의? 해석',
+    '노동조합법 제35조': '일반적 구속력',
+    '노동조합법 제36조': '지역적 구속력',
+    '노동조합법 제37조': '쟁의 행위|파업|태업|준법 투쟁',
+    '노동조합법 제38조': '파업 불참|피케팅',
+    '노동조합법 제41조': '찬반 투표|방위 산업|주요 방위산업체',
+    '노동조합법 제42조': '직장 점거|사업장 점거|안전보호 시설',
+    '노동조합법 제42조의2': '필수 유지 업무',
+    '노동조합법 제42조의3': '필수유지업무 ?협정',
+    '노동조합법 제43조': '대체 근로|대체 인력|파업 중 채용|사용자의 채용 ?제한',
+    '노동조합법 제44조': '무노동 무임금|쟁의행위 기간 중의? 임금|파업 기간 중?의? ?임금',
+    '노동조합법 제45조': '조정 전치|조정의 전치|조정 신청|쟁의 조정',
+    '노동조합법 제46조': '직장 폐쇄',
+    '노동조합법 제52조': '사적 조정',
+    '노동조합법 제54조': '조정 기간',
+    '노동조합법 제61조': '조정안 수락|조정서',
+    '노동조합법 제62조': '중재 신청|중재의 개시',
+    '노동조합법 제68조': '중재 재정',
+    '노동조합법 제71조': '공익 사업|필수 공익 사업',
+    '노동조합법 제76조': '긴급 조정',
+    '노동조합법 제81조': '부당 노동 행위|지배 ?[·ㆍ,]? ?개입|불이익 취급|황견 계약|반조합 계약|운영비 원조|경비 원조',
+    '노동조합법 제82조': '부당노동행위 구제|구제 신청',
+    '노동조합법 제84조': '구제 명령',
+    '노동조합법 제94조': '양벌 규정',
+    '기간제법 제2조': '기간제근로자의 정의|단시간근로자의 정의',
+    '기간제법 제3조': '기간제법의 적용 ?범위|4인 이하|4명 이하',
+    '기간제법 제4조': '기간제|무기 계약|갱신 기대권|갱신 거절|계약 만료|기간의 정함이 없는|사용 기간 제한|2년을 초과|2년 초과',
+    '기간제법 제5조': '정규직 전환|무기계약직? 전환|우선 고용',
+    '기간제법 제6조': '단시간근로자의 초과 ?근로|초과 근로',
+    '기간제법 제7조': '통상근로자로의 전환|단시간근로자로의 전환',
+    '기간제법 제8조': '차별적 처우|차별 금지|비교 대상 근로자|동종 또는 유사한 업무|합리적인? 이유 없이',
+    '기간제법 제9조': '차별 시정|시정 신청|차별적 처우의 시정',
+    '기간제법 제12조': '시정 명령',
+    '기간제법 제13조': '배액|징벌적|3배를 넘지',
+    '기간제법 제15조의2': '시정 요구|시정 지도',
+    '기간제법 제15조의3': '시정명령의 효력 확대|효력 확대',
+    '기간제법 제16조': '신고를 이유로',
+    '기간제법 제17조': '서면 명시|서면으로 명시|근로조건의? 명시',
+    '파견법 제2조': '근로자 파견에 해당|근로자 파견의 정의|근로자 파견관계|도급과 파견|파견과 도급|위장 도급|불법 파견|사내 하도급|사내 하청|상당한 지휘|지휘 ?[·ㆍ,]? ?명령',
+    '파견법 제5조': '파견 대상 업무|파견 ?대상|파견 금지 업무|직접 생산 ?공정',
+    '파견법 제6조': '파견 기간',
+    '파견법 제6조의2': '직접 고용|고용 의무|고용의 의사표시|고용 간주',
+    '파견법 제7조': '파견사업의? 허가|파견업 허가|무허가 파견',
+    '파견법 제15조': '명의 대여',
+    '파견법 제16조': '파견의 제한',
+    '파견법 제20조': '파견 계약',
+    '파견법 제21조': '파견근로자에 대한 차별|파견근로자의? 차별|차별 시정|차별적 처우',
+    '파견법 제22조': '파견계약의? 해지|파견 계약 해지',
+    '파견법 제26조': '취업 조건',
+    '파견법 제28조': '파견사업관리책임자',
+    '파견법 제29조': '파견사업관리대장',
+    '파견법 제32조': '사용사업관리책임자',
+    '파견법 제33조': '사용사업관리대장',
+    '파견법 제34조': '사용사업주의 책임|사용사업주를 사용자로|근로기준법」?의 적용에 관한 특례',
+    '파견법 제35조': '산업안전보건법」?의 적용에 관한 특례'
+  };
+  Object.keys(MORE).forEach(function (k) { WORD[k] = MORE[k]; });
   var KEYS = [];
   Object.keys(WORD).forEach(function (id) {
-    WORD[id].split('|').forEach(function (w) { KEYS.push({ id: id, w: w, re: new RegExp((w.replace(/ /g, '').length < 3 ? '(?<![가-힣])' : '') + w.replace(/ \?| /g, '\\s*'), 'g') }); });
+    WORD[id].split('|').forEach(function (w) { KEYS.push({ id: id, w: w, book: bookOf(id), re: new RegExp((w.replace(/ /g, '').length < 3 ? '(?<![가-힣])' : '') + w.replace(/ \?| /g, '\\s*'), 'g') }); });
   });
   function count(re, s, max) { var n = 0; re.lastIndex = 0; while (n < max && re.exec(s)) n++; return n; }
   var IDS = {}; TOC.forEach(function (c) { c.items.forEach(function (t) { IDS[t[0]] = 1; }); });
+  // 다른 법은 법 이름(약칭, 정식 명칭)이 바로 앞에 있는 조문만 셉니다
+  var LAWNAME = { '노동조합법': '노동조합\\s*및\\s*노동관계\\s*조정법|노동조합법|노조법', '기간제법': '기간제\\s*및\\s*단시간\\s*근로자\\s*보호\\s*등에\\s*관한\\s*법률|기간제법|기단법', '파견법': '파견\\s*근로자\\s*보호\\s*등에\\s*관한\\s*법률|파견근로자보호법|파견법' };
+  window.NLRC_OPLAWS.forEach(function (b) { b.laws.forEach(function (l) { l.ch.forEach(function (c) { c.items.forEach(function (t) { IDS[l.abbr + ' ' + t[0]] = !/^삭제/.test(t[1]); }); }); }); });
+  function bookOf(id) { return id === ETC ? 3 : id.indexOf('노동조합법 ') === 0 ? 1 : /^(?:기간제|파견)법 /.test(id) ? 2 : 0; }
+  function citesOf(text, abbr, C) {
+    var re = new RegExp('(?:' + LAWNAME[abbr] + ')\\s*[」』]?\\s*(?:[(（][^)）]{0,30}[)）]\\s*)?제\\s*(\\d{1,3})\\s*조(?:\\s*의\\s*(\\d))?', 'g'), m;
+    while ((m = re.exec(text))) { var id = abbr + ' 제' + m[1] + '조' + (m[2] ? '의' + m[2] : ''); if (IDS[id]) C[id] = C[id] || { n: 0, a: id }, C[id].n++; }
+  }
   function cites(text) {                                       // 「근로기준법 제○조」. 다른 법의 조문과 섞이지 않게 법 이름이 바로 앞에 있는 것만 셉니다
     var re = /(?:근로기준법|근기법)\s*[」』]?\s*제?\s*(\d{1,3})\s*조(?:\s*의\s*(\d))?(?:\s*제?\s*(\d)\s*항)?(?:\s*제?\s*(\d)\s*호)?/g, m, C = {};
     while ((m = re.exec(text))) {
@@ -174,26 +279,29 @@
     }
     return C;
   }
+  // book: 대분류(0 근로기준법, 1 노동조합법, 2 기간제/파견법). 그 법령의 목차에서만 고릅니다
   // → [{ id, score, why }] 점수가 높은 순서로 셋까지. 근거가 약하면 빈 배열(직접 고르게 함)
-  function suggest(ttl, text) {
-    var S = {}, C = cites(text);
+  function suggest(ttl, text, book) {
+    var S = {}, C = {}; if (!book) C = cites(text); else if (book === 1) citesOf(text, '노동조합법', C); else { citesOf(text, '기간제법', C); citesOf(text, '파견법', C); }
     function get(id) { return S[id] || (S[id] = { id: id, t: 0, b: 0, c: 0, tw: [], bw: [], cw: '' }); }
     KEYS.forEach(function (k) {
+      if (k.book !== (book || 0)) return;
       k.re.lastIndex = 0; var h = k.re.exec(ttl);
       if (h) { var a = get(k.id), g = 14 + Math.min(h[0].replace(/\s/g, '').length, 8); if (g > a.t) { a.t = g; a.tw = [h[0].replace(/\s+/g, ' ')]; } }        // 제목에서는 더 긴(구체적인) 말을 높게 봅니다
       var n = count(k.re, text, 99); if (!n) return;
       var s = get(k.id); k.re.lastIndex = 0; s.b += Math.min(n, 12); s.bw.push([k.re.exec(text)[0].replace(/\s+/g, ' '), n]);
     });
-    Object.keys(C).forEach(function (id) { var s = get(id); s.c = Math.min(C[id].n, 6) * 1.5; s.cw = '「근로기준법 ' + C[id].a + '」 ' + C[id].n + '번'; });
+    Object.keys(C).forEach(function (id) { var s = get(id); s.c = Math.min(C[id].n, 6) * 1.5; s.cw = '「' + (book ? '' : '근로기준법 ') + C[id].a + '」 ' + C[id].n + '번'; });
     return Object.keys(S).map(function (id) {
       var s = S[id], w = s.bw.sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2).map(function (x) { return '「' + x[0] + '」 ' + (x[1] === 99 ? '99번 이상' : x[1] + '번'); });
       return { id: id, score: s.t + Math.min(s.b, 24) + s.c, why: [s.tw.length ? '제목에 「' + s.tw[0] + '」' : '', w.length || s.cw ? '본문에 ' + w.concat(s.cw || []).join(', ') : ''].filter(Boolean).join(', ') };
     }).filter(function (x) { return x.score >= 8; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3).filter(function (x, i, a) { return x.score >= a[0].score * .35; });
   }
 
-  function read(pages, file) {
-    var E = ends(pages), text = pages.join('\n').normalize('NFC'), t = title(E, file), a = authors(E.head.concat(E.tail)), d = day(E), c = company(E, text, file);
-    return { title: t, authors: a, day: d, company: c, topics: suggest(t.title + ' ' + file.normalize('NFC').replace(/_/g, ' '), text) };
+  // top: 첫 장 위쪽에서 따로 읽은 줄들(share-text.js 의 top). 없으면 본문 앞부분에서 찾습니다
+  function read(pages, file, top) {                             // 목차 추천은 대분류를 고른 뒤 suggest 로 따로 합니다
+    var E = ends(pages), text = pages.join('\n').normalize('NFC'), t = title(E, file), a = authors(E.head.concat(E.tail)), d = day(E, top), c = company(E, text, file);
+    return { title: t, authors: a, day: d, company: c };
   }
   // 본문이 시작하는 줄. 첫 번호 제목(Ⅰ., 1., 제1장)이나 「질의 요지」 같은 제목 바로 뒤에 문장이 오는 곳입니다.
   // 차례(제목만 이어짐)는 건너뜁니다. 앞부분에 긴 문장이 여럿이면 접지 않도록 0을 돌려줍니다.
@@ -240,5 +348,26 @@
     }
     return out;
   }
-  window.NLRC_OPREAD = { read: read, start: start, ending: ending, suggest: suggest, ETC: ETC, WORD: WORD };
+  // 질문 문항. 번호가 붙은 줄이나 「질의 요지」 아래의 줄이 「…는지」, 「… 여부」, 「…까?」로 끝나면 이어지는 줄까지 한 문항으로 봅니다.
+  // → { 줄 번호: 'q first'(문항의 첫 줄) 또는 'q'(이어지는 줄) }
+  var ITEM = /^(?:\(?\d{1,2}\s*[.．)]|[가-하]\s*[.．)]|[①-⑳]|질의\s*\d+|Q\s*\d*\s*[.．)])\s*(?=[^\d\s.])/, ASK = /(?:는지|은지|ㄴ지|인지|한지|된지|할지|될지|을지|던지|여부|[가-힣]지\s*여부|나요|까요?|가요)\s*[?？.)]*$|[?？]\s*$/;
+  function questions(L) {
+    var out = {}, sec = false;
+    for (var i = 0; i < L.length; i++) {
+      var l = L[i], v = level(l), item = ITEM.test(l);
+      if (l.length < 40 && /질의|질문|검토\s*(?:요청|사항)/.test(l) && !ASK.test(l)) { sec = true; continue; }        // 질문이 이어질 제목
+      if (v === 1 || /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|[IVX]+\s*[.．]|제\s*\d+\s*장)/.test(l) || NAMED.test(l.replace(ITEM, ''))) { sec = false; continue; }
+      if (!item && !sec) continue;
+      for (var k = i, hit = -1; k < L.length && k < i + 8; k++) {
+        if (k > i && (ITEM.test(L[k]) || NAMED.test(L[k]) || /^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]/.test(L[k]))) break;
+        if (ASK.test(L[k])) { hit = k; break; }
+        if (/다\s*[.．]?$|[.．]$/.test(L[k])) break;                // 평서문으로 끝나면 질문이 아닙니다
+      }
+      if (hit < 0) continue;
+      for (k = i; k <= hit; k++) out[k] = k === i ? 'q first' : 'q';
+      i = hit;
+    }
+    return out;
+  }
+  window.NLRC_OPREAD = { read: read, start: start, ending: ending, questions: questions, suggest: function (ttl, pages, file, book) { return suggest(ttl + ' ' + file.normalize('NFC').replace(/_/g, ' '), pages.join('\n').normalize('NFC'), book); }, bookOf: bookOf, ETC: ETC, WORD: WORD };
 })();

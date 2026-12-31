@@ -379,6 +379,7 @@
     var L = await SHR.textLib();
     try { return await L.extract(new Uint8Array(await file.arrayBuffer()), ext); } catch (e) { if (e.retry) throw e; return []; }        // 암호가 걸렸거나 깨진 파일
   }
+  async function firstTop(file, ext) { try { return await (await SHR.textLib()).top(new Uint8Array(await file.arrayBuffer()), ext); } catch (e) { return []; } }      // 첫 장 위쪽의 글(의견서 날짜)
   async function send(e) {
     e.preventDefault();
     if (busy) return;
@@ -554,5 +555,5 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
   // tools: 「의견서 찾기」 탭(opinions.js)이 함께 쓰는 파일 읽기와 글자 표시
-  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, scanned: scanned, ocr: ocr, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
+  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
 })();

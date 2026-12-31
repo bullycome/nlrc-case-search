@@ -1,9 +1,21 @@
 /* 왼쪽 탭 「의견서 찾기」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-*, forms.css 의 fm-* 를 같이 씁니다. */
 #opWrap{display:none}
 #opWrap .lw-top select{max-width:220px}
-.op-map{position:relative;display:flex;height:max(560px,calc(100dvh - 286px));overflow:hidden;border:1px solid #dfe5e0;border-radius:16px;background:#e3e9e4}
+.op-map{position:relative;display:flex;height:max(530px,calc(100dvh - 330px));overflow:hidden;border:1px solid #dfe5e0;border-radius:16px;background:#e3e9e4}
 .op-map:focus-visible{outline:2px solid var(--brand2);outline-offset:2px}
 .v0{--vt:#5d635e}.v1{--vt:#234a73}.v2{--vt:#0b5c2a}.v3{--vt:#80571a}
+/* 법령 탭 */
+.op-laws{display:flex;gap:4px;padding:0 14px;overflow-x:auto}
+.op-laws button{flex:none;display:flex;align-items:center;gap:7px;padding:10px 18px 9px;border:1px solid #dfe5e0;border-bottom:0;border-radius:11px 11px 0 0;background:#f3f6f3;color:#5d655f;font-size:14.5px;font-weight:600}
+.op-laws button:hover{background:#fff;color:var(--ink)}
+.op-laws button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.op-laws small{padding:0 7px;border-radius:99px;background:#fff4d6;color:#8a5a00;font-size:11px;font-weight:600;line-height:18px}
+.op-map[hidden],.op-soon[hidden],.op-key[hidden]{display:none}
+.op-soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:360px;padding:24px;border:1px solid #dfe5e0;border-radius:16px;background:#fff;text-align:center;color:var(--muted)}
+.op-soon b{font-size:18px;color:var(--ink)}
+#opPick .op-laws{flex:none;padding:0 30px}
+.op-big{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:10px}
+.op-soon button{margin-top:6px}
 /* 펼친 책 */
 .op-desk{position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:16px;padding:22px 14px 34px}
 .op-book{position:relative;flex:1;max-width:1240px;height:100%;perspective:2600px}
@@ -145,6 +157,8 @@
 .op-acts button{padding:6px 12px}
 .op-doc{flex:1;overflow:auto;padding:22px clamp(16px,3vw,44px) 60px;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
 .op-doc p{max-width:820px;margin:0 auto 6px}
+.op-doc p.q{margin-bottom:0;font-weight:800}
+.op-doc p.q.first{margin-top:12px}
 .op-doc p.r{text-align:right}
 .op-doc p.c{text-align:center}
 .op-doc p.r,.op-doc p.c.first{margin-top:22px}
