@@ -11,6 +11,7 @@
  *           접속 시작·마지막 확인 시각, 이용한 탭, 검색어, 필터 선택, 열어 본 법령.
  * 접속 차단·허용: 관리자가 정한 상태를 이 브라우저의 방문자 번호로 구글 쪽에 물어, 막힌 브라우저면 안내 화면으로 덮습니다.
  *           승인제에서 이용자가 「승인 요청」을 누르면 적은 이름을 방문자 번호와 함께 보냅니다.
+ * 로그인한 회원 이름: 「지금 접속 중」에 보이도록 잠시 두는 목록에만 보내고, 시트의 접속·검색 기록에는 적지 않습니다.
  * 보내지 않는 것: IP 주소, 사건 데이터 비밀번호, 화면 내용.
  */
 (function(){
@@ -89,7 +90,13 @@
     if(!LOG_URL) return Promise.resolve(null);
     // text/plain이면 브라우저가 사전 확인(preflight) 없이 바로 보냅니다(Apps Script 웹 앱이 받는 방식).
     return fetch(LOG_URL, { method:'POST', body:payload(t), headers:{ 'Content-Type':'text/plain;charset=utf-8' }, redirect:'follow' })
-      .then(function(r){ return r.json(); }).catch(function(){ return null; });
+      .then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(j){ liveName(); return j; });
+  }
+  // 로그인한 회원 이름은 「지금 접속 중」 목록에만 올립니다. row와 ev를 비워 보내므로 접속기록·이용기록 시트(검색어)에는 이름이 적히지 않습니다.
+  function memberName(){ var m = window.NLRC_MEMBER && window.NLRC_MEMBER.me && window.NLRC_MEMBER.me(); return m && m.name ? String(m.name).slice(0, 30) : ''; }
+  function liveName(){
+    var n = memberName(); if(!n) return;
+    send({ t:'ping', sid:sid, vid:vid, name:n, dev:dev, tab:curTab(), unlocked:unlocked, row:0, ev:[] }).catch(function(){});
   }
   function applyGate(j){ if(j && j.g) setGate(j.g); }
 
@@ -280,6 +287,7 @@
         log('잠금 해제', tab);
         count('un'); count('vi-' + curMode()); countUser();
         if(row) post('ping').then(applyGate);
+        setTimeout(liveName, 3000);   // 이름은 자료가 열린 직후에 정해지므로 잠시 뒤 한 번 더
       }
       return open;
     };
@@ -376,8 +384,8 @@
       if(cur === 'acl') drawAcl();
       else if(cur === 'live'){
         pane.appendChild(table(['누구', '기기', '접속 시작', '접속 시간', '보는 탭'],
-          data.live.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), x.dev, hm(x.start), dur(x.mins), x.tab]; })));
-        pane.appendChild(el('div', { 'class':'st-note' }, '최근 3분 안에 신호가 온 탭입니다. 한 사람이 탭을 여러 개 열면 여러 줄로 보입니다.'));
+          data.live.map(function(x){ return [(x.name || who(x)) + (x.unlocked ? '' : ' (잠금 화면)'), x.dev, hm(x.start), dur(x.mins), x.tab]; })));
+        pane.appendChild(el('div', { 'class':'st-note' }, '최근 3분 안에 신호가 온 탭입니다. 한 사람이 탭을 여러 개 열면 여러 줄로 보입니다. 로그인한 회원은 이름으로, 로그인 전이면 방문자 번호로 보입니다.'));
       } else if(cur === 'sess'){
         pane.appendChild(table(['누구', '접속 시작', '접속 시간', '기기', '탭별 이용 시간(분)'],
           data.sessions.map(function(x){ return [who(x) + (x.unlocked ? '' : ' (잠금 화면)'), hm(x.start), dur(x.mins), x.dev, x.tabTime || x.tabs]; })));
