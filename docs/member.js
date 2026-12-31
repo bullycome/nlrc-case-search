@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
-  var API = 'https://script.google.com/macros/s/AKfycbzlXS4WbbIjIaVMYlTY7mvgOLbzw958djyeukwdobp4cjUFxPenrEiMo0E2EnwAnFuy9g/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbwG5UIA2crp5FmqOo7eae5kaamdn1IcetYA9kevyDSB1Shh0v6X0LxatwhsxDyrsCLulw/exec';
   // ▼ true 로 바꾸면 모두에게 적용됩니다. false 인 동안은 주소 끝에 ?member=test 를 붙인 경우에만 보입니다(시험용)
   var OPEN = true;
   // ▼ 개인정보 처리방침에 적을 문의처(부서나 이름, 전화번호 등). 적용할 때 함께 적습니다.
