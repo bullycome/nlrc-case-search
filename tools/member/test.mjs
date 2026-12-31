@@ -37,7 +37,7 @@ const srv = http.createServer((q, s) => {
   const f = path.join(docs, u.replace(/^\/s\//, '') || 'index.html');
   if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
   s.setHeader('content-type', type[f.split('.').pop()] || 'application/octet-stream');
-  if (u === '/s/member.js') { return s.end(fs.readFileSync(f, 'utf8').replace(/var API = '[^']*'/, "var API = '/api'").replace('var OPEN = false', 'var OPEN = ' + !process.env.OFF).replace("var CONTACT = ''", "var CONTACT = '시험 문의처'")); }
+  if (u === '/s/member.js') { return s.end(fs.readFileSync(f, 'utf8').replace(/var API = '[^']*'/, "var API = '/api'").replace(/var OPEN = \w+/, 'var OPEN = ' + !process.env.OFF)); }
   fs.createReadStream(f).pipe(s);
 }); const sent = [];
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/`;
@@ -94,6 +94,6 @@ try {
   await m.click('[data-mbpriv]'); await shot(m, '6_처리방침');
   ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));
   // API 를 비워 두면 지금 화면 그대로
-  process.env.OFF = '1'; const o = await (await ctx0()).newPage(); await o.goto(base); await o.fill('#pw', 'zz'); await o.click('#pwBtn'); await o.waitForFunction(() => /맞지 않/.test(document.getElementById('pwErr').textContent)); await o.fill('#pw', APP); await o.click('#pwBtn'); await opened(o); ok(!await o.locator('#mbMe,#mbBox').count(), '적용 전에는 지금 화면과 같음'); await o.goto(base + '?member=test'); await o.waitForSelector('#mbForm'); ok(true, '적용 전에도 시험 주소에서는 로그인 화면이 나옴');
+  process.env.OFF = '1'; const o = await (await ctx0()).newPage(); await o.goto(base); await o.fill('#pw', 'zz'); await o.click('#pwBtn'); await o.waitForFunction(() => /맞지 않/.test(document.getElementById('pwErr').textContent)); await o.fill('#pw', APP); await o.click('#pwBtn'); await opened(o); ok(!await o.locator('#mbMe,#mbBox').count(), 'OPEN 이 false 면 공용 비밀번호 화면'); await o.goto(base + '?member=test'); await o.waitForSelector('#mbForm'); ok(true, 'OPEN 이 false 여도 시험 주소에서는 로그인 화면이 나옴');
 } catch (e) { bad++; console.log('FAIL', e.message.split('\n').slice(0, 6).join('\n')); }
 await br.close(); srv.close(); console.log(bad ? bad + '건 실패' : '모두 통과'); process.exit(bad ? 1 : 0);
