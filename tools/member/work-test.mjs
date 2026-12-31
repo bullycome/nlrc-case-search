@@ -1,0 +1,120 @@
+// 업무현황 점검. Code.gs, Office.gs, Work.gs 를 구글 기능을 흉내 낸 환경에서 돌리고, 지어낸 회원·회사·업무로 권한과 화면을 확인합니다.
+// 사용법: node tools/member/work-test.mjs [화면을 저장할 폴더]   (playwright 필요. 바깥으로는 아무것도 보내지 않습니다)
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import zlib from 'node:zlib';
+import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url), { chromium } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url)), docs = path.join(here, '../../docs'), shots = process.argv[2], APP = 'app-test', ADM = 'adm-test', VPW = 'vault-test';
+
+/* 구글 Apps Script 흉내(시트 여러 개) */
+const books = {}, props = {}, cache = {}, bytes = b => [...b].map(x => x > 127 ? x - 256 : x), strip = v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v;
+const mk = grid => ({ getLastRow: () => grid.length, appendRow: v => { grid.push([...v].map(strip)); }, deleteRow: n => { grid.splice(n - 1, 1); }, setFrozenRows() { },
+  getRange: (r, c, nr = 1, nc = 1) => { const o = { getValues: () => grid.slice(r - 1, r - 1 + nr).map(x => Array.from({ length: nc }, (_, i) => x[c - 1 + i] ?? '')), setValue: v => { grid[r - 1][c - 1] = strip(v); return o; }, setValues: v => { v.forEach((x, i) => { grid[r - 1 + i] ||= []; x.forEach((y, j) => { grid[r - 1 + i][c - 1 + j] = strip(y); }); }); return o; }, setFontWeight: () => o }; return o; } });
+const ss = { getId: () => 'S', getUrl: () => 'S', getSheetByName: n => books[n] ? mk(books[n]) : null, insertSheet: n => { books[n] = []; return mk(books[n]); } };
+const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail: o => { if (mailDown) throw new Error('quota'); mails.push(o); } }, Date, Logger: { log() { } }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
+  LockService: { getScriptLock: () => ({ waitLock() { }, releaseLock() { } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
+  Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
+    computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
+vm.createContext(g);
+vm.runInContext(fs.readFileSync(path.join(here, 'Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(fs.readFileSync(path.join(here, 'Office.gs'), 'utf8'), g); vm.runInContext(fs.readFileSync(path.join(here, 'Work.gs'), 'utf8'), g); g.setup(); g.APPROVE = false;
+const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), of = (token, act, o = {}) => post({ t: 'office', token, act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
+
+let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
+
+const mails = []; let mailDown = false;
+const derive = (id, pw) => crypto.pbkdf2Sync(pw, 'x' + id, 1, 32, 'sha256').toString('hex'), T = {};
+for (const [id, name, role, team] of [['kim', '김일반', '팀장', '자문 1팀'], ['lee', '이일반', '노무사', '자문 1팀'], ['choi', '최팀장', '팀장', '자문 1팀'], ['jo', '조팀장', '팀장', '자문 1팀'], ['han', '한일반', '노무사', '자문 2팀'], ['jung', '정파트', '파트너보', '자문 2팀']]) {
+  post({ t: 'join', id, name, p: derive(id, 'p'), app: APP, agree: true, mail: id + '@example.com', role, team }); T[id] = post({ t: 'login', id, p: derive(id, 'p') }).token; }
+const W = (title, o = {}) => ({ st: '진행중', from: '2026-03-02', to: '', c1: '사건', c2: '노동위', title, co: '가상전자', org: '', fee1: '1000000', fee2: '0.1', con: ['정파트'], per: ['김일반', '이일반'], memo: '', ...o });
+const add = (k, ...v) => of(T[k], 'workadd', { items: v.map(x => typeof x === 'string' ? W(x) : x) }), see = k => of(T[k], 'worklist').items.map(x => x.v.title).sort().join(), item = (k, t) => of(T[k], 'worklist').items.find(x => x.v.title === t), edit = (k, t) => { const id = item('jung', t).id; return of(T[k], 'workedit', { id, v: W(t, { memo: k }) }).ok; };
+
+/* 저장소: 권한 */
+ok(['worklist', 'workadd', 'workedit', 'workdel'].every(a => post({ t: 'office', act: a }).code === 'login') && !post({ t: 'office', pw: 'x', act: 'adminWork' }).ok && !of(T.jung, 'adminWorkSave', { items: [] }).ok, '로그인과 회원 관리 비밀번호가 없으면 안 됨');
+for (const k of Object.keys(T)) add(k, k);
+ok(Object.keys(T).every(k => see(k) === k) && of(T.kim, 'worklist').grade === '일반' && of(T.jung, 'worklist').people.length === 1, '권한을 정하기 전에는 「내 정보」의 직책이 무엇이든 본인 업무만 보임');
+const ad = adm('adminWork').members, num = Object.fromEntries(ad.map(m => [m.id, m.no])), P = (id, grade, team) => ({ no: num[id], grade, team });
+ok(!adm('adminWorkSave', { items: [P('kim', '사장', '')] }).ok && adm('adminWorkSave', { items: [P('kim', '일반', '자문1팀'), P('lee', '일반', '자문 1팀'), P('choi', '팀장', '자문 1팀'), P('jo', '팀장', '자문 1팀'), P('han', '일반', '자문 2팀'), P('jung', '파트너보', '자문 2팀')] }).members.every(m => m.set), '관리자가 권한과 팀을 정함');
+ok(see('kim') === 'kim' && see('han') === 'han' && of(T.kim, 'worklist').people.length === 1 && !JSON.stringify(of(T.kim, 'worklist')).includes('이일반","team'), '일반은 본인 업무만 보임');
+ok(see('choi') === 'choi,kim,lee' && see('jo') === 'jo,kim,lee', '팀장은 본인과 같은 팀 일반 회원의 업무만 보임(띄어쓰기 차이는 무시)');
+ok(['파트너보', '준파트너', '파트너'].every(gr => { adm('adminWorkSave', { items: [P('jung', gr, '')] }); return see('jung') === 'choi,han,jo,jung,kim,lee'; }), '파트너보, 준파트너, 파트너는 모두 보임');
+ok(edit('choi', 'kim') && item('jung', 'kim').by === '최팀장' && item('kim', 'kim').v.memo === 'choi' && !edit('choi', 'jo') && !edit('choi', 'han'), '팀장은 팀원 업무를 고치고, 다른 팀장과 다른 팀은 못 고침');
+ok(!edit('jung', 'kim') && edit('jung', 'jung') && !edit('kim', 'lee') && edit('kim', 'kim'), '파트너는 본인 업무만, 일반도 본인 업무만 고침');
+ok(!of(T.choi, 'workdel', { id: item('jung', 'kim').id }).ok && !of(T.jung, 'workdel', { id: item('jung', 'kim').id }).ok && of(T.han, 'workdel', { id: item('jung', 'han').id }).ok && see('jung') === 'choi,jo,jung,kim,lee', '지우기는 올린 사람만');
+post({ t: 'profile', token: T.kim, mail: 'kim@example.com', role: '파트너', team: '자문 2팀' }); ok(see('kim') === 'kim', '직책을 파트너로 바꿔 적어도 권한은 그대로');
+/* 저장소: 값 */
+ok(item('kim', 'kim').v.sum === 1000000 && books['업무현황'][1][25] === 2 && item('kim', 'kim').v.fee2 === 0.1, '총금액과 수행인원 자동 계산, 비율은 더하지 않음');
+ok(!add('kim', W('')).ok && !add('kim', W('가', { from: '2026-02-30' })).ok && !add('kim', W('가', { fee1: '많이' })).ok && !add('kim', W('가', { st: '보류' })).ok && /2번째/.test(add('kim', W('가'), W('')).error) && see('kim') === 'kim', '빈 내용, 없는 날짜, 글자 금액, 없는 진행상황은 거절하고 하나도 넣지 않음');
+{ const r = of(T.kim, 'workadd', { items: [W('kim'), W('=새 업무')], skip: true }); ok(r.added === 1 && r.skipped === 1 && of(T.lee, 'workadd', { items: [W('kim')], skip: true }).added === 1 && item('kim', '=새 업무'), '이미 올린 줄은 건너뛰고, 다른 사람이 올린 같은 줄은 막지 않음'); }
+ok(!Object.values(num).some(n => JSON.stringify(of(T.jung, 'worklist')).includes(n)), '회원번호는 회원에게 내보내지 않음');
+post({ t: 'leave', token: T.lee, id: 'lee', p: derive('lee', 'p') }); ok(!books['업무현황 권한'].some(r => r[1] === 'lee') && see('jung').includes('lee') && of(T.jung, 'worklist').people.some(p => p.name === '이일반' && p.gone), '탈퇴하면 권한은 지워지고 업무는 파트너에게 남음');
+Object.keys(books).forEach(k => { if (k !== '회원') delete books[k]; }); books['회원'].splice(1);
+
+/* 엑셀 만들기(지어낸 내용) */
+const zip = files => { let at = 0; const L = [], C = []; for (const [n, t] of Object.entries(files)) { const name = Buffer.from(n), d = zlib.deflateRawSync(Buffer.from(t)), h = Buffer.alloc(30), c = Buffer.alloc(46); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(8, 8); h.writeUInt32LE(d.length, 18); h.writeUInt16LE(name.length, 26); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(8, 10); c.writeUInt32LE(d.length, 20); c.writeUInt16LE(name.length, 28); c.writeUInt32LE(at, 42); L.push(h, name, d); C.push(c, name); at += 30 + name.length + d.length; }
+  const cd = Buffer.concat(C), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(Object.keys(files).length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(at, 16); return Buffer.concat([...L, cd, e]); };
+const col = i => String.fromCharCode(65 + i), sst = [], cell = (v, r, i) => v === '' ? '' : typeof v === 'number' ? `<c r="${col(i)}${r}"><v>${v}</v></c>` : v[0] === '=' ? `<c r="${col(i)}${r}"><f>J+K</f><v>${v.slice(1)}</v></c>` : `<c r="${col(i)}${r}" t="s"><v>${sst.push(v) - 1}</v></c>`;
+const HD = ['2024', '진행상황', '착수일자', '완료일자', '업무분류1', '업무분류2', '세부 업무 내용', '회사명', '관련기관', '착수금', '완료금', '총금액', '계약자1', '계약자2', '계약자3', '계약자4', '수행자1', '수행자2', '수행자3', '수행자4', '수행인원', '비고'];
+const RW = [[1, '완료', 46023, 46054, '사건', '노동위', '부당해고 구제신청', '가상전자 & 물류', '가상지노위', 2000000, 3000000, '=5000000', '정파트', '', '', '', '김일반', '', '', '', '=1', ''],
+  [2, '진행중', 46100, '', '컨설팅', 'HR', '취업규칙 개정', '가상물산', '', 1500000, 0.1, '=1500000.1', '정파트', '', '', '', '이일반', '김일반', '', '', '=2', '분할 지급'],
+  [3, '진행중', '2026.5.4', '', '강의', '성희롱 등', '예방교육', '가상병원', '', '회당 30', '', 900000, '최팀장', '', '', '', '이일반', '', '', '', '=1', ''], ['', '', '', '', '', '', '', '', '', '', '', '=0', '', '', '', '', '', '', '', '', '=0', '']];
+const sheetXml = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${[HD, ...RW].map((r, i) => `<row r="${i + 1}">${r.map((v, j) => cell(v, i + 1, j)).join('')}</row>`).join('')}</sheetData></worksheet>`;
+const xlsx = { name: '가상_업무내역.xlsx', mimeType: 'application/octet-stream', buffer: zip({ 'xl/workbook.xml': '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><workbookPr/><sheets><sheet name="집계" sheetId="1" r:id="rId1"/><sheet name="업무내역" sheetId="2" r:id="rId2"/></sheets></workbook>', 'xl/_rels/workbook.xml.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Target="worksheets/sheet2.xml"/></Relationships>',
+  'xl/worksheets/sheet1.xml': '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>', 'xl/worksheets/sheet2.xml': sheetXml, 'xl/sharedStrings.xml': '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' + sst.map(s => `<si><r><t>${s.slice(0, 1)}</t></r><r><t>${s.slice(1).replace(/&/g, '&amp;')}</t></r><rPh><t>윗주</t></rPh></si>`).join('') + '</sst>' }) };
+
+/* 화면 */
+const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8'), key = crypto.pbkdf2Sync(APP, Buffer.from(html.match(/EMBED_SALT="([^"]+)"/)[1], 'base64'), 250000, 32, 'sha256'), iv = crypto.randomBytes(12), ci = crypto.createCipheriv('aes-256-gcm', key, iv);
+const data = Buffer.concat([iv, ci.update(zlib.gzipSync(JSON.stringify({ fetchedAt: '2099-01-01', yoji: [], main: [], overrides: {}, cfg: {} }))), ci.final(), ci.getAuthTag()]).toString('base64');
+const type = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' }; let old = false;
+const srv = http.createServer((q, s) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), body = f => { let b = ''; q.on('data', d => b += d).on('end', () => s.end(f(b))); };
+  if (u === '/api') return body(b => old && /"t":"office"/.test(b) ? '{"ok":false,"error":"알 수 없는 요청입니다."}' : g.doPost({ postData: { contents: b } }));
+  if (u === '/vault') return body(b => JSON.stringify(JSON.parse(b).pw === VPW ? { ok: true } : { ok: false, auth: true, error: '비밀번호가 맞지 않습니다.' }));
+  if (u === '/s/data.txt') return s.end(data);
+  const f = path.join(docs, u.replace(/^\/s\//, '') || 'index.html'); if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
+  s.setHeader('content-type', type[f.split('.').pop()] || 'application/octet-stream');
+  if (/\/(member|vault)\.js$/.test(u)) return s.end(fs.readFileSync(f, 'utf8').replace(/var API = '[^']*'/, `var API = '${u.includes('vault') ? '/vault' : '/api'}'`));
+  fs.createReadStream(f).pipe(s);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/`, br = await chromium.launch(), errs = [];
+const open = async (user, name, o) => {
+  const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
+  if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbMail', user + '@example.com'); await p.fill('#mbRole', '노무사'); await p.fill('#mbTeam', '자문 1팀'); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('[data-mb=login][aria-selected=true]'); }
+  await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 }); return p;
+};
+const go = async (p, m) => { await p.click(`#sideNav [data-mode=${m}]`); await p.mouse.move(700, 5); if (await p.locator('#officeWrap .sh-login input').count() && !await p.locator('#ofAdm').count()) { await p.fill('#officeWrap .sh-login input', VPW); await p.click('#officeWrap .sh-login button'); } };
+const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } }, text = (p, t) => p.locator('#officeWrap', { hasText: t }).waitFor().then(() => true, () => false);
+try {
+  const a = await open('u1', '김일반'), c = await open('u2', '최팀장'), p = await open('u3', '정파트');
+  for (const [i, role] of [[1, '노무사'], [2, '팀장'], [3, '파트너보']]) books['회원'][i][books['회원'][0].indexOf('직책')] = role;
+  await go(a, 'work'); ok(await text(a, '아직 등록한 업무가 없습니다') && await a.locator('.wk-b').count() === 1, '처음 화면');
+  // 관리자 창
+  const mount = async q => { await q.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:30px;z-index:999;max-height:none"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); }); await q.fill('#tst input', ADM); await q.click('#tst [type=submit]'); await q.waitForSelector('.wk-p tbody tr'); };
+  await mount(p); const row = n => p.locator('.wk-p tbody tr', { hasText: n }); ok(await row('최팀장').locator('select').inputValue() === '팀장' && await row('정파트').locator('select').inputValue() === '파트너보' && await p.locator('.of-lines').count() === 1 && await p.locator('.wk-p small', { hasText: '저장 전' }).count() === 3, '관리자 창에 직책을 보고 고른 값이 나옴, 결재라인도 그대로');
+  await row('김일반').locator('select').selectOption('일반'); await row('김일반').locator('input').fill('자문1팀'); await p.locator('.wk-p').scrollIntoViewIfNeeded(); await shot(p, '1_권한_관리'); await p.click('[data-p=save]'); await p.locator('.st-err', { hasText: '저장했습니다' }).waitFor(); ok(!await p.locator('.wk-p small', { hasText: '저장 전' }).count(), '권한 저장'); await p.evaluate(() => document.getElementById('tst').remove());
+  // 등록
+  await a.click('[data-wk=new]'); await a.selectOption('[name=c1]', '컨설팅'); ok((await a.locator('[name=c2] option').allTextContents()).includes('적법운영') && await a.locator('[name=per]').first().inputValue() === '김일반', '업무분류2가 분류1을 따라 바뀌고 수행자에 본인 이름');
+  await a.selectOption('[name=c2]', '적법운영'); await a.fill('[name=title]', '인사노무 자문'); await a.fill('[name=co]', '가상건설'); await a.fill('[name=fee1]', '3000000'); await a.fill('[name=fee2]', '500000'); ok(await a.inputValue('#wkSum') === '3,500,000원', '총금액 자동 계산'); await shot(a, '2_업무_등록'); await a.click('#wkForm [type=submit]'); ok(await text(a, '등록했습니다') && await text(a, '3,500,000원'), '등록');
+  // 엑셀
+  await a.setInputFiles('#wkFile', xlsx); await a.waitForSelector('.wk-x'); const on = () => a.locator('[data-x]:checked').count();
+  ok(await a.locator('[data-x]').count() === 3 && await on() === 2 && await text(a, '고른 2건 올리기'), '엑셀에서 빈 줄은 빼고, 수행자에 본인이 있는 줄을 미리 고름');
+  ok(await text(a, '착수금: 회당 30 / 엑셀의 총금액: 900,000') && await text(a, '가상전자 & 물류') && await text(a, '2026. 1. 1.') && await text(a, '2026. 5. 4.') && !await a.locator('.wk-x', { hasText: '윗주' }).count(), '날짜, 글자 금액, 합계 차이를 읽음'); await shot(a, '3_엑셀_고르기');
+  await a.click('[data-wk=xsend]'); ok(await text(a, '2건을 올렸습니다') && await text(a, '전체 3건 중 완료 1건, 진행중 2건') && await text(a, '10%'), '올리면 진척도가 바뀜');
+  await a.setInputFiles('#wkFile', xlsx); await a.waitForSelector('.wk-x'); await a.click('[data-wk=xall]'); await a.click('[data-wk=xsend]'); ok(await text(a, '1건을 올렸습니다. 이미 있는 2건은 건너뛰었습니다'), '다시 올려도 겹치지 않음');
+  await a.setInputFiles('#wkFile', { name: 'x.xlsx', mimeType: 'text/plain', buffer: Buffer.from('엑셀 아님') }); ok(await text(a, '엑셀을 읽지 못했습니다'), '엑셀이 아니면 안내');
+  // 고치기, 찾기, 지우기
+  await a.locator('.wk-t tr', { hasText: '예방교육' }).locator('[data-wk=edit]').click(); await a.selectOption('[name=st]', '완료'); await a.fill('[name=to]', '2026-01-01'); await a.click('#wkForm [type=submit]'); ok(await text(a, '완료일자가 착수일자보다'), '거꾸로 된 날짜 안내'); await a.fill('[name=to]', '2026-05-04'); await a.click('#wkForm [type=submit]'); ok(await text(a, '고쳤습니다') && await text(a, '완료 2건, 진행중 2건'), '고치기');
+  await a.fill('[data-f=q]', '가상병원'); ok(await a.locator('.wk-t tbody tr').count() === 1, '찾기'); await a.fill('[data-f=q]', ''); await a.selectOption('[data-f=st]', '완료'); ok(await a.locator('.wk-t tbody tr').count() === 2, '진행상황으로 거르기'); await a.selectOption('[data-f=st]', ''); await a.selectOption('[data-f=c]', '컨설팅'); ok(await a.locator('.wk-t tbody tr').count() === 2 && await text(a, '전체 2건 중 완료 0건'), '분류로 거르면 진척도도 따라감'); await a.selectOption('[data-f=c]', '');
+  await shot(a, '4_일반_화면');
+  for (const [q, n] of [[c, '최팀장'], [p, '정파트']]) { await go(q, 'work'); await q.click('[data-wk=new]'); await q.fill('[name=title]', n + ' 업무'); await q.click('#wkForm [type=submit]'); await text(q, '등록했습니다'); }
+  ok(await c.locator('.wk-t tbody tr').count() === 5 && await c.locator('[data-wk=edit]').count() === 5 && await c.locator('[data-wk=del]').count() === 1 && await c.locator('.wk-b').count() === 3, '팀장 화면: 팀원 업무와 진척도, 고치기는 되고 지우기는 본인 것만'); 
+  await c.locator('.wk-b', { hasText: '김일반' }).click(); ok(await c.locator('.wk-t tbody tr').count() === 4, '이름을 누르면 그 사람 업무만'); await shot(c, '5_팀장_화면');
+  ok(await p.locator('.wk-t tbody tr').count() === 6 && await p.locator('[data-wk=edit]').count() === 1 && await p.locator('.wk-b').count() === 4, '파트너보 화면: 모두 보이고 고치기는 본인 것만'); await shot(p, '6_파트너보_화면');
+  const d = a.locator('.wk-t tr', { hasText: '예방교육' }); await d.locator('[data-wk=del]').click(); await d.locator('[data-wk=del]').click(); ok(await text(a, '지웠습니다') && await a.locator('.wk-t tbody tr').count() === 3, '두 번 누르면 지워짐');
+  await a.evaluate(() => NLRC_VAULT.lock()); ok(!await a.locator('#wkRoot').count(), '잠기면 내용이 지워짐');
+  old = true; await go(c, 'leave'); await go(c, 'work'); ok(await text(c, '내부관리 코드가 아직 없습니다'), '구글 코드를 넣기 전에는 안내'); old = false;
+  const m = await open('u1', '', { viewport: { width: 390, height: 780 } }); await go(m, 'work'); await m.waitForSelector('.wk-t'); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 390), '휴대폰 폭에서 옆으로 넘치지 않음'); await shot(m, '7_휴대폰');
+  ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));
+} catch (e) { bad++; console.log('FAIL', e.message.split('\n').slice(0, 8).join('\n')); }
+await br.close(); srv.close(); console.log(bad ? bad + '건 실패' : '모두 통과'); process.exit(bad ? 1 : 0);

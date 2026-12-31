@@ -1,0 +1,224 @@
+// 내부관리의 「업무현황」: 업무 등록·고치기, 엑셀 올리기, 사람별 진척도. office.js 보다 먼저 불러야 합니다.
+// 누가 무엇을 보고 고치는지는 구글 쪽(tools/member/Work.gs)이 가립니다. 여기서는 받은 것만 그립니다.
+// 업무 내용과 올린 엑셀은 이 저장소와 브라우저 저장소에 남기지 않습니다. 엑셀은 브라우저 안에서 읽고, 고른 줄만 구글 시트로 보냅니다.
+(function () {
+  'use strict';
+  // 노무사님의 업무내역 엑셀 「항목관리」 시트에 있는 분류
+  var CATS = { '사건': ['노동위', '노동청', '기타'], '컨설팅': ['적법운영', '단체교섭', '정부지원', '산업안전', 'HR', '노무진단', '기타'], '산재': ['산재', '보험료', '기타'], '강의': ['개별법', '집단법', '성희롱 등', '산업안전', '기타'], '조사': ['성희롱', '괴롭힘', '기타'], '기타': ['급여관리', '지원금', '기타'] };
+  var SEES = { '일반': '본인이 올린 업무만 보고 고칠 수 있습니다.', '팀장': '본인 업무와 소속팀원의 업무를 보고 고칠 수 있습니다.' };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var flat = function (s) { return String(s == null ? '' : s).replace(/\s/g, '').toLowerCase(); };
+  var A, w, D, F, EDIT, XL, MAX, busy, MANY = 1000, STEP = 100;
+
+  function day(s) { return s ? +s.slice(0, 4) + '. ' + +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '.' : ''; }
+  function fee(x) { return x === '' || x == null ? '' : x > 0 && x < 1 ? Math.round(x * 10000) / 100 + '%' : Number(x).toLocaleString('ko-KR') + '원'; }
+  function $(s) { return w.querySelector(s); }
+  function say(t, ok, sel) { var m = $(sel || '#wkMsg'); if (m) { m.textContent = t; m.className = 'sh-msg' + (ok ? ' ok' : ''); } }
+  function opts(a, v, first) { if (v && a.indexOf(v) < 0) a = a.concat(v); return (first == null ? '' : '<option value="">' + first + '</option>') + a.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+  function uniq(a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }).sort(); }
+
+  /* ---------- 화면 ---------- */
+  function open(el, api) {
+    w = el; A = api; D = null; F = { y: '', c: '', k: '', st: '', q: '' }; EDIT = null; XL = null; MAX = STEP; busy = false;
+    w.innerHTML = '<div class="lw-card lw-empty">불러오는 중입니다.</div>'; get();
+  }
+  function get(msg) {
+    return A.load({ act: 'worklist' }, function (d) {
+      D = d; EDIT = null; XL = null; busy = false;
+      if (F.k && !D.people.some(function (p) { return p.k === F.k; })) F.k = '';
+      D.items.sort(function (a, b) { return a.v.from < b.v.from ? 1 : a.v.from > b.v.from ? -1 : 0; });
+      w.innerHTML = '<div id="wkRoot"><div class="lw-card wk-h"><h2>업무현황</h2><span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
+        '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p><span class="sh-msg" id="wkMsg" role="status"></span></div>' +
+        '<div id="wkBox"></div><div class="lw-card wk-sec" id="wkBars"></div><div class="lw-card wk-sec" id="wkList"></div></div>';
+      var r = $('#wkRoot'); r.addEventListener('click', click); r.addEventListener('change', change); r.addEventListener('submit', submit);
+      r.addEventListener('input', function (e) { if (e.target.dataset.f === 'q') { F.q = e.target.value; MAX = STEP; rows(); } else if (/^fee/.test(e.target.name)) total(); });
+      paint(); if (msg) say(msg, true);
+    });
+  }
+  function inYear(x) { return (!F.y || x.v.from.slice(0, 4) === F.y) && (!F.c || x.v.c1 === F.c); }
+  function paint() { bars(); list(); }
+  function bars() {
+    var A0 = D.items.filter(inYear), me = function (p) { return p.mine ? 0 : 1; };
+    var P = D.people.slice().sort(function (a, b) { return me(a) - me(b) || String(a.team).localeCompare(b.team, 'ko') || a.name.localeCompare(b.name, 'ko'); }), many = P.length > 1;
+    var years = uniq(D.items.map(function (x) { return x.v.from.slice(0, 4); })).reverse();
+    var line = function (label, sub, a, k) {
+      var n = a.length, f = a.filter(function (x) { return x.v.st === '완료'; }).length, pc = n ? Math.round(f / n * 100) : 0;
+      var t = n ? '<b>' + pc + '%</b> 전체 ' + n + '건 중 완료 ' + f + '건, 진행중 ' + (n - f) + '건' : '<small>등록한 업무 없음</small>', tag = many ? 'button' : 'div';
+      return '<' + tag + ' class="wk-b' + (many && F.k === k ? ' on' : '') + '"' + (many ? ' type="button" data-wk="who" data-k="' + esc(k) + '" aria-pressed="' + (F.k === k) + '"' : '') + ' title="' + esc(label) + (n ? ': 완료 ' + f + '건, 진행중 ' + (n - f) + '건' : '') + '"><span>' + esc(label) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</span><span class="wk-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></span><span class="wk-n">' + t + '</span></' + tag + '>';
+    };
+    $('#wkBars').innerHTML = '<div class="wk-f"><h2>업무 진척도</h2><select data-f="y" aria-label="착수 연도">' + '<option value="">전체 연도</option>' + years.map(function (y) { return '<option value="' + y + '"' + (y === F.y ? ' selected' : '') + '>' + y + '년 착수</option>'; }).join('') + '</select>' +
+      '<select data-f="c" aria-label="업무분류">' + opts(uniq(Object.keys(CATS).concat(D.items.map(function (x) { return x.v.c1; }))), F.c, '전체 분류') + '</select><small>' + (many ? '이름을 누르면 아래 목록에 그 사람의 업무만 나옵니다.' : '') + '</small></div>' +
+      (many ? line('전체', '', A0, '') : '') + P.map(function (p) { return line(p.name + (p.mine ? ' (나)' : ''), p.gone ? '현재 회원 아님' : p.team, A0.filter(function (x) { return x.k === p.k; }), p.k); }).join('');
+  }
+  function list() {
+    $('#wkList').innerHTML = '<div class="wk-f"><h2>업무내역</h2><select data-f="st" aria-label="진행상황">' + opts(['진행중', '완료'], F.st, '전체 진행상황') + '</select><input type="search" data-f="q" value="' + esc(F.q) + '" placeholder="세부 내용, 회사명, 기관, 이름 찾기" aria-label="업무 찾기"></div><div id="wkRows"></div>'; rows();
+  }
+  function rows() {
+    var q = flat(F.q), many = D.people.length > 1, name = {}; D.people.forEach(function (p) { name[p.k] = p.name; });
+    var L = D.items.filter(function (x) { return inYear(x) && (!F.k || x.k === F.k) && (!F.st || x.v.st === F.st) && (!q || flat([x.v.title, x.v.co, x.v.org, x.v.con.join(' '), x.v.per.join(' '), x.v.memo, x.v.c1, x.v.c2, name[x.k]].join(' ')).indexOf(q) >= 0); });
+    $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (D.items.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
+      '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>분류</th><th>세부 업무 내용</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th></th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
+        var v = x.v;
+        return '<tr data-id="' + esc(x.id) + '"><td class="d"><b class="' + (v.st === '완료' ? 'done' : 'ing') + '">' + esc(v.st) + '</b></td><td class="d">' + (day(v.from) || '-') + (v.to ? '<br>' + day(v.to) : '') + '</td><td>' + esc(v.c1) + (v.c2 ? '<br><small>' + esc(v.c2) + '</small>' : '') + '</td><td class="w"><b>' + esc(v.title) + '</b>' + (v.co || v.org ? '<br><small>' + esc([v.co, v.org].filter(Boolean).join(', ')) + '</small>' : '') + '</td>' +
+          '<td class="m">' + fee(v.fee1) + '</td><td class="m">' + fee(v.fee2) + '</td><td class="m">' + fee(v.sum) + '</td><td>' + esc(v.con.join(', ')) + '</td><td>' + esc(v.per.join(', ')) + (v.per.length > 1 ? ' <small>' + v.per.length + '명</small>' : '') + '</td><td><div class="of-note">' + esc(v.memo) + '</div></td>' +
+          (many ? '<td class="d">' + esc(name[x.k]) + (x.by && x.by !== name[x.k] ? '<br><small>' + esc(x.by) + ' 고침</small>' : '') + '</td>' : '') +
+          '<td class="of-act">' + (x.edit ? '<button type="button" data-wk="edit">고치기</button>' : '') + (x.own ? ' <button type="button" class="of-del" data-wk="del">지우기</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + (L.length > MAX ? '<button type="button" class="wk-more" data-wk="more">' + Math.min(STEP, L.length - MAX) + '건 더 보기</button>' : '');
+  }
+
+  /* ---------- 등록·고치기 ---------- */
+  function form(x) {
+    EDIT = x; XL = null;
+    var v = x ? x.v : { st: '진행중', from: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), to: '', c1: '', c2: '', title: '', co: '', org: '', fee1: '', fee2: '', con: [], per: [((D.people.filter(function (p) { return p.mine; })[0]) || {}).name], memo: '' };
+    var inp = function (t, n, val, more) { return '<label>' + t + '<input name="' + n + '" value="' + esc(val) + '"' + (more || '') + '></label>'; };
+    var four = function (t, n, a) { return '<div class="sh-row of-row">' + [0, 1, 2, 3].map(function (i) { return inp(t + (i + 1), n, a[i] || '', ' maxlength="40"'); }).join('') + '</div>'; };
+    $('#wkBox').innerHTML = '<form class="lw-card sh-form of-form wk-form" id="wkForm"><h2>' + (x ? '업무 고치기' : '업무 등록') + '</h2>' +
+      '<div class="sh-row of-row"><label>진행상황<select name="st" required>' + opts(['진행중', '완료'], v.st) + '</select></label>' + inp('착수일자', 'from', v.from, ' type="date"') + inp('완료일자', 'to', v.to, ' type="date"') +
+      '<label>업무분류1<select name="c1">' + opts(Object.keys(CATS), v.c1, '고르기') + '</select></label><label>업무분류2<select name="c2">' + opts(CATS[v.c1] || [], v.c2, '고르기') + '</select></label></div>' +
+      inp('세부 업무 내용', 'title', v.title, ' required maxlength="200"') + '<div class="sh-row of-row">' + inp('회사명', 'co', v.co, ' maxlength="100"') + inp('관련기관', 'org', v.org, ' maxlength="100"') + '</div>' +
+      '<div class="sh-row of-row">' + inp('착수금(원)', 'fee1', v.fee1, ' type="number" min="0" step="any"') + inp('완료금(원)', 'fee2', v.fee2, ' type="number" min="0" step="any"') + '<label>총금액<input id="wkSum" readonly><small>착수금과 완료금을 더합니다. 0.1처럼 1보다 작은 수는 비율(10%)로 보고 더하지 않습니다.</small></label></div>' +
+      four('계약자', 'con', v.con) + four('수행자', 'per', v.per) + '<label>비고<textarea name="memo" rows="2" maxlength="500">' + esc(v.memo) + '</textarea></label>' +
+      '<div class="sh-acts"><button type="submit" class="primary">' + (x ? '저장' : '등록') + '</button><button type="button" data-wk="close">닫기</button><span class="sh-msg" id="wkFm" role="status"></span></div></form>';
+    total(); $('#wkBox').scrollIntoView({ block: 'nearest' }); $('#wkForm [name=title]').focus();
+  }
+  function total() { var f = $('#wkForm'); if (!f) return; var a = [f.elements.fee1.value, f.elements.fee2.value]; $('#wkSum').value = a[0] === '' && a[1] === '' ? '' : fee(a.reduce(function (s, x) { return s + (+x >= 1 ? +x : 0); }, 0)); }
+  function submit(e) {
+    e.preventDefault(); if (busy) return;
+    var f = e.target, v = {}, b = f.querySelector('[type=submit]'); ['st', 'from', 'to', 'c1', 'c2', 'title', 'co', 'org', 'fee1', 'fee2', 'memo'].forEach(function (n) { v[n] = f.elements[n].value; });
+    ['con', 'per'].forEach(function (n) { v[n] = Array.prototype.map.call(f.querySelectorAll('[name=' + n + ']'), function (i) { return i.value.trim(); }).filter(Boolean); });
+    if (v.from && v.to && v.to < v.from) return say('완료일자가 착수일자보다 빠릅니다.', false, '#wkFm');
+    send(EDIT ? { act: 'workedit', id: EDIT.id, v: v } : { act: 'workadd', items: [v] }, b, '#wkFm', function () { return EDIT ? '고쳤습니다.' : '등록했습니다.'; });
+  }
+  function send(o, b, sel, done) {
+    var root = $('#wkRoot'); busy = true; b.disabled = true; say('저장하는 중입니다.', true, sel);
+    return A.call(o).then(function (d) { if (root === $('#wkRoot')) get(done(d)); }, function (e) { if (root !== $('#wkRoot')) return; busy = false; b.disabled = false; say(A.why(e), false, sel); });
+  }
+
+  /* ---------- 누르기 ---------- */
+  function click(e) {
+    var b = e.target.closest('[data-wk]'); if (!b || busy) return;
+    var a = b.dataset.wk, tr = b.closest('tr[data-id]'), x = tr && D.items.filter(function (i) { return i.id === tr.dataset.id; })[0];
+    if (a === 'new') return form(null); if (a === 'edit') return form(x);
+    if (a === 'close') { EDIT = XL = null; $('#wkBox').innerHTML = ''; return; }
+    if (a === 'xl') return $('#wkFile').click();
+    if (a === 'who') { F.k = b.dataset.k; MAX = STEP; bars(); return rows(); }
+    if (a === 'more') { MAX += STEP; return rows(); }
+    if (a === 'del') { if (A.sure(b, '정말 지우기')) send({ act: 'workdel', id: x.id }, b, '#wkMsg', function () { return '지웠습니다.'; }); return; }
+    if (a === 'xall' || a === 'xmine' || a === 'xnone') { XL.rows.forEach(function (r) { r.on = a === 'xall' || a === 'xmine' && r.mine; }); return preview(); }
+    if (a === 'xsend') upload(b);
+  }
+  function change(e) {
+    var t = e.target;
+    if (t.id === 'wkFile') { var f = t.files[0]; t.value = ''; if (f) read(f); return; }
+    if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; MAX = STEP; if (t.dataset.f !== 'st') bars(); return rows(); }
+    if (t.name === 'c1') { $('#wkForm [name=c2]').innerHTML = opts(CATS[t.value] || [], '', '고르기'); return; }
+    if (t.dataset.x) { XL.rows[+t.dataset.x].on = t.checked; return count(); }
+    if (t.id === 'wkSheet') { XL.at = +t.value; XL.rows = XL.sheets[XL.at].rows; preview(); }
+  }
+
+  /* ---------- 엑셀 올리기 ---------- */
+  var HEAD = { '진행상황': 'st', '착수일자': 'from', '완료일자': 'to', '업무분류1': 'c1', '업무분류2': 'c2', '세부업무내용': 'title', '회사명': 'co', '관련기관': 'org', '착수금': 'fee1', '완료금': 'fee2', '총금액': 'sum', '비고': 'memo' };
+  function reader() {
+    if (window.NLRC_TEXT && window.NLRC_TEXT.unzip) return Promise.resolve(window.NLRC_TEXT);
+    return new Promise(function (y, n) { var s = document.createElement('script'); s.src = 'share-text.js?v=20261231w'; s.onload = function () { y(window.NLRC_TEXT); }; s.onerror = function () { n(new Error('엑셀을 읽는 기능을 불러오지 못했습니다.')); }; document.head.appendChild(s); });
+  }
+  function read(f) {
+    var root = $('#wkRoot'); say('엑셀을 읽는 중입니다.', true);
+    var bad = function (t) { if (root === $('#wkRoot')) say(t); };
+    if (!/\.xlsx$/i.test(f.name)) return bad('.xlsx 파일만 읽을 수 있습니다. 옛 .xls 파일은 엑셀에서 「다른 이름으로 저장」으로 .xlsx 로 바꿔 주세요.');
+    Promise.all([reader(), f.arrayBuffer()]).then(function (r) { return sheets(r[0].unzip(new Uint8Array(r[1]))); }).then(function (S) {
+      if (root !== $('#wkRoot')) return;
+      if (!S.length) return bad('「진행상황」과 「세부 업무 내용」 제목이 있는 시트를 찾지 못했습니다.');
+      EDIT = null; XL = { sheets: S, at: 0, rows: S[0].rows }; say(''); preview();
+    }).catch(function () { bad('엑셀을 읽지 못했습니다. 암호가 걸린 파일이면 암호를 풀고 다시 올려 주세요.'); });
+  }
+  async function sheets(z) {
+    var X = function (s) { return new DOMParser().parseFromString(s, 'application/xml'); }, tags = function (n, t) { return Array.prototype.slice.call(n.getElementsByTagNameNS('*', t)); };
+    // 글자 조각을 잇습니다. 윗주(rPh)는 뺍니다
+    var str = function (n) { return tags(n, 't').filter(function (t) { return t.parentNode.localName !== 'rPh'; }).map(function (t) { return t.textContent; }).join(''); };
+    var wb = X(await z.text('xl/workbook.xml')), rel = {}, SS = tags(X(await z.text('xl/sharedStrings.xml') || '<a/>'), 'si').map(str), out = [], d04 = tags(wb, 'workbookPr').some(function (p) { return /^(1|true)$/.test(p.getAttribute('date1904') || ''); }) ? 1462 : 0;
+    tags(X(await z.text('xl/_rels/workbook.xml.rels')), 'Relationship').forEach(function (r) { rel[r.getAttribute('Id')] = r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/'); });
+    for (var s of tags(wb, 'sheet')) {
+      var id = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), H = null, R = [];
+      tags(X(await z.text(rel[id]) || '<a/>'), 'row').forEach(function (row) {
+        var c = {};
+        tags(row, 'c').forEach(function (e) {
+          var t = e.getAttribute('t'), v = tags(e, 'v')[0], val = t === 'inlineStr' ? str(e) : !v ? '' : t === 's' ? SS[+v.textContent] || '' : t === 'e' ? '' : t === 'str' || t === 'b' ? v.textContent : v.textContent === '' ? '' : +v.textContent;
+          c[(e.getAttribute('r') || '').replace(/\d/g, '')] = val;
+        });
+        if (!H) {
+          var h = {}; Object.keys(c).forEach(function (k) { var n = String(c[k]).replace(/\s/g, ''), m = /^(계약자|수행자)([1-4])$/.exec(n); if (m) h[k] = (m[1] === '계약자' ? 'con' : 'per') + m[2]; else if (HEAD[n]) h[k] = HEAD[n]; });
+          var names = Object.keys(h).map(function (k) { return h[k]; }); if (names.indexOf('st') >= 0 && names.indexOf('title') >= 0) H = h; return;
+        }
+        var o = {}; Object.keys(H).forEach(function (k) { if (o[H[k]] == null || o[H[k]] === '') o[H[k]] = c[k] == null ? '' : c[k]; }); var y = one(o, d04, +row.getAttribute('r')); if (y) R.push(y);
+      });
+      if (H && R.length) out.push({ name: s.getAttribute('name'), rows: R });
+    }
+    return out;
+  }
+  // 엑셀 한 줄을 업무 하나로. 날짜나 금액으로 읽히지 않는 글은 버리지 않고 비고에 옮깁니다
+  function one(o, d04, n) {
+    var t = function (k) { return String(o[k] == null ? '' : o[k]).trim(); }, extra = [], v = { title: t('title').slice(0, 200), co: t('co'), org: t('org'), c1: t('c1'), c2: t('c2'), con: [], per: [] }; if (!v.title && !v.co) return null;
+    if (!v.title) v.title = v.co;
+    var date = function (k, label) {
+      var x = o[k]; if (x === '' || x == null) return '';
+      if (typeof x === 'number' && x > 20000 && x < 80000) return new Date(Math.round((Math.floor(x) + d04 - 25569) * 864e5)).toISOString().slice(0, 10);
+      var m = /^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/.exec(String(x).trim());
+      if (m) { var s = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2), d = new Date(s + 'T00:00:00Z'); if (!isNaN(d) && d.toISOString().slice(0, 10) === s) return s; }
+      extra.push(label + ': ' + x); return '';
+    };
+    var money = function (k, label) { var x = o[k]; if (x === '' || x == null) return ''; var y = typeof x === 'number' ? x : /^[\d,.]*\d[\d,.]*원?$/.test(String(x).trim()) ? +String(x).replace(/[,원\s]/g, '') : NaN; if (y >= 0 && y <= 1e12) return y; if (/[0-9A-Za-z가-힣]/.test(x)) extra.push(label + ': ' + x); return ''; };
+    v.from = date('from', '착수일자'); v.to = date('to', '완료일자'); v.fee1 = money('fee1', '착수금'); v.fee2 = money('fee2', '완료금');
+    var sum = (v.fee1 >= 1 ? +v.fee1 : 0) + (v.fee2 >= 1 ? +v.fee2 : 0), xs = money('sum', '총금액'); if (xs !== '' && Math.abs(xs - sum) >= 1) extra.push('엑셀의 총금액: ' + xs.toLocaleString('ko-KR'));
+    [1, 2, 3, 4].forEach(function (i) { if (t('con' + i)) v.con.push(t('con' + i)); if (t('per' + i)) v.per.push(t('per' + i)); });
+    var st = t('st').replace(/\s/g, ''); v.st = st === '완료' || st === '진행중' ? st : v.to ? '완료' : '진행중'; if (st && st !== v.st) extra.push('진행상황: ' + st);
+    v.memo = [t('memo')].concat(extra).filter(Boolean).join(' / ').slice(0, 500);
+    var me = flat(((D.people.filter(function (p) { return p.mine; })[0]) || {}).name), mine = !!me && v.per.some(function (p) { return flat(p) === me; });
+    return { v: v, n: n, mine: mine, on: mine, moved: extra.length > 0 };
+  }
+  function preview() {
+    var R = XL.rows, mine = R.filter(function (r) { return r.mine; }).length;
+    $('#wkBox').innerHTML = '<div class="lw-card"><div class="wk-f"><h2 style="margin:0;font-size:17px">엑셀에서 올릴 업무 고르기</h2>' + (XL.sheets.length > 1 ? '<select id="wkSheet" aria-label="시트">' + XL.sheets.map(function (s, i) { return '<option value="' + i + '"' + (i === XL.at ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.rows.length + '건)</option>'; }).join('') + '</select>' : '') + '</div>' +
+      '<div class="sh-guide">고른 업무는 모두 내 업무로 올라갑니다. ' + (mine ? '수행자에 내 이름이 있는 ' + mine + '건을 미리 골랐습니다.' : '수행자에 내 이름이 있는 업무가 없어 아무것도 고르지 않았습니다.') + ' 이미 올린 것과 착수일자, 분류, 세부 내용, 회사명, 관련기관이 모두 같으면 건너뜁니다.' + (R.some(function (r) { return r.moved; }) ? ' 날짜나 금액으로 읽히지 않는 글, 합계와 다른 총금액은 비고에 옮겨 적었습니다.' : '') + '</div>' +
+      '<div class="wk-f"><button type="button" data-wk="xmine">내 이름만</button><button type="button" data-wk="xall">모두 고르기</button><button type="button" data-wk="xnone">모두 빼기</button></div>' +
+      '<div class="wk-x"><table class="of-t"><thead><tr><th></th><th>엑셀 줄</th><th>진행상황</th><th>착수일자</th><th>분류</th><th>세부 업무 내용</th><th>회사명</th><th>총금액</th><th>수행자</th><th>비고</th></tr></thead><tbody>' + R.map(function (r, i) {
+        var v = r.v; return '<tr><td><input type="checkbox" data-x="' + i + '"' + (r.on ? ' checked' : '') + ' aria-label="' + r.n + '번째 줄 고르기"></td><td>' + r.n + '</td><td class="of-s">' + esc(v.st) + '</td><td class="of-s">' + day(v.from) + '</td><td>' + esc([v.c1, v.c2].filter(Boolean).join(', ')) + '</td><td>' + esc(v.title) + '</td><td>' + esc(v.co) + '</td><td class="of-s">' + (v.fee1 === '' && v.fee2 === '' ? '' : fee([v.fee1, v.fee2].reduce(function (s, x) { return s + (x >= 1 ? +x : 0); }, 0))) + '</td><td>' + esc(v.per.join(', ')) + '</td><td><div class="of-note">' + esc(v.memo) + '</div></td></tr>';
+      }).join('') + '</tbody></table></div><div class="sh-acts"><button type="button" class="primary" data-wk="xsend"></button><button type="button" data-wk="close">닫기</button><span class="sh-msg" id="wkXm" role="status"></span></div></div>';
+    count(); $('#wkBox').scrollIntoView({ block: 'nearest' });
+  }
+  function count() { var n = XL.rows.filter(function (r) { return r.on; }).length, b = $('[data-wk=xsend]'); b.textContent = '고른 ' + n + '건 올리기'; b.disabled = !n; }
+  function upload(b) {
+    var L = XL.rows.filter(function (r) { return r.on; }).map(function (r) { return r.v; }), root = $('#wkRoot'), add = 0, skip = 0; if (!L.length) return;
+    busy = true; b.disabled = true; $('#wkBox').querySelectorAll('input,select').forEach(function (i) { i.disabled = true; });
+    (function next(i) {
+      if (i >= L.length) { if (root === $('#wkRoot')) get(add + '건을 올렸습니다.' + (skip ? ' 이미 있는 ' + skip + '건은 건너뛰었습니다.' : '')); return; }
+      say('올리는 중입니다. (' + i + '/' + L.length + ')', true, '#wkXm');
+      A.call({ act: 'workadd', items: L.slice(i, i + MANY), skip: true }).then(function (d) { add += d.added; skip += d.skipped; if (root === $('#wkRoot')) next(i + MANY); }, function (e) {
+        if (root !== $('#wkRoot')) return; busy = false; b.disabled = false; $('#wkBox').querySelectorAll('input,select').forEach(function (x) { x.disabled = false; }); say((add ? add + '건은 올렸습니다. ' : '') + A.why(e), false, '#wkXm');
+      });
+    })(0);
+  }
+
+  /* ---------- 관리자: 권한과 팀 ---------- */
+  function perms(el, why) {
+    var M = window.NLRC_MEMBER, T = '<h4>업무현황 권한</h4>', L = [];
+    // 아직 정하지 않은 회원은 「내 정보」에 적은 직책으로 짐작해 골라 두기만 합니다. 저장해야 적용됩니다
+    var guess = function (r) { r = flat(r); return /준파트너/.test(r) ? '준파트너' : /파트너보/.test(r) ? '파트너보' : /파트너/.test(r) ? '파트너' : /팀장/.test(r) ? '팀장' : '일반'; };
+    var go = function (o, msg) {
+      return M.officeAdmin(o).then(function (d) {
+        L = d.members;
+        el.innerHTML = T + '<div class="st-sum">일반은 본인 업무만, 팀장은 본인과 같은 팀 「일반」 회원의 업무를 보고 고칩니다. 파트너보, 준파트너, 파트너는 모두의 업무를 보고 본인 것만 고칩니다. 회원이 「내 정보」에서 직책을 바꿔도 이 권한은 바뀌지 않습니다. 「저장 전」은 「내 정보」의 직책과 소속팀을 보고 골라 둔 값이며, 저장하기 전에는 일반으로 봅니다.</div>' +
+          '<div class="st-pane"><table class="st-days st-wide wk-p"><thead><tr><th>이름</th><th>내 정보의 직책, 소속팀</th><th>권한</th><th>팀</th><th></th></tr></thead><tbody>' + L.map(function (x) {
+            return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + ' (' + esc(x.id) + ')' + (x.st === '정상' ? '' : ' <small>' + esc(x.st) + '</small>') + '</td><td>' + esc([x.role, x.own].filter(Boolean).join(', ')) + '</td><td><select aria-label="' + esc(x.name) + ' 권한">' + opts(d.grades, x.set ? x.grade : guess(x.role)) + '</select></td><td><input maxlength="40" value="' + esc(x.set ? x.team : x.own) + '" aria-label="' + esc(x.name) + ' 팀"></td><td>' + (x.set ? '' : '<small>저장 전</small>') + '</td></tr>';
+          }).join('') + '</tbody></table></div><button type="button" class="primary" data-p="save">권한 모두 저장</button><div class="st-err" role="status">' + esc(msg || '') + '</div>';
+      });
+    };
+    var fail = function (e) { var m = el.querySelector('.st-err'), b = el.querySelector('[data-p]'); if (b) b.disabled = false; m.textContent = why(e); };
+    el.onclick = function (e) {
+      var b = e.target.closest('[data-p=save]'); if (!b) return; b.disabled = true; el.querySelector('.st-err').textContent = '저장하는 중입니다.';
+      go({ act: 'adminWorkSave', items: Array.prototype.map.call(el.querySelectorAll('tr[data-no]'), function (r) { return { no: r.dataset.no, grade: r.querySelector('select').value, team: r.querySelector('input').value }; }) }, '저장했습니다.').catch(fail);
+    };
+    el.innerHTML = T + '<div class="st-err">불러오는 중입니다.</div>'; go({ act: 'adminWork' }).catch(fail);
+  }
+  window.NLRC_WORK = { open: open, perms: perms };
+})();

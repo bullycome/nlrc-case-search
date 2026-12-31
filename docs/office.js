@@ -1,4 +1,4 @@
-// 왼쪽 메뉴 「내부관리」: 휴가 등 신청, 외근 등록, 업무현황, 결재/승인, 채팅(chat.js). vault.js 와 chat.js 뒤에, laws.js 보다 먼저 불러야 합니다.
+// 왼쪽 메뉴 「내부관리」: 휴가 등 신청, 외근 등록, 업무현황, 결재/승인, 채팅(chat.js). vault.js, chat.js, work.js(업무현황) 뒤에, laws.js 보다 먼저 불러야 합니다.
 // 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Office.gs). 누구인지는 회원 로그인으로 확인하고, 결재 차례와 조회 기간도 구글 쪽에서 가립니다.
 // 신청·외근 내용은 이 저장소와 브라우저 저장소에 남기지 않습니다. 화면에 data-private 을 달아 이용 기록에도 넣지 않습니다.
 (function () {
@@ -224,12 +224,12 @@
   /* ---------- 열기와 잠그기 ---------- */
   function view() {
     if (mode === 'leave') leave(); else if (mode === 'outing') outing(); else if (mode === 'approve') approve(); else if (mode === 'chat') CH.open(w);
-    else w.innerHTML = '<div class="lw-card lw-empty">업무현황은 개발 중입니다.</div>';
+    else if (mode === 'work' && window.NLRC_WORK) window.NLRC_WORK.open(w, { load: load, call: call, why: why, sure: sure });
   }
   function open() { gen++; DOCS = null; if (CH) CH.hide(); w.innerHTML = ''; if (!mode) return; if (READY || V.on()) view(); else V.gate(w, NAME[mode], function () { if (mode) view(); }); }
   if (!READY) V.onLock(function () { if (M()) M().forget(); if (CH) CH.stop(); open(); });
   if (CH) CH.bind(w);
   // 모두에게 열면, 로그인하자마자 연결해 접속 표시와 「새 글」 표시가 나오게 합니다
   if (CH && READY) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); CH.start().catch(function () { }); } }, 1000); }
-  window.NLRC_OFFICE = { tabs: TABS, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: lines };
+  window.NLRC_OFFICE = { tabs: TABS, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: function (el) { var a = document.createElement('div'), b = document.createElement('div'); el.innerHTML = ''; el.append(a, b); lines(a); if (window.NLRC_WORK) window.NLRC_WORK.perms(b, why); } };
 })();
