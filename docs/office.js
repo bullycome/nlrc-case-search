@@ -33,12 +33,17 @@
   }
   function wait() { w.innerHTML = '<div class="lw-card lw-empty">불러오는 중입니다.</div>'; }
 
+  function told(d) { return d.mailed ? '(이메일로 알림)' : '(이메일 알림은 보내지 못했습니다)'; }
+
   /* ---------- 휴가 등 신청 ---------- */
   var TEAMS = [];
   function leave() {
     wait();
     load({ act: 'teams' }, function (d) {
       TEAMS = d.teams;
+      // 회원 정보의 소속팀이 등록된 팀이면 미리 골라 둡니다(띄어쓰기 차이는 무시)
+      var nz = function (s) { return String(s || '').replace(/\s/g, ''); }, mineT = TEAMS.filter(function (t) { return nz(t.team) === nz(d.team); })[0];
+      if (!team && mineT) team = mineT.team;
       w.innerHTML = '<form class="lw-card sh-form of-form" id="ofLeave"><h2>휴가 등 신청</h2>' +
         (TEAMS.length ? '' : '<div class="sh-guide">아직 등록된 팀이 없습니다. 오른쪽 아래 「관리자」의 「결재라인」에서 팀과 결재권자를 먼저 등록해야 상신할 수 있습니다.</div>') +
         '<div class="sh-row of-row"><label>성명<input name="name" value="' + esc(d.name) + '" readonly><small>로그인한 회원의 이름입니다.</small></label>' +
@@ -63,7 +68,7 @@
     call({ act: 'submit', team: team, kind: kind, from: v('from'), to: v('to'), memo: v('memo') }).then(function (d) {
       if (g !== gen) return;
       ['kind', 'etc', 'from', 'to', 'memo'].forEach(function (n) { f.elements[n].value = ''; }); $('#ofEtc').hidden = true; b.disabled = false;
-      say('#ofMsg', '상신했습니다. 1차 결재권자 ' + d.first + ' 님에게 올라갔습니다. 결과는 「결재/승인」에서 볼 수 있습니다.', true);
+      say('#ofMsg', '상신했습니다. 1차 결재권자 ' + d.first + ' 님에게 올라갔습니다' + told(d) + '. 결과는 「결재/승인」에서 볼 수 있습니다.', true);
     }, function (e) { if (g === gen) { b.disabled = false; say('#ofMsg', why(e)); } });
   }
 
@@ -132,7 +137,7 @@
   function decide(tr, ok, note) {
     var g = ++gen, id = tr.dataset.id; tr.querySelectorAll('button,textarea').forEach(function (b) { b.disabled = true; }); say('#ofMsg', '처리하는 중입니다.', true);
     call({ act: 'decide', id: id, ok: ok, note: note || '' }).then(function (r) {
-      return call({ act: 'docs' }).then(function (d) { if (g === gen) { DOCS = d; docs(ok ? '승인했습니다.' + (r.next ? ' 다음 결재권자 ' + r.next + ' 님에게 올라갔습니다.' : ' 결재가 모두 끝났습니다.') : '반려했습니다.'); } });
+      return call({ act: 'docs' }).then(function (d) { if (g === gen) { DOCS = d; docs(ok ? '승인했습니다.' + (r.next ? ' 다음 결재권자 ' + r.next + ' 님에게 올라갔습니다' + told(r) + '.' : ' 결재가 모두 끝났습니다.') : '반려했습니다.'); } });
     }).catch(function (e) { if (g === gen) { say('#ofMsg', why(e)); tr.querySelectorAll('button,textarea').forEach(function (b) { b.disabled = false; }); } });
   }
 
@@ -173,11 +178,11 @@
     function row(x) {
       return '<tr data-old="' + esc(x.team) + '"><td><input class="st-nm" maxlength="40" aria-label="팀 이름" placeholder="' + (x.team ? '' : '새 팀 이름') + '" value="' + esc(x.team) + '"></td>' + [0, 1, 2].map(function (i) {
         var s = x.steps[i], gone = s && !D.members.some(function (m) { return m.no === s.no; });
-        return '<td><select aria-label="' + (i + 1) + '차 결재권자"><option value="">' + (i ? '없음' : '고르기') + '</option>' + (gone ? '<option value="' + esc(s.no) + '" selected>' + esc(s.name) + ' (회원 아님)</option>' : '') + D.members.map(function (m) { return '<option value="' + esc(m.no) + '"' + (s && s.no === m.no ? ' selected' : '') + '>' + esc(m.name) + ' (' + esc(m.id) + ')</option>'; }).join('') + '</select></td>';
+        return '<td><select aria-label="' + (i + 1) + '차 결재권자"><option value="">' + (i ? '없음' : '고르기') + '</option>' + (gone ? '<option value="' + esc(s.no) + '" selected>' + esc(s.name) + ' (회원 아님)</option>' : '') + D.members.map(function (m) { return '<option value="' + esc(m.no) + '"' + (s && s.no === m.no ? ' selected' : '') + '>' + esc(m.name) + ' (' + esc(m.id) + (m.mail ? '' : ', 이메일 없음') + ')</option>'; }).join('') + '</select></td>';
       }).join('') + '<td class="st-act"><button type="button" data-l="save">' + (x.team ? '저장' : '추가') + '</button>' + (x.team ? '<button type="button" data-l="del">삭제</button>' : '') + '</td></tr>';
     }
     function draw() {
-      el.innerHTML = '<h4>결재라인</h4><div class="st-sum">팀마다 1차부터 3차까지 결재권자를 정합니다. 바꾼 라인은 그 뒤에 올린 문서부터 적용됩니다.</div><div class="st-pane"><table class="st-days st-wide of-lines"><thead><tr><th>팀</th><th>1차</th><th>2차</th><th>3차</th><th></th></tr></thead><tbody>' + D.lines.concat([{ team: '', steps: [] }]).map(row).join('') + '</tbody></table></div><div class="st-err" role="status"></div>';
+      el.innerHTML = '<h4>결재라인</h4><div class="st-sum">팀마다 1차부터 3차까지 결재권자를 정합니다. 바꾼 라인은 그 뒤에 올린 문서부터 적용됩니다. 차례가 된 결재권자에게 이메일로 알리며, 이메일이 없는 회원은 본인이 「내 정보」에서 적어야 합니다.</div><div class="st-pane"><table class="st-days st-wide of-lines"><thead><tr><th>팀</th><th>1차</th><th>2차</th><th>3차</th><th></th></tr></thead><tbody>' + D.lines.concat([{ team: '', steps: [] }]).map(row).join('') + '</tbody></table></div><div class="st-err" role="status"></div>';
     }
     el.onclick = function (e) {
       var b = e.target.closest('[data-l]'); if (!b) return;
