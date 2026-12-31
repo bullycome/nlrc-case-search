@@ -87,7 +87,18 @@
 #opDlg,#opPick,#opAdm{padding:0;border:0;border-top:4px solid var(--brand);border-radius:14px;max-width:none;max-height:none;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #opDlg{width:min(1600px,calc(100vw - 24px));height:calc(100dvh - 24px)}
 #opPick{width:min(1360px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px))}
-#opAdm{width:min(860px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+#opAdm{width:min(1200px,calc(100vw - 32px));height:min(860px,calc(100dvh - 32px));min-width:min(320px,calc(100vw - 32px));min-height:220px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);resize:both;overflow:hidden}
+#opAdm.small{width:min(600px,calc(100vw - 32px));height:240px}
+#opAdm .fm-bd{min-height:0;padding-top:14px}
+#opAdm #opPerm{display:flex;flex-direction:column;height:100%;min-height:300px}
+#opAdm #opPerm h4{display:none}
+#opAdm .op-pq{align-self:flex-start;flex:none}
+#opAdm .op-pw{flex:0 1 auto;min-height:0;max-height:none}
+#opAdm .op-pt{font-size:15px}
+#opAdm .op-pt th,#opAdm .op-pt td{padding:11px 16px}
+#opAdm .op-pt th:nth-child(n+4),#opAdm .op-pt td:nth-child(n+4){width:120px}
+#opAdm .op-pt input{width:21px;height:21px}
+#opAdm .op-perr{flex:none}
 #opDlg[open],#opPick[open],#opAdm[open]{display:flex;flex-direction:column}
 #opDlg::backdrop,#opPick::backdrop,#opAdm::backdrop{background:rgba(15,22,40,.5)}
 .op-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:0 20px 10px;font-size:13px}
@@ -115,6 +126,9 @@
 .op-acts button{padding:6px 12px}
 .op-doc{flex:1;overflow:auto;padding:22px clamp(16px,3vw,44px) 60px;font-size:15px;line-height:1.9;overflow-wrap:anywhere}
 .op-doc p{max-width:820px;margin:0 auto 6px}
+.op-doc p.r{text-align:right}
+.op-doc p.c{text-align:center}
+.op-doc p.r,.op-doc p.c.first{margin-top:22px}
 .op-front{max-width:820px;margin:0 auto 14px;padding-bottom:12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:14px}
 .op-front summary{width:max-content;font-size:12.5px;cursor:pointer}
 .op-front summary:hover{color:var(--brand)}

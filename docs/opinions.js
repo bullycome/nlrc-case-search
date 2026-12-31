@@ -103,12 +103,12 @@
   }
   function doc(x) {
     var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 원본을 다운로드해 확인해 주세요.</div>';
-    var L = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), n = R.start(L);
+    var L = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), n = R.start(L), E = R.ending(L);
     // 표지·수신·목차는 접어 두고 본문부터 보여 줍니다. 본문이 시작하는 곳을 못 찾으면 처음부터 보여 줍니다
-    return (n ? '<details class="op-front"><summary>표지 등 앞부분 ' + n + '줄 보기</summary>' + lines(L.slice(0, n)) + '</details>' : '') + lines(L.slice(n));
+    return (n ? '<details class="op-front"><summary>표지 등 앞부분 ' + n + '줄 보기</summary>' + lines(L.slice(0, n), E, 0) + '</details>' : '') + lines(L.slice(n), E, n);
   }
-  function lines(L) {
-    return L.map(function (l) { return l ? '<p' + (l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + esc(l) + '</p>' : ''; }).join('');
+  function lines(L, E, from) {
+    return L.map(function (l, i) { var e = E[from + i]; return l ? '<p' + (e ? ' class="' + e + (E[from + i - 1] === e ? '' : ' first') + '"' : l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + esc(l) + '</p>' : ''; }).join('');
   }
   function pane(id, i) {
     var x = get(id), f = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
@@ -259,8 +259,10 @@
   // 회원 관리 비밀번호가 맞으면 모든 의견서를 보고 고칠 수 있고, 회원마다 검색과 다운로드를 켜고 끕니다. 「관리자」 창의 회원 관리에도 같은 표가 나옵니다
   var adl = dialog('opAdm', 'opAT');
   function admin(msg) {
+    adl.classList.toggle('small', !CAN.admin);
     adl.innerHTML = head('opAT', '의견서 권한 관리', '') + '<div class="fm-bd">' + (CAN.admin ? '<div id="opPerm"></div>' : '<form class="sh-login op-login" autocomplete="off"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit" class="primary">열기</button><span class="sh-msg" role="status">' + esc(msg || '') + '</span></form>') + '</div>';
     if (!adl.open) adl.showModal();
+    place();
     if (CAN.admin) return perms($('opPerm'));
     adl.querySelector('form').addEventListener('submit', function (e) {
       e.preventDefault(); var p = this.querySelector('input').value, b = this.querySelector('button'), m = this.querySelector('.sh-msg'); if (!p) return;
@@ -269,7 +271,13 @@
       MB().opinion({ act: 'members' }, true, p).then(function () { ADM = true; return load(); }).then(function () { if (CAN.admin && adl.open) admin(); }).catch(function (e) { b.disabled = false; say(m, why(e)); });
     });
   }
-  adl.addEventListener('click', function (e) { if (e.target === adl || e.target.closest('[data-act=close]')) adl.close(); });
+  // 가운데에 띄운 뒤 왼쪽 위를 고정해, 오른쪽 아래 모서리를 끌면 끈 만큼 커지게 합니다
+  function place() { adl.style.cssText = ''; var r = adl.getBoundingClientRect(); adl.style.margin = '0'; adl.style.left = r.left + 'px'; adl.style.top = r.top + 'px'; }
+  window.addEventListener('resize', function () { if (adl.open) place(); });
+  // 바깥을 누르면 닫습니다. 모서리를 끄는 동작은 바깥을 누른 것으로 보지 않습니다
+  var out = false; function off(e) { var r = adl.getBoundingClientRect(); return e.target === adl && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }
+  adl.addEventListener('pointerdown', function (e) { out = off(e); });
+  adl.addEventListener('click', function (e) { if (out && off(e) || e.target.closest('[data-act=close]')) adl.close(); });
   function perms(el) {
     var D = null; el.setAttribute('data-private', '');
     el.innerHTML = '<h4>의견서 권한</h4><div class="op-perr">불러오는 중입니다.</div>';
