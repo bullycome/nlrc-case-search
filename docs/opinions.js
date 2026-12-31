@@ -45,7 +45,7 @@
     w.innerHTML = '<div class="panel"><div class="lw-top"><button type="button" class="primary" data-act="up" id="opUp" aria-expanded="false">의견서 올리기</button>' +
       '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select><button type="button" data-act="adm">' + (CAN.admin ? '권한 관리' : '관리자') + '</button>' + (CAN.admin ? '<button type="button" data-act="admoff">관리자 끄기</button>' : '') + '</div><div class="lw-hint" id="opHint"></div></div>' +
       '<div id="opForm"></div><div id="opFind"></div><div id="opMap"></div>' +
-      '<div class="op-key"><span><i style="background:#5f8fc4"></i>제1권</span><span><i style="background:#58a873"></i>제2권</span><span><i style="background:#d0a045"></i>제3권</span><span>끌면 상하좌우로 움직이고, 마우스 휠이나 ＋ － 단추로 확대합니다. 장 이름을 누르면 그 장으로 들어갑니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
+      '<div class="op-key"><span>장을 누르면 그 장으로 들어가고, 조문을 누르면 의견서가 열립니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
     map = M.mount($('opMap'), { mute: !CAN.see, count: function (id) { return at([id]).length; }, areaCount: function (a) { return at(a).length; }, on: function (id) { open(id); } });
     $('opQ').addEventListener('input', find); $('opType').addEventListener('change', function () { TYPE = this.value; tell(); });
     tell();
@@ -103,7 +103,12 @@
   }
   function doc(x) {
     var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 원본을 다운로드해 확인해 주세요.</div>';
-    return g.join('\n').split('\n').map(function (l) { l = l.trim(); return l ? '<p' + (l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + esc(l) + '</p>' : ''; }).join('');
+    var L = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), n = R.start(L);
+    // 표지·수신·목차는 접어 두고 본문부터 보여 줍니다. 본문이 시작하는 곳을 못 찾으면 처음부터 보여 줍니다
+    return (n ? '<details class="op-front"><summary>표지 등 앞부분 ' + n + '줄 보기</summary>' + lines(L.slice(0, n)) + '</details>' : '') + lines(L.slice(n));
+  }
+  function lines(L) {
+    return L.map(function (l) { return l ? '<p' + (l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + esc(l) + '</p>' : ''; }).join('');
   }
   function pane(id, i) {
     var x = get(id), f = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
