@@ -45,7 +45,7 @@
     w.innerHTML = '<div class="panel"><div class="lw-top"><button type="button" class="primary" data-act="up" id="opUp" aria-expanded="false">의견서 올리기</button>' +
       '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select><button type="button" data-act="adm">' + (CAN.admin ? '권한 관리' : '관리자') + '</button>' + (CAN.admin ? '<button type="button" data-act="admoff">관리자 끄기</button>' : '') + '</div><div class="lw-hint" id="opHint"></div></div>' +
       '<div id="opForm"></div><div id="opFind"></div><div id="opMap"></div>' +
-      '<div class="op-key"><span>장을 누르면 그 장으로 들어가고, 조문을 누르면 의견서가 열립니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
+      '<div class="op-key"><span>왼쪽에서 장을 누르면 그 장으로 옮기고, 조문을 누르면 의견서가 열립니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
     map = M.mount($('opMap'), { mute: !CAN.see, count: function (id) { return at([id]).length; }, areaCount: function (a) { return at(a).length; }, on: function (id) { open(id); } });
     $('opQ').addEventListener('input', find); $('opType').addEventListener('change', function () { TYPE = this.value; tell(); });
     tell();
