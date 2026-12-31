@@ -258,6 +258,9 @@
     DOCS[id] = fetch('laws/' + id + '.json?v=' + encodeURIComponent((m.lsiSeq || m.admRulSeq) + '-' + m.efYd)).then(function (r) { if (!r.ok) throw new Error(id + ' ' + r.status); return r.json(); }).then(function (d) {
       d.articles.forEach(function (a) { a.lc = (a.no + ' ' + a.title + '\n' + a.text).toLowerCase(); });
       d.addenda.forEach(function (a) { a.lc = (a.title + '\n' + a.text).toLowerCase(); });
+      // 첨부파일·그림에서 옮긴 본문과 표도 검색되게 첫 조문의 검색 글에 붙입니다.
+      var at = ATTACH[id];
+      if (at && at.admRulSeq === d.admRulSeq && d.articles.length) d.articles[0].lc += ('\n' + (at.text || '') + '\n' + (at.table ? at.table.rows.map(function (r) { return r.join(' '); }).join('\n') : '')).toLowerCase();
       return d;
     }).catch(function (e) { delete DOCS[id]; throw e; });
     return DOCS[id];
@@ -429,8 +432,42 @@
   }
   // 첨부파일에서 옮긴 본문: 어느 파일에서 어떻게 옮겼고 무엇과 대조했는지 함께 보여 줍니다.
   function attachHtml(t, d) {
+    if (!t.text) return '';
     return '<div class="lw-notice"><b>첨부파일 본문</b> 국가법령정보센터에 본문이 첨부파일로만 올라와 있어, 첨부파일 「' + esc(t.file) + '」의 ' + esc(t.how) + '를 그대로 옮겼습니다' + (t.ocr ? ' (스캔본 글자 인식)' : ' (스캔본 아님, 글자 인식 안 씀)') + '. <span>대조: ' + esc(t.checked) + '</span> <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a></div>' +
       '<div class="lw-attach">' + esc(t.text) + '</div>';
+  }
+  // 본문에 그림으로만 들어 있는 표(예: 취업규칙 심사요령 「4. 구체적인 심사요령」)를 옮긴 것: 복사할 수 있는 표와 원문 그림.
+  function tableHtml(t, d) {
+    var tb = t.table, rows = tb.rows, h = '<div class="lw-card lw-tblcard" id="lwTbl"><div class="lw-tblh"><b>' + esc(t.after || '표') + '</b> <span>(원문은 그림, 글자로 옮김)</span>' +
+      '<button type="button" class="lw-tcopy" data-tcopy="1">표 복사 (엑셀·한글에 붙여넣기)</button></div>' +
+      '<div class="lw-notice"><b>옮긴 방법</b> ' + esc(t.how) + '. <span>' + esc(t.checked) + '</span> <a href="' + esc(t.source || d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a></div>' +
+      '<div class="lw-tblwrap"><table class="lw-tbl"><thead><tr>' + tb.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    // 같은 심사 항목·세부 항목·중점착안사항이 이어지면 칸을 합쳐 보여 줍니다(복사 버튼은 칸마다 값을 다 넣습니다).
+    var same = function (a, b, col) { for (var k = 0; k <= col; k++) if (a[k] !== b[k]) return false; return true; };
+    var span = function (col, i) { var n = 1; while (i + n < rows.length && same(rows[i + n], rows[i], col)) n++; return n; };
+    rows.forEach(function (r, i) {
+      h += '<tr>';
+      for (var c = 0; c < 5; c++) {
+        if (c < 3 && i > 0 && same(rows[i - 1], r, c)) continue;
+        var n = c < 3 ? span(c, i) : 1;
+        h += '<td' + (n > 1 ? ' rowspan="' + n + '"' : '') + (c === 4 ? ' class="act' + (r[4] === '변경명령' ? ' red' : '') + '"' : '') + '>' + esc(r[c]).replace(/\n/g, '<br>') + '</td>';
+      }
+      h += '</tr>';
+    });
+    h += '</tbody></table></div>';
+    if (t.images && t.images.length) h += '<details class="lw-timgs"><summary>원문 그림 ' + t.images.length + '장 보기 (대조용)</summary>' + t.images.map(function (u, i) { return '<img loading="lazy" src="' + esc(u) + '" alt="원문 그림 ' + (i + 1) + '">'; }).join('') + '</details>';
+    return h + '</div>';
+  }
+  function copyTable(btn) {
+    var t = ATTACH[CUR]; if (!t || !t.table) return;
+    var q = function (v) { return /[\t\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var tsv = [t.table.head].concat(t.table.rows).map(function (r) { return r.map(q).join('\t'); }).join('\n');
+    var tbl = document.querySelector('#lwTbl table');
+    var done = function () { btn.textContent = '복사했습니다'; setTimeout(function () { btn.textContent = '표 복사 (엑셀·한글에 붙여넣기)'; }, 1500); };
+    try {
+      if (window.ClipboardItem && navigator.clipboard.write) navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type: 'text/plain' }), 'text/html': new Blob([tbl.outerHTML], { type: 'text/html' }) })]).then(done, function () { navigator.clipboard.writeText(tsv).then(done); });
+      else navigator.clipboard.writeText(tsv).then(done);
+    } catch (e) { }
   }
   function openLaw(id, artKey, terms) {
     CUR = id; drawSide();
@@ -453,6 +490,7 @@
         h += artHtml(d, a, terms, artKey === a.k);
       });
       h += '</div>';
+      if (ATTACH[id] && ATTACH[id].admRulSeq === d.admRulSeq && ATTACH[id].table) h += tableHtml(ATTACH[id], d);
       if (d.addenda.length || d.tables.length) {
         h += '<div class="lw-card lw-add">';
         if (d.tables.length) h += '<details open><summary>별표·서식 (' + d.tables.length + '건)</summary>' + d.tables.map(function (t) { return '<div class="ad"><a href="' + esc(t.url) + '" target="_blank" rel="noopener">' + esc(t.title) + '</a></div>'; }).join('') + '</details>';
@@ -546,6 +584,8 @@
     var t = e.target;
     var rf = t.closest('a.lw-ref');
     if (rf) { if (!rf.classList.contains('ext')) { e.preventDefault(); showPop(rf); } return; }
+    var tc = t.closest('[data-tcopy]');
+    if (tc) { copyTable(tc); return; }
     var c = t.closest('[data-copy]');
     if (c) {
       loadDoc(CUR).then(function (d) {
