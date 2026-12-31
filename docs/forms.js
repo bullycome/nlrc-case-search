@@ -7,7 +7,7 @@
   if (!V || !CHK) return;
   var KINDS = ['취업규칙', '근로계약서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'];
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024;
-  var ITEMS = null, TEXT = {}, ARTS = {}, PICK = [], busy = false, CMP = null;
+  var ITEMS = null, TEXT = {}, ARTS = {}, PICK = [], busy = false, CMP = null, CKS = [];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'; }
@@ -63,8 +63,40 @@
     } else a = byNumber(pages).map(function (x) { x.extra = x.lead ? '첫머리' : ''; return x; });
     return a.map(function (x) { var t = x.body.join('\n'); return { no: x.no, title: x.title, text: t, key: x.extra ? '' : key(x.title, t), extra: x.extra }; }).filter(function (x) { return x.title || x.text; });
   }
-  function arts(id) { return ARTS[id] || (ARTS[id] = TEXT[id] ? split(TEXT[id]) : []); }
+  function arts(id) {
+    if (ARTS[id]) return ARTS[id];
+    var x = ITEMS.filter(function (y) { return y.id === id; })[0], m = masker(x.co);
+    return (ARTS[id] = (TEXT[id] ? split(TEXT[id]) : []).map(function (a) { a.title = m(a.title); a.text = m(a.text); return a; }));
+  }
   function headOf(x) { return x.title ? (x.no ? x.no + (/^제/.test(x.no) ? '(' + x.title + ')' : ' ' + x.title) : x.title) : x.no || x.extra || '본문'; }
+
+  // ---------- 회사명 이니셜 ----------
+  // 화면에는 회사명을 첫 글자의 영어 이니셜로만 보입니다(포스코 → P사). 원본 파일과 드라이브의 대장에는 적은 이름이 그대로 남습니다.
+  // (주)·주식회사 같은 말은 빼고 첫 글자를 봅니다. 한글은 국어의 로마자 표기법에 따른 첫 글자, 엘지·에스케이처럼 영어 글자를 한글로 적은 이름은 그 글자를 씁니다
+  var CORP = '(?:주식\\s*회사|유한\\s*(?:책임\\s*)?회사|합자\\s*회사|합명\\s*회사|재단\\s*법인|사단\\s*법인|[(（]\\s*(?:주|유|합|재|사)\\s*[)）]|㈜)';
+  var CORPS = new RegExp(CORP, 'g');
+  var CHO = 'GKNDTRMBPSS?JJCKTPH', JUNG = 'AAYYEEYYOWWOYUWWWYEUI';
+  var ABC = [['에이치', 'H'], ['더블유', 'W'], ['에이', 'A'], ['에프', 'F'], ['제이', 'J'], ['케이', 'K'], ['아이', 'I'], ['에스', 'S'], ['엑스', 'X'], ['와이', 'Y'], ['비', 'B'], ['씨', 'C'], ['시', 'C'], ['디', 'D'], ['이', 'E'], ['지', 'G'], ['엘', 'L'], ['엠', 'M'], ['엔', 'N'], ['오', 'O'], ['피', 'P'], ['큐', 'Q'], ['알', 'R'], ['티', 'T'], ['유', 'U'], ['브이', 'V']];
+  function core(co) { return String(co).normalize('NFC').replace(CORPS, ' ').replace(/\s+/g, ' ').trim() || String(co).trim(); }
+  function same(co) { return core(co).replace(/\s+/g, '').toLowerCase(); }     // (주)포스코와 포스코는 같은 회사로 봅니다
+  function letter(t) { return ABC.filter(function (a) { return t.indexOf(a[0]) === 0; })[0]; }
+  function nick(co) {
+    var n = core(co).replace(/^[^0-9A-Za-z가-힣]+/, ''), c = n.charCodeAt(0) - 0xac00, a = letter(n), b = a && letter(n.slice(a[0].length));
+    if (b && (a[0].length > 1 || b[0].length > 1 || /^[엘씨]/.test(n) || n.length === 2)) return a[1] + '사';
+    if (!(c >= 0 && c < 11172)) return (n.charAt(0).toUpperCase() || '○') + '사';
+    var k = CHO.charAt(Math.floor(c / 588));
+    return (k === '?' ? JUNG.charAt(Math.floor(c % 588 / 28)) : k) + '사';
+  }
+  // 제목·메모·본문에 적힌 회사명도 이니셜로 바꿔 보여 줍니다. 두 글자 이하 이름은 본문의 다른 말(대한, 우리)과 겹쳐서 (주)·주식회사가 붙은 곳만 바꿉니다
+  function masker(co, loose) {
+    var n = core(co), name = n.replace(/\s+/g, '').split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('\\s*'), to = nick(co);
+    var short = !loose && n.replace(/\s+/g, '').length < 3;
+    var re = new RegExp(short ? '(?:' + CORP + '\\s*' + name + '|' + name + '\\s*' + CORP + ')' : '(?:' + CORP + '[ \\t]*)?' + name + '(?:[ \\t]*' + CORP + ')?', 'gi');
+    var tail = { '은': '는', '이': '가', '을': '를', '과': '와' };
+    return function (t) { return String(t).replace(new RegExp(re.source + '(?:(은|이|을|과)(?=[\\s,]))?', 'gi'), function (m, j) { return to + (j ? tail[j] : ''); }); };
+  }
+  // 화면에 쓰는 값(nm 회사, tt 제목, mm 메모)을 붙입니다. co, title, memo 는 적은 그대로이고 저장할 때만 씁니다
+  function dress(x) { var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); x.mm = m(x.memo); return x; }
 
   // ---------- 찾기 ----------
   // 띄어쓰기가 달라도 찾습니다
@@ -89,7 +121,7 @@
   function say(el, t, ok) { if (el) { el.textContent = t; el.className = 'sh-msg' + (ok ? ' ok' : ''); } }
 
   function wipe() {                                           // 잠기면 화면과 메모리의 서류 내용을 지웁니다
-    ITEMS = null; TEXT = {}; ARTS = {}; PICK = []; CMP = null; busy = false;
+    ITEMS = null; TEXT = {}; ARTS = {}; PICK = []; CMP = null; CKS = []; busy = false;
     if (dlg.open) dlg.close();
     dlg.innerHTML = ''; w.innerHTML = '';
     if (w.style.display === 'block') enter();
@@ -100,14 +132,13 @@
     w.innerHTML = '<div class="lw-card lw-empty">서류를 불러오는 중입니다.</div>';
     V.call({ t: 'list' }).then(function (d) {
       var u = bytes(d.z);
-      return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (!V.on()) return; ITEMS = d.items; TEXT = T; ARTS = {}; draw(); });
+      return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (!V.on()) return; ITEMS = d.items.map(dress); TEXT = T; ARTS = {}; draw(); });
     }).catch(function (e) {
       if (!V.on()) return;
       w.innerHTML = '<div class="lw-card lw-empty">' + esc(e.message) + ' <button type="button" data-act="reload">다시 불러오기</button></div>';
     });
   }
   function bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function cos() { return uniq(ITEMS.map(function (x) { return x.co; })).sort(ko); }
 
   function draw() {
     w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="fmQ" placeholder="조항 찾기: 예) 경조휴가, 수습 3개월, 비밀유지" aria-label="조항 찾기">' +
@@ -118,25 +149,30 @@
     $('fmCo').addEventListener('change', list); $('fmKind').addEventListener('change', list);
     companies(); list();
   }
-  function companies() { var s = $('fmCo'), v = s.value; s.innerHTML = opts(cos(), v, '모든 회사'); }
+  function companies() {
+    var s = $('fmCo'), v = s.value, C = {}; ITEMS.forEach(function (x) { C[x.ck] = x.nm; });
+    var K = Object.keys(C).sort(function (a, b) { return ko(C[a], C[b]) || ko(a, b); });
+    s.innerHTML = '<option value="">모든 회사</option>' + K.map(function (k, i) { return '<option value="' + i + '">' + esc(C[k]) + '</option>'; }).join('');
+    s.value = K.indexOf(CKS[+v]) >= 0 && v !== '' ? String(K.indexOf(CKS[+v])) : ''; CKS = K;
+  }
   function meta(x) { return [x.kind, x.day ? '기준일 ' + ymd(x.day) : '', x.ext.toUpperCase() + ' ' + size(x.size), ymd(x.at) + ' 등록'].filter(Boolean).map(esc).join(' · '); }
   function list() {
-    var q = terms($('fmQ').value), co = $('fmCo').value, kind = $('fmKind').value, box = $('fmList');
-    var D = ITEMS.filter(function (x) { return (!co || x.co === co) && (!kind || x.kind === kind); }).sort(function (a, b) { return ko(a.co, b.co) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.at < b.at ? 1 : -1); });
+    var q = terms($('fmQ').value), co = $('fmCo').value === '' ? '' : CKS[+$('fmCo').value], kind = $('fmKind').value, box = $('fmList');
+    var D = ITEMS.filter(function (x) { return (!co || x.ck === co) && (!kind || x.kind === kind); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.at < b.at ? 1 : -1); });
     if (!q.length) {
-      $('fmHint').textContent = ITEMS.length ? '회사 ' + uniq(D.map(function (x) { return x.co; })).length + '곳, 서류 ' + D.length + '건' : '';
+      $('fmHint').textContent = ITEMS.length ? '회사 ' + uniq(D.map(function (x) { return x.ck; })).length + '곳, 서류 ' + D.length + '건' : '';
       box.innerHTML = D.length ? D.map(card).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 서류가 없습니다.' : '아직 올린 서류가 없습니다. 「서류 올리기」로 등록해 주세요.') + '</div>';
       return;
     }
     var fq = q.map(flat), re = reOf(q), n = 0, docs = 0, html = '';
     D.forEach(function (x) {
-      var pre = flat(x.co + x.kind + x.title + x.memo);
+      var pre = flat(x.nm + x.co + x.kind + x.title + x.tt + x.memo);
       var hit = arts(x.id).filter(function (a) { var t = flat(a.title + a.text), own = false; return fq.every(function (k) { var i = t.indexOf(k) >= 0; own = own || i; return i || pre.indexOf(k) >= 0; }) && own; });
       var named = !hit.length && fq.every(function (k) { return pre.indexOf(k) >= 0; });
       if (!hit.length && !named) return;
       docs++; n += hit.length;
       if (html.length > 1500000) return;
-      html += named ? card(x) : '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + hl(x.co, re) + ' <small>' + hl(x.title, re) + '</small></h3><span class="sh-meta">' + esc(x.kind) + (x.day ? ' · 기준일 ' + ymd(x.day) : '') + '</span><button type="button" data-act="view">전체 보기</button></div>' +
+      html += named ? card(x) : '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + hl(x.nm, re) + ' <small>' + hl(x.tt, re) + '</small></h3><span class="sh-meta">' + esc(x.kind) + (x.day ? ' · 기준일 ' + ymd(x.day) : '') + '</span><button type="button" data-act="view">전체 보기</button></div>' +
         hit.map(function (a) { return art(a, re, arts(x.id).indexOf(a)); }).join('') + '</div>';
     });
     $('fmHint').textContent = '서류 ' + docs + '건에서 조항 ' + n + '개를 찾았습니다.';
@@ -146,8 +182,8 @@
     return '<div class="fm-art"><div class="fm-h"><b>' + hl(headOf(a), re) + '</b>' + (a.extra ? '<span class="sh-meta">' + esc(a.extra) + '</span>' : '') + (a.key ? '<button type="button" class="fm-sm" data-act="cmp" data-art="' + i + '">각사별 비교</button>' : '') + '</div><div class="fm-tx">' + hl(cut(a.text, re), re) + '</div></div>';
   }
   function card(x) {
-    return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.co) + ' <small>' + esc(x.title) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">고치기</button></div>' +
-      '<div class="sh-meta">' + meta(x) + '</div>' + (x.memo ? '<p>' + esc(x.memo) + '</p>' : '') +
+    return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">고치기</button></div>' +
+      '<div class="sh-meta">' + meta(x) + '</div>' + (x.memo ? '<p>' + esc(x.mm) + '</p>' : '') +
       (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「고치기」에서 본문을 붙여 넣으면 나옵니다.</div>') + '<div class="fm-edit"></div></div>';
   }
 
@@ -157,7 +193,7 @@
     var f = $('fmForm'), on = !f.innerHTML; $('fmUp').setAttribute('aria-expanded', on);
     if (!on) { if (!busy) { f.innerHTML = ''; PICK = []; } return; }
     f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2><p>노무사님 구글 드라이브의 비공개 폴더에 저장하고, 비밀번호를 넣은 화면에서만 보입니다. 근로자 이름과 주민등록번호가 적힌 서류는 지우고 올려 주세요.</p>' +
-      '<label>회사<input id="fmNewCo" list="fmCos" maxlength="60" required placeholder="회사명"></label><datalist id="fmCos">' + cos().map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+      '<label>회사<input id="fmNewCo" maxlength="60" required placeholder="회사명"><small><b>자료 업로드 시 회사명은 자동으로 이니셜 처리됩니다.</b> 원본 파일은 그대로 보관됩니다.</small></label>' +
       '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔본과 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
       '<div id="fmPick"></div><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="fmMsg" role="status"></span></div></form>';
     $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); });
@@ -191,10 +227,10 @@
         if (EXTS.indexOf(ext) < 0) throw new Error('올릴 수 없는 파일 형식입니다.');
         if (!p.f.size) throw new Error('빈 파일입니다.');
         if (p.f.size > MAX) throw new Error('파일이 20MB를 넘습니다.');
-        if (ITEMS.some(function (x) { return x.co === co && x.orig === p.name && x.size === p.f.size; })) throw new Error('이 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
+        if (ITEMS.some(function (x) { return x.ck === same(co) && x.orig === p.name && x.size === p.f.size; })) throw new Error('이 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
         var pages = await extract(p.f, ext), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, file: p.name, data: await b64(p.f), pages: pages });
         if (!ITEMS) return;                                   // 올리는 사이 잠김
-        ITEMS.unshift(d.item); if (pages.length) TEXT[d.item.id] = pages;
+        ITEMS.unshift(dress(d.item)); if (pages.length) TEXT[d.item.id] = pages;
         p.done = true; n++; p.st = d.item.len ? '올렸습니다' : '올렸습니다. 글자를 읽지 못해 보관만 됩니다';
       } catch (err) { if (!ITEMS) return; p.bad = true; bad++; p.st = err.message; }
       picks();
@@ -208,19 +244,21 @@
   function edit(x, c) {
     var b = c.querySelector('.fm-edit');
     if (b.innerHTML) { b.innerHTML = ''; return; }
-    b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.title) + '"></label><label>회사<input data-f="co" maxlength="60" value="' + esc(x.co) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day) + '"></label></div>' +
-      '<label>메모<input data-f="memo" maxlength="500" value="' + esc(x.memo) + '"></label><label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
+    b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.tt) + '"></label><label>회사(바꿀 때만 적기)<input data-f="co" maxlength="60" placeholder="' + esc(x.nm) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day) + '"></label></div>' +
+      '<label>메모<input data-f="memo" maxlength="500" value="' + esc(x.mm) + '"></label><label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
       '<div class="sh-acts"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
-    b.querySelector('.fm-body').value = (TEXT[x.id] || []).join('\n');
+    b.querySelector('.fm-body').value = shown(x);
   }
+  function shown(x) { return masker(x.co)((TEXT[x.id] || []).join('\n')); }
   function save(x, c) {
-    var req = { t: 'edit', id: x.id }, m = c.querySelector('.fm-edit .sh-msg'), body = c.querySelector('.fm-body').value, was = (TEXT[x.id] || []).join('\n');
+    var req = { t: 'edit', id: x.id }, m = c.querySelector('.fm-edit .sh-msg'), body = c.querySelector('.fm-body').value, was = shown(x);
     c.querySelectorAll('[data-f]').forEach(function (i) { req[i.dataset.f] = i.value; });
+    if (!req.co.trim()) req.co = x.co; if (req.title === x.tt) req.title = x.title; if (req.memo === x.mm) req.memo = x.memo;     // 고치지 않은 칸은 적었던 원래 값을 지킵니다
     lockBtns(c, true); say(m, '저장하는 중입니다.', true);
     V.call(req).then(function (d) {
       if (body === was) return d;
       return V.call({ t: 'text', id: x.id, pages: body.trim() ? [body] : [] }).then(function (d) { if (body.trim()) TEXT[x.id] = [body]; else delete TEXT[x.id]; delete ARTS[x.id]; return d; });
-    }).then(function (d) { if (!ITEMS) return; ITEMS[ITEMS.indexOf(x)] = d.item; companies(); list(); }).catch(function (e) { lockBtns(c, false); say(m, e.message); });
+    }).then(function (d) { if (!ITEMS) return; ITEMS[ITEMS.indexOf(x)] = dress(d.item); delete ARTS[x.id]; companies(); list(); }).catch(function (e) { lockBtns(c, false); say(m, e.message); });
   }
   function lockBtns(c, on) { c.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
   function del(b, x, c) {
@@ -241,17 +279,17 @@
   // ---------- 팝업: 전체 보기 ----------
   function top(t, sub) { return '<div class="fm-top"><b id="fmT">' + t + '</b><span class="sh-meta">' + (sub || '') + '</span><button type="button" class="fm-x" data-act="close" aria-label="닫기">×</button></div>'; }
   function view(x) {
-    dlg.className = ''; dlg.innerHTML = top(esc(x.co) + ' ' + esc(x.title), meta(x)) + '<div class="fm-bd" data-id="' + esc(x.id) + '">' + arts(x.id).map(function (a, i) {
+    dlg.className = ''; dlg.innerHTML = top(esc(x.nm) + ' ' + esc(x.tt), meta(x)) + '<div class="fm-bd" data-id="' + esc(x.id) + '">' + arts(x.id).map(function (a, i) {
       return '<div class="fm-art"><div class="fm-h"><b>' + esc(headOf(a)) + '</b>' + (a.key ? '<button type="button" class="fm-sm" data-act="cmp" data-art="' + i + '">각사별 비교</button>' : '') + '</div><div class="fm-tx">' + esc(a.text) + '</div></div>';
     }).join('') + '</div>';
     if (!dlg.open) dlg.showModal();
   }
 
   // ---------- 팝업: 각사별 비교 ----------
-  function pool() { return ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind); }).sort(function (a, b) { return ko(a.co, b.co) || (a.at < b.at ? 1 : -1); }); }
+  function pool() { return ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || (a.at < b.at ? 1 : -1); }); }
   function keysOf(D) {                                       // 조항 이름마다 몇 개 회사에 있는지
     var m = {};
-    D.forEach(function (x) { arts(x.id).forEach(function (a) { if (a.key) { m[a.key] = m[a.key] || {}; m[a.key][x.co] = 1; } }); });
+    D.forEach(function (x) { arts(x.id).forEach(function (a) { if (a.key) { m[a.key] = m[a.key] || {}; m[a.key][x.ck] = 1; } }); });
     return Object.keys(m).map(function (k) { return [k, Object.keys(m[k]).length]; }).sort(function (a, b) { return b[1] - a[1] || ko(a[0], b[0]); });
   }
   // 한 서류에서 고른 조항을 찾습니다. 제목이 같은 뜻이면 그것을, 없으면 본문에 그 말이 나오는 조항을 셋까지
@@ -282,15 +320,15 @@
   }
   function show() {
     var D = pool(), none = [], cols = [], re = CMP.word ? reOf([CMP.word]) : null;
-    $('cmCo').innerHTML = D.map(function (x) { return '<button type="button" class="tab sm' + (CMP.off[x.id] ? '' : ' on') + '" data-act="co" data-id="' + esc(x.id) + '" aria-pressed="' + !CMP.off[x.id] + '">' + esc(x.co) + (D.filter(function (y) { return y.co === x.co; }).length > 1 ? ' · ' + esc(x.title) : '') + '</button>'; }).join('');
+    $('cmCo').innerHTML = D.map(function (x) { return '<button type="button" class="tab sm' + (CMP.off[x.id] ? '' : ' on') + '" data-act="co" data-id="' + esc(x.id) + '" aria-pressed="' + !CMP.off[x.id] + '">' + esc(x.nm) + (D.filter(function (y) { return y.nm === x.nm; }).length > 1 ? ' · ' + esc(x.tt) : '') + '</button>'; }).join('');
     D.forEach(function (x) {
       if (CMP.off[x.id]) return;
       var r = pick(x); if (!r[0].length) return none.push(x);
-      cols.push('<section class="fm-col"><h4>' + esc(x.co) + '<small>' + esc(x.title) + (x.day ? ' · ' + ymd(x.day) : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
+      cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
     $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : '비교할 서류가 없습니다.') + '</div>') +
-      (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.co + ' ' + x.title); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
+      (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.nm + ' ' + x.tt); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
   }
 
   function click(e) {
@@ -308,5 +346,5 @@
   w.addEventListener('click', click); dlg.addEventListener('click', click);
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
-  window.NLRC_FORMS = { split: split, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
+  window.NLRC_FORMS = { split: split, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
 })();
