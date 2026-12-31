@@ -20,6 +20,41 @@
   var nav = document.createElement('div'); nav.className = 'ls-n'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', '배경 화면');
   nav.innerHTML = LIST.map(function (o, i) { return '<button type="button" data-ls="' + i + '" aria-label="' + o.name + '" title="' + o.name + '"><i></i></button>'; }).join('') + '<button type="button" data-ls="p"></button>'; lock.appendChild(nav);
 
+  /* ---------- 왼쪽 공지·업데이트 칸 ---------- */
+  // 내용은 updates.js 가 넘겨줍니다(updates.json 과 날마다의 건수). 로그인하지 않은 사람도 보므로 관리자만 보는 탭(괴롭힘 판례)은 걸러 냅니다
+  var PRIVATE = /괴롭힘\s*판례/, NOTICE = 30;                                     // 공지(종류 「안내」)는 30일 동안 위에 둡니다
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function day(s) { var p = s.split('-'); return +p[1] + '. ' + +p[2] + '.'; }
+  window.NLRC_BOARD = function (all, cut) {
+    if (closed || lock.querySelector('.ls-b')) return;
+    var it = all.filter(function (x) { return x && x.text && x.date && !PRIVATE.test(x.text); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var from = new Date(Date.parse(cut) - (NOTICE - 7) * 864e5).toISOString().slice(0, 10);
+    var notes = it.filter(function (x) { return x.type === '안내' && x.date >= from; }), rest = it.filter(function (x) { return x.type !== '안내'; });
+    var ups = rest.filter(function (x) { return x.date >= cut; }); if (!ups.length) ups = rest.slice(0, 10);
+    if (!notes.length && !ups.length) return;
+    var b = el('section', 'ls-b'), h = el('div', 'ls-bh'), c = el('div', 'ls-bc'), first = notes[0] || ups[0];
+    b.setAttribute('aria-label', '공지·업데이트'); h.appendChild(el('h3', '', '공지·업데이트'));
+    var more = el('button', 'ls-bo', '펼치기'); more.type = 'button'; more.setAttribute('aria-expanded', 'false'); h.appendChild(more);
+    b.appendChild(h); b.appendChild(el('p', 'ls-b1', first.text)); c.tabIndex = 0; b.appendChild(c);
+    if (notes.length) {
+      c.appendChild(el('h4', '', '공지')); var u = el('ul', 'ls-bn');
+      notes.forEach(function (x) { var l = el('li'); l.appendChild(el('span', '', x.text)); l.appendChild(el('time', '', day(x.date))); u.appendChild(l); }); c.appendChild(u);
+    }
+    if (ups.length) {
+      c.appendChild(el('h4', '', '업데이트')); var last = '', dl = el('ul', 'ls-bu');
+      ups.forEach(function (x) { var l = el('li'); l.appendChild(el('time', '', x.date === last ? '' : day(x.date))); last = x.date; l.appendChild(el('span', '', (x.type === '강조' ? '「' + x.text + '」 오픈' : x.text))); dl.appendChild(l); }); c.appendChild(dl);
+    }
+    b.addEventListener('click', function (e) {              // 휴대폰에서는 접혀 있고, 누르면 펼쳐집니다
+      if (e.target !== more && (b.classList.contains('open') || getComputedStyle(more).display === 'none')) return;
+      var on = b.classList.toggle('open'); more.textContent = on ? '접기' : '펼치기'; more.setAttribute('aria-expanded', on);
+    });
+    lock.insertBefore(b, nav); lock.classList.add('ls-hb');
+  };
+  // 공지 칸의 높이를 로그인 칸에 맞춥니다. 회원가입을 누르면 칸이 길어지므로 로그인일 때의 높이를 지킵니다
+  var lb = lock.querySelector('.lb');
+  function fit() { if (lb.offsetHeight && lb.querySelector('[data-mb=login][aria-selected=true]')) lock.style.setProperty('--lbh', lb.offsetHeight + 'px'); }
+  if (lb && window.ResizeObserver) new ResizeObserver(fit).observe(lb);
+
   // 영상은 사건 자료(index.html 의 DATA_P)를 다 받은 뒤에 받기 시작합니다. 그동안은 같은 장면의 사진이 보입니다
   var free = false;
   Promise.resolve(window.DATA_P).catch(function () { }).then(function () { free = true; if (closed) return; S.forEach(function (s) { if (s.ready) film(s); }); if (S[cur]) play(S[cur]); });
