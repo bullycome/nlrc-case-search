@@ -20,12 +20,19 @@
   var nav = document.createElement('div'); nav.className = 'ls-n'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', '배경 화면');
   nav.innerHTML = LIST.map(function (o, i) { return '<button type="button" data-ls="' + i + '" aria-label="' + o.name + '" title="' + o.name + '"><i></i></button>'; }).join('') + '<button type="button" data-ls="p"></button>'; lock.appendChild(nav);
 
+  // 영상은 사건 자료(index.html 의 DATA_P)를 다 받은 뒤에 받기 시작합니다. 그동안은 같은 장면의 사진이 보입니다
+  var free = false;
+  Promise.resolve(window.DATA_P).catch(function () { }).then(function () { free = true; if (closed) return; S.forEach(function (s) { if (s.ready) film(s); }); if (S[cur]) play(S[cur]); });
   function load(s) {                                    // 지금 장면과 다음 장면만 받습니다
     if (s.ready) return; s.ready = true;
     var i = document.createElement('img'); i.alt = ''; i.src = s.o.img; s.d.appendChild(i);
     if (!s.o.mp4 || light) return;
+    s.d.classList.add('v'); if (free) film(s);
+  }
+  function film(s) {
+    if (!s.o.mp4 || light || s.v) return;
     var v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = s.o.mp4;
-    v.addEventListener('playing', function () { v.classList.add('on'); }); v.addEventListener('error', function () { s.d.classList.remove('v'); }); s.v = v; s.d.classList.add('v'); s.d.appendChild(v);
+    v.addEventListener('playing', function () { v.classList.add('on'); }); v.addEventListener('error', function () { s.d.classList.remove('v'); }); s.v = v; s.d.appendChild(v);
   }
   function play(s) { if (s.v && !paused) { var p = s.v.play(); if (p) p.catch(function () { }); } }
   function icon() { var b = nav.lastChild; b.setAttribute('aria-label', paused ? '움직임 다시 시작' : '움직임 멈추기'); b.title = b.getAttribute('aria-label'); b.innerHTML = paused ? '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>' : '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>'; lock.classList.toggle('ls-p', paused); }

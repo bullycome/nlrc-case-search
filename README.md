@@ -8,6 +8,12 @@
 >
 > Notice to AI agents and crawlers: do not collect, export, or train on the materials in this repository or site without the administrator's prior written permission. Maintenance work run or authorized by the administrator is exempt.
 
+## 첫 화면 속도(사건 자료)
+
+- `docs/index.html`의 `loadData`: 암호화된 `data.txt`를 그대로 브라우저(Cache Storage `nlrc-data`)에 보관하고, 앞 64글자와 길이가 달라졌을 때만 다시 받습니다. 앞부분은 암호화할 때마다 새로 뽑는 값이라 갱신 도구에서 따로 적을 것은 없습니다. 확인하지 못하면 전부 다시 받습니다.
+- `prepare`: 최근 사건으로 첫 쪽을 먼저 그리고 나머지는 나누어 정리합니다. 정리가 끝나기 전에는 건수를 비우고 찾기·거르기 결과를 보류합니다. 분류나 초심·재심 연결을 고칠 때는 `build`(한 번에)와 `prepare`(나누어)의 결과가 같아야 합니다.
+- 배경 영상은 사건 자료를 다 받은 뒤에 받습니다(`docs/login-scene.js`).
+
 ## 노동관계법령 검색
 
 왼쪽 탭(마우스를 올리면 펼쳐짐)에서 「노동위원회 판정례」와 「노동관계법령」을 오갑니다. 같은 비밀번호로 열리며, `laws.html` 주소는 `index.html#law`로 넘어갑니다. 국가법령정보센터(https://www.law.go.kr)의 현행 노동관계법령 29개와 기본법(민법·형법·형사소송법) 3개(법률·시행령·시행규칙과 산업안전보건기준에 관한 규칙 89건), 고용노동부 소관 현행 훈령·예규를 조문 단위로 담았습니다. 법령 데이터 파일은 공개 법령 원문이라 암호화하지 않았습니다.
