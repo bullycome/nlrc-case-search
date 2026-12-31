@@ -1,4 +1,4 @@
-/* 왼쪽 탭 「의견서 찾기」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-*, forms.css 의 fm-* 를 같이 씁니다. */
+/* 왼쪽 탭 「법인 의견서」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-*, forms.css 의 fm-* 를 같이 씁니다. */
 #opWrap{display:none}
 #opWrap .lw-top select{max-width:220px}
 .op-map{position:relative;display:flex;height:max(530px,calc(100dvh - 300px));overflow:hidden;border:1px solid #dfe5e0;border-radius:16px;background:#e3e9e4}
@@ -19,22 +19,26 @@
 .op-book::before{content:"";position:absolute;inset:-7px -14px -8px;border-radius:9px;background:#0b4a22;box-shadow:0 16px 34px rgba(16,34,24,.28),0 3px 8px rgba(16,34,24,.2)}
 .op-edge{position:absolute;top:2px;bottom:1px;background:repeating-linear-gradient(90deg,#fff 0 1px,#cfd3cb 1px 2px)}
 .op-edge.l{right:100%}.op-edge.r{left:100%}
-.op-slot,.op-leaf{position:absolute;top:0;bottom:0;width:50%;background:#fff}
+.op-slot,.op-leaf{position:absolute;top:0;bottom:0;width:50%}
+.op-slot{overflow:hidden}
+/* 종이: 살짝 누런 흰색에 옅은 결 */
+.op-slot,.op-face{background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .26 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 .op-slot.l{left:0}.op-slot.r{left:50%}
-.op-leaf{z-index:2;background:none;transform-style:preserve-3d;pointer-events:none}
-.op-leaf.fwd{left:50%;transform-origin:0 50%}
-.op-leaf.back{left:0;transform-origin:100% 50%}
-.op-face{position:absolute;inset:0;background:#fff;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.op-leaf{z-index:2;left:50%;transform-style:preserve-3d;pointer-events:none}
+.op-strip{position:absolute;top:0;bottom:0;left:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.op-face{position:absolute;top:0;bottom:0;left:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .op-face.b{transform:rotateY(180deg)}
-.op-face>i{position:absolute;inset:0;background:#1c2a21;opacity:0}
+.op-face>i{position:absolute;inset:0}
+.op-cast{position:absolute;z-index:1;top:0;bottom:0;background:linear-gradient(90deg,#2a2418,rgba(42,36,24,.75) 70%,transparent);opacity:0;pointer-events:none}
+.op-cast.l{background:linear-gradient(270deg,#2a2418,rgba(42,36,24,.75) 70%,transparent)}
 .op-page{position:absolute;inset:0;padding:18px 30px 0;overflow:hidden}
 /* 책등 쪽 그늘 */
-.op-slot.l .op-page,.op-leaf.fwd .b .op-page,.op-leaf.back .a .op-page{background:linear-gradient(270deg,rgba(28,42,33,.17),rgba(28,42,33,.05) 22px,transparent 64px)}
-.op-slot.r .op-page,.op-leaf.fwd .a .op-page,.op-leaf.back .b .op-page{background:linear-gradient(90deg,rgba(28,42,33,.17),rgba(28,42,33,.05) 22px,transparent 64px)}
+.op-slot.l .op-page,.op-face.b .op-page{background:linear-gradient(270deg,rgba(28,42,33,.17),rgba(28,42,33,.05) 22px,transparent 64px)}
+.op-slot.r .op-page,.op-face.a .op-page{background:linear-gradient(90deg,rgba(28,42,33,.17),rgba(28,42,33,.05) 22px,transparent 64px)}
 .op-run{display:flex;justify-content:space-between;gap:12px;height:24px;margin-bottom:12px;border-bottom:1px solid #d9ded9;font-size:12px;color:var(--muted);white-space:nowrap}
 .op-run b{font-weight:600;color:var(--vt)}
 .op-folio{position:absolute;left:30px;right:30px;bottom:9px;font-size:12px;color:var(--muted)}
-.op-slot.r .op-folio,.op-leaf.fwd .a .op-folio,.op-leaf.back .b .op-folio{text-align:right}
+.op-slot.r .op-folio,.op-face.a .op-folio{text-align:right}
 .op-turn{flex:none;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(22,40,30,.2)}
 .op-turn::before{content:"";display:inline-block;width:9px;height:9px;border:solid var(--brand);border-width:2px 2px 0 0;transform:translateX(-2px) rotate(45deg);vertical-align:1px}
 .op-turn.prev::before{transform:translateX(2px) rotate(-135deg)}

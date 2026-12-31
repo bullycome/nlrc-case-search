@@ -1,4 +1,4 @@
-// 왼쪽 메뉴 「내부관리 > 채팅」: 1:1 대화, 단체 채팅방(초대), 파일과 자료 공유. office.js 보다 먼저 불러야 합니다(office.js 가 탭을 열고 닫음).
+// 왼쪽 메뉴 「내부관리 > 메신저」: 1:1 대화, 단체 채팅방(초대), 파일과 자료 공유. office.js 보다 먼저 불러야 합니다(office.js 가 탭을 열고 닫음).
 // 저장소는 노무사님 Firebase(메시지)와 비공개 드라이브(파일)입니다. 누가 어느 방을 읽을 수 있는지는 tools/member/Chat.gs 의 규칙이 가립니다.
 // 대화 내용은 이 저장소와 브라우저 저장소에 남기지 않습니다. 1개월이 지난 대화는 화면에 나오지 않고, 저장소에서도 날마다 지웁니다.
 (function () {
@@ -14,12 +14,12 @@
     return /operation-not-allowed|admin-restricted-operation/.test(c) ? 'Firebase의 「익명」 로그인이 꺼져 있습니다. Authentication의 로그인 방법에서 「익명」을 켜고 저장해 주세요.' :
       /configuration-not-found/.test(c) ? 'Firebase의 Authentication이 아직 시작되지 않았습니다. Authentication에서 「시작하기」를 누르고 「익명」을 켜 주세요.' :
       /api-key/.test(c) ? 'Firebase의 apiKey가 맞지 않습니다. 구글 코드 맨 위의 FIREBASE_KEY를 확인하고 새 버전으로 다시 배포해 주세요.' :
-      /network-request-failed/.test(c) ? '채팅 서버에 닿지 못했습니다. 인터넷 연결이나 회사 방화벽을 확인해 주세요.' :
-      /too-many-requests/.test(c) ? '짧은 시간에 너무 많이 연결했습니다. 잠시 뒤 다시 해 주세요.' : '채팅 서버에 연결하지 못했습니다. (' + c + ')';
+      /network-request-failed/.test(c) ? '메신저 서버에 닿지 못했습니다. 인터넷 연결이나 회사 방화벽을 확인해 주세요.' :
+      /too-many-requests/.test(c) ? '짧은 시간에 너무 많이 연결했습니다. 잠시 뒤 다시 해 주세요.' : '메신저 서버에 연결하지 못했습니다. (' + c + ')';
   }
-  function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 저장소에 채팅 코드가 아직 없습니다. 코드를 넣으면 쓸 수 있습니다.' : e.code === 'PERMISSION_DENIED' || /permission_denied/i.test(e.message) ? '채팅 연결이 끝났습니다. 「다시 연결」을 눌러 주세요.' : /^(auth|database)\//.test(e.code || '') ? authWhy(e.code) : /FIREBASE|databaseURL|database URL/i.test(e.message) ? 'Firebase의 databaseURL이 맞지 않습니다. 구글 코드 맨 위의 FIREBASE_DB를 확인하고 새 버전으로 다시 배포해 주세요.' : e.message; }
+  function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 저장소에 메신저 코드(Chat.gs)가 아직 없습니다. 코드를 넣으면 쓸 수 있습니다.' : e.code === 'PERMISSION_DENIED' || /permission_denied/i.test(e.message) ? '메신저 연결이 끝났습니다. 「다시 연결」을 눌러 주세요.' : /^(auth|database)\//.test(e.code || '') ? authWhy(e.code) : /FIREBASE|databaseURL|database URL/i.test(e.message) ? 'Firebase의 databaseURL이 맞지 않습니다. 구글 코드 맨 위의 FIREBASE_DB를 확인하고 새 버전으로 다시 배포해 주세요.' : e.message; }
   function call(act, o) { o = o || {}; o.act = act; return M() && M().me() ? M().chat(o) : Promise.reject(new Error('회원으로 로그인해야 쓸 수 있습니다.')); }
-  function script(u) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('채팅에 필요한 파일을 받지 못했습니다. 새로 고쳐 주세요.')); }; document.head.appendChild(s); }); }
+  function script(u) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('메신저에 필요한 파일을 받지 못했습니다. 새로 고쳐 주세요.')); }; document.head.appendChild(s); }); }
   function lib() { return LIB.reduce(function (p, u, i) { return p.then(function () { return window.firebase && (i === 0 || firebase[['', 'auth', 'database'][i]]) ? null : script(u); }); }, Promise.resolve()); }
   function day(ms) { var d = new Date(ms + 9 * 3600e3); return d.getUTCFullYear() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '.'; }          // 한국 날짜
   function clock(ms) { var d = new Date(ms + 9 * 3600e3); return two(d.getUTCHours()) + ':' + two(d.getUTCMinutes()); }
@@ -34,7 +34,7 @@
     busy = call('cfg').then(function (d) { cfg = d; stale(); return lib(); }).then(function () {
       stale();
       if (!fb) { fb = firebase.initializeApp({ apiKey: cfg.key, databaseURL: cfg.db }); }
-      return fb.auth().setPersistence('session');                // 탭을 닫으면 이 브라우저의 채팅 연결도 끝납니다
+      return fb.auth().setPersistence('session');                // 탭을 닫으면 이 브라우저의 메신저 연결도 끝납니다
     }).then(function () { return enter(); }).then(function (d) {
       stale();
       var s = S = { db: fb.database(), me: d.me, months: d.months, max: d.max, until: d.until, people: {}, on: {}, rooms: {}, cur: '', msgs: {}, off: [], skew: 0 };
@@ -108,7 +108,7 @@
   function open(box) {
     el = box;
     if (S) return draw();
-    el.innerHTML = '<div class="lw-card lw-empty">채팅에 연결하는 중입니다.</div>';
+    el.innerHTML = '<div class="lw-card lw-empty">메신저에 연결하는 중입니다.</div>';
     start().then(function () { if (el === box && S) draw(); }, function (e) { if (el === box) fail(e); });
   }
   function hide() { if (S && S.cur) close(); el = null; }
@@ -205,10 +205,10 @@
   }
   function link() {
     var f = $('#chForm'); form = 'link';
-    f.innerHTML = '<form id="chLink" class="ch-inv"><div class="sh-row"><label>제목<input name="t" maxlength="200" required></label><label>주소<input name="u" type="url" maxlength="500" pattern="https?://.+" placeholder="https://" required></label></div><div class="sh-acts"><button type="submit" class="primary">넣기</button><button type="button" data-ch="cancel">취소</button><span class="sh-meta">판정례, 판례, 행정해석, 법령은 그 화면의 「채팅에 보내기」로도 넣을 수 있습니다.</span></div></form>';
+    f.innerHTML = '<form id="chLink" class="ch-inv"><div class="sh-row"><label>제목<input name="t" maxlength="200" required></label><label>주소<input name="u" type="url" maxlength="500" pattern="https?://.+" placeholder="https://" required></label></div><div class="sh-acts"><button type="submit" class="primary">넣기</button><button type="button" data-ch="cancel">취소</button><span class="sh-meta">판정례, 판례, 행정해석, 법령은 그 화면의 「메신저로 보내기」로도 넣을 수 있습니다.</span></div></form>';
     f.querySelector('input').focus();
   }
-  // 다른 탭의 「채팅에 보내기」 단추(data-chat = 자료 주소, data-t = 제목, data-s = 사건번호 등). 채팅에 연결된 동안에만 보입니다
+  // 다른 탭의 「메신저로 보내기」 단추(data-chat = 자료 주소, data-t = 제목, data-s = 사건번호 등). 메신저에 연결된 동안에만 보입니다
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-chat]'); if (!b || !S) return;
     e.preventDefault(); e.stopPropagation();

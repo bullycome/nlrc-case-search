@@ -1,4 +1,4 @@
-// 「의견서 찾기」의 노동조합법, 기간제/파견법, 기타 법령 목차(docs/opinions-laws.js)를 docs/laws 의 현행 법령에서 만듭니다.
+// 「법인 의견서」의 노동조합법, 기간제/파견법, 기타 법령 목차(docs/opinions-laws.js)를 docs/laws 의 현행 법령에서 만듭니다.
 // 사용법: node tools/opinions/laws.mjs   (docs/laws 의 세 법률이 바뀌면 다시 돌립니다. test.mjs 가 어긋남을 잡습니다)
 import fs from 'node:fs'; import path from 'node:path';
 const D = path.join(path.dirname(new URL(import.meta.url).pathname), '../../docs/');
@@ -23,5 +23,5 @@ export function build() {
     return { abbr: l.abbr, part: l.part, name: d.name, head: d.head, url: d.url, ch };
   }) }));
 }
-export const text = () => '// 「의견서 찾기」 탭의 노동조합법, 기간제/파견법, 기타 법령 목차. tools/opinions/laws.mjs 가 docs/laws 의 현행 법령(국가법령정보센터)으로 만들었습니다(직접 고치지 않음).\nwindow.NLRC_OPLAWS = ' + JSON.stringify(build()).replace(/\{"name":"제/g, '\n{"name":"제') + ';\nwindow.NLRC_OPREST = ' + JSON.stringify(REST) + ';\n';
+export const text = () => '// 「법인 의견서」 탭의 노동조합법, 기간제/파견법, 기타 법령 목차. tools/opinions/laws.mjs 가 docs/laws 의 현행 법령(국가법령정보센터)으로 만들었습니다(직접 고치지 않음).\nwindow.NLRC_OPLAWS = ' + JSON.stringify(build()).replace(/\{"name":"제/g, '\n{"name":"제') + ';\nwindow.NLRC_OPREST = ' + JSON.stringify(REST) + ';\n';
 if (process.argv[1] && process.argv[1].endsWith('laws.mjs')) fs.writeFileSync(D + 'opinions-laws.js', text());
