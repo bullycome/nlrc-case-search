@@ -1,0 +1,106 @@
+// 내부관리(휴가 등 신청, 외근 등록, 결재/승인) 점검. Code.gs 와 Office.gs 를 구글 기능을 흉내 낸 환경에서 돌리고, 지어낸 회원으로 화면을 조작합니다.
+// 사용법: node tools/member/office-test.mjs [화면을 저장할 폴더]   (playwright 필요. 바깥으로는 아무것도 보내지 않습니다)
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import zlib from 'node:zlib';
+import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url), { chromium } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url)), docs = path.join(here, '../../docs'), shots = process.argv[2], APP = 'app-test', ADM = 'adm-test', VPW = 'vault-test';
+
+/* 구글 Apps Script 흉내(시트 여러 개) */
+const books = {}, props = {}, cache = {}, bytes = b => [...b].map(x => x > 127 ? x - 256 : x), strip = v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v;
+const mk = grid => ({ getLastRow: () => grid.length, appendRow: v => { grid.push([...v].map(strip)); }, deleteRow: n => { grid.splice(n - 1, 1); }, setFrozenRows() { },
+  getRange: (r, c, nr = 1, nc = 1) => { const o = { getValues: () => grid.slice(r - 1, r - 1 + nr).map(x => Array.from({ length: nc }, (_, i) => x[c - 1 + i] ?? '')), setValue: v => { grid[r - 1][c - 1] = strip(v); return o; }, setValues: v => { v.forEach((x, i) => { grid[r - 1 + i] ||= []; x.forEach((y, j) => { grid[r - 1 + i][c - 1 + j] = strip(y); }); }); return o; }, setFontWeight: () => o }; return o; } });
+const ss = { getId: () => 'S', getUrl: () => 'S', getSheetByName: n => books[n] ? mk(books[n]) : null, insertSheet: n => { books[n] = []; return mk(books[n]); } };
+const g = { console, Date, Logger: { log() { } }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
+  LockService: { getScriptLock: () => ({ waitLock() { }, releaseLock() { } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
+  Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
+    computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
+vm.createContext(g);
+vm.runInContext(fs.readFileSync(path.join(here, 'Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(fs.readFileSync(path.join(here, 'Office.gs'), 'utf8'), g); g.setup(); g.APPROVE = false;
+const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), of = (token, act, o = {}) => post({ t: 'office', token, act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
+
+let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
+const derive = (id, pw) => crypto.pbkdf2Sync(pw, 'x' + id, 1, 32, 'sha256').toString('hex'), T = {};
+for (const [id, name] of [['shin', '신청인'], ['il', '일차장'], ['i', '이차장'], ['sam', '삼차장']]) { post({ t: 'join', id, name, p: derive(id, 'p'), app: APP, agree: true }); T[id] = post({ t: 'login', id, p: derive(id, 'p') }).token; }
+const no = Object.fromEntries(adm('adminLines').members.map(m => [m.id, m.no]));
+
+/* 저장소 */
+ok(!post({ t: 'office', act: 'adminDocs', pw: 'x' }).ok && !post({ t: 'office', act: 'adminSave', pw: '', team: '가', nos: [no.il] }).ok, '회원 관리 비밀번호가 없으면 관리자 기능 안 됨');
+ok(['teams', 'submit', 'docs', 'decide', 'outs', 'outadd', 'outdel'].every(a => post({ t: 'office', act: a, ym: '2027-01' }).code === 'login'), '로그인하지 않으면 아무것도 안 됨');
+ok(adm('adminSave', { team: '자문1팀', nos: [no.il, no.i, no.sam] }).lines.length === 1 && !adm('adminSave', { team: '자문1팀', nos: [no.il] }).ok, '결재라인 등록, 같은 팀 이름은 거절');
+adm('adminSave', { team: '자문2팀', nos: [no.i] });
+const D = { team: '자문1팀', kind: '연차휴가', from: '2027-01-04', to: '2027-01-05' };
+ok(!of(T.shin, 'submit', { ...D, to: '2027-01-03' }).ok && !of(T.shin, 'submit', { ...D, team: '없는팀' }).ok && !of(T.shin, 'submit', { ...D, from: '2027-02-30', to: '2027-03-02' }).ok, '거꾸로 된 기간, 없는 팀, 없는 날짜는 거절');
+ok(of(T.shin, 'submit', { ...D, name: '다른사람' }).first === '일차장' && books['휴가 등 신청'][1][3] === '신청인', '성명은 로그인한 회원 이름으로 저장');
+const seen = () => ['il', 'i', 'sam'].map(k => of(T[k], 'docs').wait.length).join(), id = of(T.shin, 'docs').mine[0].id;
+ok(seen() === '1,0,0', '1차가 결재하기 전에는 1차에게만 보임');
+ok(!of(T.i, 'decide', { id, ok: true }).ok && !of(T.shin, 'decide', { id, ok: true }).ok, '차례가 아닌 사람과 신청인은 결재 안 됨');
+of(T.il, 'decide', { id, ok: true }); ok(seen() === '0,1,0' && !of(T.il, 'decide', { id, ok: false }).ok, '1차 승인 뒤 2차에게만 보이고, 한 번 한 결재는 못 바꿈');
+adm('adminSave', { old: '자문1팀', team: '자문1팀', nos: [no.il] });
+of(T.i, 'decide', { id, ok: true }); ok(seen() === '0,0,1' && of(T.shin, 'docs').mine[0].st === '진행', '라인을 바꿔도 이미 올린 문서는 3차까지 감');
+of(T.sam, 'decide', { id, ok: true }); ok(of(T.shin, 'docs').mine[0].st === '승인' && of(T.il, 'docs').done.length === 1, '3차까지 승인하면 완료, 1차는 결재한 문서로 확인');
+adm('adminSave', { old: '자문1팀', team: '자문1팀', nos: [no.il, no.i, no.sam] });
+of(T.shin, 'submit', D); const id2 = of(T.shin, 'docs').mine[0].id; of(T.il, 'decide', { id: id2, ok: false, note: '=1+1' });
+ok(seen() === '0,0,0' && of(T.shin, 'docs').mine[0].st === '반려' && of(T.shin, 'docs').mine[0].note === '=1+1', '반려하면 멈추고 신청인이 사유를 봄');
+books['휴가 등 신청'][1][1] = new Date(Date.now() - 367 * 86400000);
+ok(of(T.shin, 'docs').mine.length === 1 && of(T.il, 'docs').done.length === 1 && adm('adminDocs').docs.length === 2, '1년이 지나면 본인과 결재권자에게는 안 보이고 관리자에게는 보임');
+of(T.shin, 'outadd', { day: '2027-01-05', name: '신청인', place: '가상 노동청', time: '2시간' }); const oid = of(T.il, 'outs', { ym: '2027-01' }).items[0];
+ok(oid && !oid.mine && !of(T.il, 'outdel', { id: oid.id }).ok && !of(T.il, 'outs', { ym: '2027-02' }).items.length, '외근은 회원 모두가 달별로 보고, 지우기는 등록한 사람만');
+ok(!JSON.stringify([of(T.shin, 'docs'), of(T.shin, 'teams'), of(T.il, 'outs', { ym: '2027-01' })]).includes(no.il), '회원번호는 회원에게 내보내지 않음');
+Object.keys(books).forEach(k => { if (k !== '회원') delete books[k]; });
+
+/* 화면 */
+const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8'), key = crypto.pbkdf2Sync(APP, Buffer.from(html.match(/EMBED_SALT="([^"]+)"/)[1], 'base64'), 250000, 32, 'sha256'), iv = crypto.randomBytes(12), ci = crypto.createCipheriv('aes-256-gcm', key, iv);
+const data = Buffer.concat([iv, ci.update(zlib.gzipSync(JSON.stringify({ fetchedAt: '2099-01-01', yoji: [], main: [], overrides: {}, cfg: {} }))), ci.final(), ci.getAuthTag()]).toString('base64');
+const type = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' }; let old = false;
+const srv = http.createServer((q, s) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), body = f => { let b = ''; q.on('data', d => b += d).on('end', () => s.end(f(b))); };
+  if (u === '/api') return body(b => old && /"t":"office"/.test(b) ? '{"ok":false,"error":"알 수 없는 요청입니다."}' : g.doPost({ postData: { contents: b } }));
+  if (u === '/vault') return body(b => JSON.stringify(JSON.parse(b).pw === VPW ? { ok: true } : { ok: false, auth: true, error: '비밀번호가 맞지 않습니다.' }));
+  if (u === '/s/data.txt') return s.end(data);
+  const f = path.join(docs, u.replace(/^\/s\//, '') || 'index.html'); if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
+  s.setHeader('content-type', type[f.split('.').pop()] || 'application/octet-stream');
+  if (/\/(member|vault)\.js$/.test(u)) return s.end(fs.readFileSync(f, 'utf8').replace(/var API = '[^']*'/, `var API = '${u.includes('vault') ? '/vault' : '/api'}'`));
+  fs.createReadStream(f).pipe(s);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/`, br = await chromium.launch(), errs = [];
+const open = async (user, name, o) => {
+  const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
+  if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('[data-mb=login][aria-selected=true]'); }
+  await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 }); return p;
+};
+const go = async (p, m) => { await p.click(`#sideNav [data-mode=${m}]`); await p.mouse.move(700, 5); if (await p.locator('#officeWrap .sh-login input').count() && !await p.locator('#ofAdm').count()) { await p.fill('#officeWrap .sh-login input', VPW); await p.click('#officeWrap .sh-login button'); } };
+const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } }, text = (p, t) => p.locator('#officeWrap', { hasText: t }).waitFor().then(() => true, () => false);
+try {
+  const a = await open('u1', '김신청'), b = await open('u2', '박일차'), c = await open('u3', '최이차');
+  ok(await a.evaluate(() => [...document.querySelectorAll('#sideNav>*')].map(e => e.textContent.trim()).join('|')).then(t => (/^내부관리\|휴가 등 신청 \(준비중\)\|외근 등록 \(준비중\)\|업무현황 \(준비중\)\|결재\/승인 \(준비중\)\|업무관리\|(New)?행정해석/.test(t))), '왼쪽 메뉴가 내부관리와 업무관리로 나뉨');
+  await a.hover('#sideNav'); await shot(a, '1_왼쪽_메뉴');
+  await a.click('#sideNav [data-mode=leave]'); await a.fill('#officeWrap .sh-login input', 'no'); await a.click('#officeWrap .sh-login button'); ok(await text(a, '맞지 않습니다') && !await a.locator('#ofLeave').count(), '관리자 비밀번호가 틀리면 안 열림');
+  await go(a, 'leave'); ok(await text(a, '아직 등록된 팀이 없습니다'), '팀이 없으면 안내');
+  // 관리자 팝업의 결재라인
+  await a.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:30px;z-index:999;max-height:none"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); });
+  await a.fill('#tst input', ADM); await a.click('#tst [type=submit]'); await a.waitForSelector('.of-lines tbody tr');
+  const nr = a.locator('.of-lines tbody tr').last(); await nr.locator('input').fill('자문1팀'); await nr.locator('select').nth(0).selectOption({ label: '박일차 (u2)' }); await nr.locator('select').nth(1).selectOption({ label: '최이차 (u3)' }); await nr.locator('[data-l=save]').click();
+  await a.waitForFunction(() => document.querySelectorAll('.of-lines tbody tr').length === 2); ok(true, '관리자 창에서 결재라인 등록'); await shot(a, '2_결재라인_관리'); await a.evaluate(() => document.getElementById('tst').remove());
+  await go(a, 'work'); ok(await text(a, '개발 중'), '업무현황은 안내만'); await go(a, 'leave'); await a.selectOption('[name=team]', '자문1팀'); ok(await text(a, '1차 박일차 → 2차 최이차'), '팀을 고르면 결재라인 표시');
+  await a.selectOption('[name=kind]', '연차휴가'); await a.fill('[name=from]', '2027-01-11'); await a.fill('[name=to]', '2027-01-12'); await shot(a, '3_휴가_신청'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다. 1차 결재권자 박일차'), '상신');
+  await a.selectOption('[name=kind]', '*'); await a.fill('[name=etc]', '포상휴가'); await a.fill('[name=from]', '2027-01-20'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다'), '기타 휴가 상신');
+  await go(c, 'approve'); await c.click('[data-box=wait]'); ok(await text(c, '결재할 문서가 없습니다'), '2차 화면에는 아직 없음');
+  await go(b, 'approve'); await b.click('[data-box=wait]'); await shot(b, '4_결재_대기'); const r1 = b.locator('.of-t tr', { hasText: '연차휴가' }); await r1.locator('[data-of=yes]').click(); await r1.locator('[data-of=yes]').click(); ok(await text(b, '최이차 님에게 올라갔습니다'), '1차 승인');
+  const r2 = b.locator('.of-t tr', { hasText: '포상휴가' }); await r2.locator('[data-of=no]').click(); await r2.locator('input').fill('일정 조정'); await r2.locator('[data-of=reject]').click(); ok(await text(b, '반려했습니다'), '반려'); await b.click('[data-box=done]'); ok(await b.locator('.of-t tbody tr').count() === 2, '결재한 문서 현황');
+  await go(c, 'work'); await go(c, 'approve'); await c.locator('.of-t tbody tr', { hasText: '연차휴가' }).waitFor(); ok(true, '1차 승인 뒤 2차 화면에 나옴');
+  await go(a, 'approve'); await a.click('[data-box=mine]'); ok(await text(a, '사유: 일정 조정'), '신청인이 결과와 사유를 봄'); await shot(a, '5_내가_올린_문서');
+  await c.click('[data-box=all]'); await c.fill('#ofAdm input', ADM); await c.click('#ofAdm button'); await c.locator('.of-t tbody tr').nth(1).waitFor(); ok(true, '관리자 전체 문서');
+  await go(a, 'outing'); await a.fill('[name=day]', '2027-01-05'); await a.fill('[name=place]', '가상 노동청'); await a.fill('[name=time]', '14:00~16:00'); await a.click('#ofOut [type=submit]'); await a.waitForSelector('.of-ev'); ok(await text(a, '2027년 1월'), '외근을 등록하면 그 달 달력에 나옴');
+  for (const [d, n, pl, t] of [['2027-01-05', '박일차', '가상전자 본사', '3시간'], ['2027-01-14', '최이차', '가상지방노동위원회', '4시간'], ['2027-01-21', '김신청', '가상물류 공장', '2시간']]) { await a.fill('[name=day]', d); await a.fill('[name=name]', n); await a.fill('[name=place]', pl); await a.fill('[name=time]', t); await a.click('#ofOut [type=submit]'); await a.locator('.of-ev', { hasText: pl }).waitFor(); }
+  await shot(a, '6_외근_달력'); const ev = a.locator('.of-ev', { hasText: '가상물류' }); await ev.locator('button').click(); await ev.locator('button').click(); await ev.waitFor({ state: 'detached' }); await a.click('[data-of=next]'); ok(await text(a, '2027년 2월') && await text(a, '등록된 외근이 없습니다'), '지우기와 다음 달');
+  await a.evaluate(() => NLRC_VAULT.lock()); ok(await a.locator('#officeWrap .sh-login').count() === 1 && !await a.locator('.of-ev').count(), '잠기면 내용이 지워짐');
+  await a.click('#sideNav [data-mode=case]'); ok(!await a.locator('#officeWrap').isVisible() && !await a.evaluate(() => location.hash), '업무관리 탭으로 돌아감');
+  await a.setViewportSize({ width: 1360, height: 560 }); await a.click('#sideNav [data-mode=bully]'); ok(true, '창이 낮아도 마지막 탭까지 누를 수 있음');
+  old = true; await go(b, 'leave'); ok(await text(b, '내부관리 코드가 아직 없습니다'), '구글 코드를 넣기 전에는 안내'); old = false;
+  const m = await open('u1', '', { viewport: { width: 390, height: 780 } }); await shot(m, '7_휴대폰_메뉴'); await go(m, 'outing'); await m.waitForSelector('.of-g'); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 390), '휴대폰 폭에서 옆으로 넘치지 않음'); await shot(m, '8_휴대폰_외근');
+  ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));
+} catch (e) { bad++; console.log('FAIL', e.message.split('\n').slice(0, 8).join('\n')); }
+await br.close(); srv.close(); console.log(bad ? bad + '건 실패' : '모두 통과'); process.exit(bad ? 1 : 0);

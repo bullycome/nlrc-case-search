@@ -47,6 +47,7 @@ function doPost(e) {
       case 'pw': return out_(password_(r));
       case 'leave': return out_(leave_(r));
       case 'admin': return out_(admin_(r));
+      case 'office': return out_(office_(r));                  // 내부관리(Office.gs)
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
     }
   } catch (err) {
