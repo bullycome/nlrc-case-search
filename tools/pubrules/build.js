@@ -17,7 +17,8 @@ const hide = s => s.replace(/(?<!\d)\d{6}(\s*-\s*)[1-4]\d{6}(?!\d)/g, '******$1*
     for (const f of ['rules-check.js', 'forms.js']) await p.addScriptTag({ content: fs.readFileSync(path.join(DOCS, f), 'utf8') });
     pages.push(p);
   }
-  const orgs = [...new Map(D.map(d => [d.org, d.type]))].sort((a, b) => a[0].localeCompare(b[0], 'ko')), no = new Map(orgs.map((o, i) => [o[0], i]));
+  const M = JSON.parse(fs.readFileSync(path.join(__dirname, 'ministries.json')));      // 기관명: [주무부처, 근거]
+  const orgs = [...new Map(D.map(d => [d.org, d.type]))].map(o => [...o, (M[o[0]] || [''])[0]]).sort((a, b) => a[0].localeCompare(b[0], 'ko')), no = new Map(orgs.map((o, i) => [o[0], i]));
   D.forEach(d => { if (d.pack) d.group = (REGROUP.find(r => r[1].test(d.title)) || ['인사'])[0]; });
   D.sort((a, b) => G.indexOf(a.group) - G.indexOf(b.group) || no.get(a.org) - no.get(b.org) || a.title.localeCompare(b.title, 'ko') || (a.day < b.day ? 1 : -1));
   let next = 0;

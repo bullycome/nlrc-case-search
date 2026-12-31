@@ -7,6 +7,7 @@
   var V = window.NLRC_VAULT, CHK = window.NLRC_RULES_CHECK, SHR = window.NLRC_SHARE;
   if (!V || !CHK) return;
   var KINDS = ['취업규칙', '단체협약', '근로계약서', '유연근무제 합의서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'], ADDED = ['단체협약', '유연근무제 합의서'];      // ADDED: 구글 쪽 코드가 모르는 종류라 메모의 첫 줄에 적습니다
+  var NOYEAR = '날짜 없음';
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024;
   var ITEMS = null, TEXT = {}, ARTS = {}, PICK = [], busy = false, CMP = null, CKS = [], SENT = '';
   var $ = function (id) { return document.getElementById(id); };
@@ -149,7 +150,7 @@
   function seg(v) {                                           // 회원사 서류와 공개된 공공기관 규정을 따로 보여 줍니다
     SEG = v; $('fmMine').hidden = v !== 'mine'; $('fmPub').hidden = v !== 'pub';
     w.querySelectorAll('[data-act="seg"]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
-    if (v === 'pub') PUB.mount($('fmPub'), dlg, { esc: esc, ko: ko, uniq: uniq, ymd: ymd, flat: flat, terms: terms, reOf: reOf, hl: hl, cut: cut, headOf: headOf, top: top, RE: RE });
+    if (v === 'pub') PUB.mount($('fmPub'), dlg, { esc: esc, ko: ko, uniq: uniq, ymd: ymd, flat: flat, terms: terms, reOf: reOf, hl: hl, cut: cut, headOf: headOf, top: top, RE: RE, years: years, yearOf: yearOf });
   }
   function load() {
     $('fmMine').innerHTML = '<div class="lw-card lw-empty">서류를 불러오는 중입니다.</div>';
@@ -165,11 +166,11 @@
 
   function draw() {
     $('fmMine').innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="fmQ" placeholder="조항 찾기: 예) 경조휴가, 수습 3개월, 비밀유지" aria-label="조항 찾기">' +
-      '<select id="fmCo" aria-label="회사"></select><select id="fmKind" aria-label="서류 종류">' + opts(KINDS, '', '모든 서류') + '</select>' +
+      '<select id="fmCo" aria-label="회사"></select><select id="fmKind" aria-label="서류 종류">' + opts(KINDS, '', '모든 서류') + '</select><select id="fmYear" aria-label="연도"></select>' +
       '<button type="button" class="primary" data-act="cmp">각사별 비교</button><button type="button" data-act="up" id="fmUp" aria-expanded="false">서류 올리기</button><button type="button" data-act="lock">잠그기</button></div>' +
       '<div class="lw-hint" id="fmHint"></div></div><div id="fmForm"></div><div id="fmList"></div>';
     $('fmQ').addEventListener('input', list);
-    $('fmCo').addEventListener('change', list); $('fmKind').addEventListener('change', list);
+    $('fmCo').addEventListener('change', list); $('fmKind').addEventListener('change', list); $('fmYear').addEventListener('change', list);
     companies(); list();
   }
   function companies() {
@@ -177,11 +178,19 @@
     var K = Object.keys(C).sort(function (a, b) { return ko(C[a], C[b]) || ko(a, b); });
     s.innerHTML = '<option value="">모든 회사</option>' + K.map(function (k, i) { return '<option value="' + i + '">' + esc(C[k]) + '</option>'; }).join('');
     s.value = K.indexOf(CKS[+v]) >= 0 && v !== '' ? String(K.indexOf(CKS[+v])) : ''; CKS = K;
+    $('fmYear').innerHTML = years(ITEMS, $('fmYear').value);
+  }
+  // 연도는 기준일(취업규칙은 최근 개정일)의 연도입니다.
+  function yearOf(x) { return (x.day || '').slice(0, 4) || NOYEAR; }
+  function years(D, sel) {
+    var Y = {}; D.forEach(function (x) { var y = yearOf(x); Y[y] = (Y[y] || 0) + 1; });
+    var K = Object.keys(Y).sort(function (a, b) { return a === NOYEAR ? 1 : b === NOYEAR ? -1 : b - a; });
+    return '<option value="">모든 연도</option>' + K.map(function (y) { return '<option value="' + y + '"' + (y === sel ? ' selected' : '') + '>' + (y === NOYEAR ? y : y + '년') + ' (' + Y[y].toLocaleString('ko-KR') + '건)</option>'; }).join('');
   }
   function meta(x) { return [x.kind, byOcr(x) ? '스캔본 인식(원본 확인)' : '', x.day ? '기준일 ' + ymd(x.day) : '', x.ext.toUpperCase() + ' ' + size(x.size), ymd(x.at) + ' 등록'].filter(Boolean).map(esc).join(' · '); }
   function list() {
-    var q = terms($('fmQ').value), co = $('fmCo').value === '' ? '' : CKS[+$('fmCo').value], kind = $('fmKind').value, box = $('fmList');
-    var D = ITEMS.filter(function (x) { return (!co || x.ck === co) && (!kind || x.kind === kind); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.at < b.at ? 1 : -1); });
+    var q = terms($('fmQ').value), co = $('fmCo').value === '' ? '' : CKS[+$('fmCo').value], kind = $('fmKind').value, yr = $('fmYear').value, box = $('fmList');
+    var D = ITEMS.filter(function (x) { return (!co || x.ck === co) && (!kind || x.kind === kind) && (!yr || yearOf(x) === yr); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.at < b.at ? 1 : -1); });
     if (!q.length) {
       $('fmHint').textContent = ITEMS.length ? '회사 ' + uniq(D.map(function (x) { return x.ck; })).length + '곳, 서류 ' + D.length + '건' : '';
       box.innerHTML = D.length ? D.map(card).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 서류가 없습니다.' : '아직 올린 서류가 없습니다. 「서류 올리기」로 등록해 주세요.') + '</div>';
@@ -461,7 +470,7 @@
     return SIZES.filter(function (z) { return n >= z[1] && n < z[2]; })[0][0];
   }
   function fits(x) {
-    return (!CMP.biz.length || CMP.biz.indexOf(of(x, 'biz') || NONE) >= 0) && (!CMP.size || sizeOf(x) === CMP.size);
+    return (!CMP.biz.length || CMP.biz.indexOf(of(x, 'biz') || NONE) >= 0) && (!CMP.size || sizeOf(x) === CMP.size) && (!CMP.year || yearOf(x) === CMP.year);
   }
   function filters() {                                       // 지금 고른 종류의 서류에 있는 업종과 인원 구간만 보여 줍니다
     var D = ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind); }), B = {}, Z = {};
@@ -471,6 +480,8 @@
     var b = Object.keys(B).filter(function (k) { return k !== NONE; }).sort(ko).concat(B[NONE] ? [NONE] : []);
     CMP.biz = CMP.biz.filter(function (k) { return B[k]; });
     if (CMP.size && !Z[CMP.size]) CMP.size = '';
+    if (CMP.year && !D.some(function (x) { return yearOf(x) === CMP.year; })) CMP.year = '';
+    $('cmYear').innerHTML = years(D, CMP.year);
     $('cmBiz').innerHTML = '<legend>업종 <small>고르지 않으면 모든 업종</small></legend>' + b.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"' + (CMP.biz.indexOf(k) >= 0 ? ' checked' : '') + '>' + esc(k) + ' (' + n(B[k]) + '개사)</label>'; }).join('');
     $('cmSize').innerHTML = '<option value="">모든 인원</option>' + SIZES.map(function (z) { return z[0]; }).concat(NONE).filter(function (z) { return Z[z]; }).map(function (z) { return o(z, z, Z[z], CMP.size); }).join('');
   }
@@ -491,13 +502,14 @@
     return hit.length ? [hit, false] : [re ? A.filter(function (a) { return re.test(a.text); }).slice(0, 3) : [], true];
   }
   function compare(k, kind) {
-    CMP = { key: k || '', kind: kind === undefined ? KINDS[0] : kind, word: '', off: {}, biz: [], size: '' };
+    CMP = { key: k || '', kind: kind === undefined ? KINDS[0] : kind, word: '', off: {}, biz: [], size: '', year: '' };
     if (!pool().length) { var h = KINDS.filter(function (c) { return ITEMS.some(function (x) { return x.len && x.kind === c; }); })[0]; CMP.kind = h || CMP.kind; }
     dlg.className = 'wide';
-    dlg.innerHTML = top('각사별 비교', '같은 조항을 회사별로 나란히 봅니다') + '<div class="fm-ctl"><label>서류<select id="cmKind">' + opts(KINDS, CMP.kind, '모든 서류') + '</select></label><label>상시근로자수<select id="cmSize"></select></label><label>조항<select id="cmKey"></select></label><label>직접 찾기<input type="search" id="cmWord" placeholder="예) 경조금"></label></div><fieldset class="fm-biz" id="cmBiz"></fieldset><div class="fm-chips" id="cmCo"></div><div class="fm-bd" id="cmBody"></div>';
+    dlg.innerHTML = top('각사별 비교', '같은 조항을 회사별로 나란히 봅니다') + '<div class="fm-ctl"><label>서류<select id="cmKind">' + opts(KINDS, CMP.kind, '모든 서류') + '</select></label><label>상시근로자수<select id="cmSize"></select></label><label>연도<select id="cmYear"></select></label><label>조항<select id="cmKey"></select></label><label>직접 찾기<input type="search" id="cmWord" placeholder="예) 경조금"></label></div><fieldset class="fm-biz" id="cmBiz"></fieldset><div class="fm-chips" id="cmCo"></div><div class="fm-bd" id="cmBody"></div>';
     $('cmKind').addEventListener('change', function () { CMP.kind = this.value; CMP.off = {}; filters(); keys(); show(); });
     $('cmBiz').addEventListener('change', function () { CMP.biz = [].map.call(this.querySelectorAll('input:checked'), function (c) { return c.value; }); keys(true); show(); });
     $('cmSize').addEventListener('change', function () { CMP.size = this.value; keys(true); show(); });
+    $('cmYear').addEventListener('change', function () { CMP.year = this.value; keys(true); show(); });
     $('cmKey').addEventListener('change', function () { CMP.key = this.value; CMP.word = $('cmWord').value = ''; show(); });
     $('cmWord').addEventListener('input', function () { CMP.word = this.value.trim(); show(); });
     filters(); keys(); show();
@@ -518,7 +530,7 @@
       cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + (byOcr(x) ? '<br>스캔본에서 읽은 글(원본 확인)' : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
-    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size ? '고른 업종과 상시근로자수에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
+    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '고른 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
       (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.nm + ' ' + x.tt); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
   }
 
