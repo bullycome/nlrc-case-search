@@ -93,16 +93,15 @@
   // 관리자 전용 탭. 「회원사 각종 서식 및 규정」은 forms.js 가 화면을 만들고 window.NLRC_FORMS 로 알려 줍니다. 이름 뒤 (준비중)은 다 열리면 뺍니다.
   var FRM = window.NLRC_FORMS || null;
   if (FRM) MODES.forms = { label: '회원사 각종 서식 및 규정 (준비중)', h1: '회원사 각종 서식 및 규정 (준비중)' };
-  // 「직장내 괴롭힘 판례」도 관리자 전용이며 bully.js 가 화면을 만들고 window.NLRC_BULLY 로 알려 줍니다.
-  var BUL = window.NLRC_BULLY || null;
-  if (BUL) MODES.bully = { label: '직장내 괴롭힘 판례 (준비중)', h1: '직장내 괴롭힘 판례 (준비중)' };
+  // 「직장내 괴롭힘 판례」(bully.js)는 정해 둔 회원이 로그인한 뒤에만 넣습니다(아래 bullyTab). 그 전과 다른 회원에게는 BUL 이 비어 있어 탭도, #bully 주소도 없는 것과 같습니다.
+  var BUL = null;
   // 「내부관리」의 네 탭은 office.js 가 화면을 만들고 window.NLRC_OFFICE 로 알려 줍니다. 다 열리면 office.js 의 READY 를 바꿉니다.
   var OFC = window.NLRC_OFFICE || null, INNER = OFC ? Object.keys(OFC.tabs) : [];
   INNER.forEach(function (m) { MODES[m] = { label: OFC.tabs[m], h1: OFC.tabs[m] }; });
   function hashMode() { var h = location.hash.slice(1); return INNER.indexOf(h) >= 0 ? h : ''; }
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
   // 내부관리 묶음이 위, 지금까지의 업무용 탭은 모두 업무관리 묶음입니다.
-  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share', 'forms', 'bully'].filter(function (m) { return MODES[m]; });
+  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share', 'forms'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
   // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -147,6 +146,15 @@
       });
     }, 800);
     H1 = $('modeName');
+    document.addEventListener('nlrc-login', function (e) {                    // 로그인한 회원(member.js)
+      var B = window.NLRC_BULLY; if (!B || BUL) return;
+      B.mine(e.detail.id).then(function (y) {
+        if (!y) { if (/^#bully/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); return; }
+        BUL = B; MODES.bully = { label: '직장내 괴롭힘 판례 (준비중)', h1: '직장내 괴롭힘 판례 (준비중)' };
+        nav.insertAdjacentHTML('beforeend', item('bully'));
+        if (/^#bully/.test(location.hash)) setMode('bully', false);
+      });
+    });
     var asof = document.createElement('div'); asof.id = 'asofTop';
     document.querySelector('header').appendChild(asof);
     NLRC_NEW.ready.then(function (d) { STATUS = d; drawAsof(); });
