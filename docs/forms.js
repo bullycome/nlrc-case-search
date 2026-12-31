@@ -374,10 +374,10 @@
     }).join('');
   }
   function b64(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); }; r.readAsDataURL(file); }); }
-  async function extract(file, ext) {
+  async function extract(file, ext, notes) {      // notes: 각주를 달린 자리에 표시(의견서 찾기)
     if (!SHR || !/^(hwp|hwpx|docx|pdf|txt|xlsx|pptx)$/.test(ext)) return [];
     var L = await SHR.textLib();
-    try { return await L.extract(new Uint8Array(await file.arrayBuffer()), ext); } catch (e) { if (e.retry) throw e; return []; }        // 암호가 걸렸거나 깨진 파일
+    try { return await L.extract(new Uint8Array(await file.arrayBuffer()), ext, notes); } catch (e) { if (e.retry) throw e; return []; }        // 암호가 걸렸거나 깨진 파일
   }
   async function firstTop(file, ext) { try { return await (await SHR.textLib()).top(new Uint8Array(await file.arrayBuffer()), ext); } catch (e) { return []; } }      // 첫 장 위쪽의 글(의견서 날짜)
   async function send(e) {

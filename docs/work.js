@@ -140,7 +140,7 @@
   var HEAD = { '진행상황': 'st', '착수일자': 'from', '완료일자': 'to', '업무분류1': 'c1', '업무분류2': 'c2', '세부업무내용': 'title', '회사명': 'co', '관련기관': 'org', '착수금': 'fee1', '완료금': 'fee2', '총금액': 'sum', '비고': 'memo', '유형': 'type' };
   function reader() {
     if (window.NLRC_TEXT && window.NLRC_TEXT.unzip) return Promise.resolve(window.NLRC_TEXT);
-    return new Promise(function (y, n) { var s = document.createElement('script'); s.src = 'share-text.js?v=20261231x'; s.onload = function () { y(window.NLRC_TEXT); }; s.onerror = function () { n(new Error('엑셀을 읽는 기능을 불러오지 못했습니다.')); }; document.head.appendChild(s); });
+    return new Promise(function (y, n) { var s = document.createElement('script'); s.src = 'share-text.js?v=20261231y'; s.onload = function () { y(window.NLRC_TEXT); }; s.onerror = function () { n(new Error('엑셀을 읽는 기능을 불러오지 못했습니다.')); }; document.head.appendChild(s); });
   }
   function read(f) {
     var root = $('#wkRoot'); say('엑셀을 읽는 중입니다.', true);
