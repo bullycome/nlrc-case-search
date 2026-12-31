@@ -15,7 +15,7 @@ var OF_SITE = 'https://bullycome.github.io/nlrc-case-search/#approve';
 var OF_LINE = { name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
 var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
   '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
-var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고'] };
+var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자'] };
 
 function office_(r) {
   if (/^admin/.test(r.act || '')) return ofAdmin_(r);
@@ -27,6 +27,7 @@ function office_(r) {
     case 'decide': return ofDecide_(m, r);
     case 'outs': return ofOuts_(m, r);
     case 'outadd': return ofOutAdd_(m, r);
+    case 'outedit': return ofOutEdit_(m, r);
     case 'outdel': return ofOutDel_(m, r);
     default: fail_('알 수 없는 요청입니다.');
   }
@@ -105,20 +106,36 @@ function ofShow_(d) {
 /* ---------- 외근 등록 ---------- */
 function ofOuts_(m, r) {
   if (!/^\d{4}-\d{2}$/.test(r.ym || '')) fail_('달을 알 수 없습니다.');
-  return { ok: true, name: m.name, items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
-    .map(function (x) { return { id: String(x[0]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mine: String(x[2]) === m.no }; }) };
+  return { ok: true, name: m.name, edit: true, items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
+    .map(function (x) { return { id: String(x[0]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), mine: String(x[2]) === m.no }; }) };
 }
-function ofOutAdd_(m, r) {
+// 날짜부터 동행자까지 시트에 적을 값. 등록과 수정이 같이 씁니다
+function ofOutVals_(r) {
   var day = ofDay_(r.day), name = clean_(r.name, 40), place = clean_(r.place, 100), time = clean_(r.time, 40);
   if (!day) fail_('날짜를 적어 주세요.');
   if (!name) fail_('이름을 적어 주세요.');
   if (!place) fail_('외근지를 적어 주세요.');
   if (!time) fail_('소요시간을 적어 주세요.');
+  var mates = clean_(r.mates, 200).split(/[,，、]/).map(function (s) { return s.trim(); }).filter(function (s, i, a) { return s && s !== name && a.indexOf(s) === i; }).join(', ');
+  return [day, name, place, time, clean_(r.memo, 200), mates].map(txt_);
+}
+function ofOutAdd_(m, r) {
+  var v = ofOutVals_(r);
   return locked_(function () {
-    ofSheet_(OF_OUT).appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no), txt_(day), txt_(name), txt_(place), txt_(time), txt_(clean_(r.memo, 200))]);
+    ofOutSheet_().appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no)].concat(v));
     return { ok: true };
   });
 }
+function ofOutEdit_(m, r) {
+  var v = ofOutVals_(r);
+  return locked_(function () {
+    var a = ofRows_(OF_OUT);
+    for (var i = 0; i < a.length; i++) if (r.id && String(a[i][0]) === r.id && String(a[i][2]) === m.no) { ofOutSheet_().getRange(i + 2, 4, 1, v.length).setValues([v]); return { ok: true }; }
+    fail_('본인이 등록한 외근만 고칠 수 있습니다.');
+  });
+}
+// 동행자 칸이 없던 때 만든 시트의 머리글을 채웁니다
+function ofOutSheet_() { var sh = ofSheet_(OF_OUT); sh.getRange(1, 1, 1, OF_OUT.head.length).setValues([OF_OUT.head]); return sh; }
 function ofOutDel_(m, r) {
   return locked_(function () {
     var a = ofRows_(OF_OUT);
