@@ -79,13 +79,14 @@ const srv = http.createServer((q, s) => {
   fs.createReadStream(f).pipe(s);
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/`, br = await chromium.launch({ env: { ...process.env, LC_ALL: 'C.UTF-8' } }), errs = [];
-let uid = 0;
+let uid = 0, deny = '';
 const open = async (user, name, o) => {
   const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, ...o }), mine = 'w' + ++uid; c.setDefaultTimeout(8000);
   await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999'));
   await c.route(u => u.hostname !== '127.0.0.1', r => { const u = r.request().url(), h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (!/identitytoolkit/.test(u)) return r.abort();
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h });
+    if (deny) return r.fulfill({ status: 400, headers: h, json: { error: { code: 400, message: deny } } });
     return r.fulfill({ headers: h, json: /signUp/.test(u) ? { idToken: token(mine), refreshToken: 'r', expiresIn: '3600', localId: mine } : { users: [{ localId: mine, lastLoginAt: '1', createdAt: '1' }] } }); });
   if (name) post({ t: 'join', id: user, name, p: crypto.pbkdf2Sync('p', 'nlrc-member-v1:' + user, 250000, 32, 'sha256').toString('hex'), app: APP, agree: true, mail: user + '@example.com', role: '노무사', team: '자문1팀' });
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('dialog'); d.dismiss(); }); await p.goto(base);
@@ -97,7 +98,9 @@ const type_ = async (p, t) => { await p.fill('#chSend textarea', t); await p.pre
 try {
   const a = await open('u1', '김가상'), b = await open('u2', '박가상'), c = await open('u3', '최가상');
   ok(!await a.locator('[data-chat]:visible').count(), '채팅에 들어가기 전에는 「채팅에 보내기」가 보이지 않음');
-  await go(a); await go(b); await go(c);
+  await a.click('#sideNav [data-mode=chat]'); await a.fill('#officeWrap .sh-login input', VPW); const say = [];
+  for (const [m, t] of [['ADMIN_ONLY_OPERATION', '「익명」 로그인이 꺼져'], ['OPERATION_NOT_ALLOWED', '「익명」 로그인이 꺼져'], ['CONFIGURATION_NOT_FOUND', '아직 시작되지 않았습니다'], ['API key not valid. Please pass a valid API key.', 'apiKey가 맞지 않습니다'], ['SOMETHING_NEW', '연결하지 못했습니다. (auth/']]) { deny = m; await a.locator('#officeWrap button').first().click(); const y = await text(a, t); if (!y) console.log(m, await a.locator('#officeWrap').innerText()); say.push(y); }
+  deny = ''; ok(say.every(Boolean), 'Firebase 설정이 빠지면 고칠 곳을 알려 줌'); await a.click('[data-ch=again]'); await a.waitForSelector('.ch'); await go(b); await go(c);
   ok(await text(a, '접속 중 2명', '#chSide'), '접속 중인 회원이 이름으로 보임');
   await a.locator('.ch-p', { hasText: '박가상' }).click(); await a.waitForSelector('#chSend'); await type_(a, '안녕하세요 <img src=x onerror=alert(1)> https://www.law.go.kr/ 참고'); ok(await text(a, '안녕하세요 <img', '.ch-m.me'), '1:1 대화 보내기, 태그는 글자로');
   ok(await text(b, '새 글', '.ch-r') && await b.locator('#sideNav .ch-new').count() === 1 && await c.locator('.ch-r').count() === 0, '상대에게 바로 새 글 표시, 다른 회원에게는 안 보임');

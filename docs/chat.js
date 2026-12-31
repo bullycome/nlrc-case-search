@@ -9,7 +9,15 @@
   var el = null, run = 0, fb = null, S = null, busy = null, share = null, form = '';      // form: '' | 'new' | 'invite'
   // S: 연결한 뒤의 상태 { db, me, people, on, rooms:{id:{info,last,seen}}, cur, msgs, off:[] }
 
-  function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 저장소에 채팅 코드가 아직 없습니다. 코드를 넣으면 쓸 수 있습니다.' : e.code === 'PERMISSION_DENIED' || /permission_denied/i.test(e.message) ? '채팅 연결이 끝났습니다. 「다시 연결」을 눌러 주세요.' : /^(auth|database)\//.test(e.code || '') ? '채팅 서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.' : e.message; }
+  // Firebase 로그인 오류를 고칠 곳으로 바꿔 말합니다. 모르는 오류는 구글이 준 이름을 그대로 붙입니다
+  function authWhy(c) {
+    return /operation-not-allowed|admin-restricted-operation/.test(c) ? 'Firebase의 「익명」 로그인이 꺼져 있습니다. Authentication의 로그인 방법에서 「익명」을 켜고 저장해 주세요.' :
+      /configuration-not-found/.test(c) ? 'Firebase의 Authentication이 아직 시작되지 않았습니다. Authentication에서 「시작하기」를 누르고 「익명」을 켜 주세요.' :
+      /api-key/.test(c) ? 'Firebase의 apiKey가 맞지 않습니다. 구글 코드 맨 위의 FIREBASE_KEY를 확인하고 새 버전으로 다시 배포해 주세요.' :
+      /network-request-failed/.test(c) ? '채팅 서버에 닿지 못했습니다. 인터넷 연결이나 회사 방화벽을 확인해 주세요.' :
+      /too-many-requests/.test(c) ? '짧은 시간에 너무 많이 연결했습니다. 잠시 뒤 다시 해 주세요.' : '채팅 서버에 연결하지 못했습니다. (' + c + ')';
+  }
+  function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 저장소에 채팅 코드가 아직 없습니다. 코드를 넣으면 쓸 수 있습니다.' : e.code === 'PERMISSION_DENIED' || /permission_denied/i.test(e.message) ? '채팅 연결이 끝났습니다. 「다시 연결」을 눌러 주세요.' : /^(auth|database)\//.test(e.code || '') ? authWhy(e.code) : /FIREBASE|databaseURL|database URL/i.test(e.message) ? 'Firebase의 databaseURL이 맞지 않습니다. 구글 코드 맨 위의 FIREBASE_DB를 확인하고 새 버전으로 다시 배포해 주세요.' : e.message; }
   function call(act, o) { o = o || {}; o.act = act; return M() && M().me() ? M().chat(o) : Promise.reject(new Error('회원으로 로그인해야 쓸 수 있습니다.')); }
   function script(u) { return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = function () { s.remove(); rej(new Error('채팅에 필요한 파일을 받지 못했습니다. 새로 고쳐 주세요.')); }; document.head.appendChild(s); }); }
   function lib() { return LIB.reduce(function (p, u, i) { return p.then(function () { return window.firebase && (i === 0 || firebase[['', 'auth', 'database'][i]]) ? null : script(u); }); }, Promise.resolve()); }
