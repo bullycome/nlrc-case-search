@@ -15,7 +15,8 @@ var OF_SITE = 'https://bullycome.github.io/nlrc-case-search/#approve';
 var OF_LINE = { name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
 var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
   '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
-var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자'] };
+var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자', '회의실'] };
+var OF_ROOMS = ['2층 회의실', '4층 회의실'];                   // 업무 일정에서 예약하는 법인 회의실
 
 function office_(r) {
   if (/^admin/.test(r.act || '')) return ofAdmin_(r);
@@ -27,6 +28,7 @@ function office_(r) {
     case 'docs': return ofMyDocs_(m);
     case 'decide': return ofDecide_(m, r);
     case 'outs': return ofOuts_(m, r);
+    case 'rooms': return ofRooms_(m, r);
     case 'outadd': return ofOutAdd_(m, r);
     case 'outedit': return ofOutEdit_(m, r);
     case 'outdel': return ofOutDel_(m, r);
@@ -107,22 +109,39 @@ function ofShow_(d) {
 /* ---------- 외근 등록 ---------- */
 function ofOuts_(m, r) {
   if (!/^\d{4}-\d{2}$/.test(r.ym || '')) fail_('달을 알 수 없습니다.');
-  return { ok: true, name: m.name, edit: true, items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
-    .map(function (x) { return { id: String(x[0]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), mine: String(x[2]) === m.no }; }) };
+  return { ok: true, name: m.name, edit: true, rooms: OF_ROOMS, items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
+    .map(function (x) { return { id: String(x[0]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || ''), mine: String(x[2]) === m.no }; }) };
 }
-// 날짜부터 동행자까지 시트에 적을 값. 등록과 수정이 같이 씁니다
+// 그날의 회의실 예약
+function ofRooms_(m, r) {
+  if (!ofDay_(r.day)) fail_('날짜를 적어 주세요.');
+  return { ok: true, items: ofBooked_(r.day).map(function (x) { return { id: x.id, room: x.room, time: x.time, name: x.name }; }) };
+}
+function ofBooked_(day) {
+  return ofRows_(OF_OUT).filter(function (x) { return String(x[3]) === day && x[9]; }).map(function (x) { return { id: String(x[0]), room: String(x[9]), time: String(x[6]), name: String(x[4]) }; });
+}
+// 같은 회의실을 겹치는 시간에 두 번 예약하지 못하게 합니다. 잠근 뒤(locked_ 안)에서만 불러야 동시에 눌러도 겹치지 않습니다
+function ofRoomFree_(v, id) {
+  var p = v.map(function (s) { return s.slice(1); }), day = p[0], room = p[6], t = p[3].split('~'); if (!room) return;   // 앞의 ' 를 뗌
+  var hit = ofBooked_(day).filter(function (x) { var y = x.time.split('~'); return x.id !== id && x.room === room && t[0] < y[1] && y[0] < t[1]; })[0];
+  if (hit) fail_(room + '은 ' + hit.time + '에 이미 예약되어 있습니다(' + hit.name + '). 다른 시간대를 골라 주세요.', 'busy');
+}
+// 날짜부터 회의실까지 시트에 적을 값. 등록과 수정이 같이 씁니다
 function ofOutVals_(r) {
-  var day = ofDay_(r.day), name = clean_(r.name, 40), place = clean_(r.place, 100), time = clean_(r.time, 40);
+  var day = ofDay_(r.day), name = clean_(r.name, 40), room = clean_(r.room, 40), place = room || clean_(r.place, 100), time = clean_(r.time, 40), t = time.split('~');
   if (!day) fail_('날짜를 적어 주세요.');
   if (!name) fail_('이름을 적어 주세요.');
   if (!place) fail_('외근지를 적어 주세요.');
-  if (!time) fail_('소요시간을 적어 주세요.');
+  if (room && OF_ROOMS.indexOf(room) < 0) fail_('회의실을 골라 주세요.');
+  if (!/^([01]\d|2[0-3]):[0-5]\d~(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(time)) fail_('시작 시각과 종료 시각을 골라 주세요. 고르는 칸이 보이지 않으면 화면을 새로 고쳐 주세요.');
+  if (t[0] >= t[1]) fail_('종료 시각은 시작 시각보다 늦어야 합니다.');
   var mates = clean_(r.mates, 200).split(/[,，、]/).map(function (s) { return s.trim(); }).filter(function (s, i, a) { return s && s !== name && a.indexOf(s) === i; }).join(', ');
-  return [day, name, place, time, clean_(r.memo, 200), mates].map(txt_);
+  return [day, name, place, time, clean_(r.memo, 200), mates, room].map(txt_);
 }
 function ofOutAdd_(m, r) {
   var v = ofOutVals_(r);
   return locked_(function () {
+    ofRoomFree_(v, '');
     ofOutSheet_().appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no)].concat(v));
     return { ok: true };
   });
@@ -131,17 +150,17 @@ function ofOutEdit_(m, r) {
   var v = ofOutVals_(r);
   return locked_(function () {
     var a = ofRows_(OF_OUT);
-    for (var i = 0; i < a.length; i++) if (r.id && String(a[i][0]) === r.id && String(a[i][2]) === m.no) { ofOutSheet_().getRange(i + 2, 4, 1, v.length).setValues([v]); return { ok: true }; }
-    fail_('본인이 등록한 외근만 고칠 수 있습니다.');
+    for (var i = 0; i < a.length; i++) if (r.id && String(a[i][0]) === r.id && String(a[i][2]) === m.no) { ofRoomFree_(v, r.id); ofOutSheet_().getRange(i + 2, 4, 1, v.length).setValues([v]); return { ok: true }; }
+    fail_('본인이 등록한 일정만 고칠 수 있습니다.');
   });
 }
-// 동행자 칸이 없던 때 만든 시트의 머리글을 채웁니다
+// 동행자, 회의실 칸이 없던 때 만든 시트의 머리글을 채웁니다
 function ofOutSheet_() { var sh = ofSheet_(OF_OUT); sh.getRange(1, 1, 1, OF_OUT.head.length).setValues([OF_OUT.head]); return sh; }
 function ofOutDel_(m, r) {
   return locked_(function () {
     var a = ofRows_(OF_OUT);
     for (var i = 0; i < a.length; i++) if (r.id && String(a[i][0]) === r.id && String(a[i][2]) === m.no) { ofSheet_(OF_OUT).deleteRow(i + 2); return { ok: true }; }
-    fail_('본인이 등록한 외근만 지울 수 있습니다.');
+    fail_('본인이 등록한 일정만 지울 수 있습니다.');
   });
 }
 
