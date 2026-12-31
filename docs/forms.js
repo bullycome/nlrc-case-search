@@ -5,7 +5,7 @@
   'use strict';
   var V = window.NLRC_VAULT, CHK = window.NLRC_RULES_CHECK, SHR = window.NLRC_SHARE;
   if (!V || !CHK) return;
-  var KINDS = ['취업규칙', '근로계약서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'];
+  var KINDS = ['취업규칙', '단체협약', '근로계약서', '유연근무제 합의서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'], ADDED = ['단체협약', '유연근무제 합의서'];      // ADDED: 구글 쪽 코드가 모르는 종류라 메모의 첫 줄에 적습니다
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024;
   var ITEMS = null, TEXT = {}, ARTS = {}, PICK = [], busy = false, CMP = null, CKS = [], SENT = '';
   var $ = function (id) { return document.getElementById(id); };
@@ -19,6 +19,7 @@
   // 회사마다 제목이 조금씩 달라도(연차휴가, 연차유급휴가) 같은 조항으로 묶는 말. 앞에 적은 것이 먼저입니다.
   // 조 제목으로 묶고, 제목이 없는 문장(서약서의 번호 문장 등)만 본문으로 묶습니다
   var TOPIC = [
+    ['조합 활동·근로시간 면제', /조합\s*활동|근로시간\s*면제|노조\s*전임/], ['단체교섭', /단체\s*교섭|교섭\s*(?:위원|절차|요구)/], ['쟁의행위', /쟁의/], ['정산기간·단위기간', /정산\s*기간|단위\s*기간/],
     ['개인정보 제3자 제공', /제\s*3\s*자/], ['고유식별정보·민감정보', /고유\s*식별|민감\s*정보/], ['개인정보 수집·이용 목적', /(?:수집|이용|처리).{0,8}목적/], ['개인정보 수집 항목', /(?:수집|처리).{0,10}항목|개인정보의?\s*항목/], ['개인정보 보유·이용 기간', /(?:보유|보존|이용).{0,8}기간|파기/], ['동의 거부권', /동의.{0,10}거부|거부.{0,6}권리/], ['영상정보·CCTV', /영상\s*정보|cctv|폐쇄회로/i],
     ['비밀유지', /비밀|기밀|보안/], ['경업금지·겸업', /경업|겸업|겸직|전직\s*금지|경쟁\s*(?:업체|회사)/], ['지식재산·직무발명', /지식\s*재산|지적\s*재산|직무\s*발명|저작권/], ['자료 반환', /반환|반납/], ['손해배상', /손해\s*배상|변상/],
     ['직장 내 괴롭힘', /괴롭힘/], ['직장 내 성희롱', /성희롱|성폭력/],
@@ -30,7 +31,8 @@
     ['정년', /정년|재고용/], ['사직', /사직|퇴사/], ['해고 예고·통지', /해고.{0,6}(?:예고|통지|서면)/], ['해고', /해고|해약|계약\s*해지|근로계약의?\s*(?:해지|종료)/], ['퇴직', /퇴직|당연\s*면직/],
     ['징계 절차·인사위원회', /징계.{0,8}(?:절차|위원회|심의|의결|재심)|인사\s*위원회|재심|소명/], ['징계 사유', /징계.{0,8}(?:사유|대상)/], ['징계 종류·양정', /징계|제재/], ['표창·포상', /표창|포상|상벌/],
     ['인사이동·전보', /인사\s*(?:이동|발령)|전보|전직|배치\s*전환|배치|파견|전출/], ['대기발령·직위해제', /대기\s*발령|직위\s*해제/], ['승진·인사평가', /승진|승급|평가|고과/], ['수습·시용', /수습|시용/], ['채용·제출서류', /채용|전형|입사|제출\s*서류|구비\s*서류/], ['계약기간', /계약\s*기간|근로계약기간/], ['근로계약 체결', /근로\s*계약/], ['근무장소·업무', /(?:근무|취업|근로)\s*장소|업무의?\s*(?:내용|종류)|담당\s*업무|직무\s*내용/],
-    ['복무 의무·금지행위', /복무|의무|금지|준수|신의|성실|품위/], ['출장·여비', /출장|여비/], ['안전보건', /안전|보건|건강\s*진단|위생/], ['재해보상', /재해|산재/], ['교육', /교육|훈련/], ['복리후생', /복리|후생|복지|식사|기숙사/], ['사회보험', /사회\s*보험|4대\s*보험|고용\s*보험/], ['취업규칙 변경·비치', /규칙.{0,8}(?:변경|개정|비치|게시)|개폐/], ['정의', /정의/], ['적용범위', /적용/], ['목적', /목적/]
+    ['복무 의무·금지행위', /복무|의무|금지|준수|신의|성실|품위/], ['출장·여비', /출장|여비/], ['안전보건', /안전|보건|건강\s*진단|위생/], ['재해보상', /재해|산재/], ['교육', /교육|훈련/], ['복리후생', /복리|후생|복지|식사|기숙사/], ['사회보험', /사회\s*보험|4대\s*보험|고용\s*보험/], ['취업규칙 변경·비치', /규칙.{0,8}(?:변경|개정|비치|게시)|개폐/], ['정의', /정의/], ['적용범위', /적용/], ['목적', /목적/],
+    ['유효기간', /유효\s*기간/]
   ];
   var RE = {}; TOPIC.forEach(function (t) { RE[t[0]] = t[1]; });
   function topicOf(s) { for (var i = 0; i < TOPIC.length; i++) if (TOPIC[i][1].test(s)) return TOPIC[i][0]; return ''; }
@@ -102,12 +104,12 @@
     if (co) window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(co + ' 업종 상시근로자수'), '_blank', 'noopener,noreferrer');
   }
   // 업종·상시근로자수·비고는 대장의 「메모」 칸에 세 줄로 함께 적습니다(구글 쪽 코드를 바꾸지 않으려고). 이 꼴이 아닌 메모는 비고로 봅니다
-  function pack(b, n, t) { b = one(b); n = one(n); t = String(t || '').trim(); return b || n ? '업종: ' + b + '\n상시근로자수: ' + n + '\n비고: ' + t : t; }
+  function pack(b, n, t, k) { b = one(b); n = one(n); t = String(t || '').trim(); return (ADDED.indexOf(k) >= 0 ? '종류: ' + k + '\n' : '') + (b || n ? '업종: ' + b + '\n상시근로자수: ' + n + '\n비고: ' + t : t); }
   function one(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   function unpack(m) { var x = /^업종: ?(.*)\n상시근로자수: ?(.*)\n비고: ?([\s\S]*)$/.exec(m || ''); return x ? [x[1], x[2], x[3]] : ['', '', m || '']; }
   function info(x) { return [x.biz, x.num ? '상시근로자 ' + x.num + (/\d$/.test(x.num) ? '명' : '') : '', x.mm].filter(Boolean).join(' · '); }
   // 화면에 쓰는 값(nm 회사, tt 제목, biz 업종, num 상시근로자수, mm 비고)을 붙입니다. co, title, memo 는 적은 그대로이고 저장할 때만 씁니다
-  function dress(x) { var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); var u = unpack(x.memo); x.biz = u[0]; x.num = u[1]; x.note = u[2]; x.mm = m(x.note); return x; }
+  function dress(x) { var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); var a = /^종류: (.+)(?:\n|$)/.exec(x.memo || ''); if (a && ADDED.indexOf(a[1]) >= 0) { x.kind = a[1]; x.memo = x.memo.slice(a[0].length); } var u = unpack(x.memo); x.biz = u[0]; x.num = u[1]; x.note = u[2]; x.mm = m(x.note); return x; }
 
   // ---------- 찾기 ----------
   // 띄어쓰기가 달라도 찾습니다
@@ -199,7 +201,10 @@
   }
 
   // ---------- 올리기 ----------
-  function guess(n) { return /취업\s*규칙/.test(n) ? KINDS[0] : /개인\s*정보/.test(n) ? KINDS[3] : /보안|비밀|기밀/.test(n) ? KINDS[2] : /근로\s*계약|연봉\s*계약|임금\s*계약/.test(n) ? KINDS[1] : /동의/.test(n) ? KINDS[4] : KINDS[5]; }
+  function guess(n) {
+    return /취업\s*규칙/.test(n) ? '취업규칙' : /단체\s*협약|단협/.test(n) ? '단체협약' : /합의/.test(n) && /유연|탄력|선택적?\s*근[로무]|재량|간주|시차\s*출퇴근|재택|원격/.test(n) ? '유연근무제 합의서' :
+      /개인\s*정보/.test(n) ? '개인정보 수집·이용 동의서' : /보안|비밀|기밀/.test(n) ? '보안서약서' : /근로\s*계약|연봉\s*계약|임금\s*계약/.test(n) ? '근로계약서' : /동의/.test(n) ? '각종 동의서' : '기타 서류';
+  }
   function form() {
     var f = $('fmForm'), on = !f.innerHTML; $('fmUp').setAttribute('aria-expanded', on);
     if (!on) { if (!busy) { f.innerHTML = ''; PICK = []; } return; }
@@ -336,14 +341,15 @@
   async function send(e) {
     e.preventDefault();
     if (busy) return;
-    var co = $('fmNewCo').value.normalize('NFC').trim(), memo, todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
+    var co = $('fmNewCo').value.normalize('NFC').trim(), todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
     if (!co) return say($('fmMsg'), '회사명을 적어 주세요.');
     if (!todo.length) return say($('fmMsg'), '파일을 골라 주세요.');
     $('fmPick').querySelectorAll('[data-f]').forEach(function (i) { PICK[+i.closest('[data-i]').dataset.i][i.dataset.f] = i.value; });
     busy = true; w.querySelector('#fmForm button[type=submit]').disabled = true;
+    say($('fmMsg'), '올릴 준비를 하는 중입니다.', true);
     await FP;                                                 // 업종·상시근로자수를 찾는 중이면 끝난 뒤에 읽습니다
     if (!ITEMS) { busy = false; return; }
-    memo = pack($('fmBiz').value, $('fmNum').value, $('fmNote').value);
+    var biz = $('fmBiz').value, num = $('fmNum').value, note = $('fmNote').value;      // 올리는 동안 칸을 고쳐도 섞이지 않게
     for (var k = 0; k < todo.length; k++) {
       var p = todo[k];
       p.bad = false; p.st = '올리는 중입니다'; if ($('fmPick')) picks();
@@ -354,7 +360,7 @@
         if (p.f.size > MAX) throw new Error('파일이 20MB를 넘습니다.');
         if (ITEMS.some(function (x) { return x.ck === same(co) && x.orig === p.name && x.size === p.f.size; })) throw new Error('이 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
         if (p.wait) await p.wait;
-        var pages = await read(p), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, memo: memo, file: p.name, data: await b64(p.f), pages: pages });
+        var pages = await read(p), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, memo: pack(biz, num, note, p.kind), file: p.name, data: await b64(p.f), pages: pages });
         if (!ITEMS) return;                                   // 올리는 사이 잠김
         ITEMS.unshift(dress(d.item)); if (pages.length) TEXT[d.item.id] = pages;
         p.done = true; n++; p.st = d.item.len ? '올렸습니다' : '올렸습니다. 글자를 읽지 못해 보관만 됩니다';
@@ -381,7 +387,7 @@
   function save(x, c) {
     var req = { t: 'edit', id: x.id }, m = c.querySelector('.fm-edit .sh-msg'), body = c.querySelector('.fm-body').value, was = shown(x);
     c.querySelectorAll('[data-f]').forEach(function (i) { req[i.dataset.f] = i.value; });
-    if (!req.co.trim()) req.co = x.co; if (req.title === x.tt) req.title = x.title; req.memo = pack(req.biz, req.num, req.note === x.mm ? x.note : req.note);     // 고치지 않은 칸은 적었던 원래 값을 지킵니다
+    if (!req.co.trim()) req.co = x.co; if (req.title === x.tt) req.title = x.title; req.memo = pack(req.biz, req.num, req.note === x.mm ? x.note : req.note, req.kind);     // 고치지 않은 칸은 적었던 원래 값을 지킵니다
     lockBtns(c, true); say(m, '저장하는 중입니다.', true);
     V.call(req).then(function (d) {
       if (body === was) return d;
