@@ -116,8 +116,8 @@
     var a = DOCS[box], none = { mine: '올린 문서가 없습니다.', wait: '결재할 문서가 없습니다.', done: '결재한 문서가 없습니다.', all: '문서가 없습니다.' }[box];
     $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>상신</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>기타(사유 등)</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
       return '<tr data-id="' + esc(d.id) + '"><td>' + time(d.at) + '</td><td>' + esc(d.name) + '</td><td>' + esc(d.team) + '</td><td>' + esc(d.kind) + '</td><td>' + day(d.from) + (d.to !== d.from ? ' ~ ' + day(d.to) : '') + '</td><td class="of-memo">' + esc(d.memo) + '</td><td>' + d.steps.map(function (s, i) {
-        return '<div class="of-s"><b>' + (i + 1) + '차</b> ' + esc(s.name) + ' <span class="' + (s.res === '승인' ? 'y' : s.res ? 'x' : '') + '">' + (s.res || (d.cur === i ? '결재 대기' : '-')) + '</span>' + (s.at ? ' <small>' + time(s.at) + '</small>' : '') + '</div>';
-      }).join('') + '</td><td><b class="of-st ' + (d.st === '승인' ? 'y' : d.st === '반려' ? 'x' : '') + '">' + (d.st === '진행' ? '결재 중' : esc(d.st)) + '</b>' + (d.note ? '<div class="sh-meta">반려 사유: ' + esc(d.note) + '</div>' : '') + '</td>' +
+        return '<div class="of-s"><b>' + (i + 1) + '차</b> ' + esc(s.name) + ' <span class="' + (s.res === '승인' ? 'y' : s.res ? 'x' : '') + '">' + (s.res || (d.cur === i ? '결재 대기' : '-')) + '</span>' + (s.at ? ' <small>' + time(s.at) + '</small>' : '') + (s.note ? '<div class="of-note">' + (s.res === '반려' ? '반려 사유: ' : '의견: ') + esc(s.note) + '</div>' : '') + '</div>';
+      }).join('') + '</td><td><b class="of-st ' + (d.st === '승인' ? 'y' : d.st === '반려' ? 'x' : '') + '">' + (d.st === '진행' ? '결재 중' : esc(d.st)) + '</b>' + '</td>' +
         (box === 'wait' ? '<td class="of-act"><button type="button" class="primary" data-of="yes">승인</button> <button type="button" data-of="no">반려</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>' : '<div class="lw-empty">' + none + '</div>';
   }
@@ -130,10 +130,10 @@
     });
   }
   function decide(tr, ok, note) {
-    var g = ++gen, id = tr.dataset.id; tr.querySelectorAll('button,input').forEach(function (b) { b.disabled = true; }); say('#ofMsg', '처리하는 중입니다.', true);
+    var g = ++gen, id = tr.dataset.id; tr.querySelectorAll('button,textarea').forEach(function (b) { b.disabled = true; }); say('#ofMsg', '처리하는 중입니다.', true);
     call({ act: 'decide', id: id, ok: ok, note: note || '' }).then(function (r) {
       return call({ act: 'docs' }).then(function (d) { if (g === gen) { DOCS = d; docs(ok ? '승인했습니다.' + (r.next ? ' 다음 결재권자 ' + r.next + ' 님에게 올라갔습니다.' : ' 결재가 모두 끝났습니다.') : '반려했습니다.'); } });
-    }).catch(function (e) { if (g === gen) { say('#ofMsg', why(e)); tr.querySelectorAll('button,input').forEach(function (b) { b.disabled = false; }); } });
+    }).catch(function (e) { if (g === gen) { say('#ofMsg', why(e)); tr.querySelectorAll('button,textarea').forEach(function (b) { b.disabled = false; }); } });
   }
 
   /* ---------- 누름과 입력 ---------- */
@@ -147,10 +147,12 @@
     if (a === 'again') view();
     else if (a === 'prev') shift(-1); else if (a === 'next') shift(1); else if (a === 'now') { ym = today().slice(0, 7); month(); }
     else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (w.contains(b)) month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
-    else if (a === 'yes') { if (sure(b, '승인 확정')) decide(tr, true); }
-    else if (a === 'no') { b.closest('td').innerHTML = '<input aria-label="반려 사유(선택)" placeholder="반려 사유(선택)" maxlength="300"> <button type="button" class="primary" data-of="reject">반려 확정</button> <button type="button" data-of="back">취소</button>'; tr.querySelector('input').focus(); }
+    else if (a === 'yes' || a === 'no') { var y = a === 'yes', ph = y ? '의견(선택)' : '반려 사유(필수)'; b.closest('td').innerHTML = '<textarea rows="2" maxlength="300" aria-label="' + ph + '" placeholder="' + ph + '"></textarea><button type="button" class="primary" data-of="' + (y ? 'accept">승인' : 'reject">반려') + ' 확정</button> <button type="button" data-of="back">취소</button>'; tr.querySelector('textarea').focus(); }
     else if (a === 'back') docs();
-    else if (a === 'reject') decide(tr, false, tr.querySelector('input').value);
+    else if (a === 'accept' || a === 'reject') {
+      var note = tr.querySelector('textarea').value.trim();
+      if (a === 'reject' && !note) { say('#ofMsg', '반려 사유를 적어 주세요.'); tr.querySelector('textarea').focus(); } else decide(tr, a === 'accept', note);
+    }
   });
   w.addEventListener('submit', function (e) {
     var f = e.target; if (f.id === 'ofLeave') submit(f); else if (f.id === 'ofOut') outadd(f); else if (f.id === 'ofAdm') { if (f.querySelector('input').value) all(f.querySelector('input').value); } else return;

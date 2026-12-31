@@ -46,7 +46,8 @@
 .of-t .y{color:var(--green)}.of-t .x{color:var(--red)}
 .of-act{white-space:nowrap}
 .of-act button{padding:6px 13px}
-.of-act input{width:170px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+.of-note{max-width:260px;color:var(--muted);font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
+.of-act textarea{display:block;min-height:0;width:210px;margin-bottom:6px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
 .of-lines select{max-width:170px;padding:5px 6px;font-size:12.5px}
 @media (max-width:700px){
   .of-w,.of-d.no,.of-d.empty:not(.today){display:none}
