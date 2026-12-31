@@ -1,0 +1,51 @@
+/* 내부관리 「채팅」(chat.js). 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다 */
+.ch{display:flex;gap:14px;height:calc(100vh - 150px);min-height:460px}
+.ch>.lw-card{margin:0}
+.ch-side{flex:0 0 270px;overflow-y:auto}
+.ch-side>button{width:100%}
+.ch-side h3{margin:16px 0 6px;font-size:13px;color:var(--brand)}
+.ch-side h3 small{color:var(--muted);font-weight:400}
+.ch-r,.ch-p{display:flex;gap:7px;align-items:center;width:100%;padding:8px 9px;border:0;border-radius:8px;background:none;text-align:left;font-size:14px}
+.ch-r:hover,.ch-p:hover{background:#f4f6f3}
+.ch-r.on{background:var(--accbg)}
+.ch-r b,.ch-p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-r small,.ch-p small,.ch-r time{color:var(--muted);font-size:12px;font-weight:400}
+.ch-p small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-p b{flex:none}
+.ch-r time{margin-left:auto;white-space:nowrap}
+.ch-r i{flex:none;padding:1px 6px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-style:normal}
+.ch-on{flex:none;width:9px;height:9px;border-radius:50%;background:var(--dot)}
+.ch-on.y{background:var(--brand2)}
+.ch-main{display:flex;flex:1;flex-direction:column;min-width:0;overflow:auto}
+.ch-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ch-h h2{margin:0;font-size:17px}
+.ch-h .sh-meta{flex:1;min-width:120px}
+.ch-list{flex:1;min-height:120px;overflow-y:auto;padding:12px 4px}
+.ch-day,.ch-n{margin:10px 0;color:var(--muted);font-size:12.5px;text-align:center}
+.ch-m{display:flex;flex-direction:column;align-items:flex-start;max-width:78%;margin-bottom:11px}
+.ch-m.me{align-items:flex-end;margin-left:auto}
+.ch-m>b{margin-bottom:3px;font-size:12.5px}
+.ch-t{padding:8px 12px;border-radius:10px;background:#f1f3ef;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.ch-m.me .ch-t{background:var(--accbg)}
+.ch-at{margin-top:2px;color:var(--muted);font-size:11.5px}
+.ch-k{display:flex;flex-direction:column;gap:3px;align-items:flex-start;white-space:normal}
+.ch-k:not(:first-child){margin-top:7px;padding-top:7px;border-top:1px solid var(--dot)}
+.ch-k small{color:var(--muted)}
+.ch-k button{padding:4px 11px;font-size:12.5px}
+.ch-send-f{padding-top:10px;border-top:1px solid var(--line)}
+.ch-send-f textarea{display:block;width:100%;min-height:0;margin-bottom:8px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px;resize:vertical}
+.ch-b{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px;padding:8px 12px;border-radius:10px;background:var(--accbg);font-size:13.5px}
+.ch-b button{flex:none;padding:3px 10px}
+.ch-inv{padding:12px 0;border-bottom:1px solid var(--line)}
+.ch-inv label{font-size:13px}
+.ch-inv .sh-row input{display:block;width:100%;margin:4px 0 10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.ch-l{font-size:13px}
+.ch-pick{display:flex;flex-wrap:wrap;gap:4px 18px;max-height:200px;overflow-y:auto;margin:8px 0 12px}
+.sh-form .ch-pick label,.ch-pick label{display:inline-flex;gap:6px;align-items:center;margin:0;font-weight:400;font-size:14px}
+.sh-form .ch-pick small{display:inline;margin:0}
+.ch-pick small{color:var(--muted)}
+#sideNav .ch-new{position:relative}
+#sideNav .ch-new::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+[data-chat]{display:none!important}
+body.chat-on [data-chat]{display:inline-block!important}
+@media (max-width:900px){.ch{flex-direction:column;height:auto}.ch-side{flex:none;max-height:260px}.ch-main{height:calc(100vh - 170px);min-height:420px;flex:none}}

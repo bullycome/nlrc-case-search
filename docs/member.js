@@ -196,6 +196,7 @@
   var apw = '';
   // 내부관리(office.js)가 씁니다. 로그인 표와 회원 관리 비밀번호는 이 파일 밖으로 내주지 않습니다
   function office(o) { o.t = 'office'; o.token = token(); return send(o); }
+  function chat(o) { o.t = 'chat'; o.token = token(); return send(o); }                                  // 채팅(chat.js)
   function officeAdmin(o, pw) {
     var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error(''), { code: 'auth' }));
     o.t = 'office'; o.pw = p;
@@ -236,6 +237,6 @@
     }
     if (apw) { w.innerHTML = '<h4>회원 관리</h4><div class="st-err"></div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { mount: mount, me: function () { return me; }, office: office, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { mount: mount, me: function () { return me; }, office: office, chat: chat, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();
