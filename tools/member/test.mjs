@@ -20,7 +20,7 @@ const g = { console, Date, Logger: { log() { } }, SpreadsheetApp: { create: () =
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g);
-vm.runInContext(fs.readFileSync(path.join(root, 'tools/member/Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); g.setup();
+vm.runInContext(fs.readFileSync(path.join(root, 'tools/member/Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); g.setup(); g.APPROVE = false;   // 승인제는 뒤에서 따로 점검
 
 /* 지어낸 사건 한 건을 시험용 비밀번호로 암호화 */
 const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8'), salt = Buffer.from(html.match(/EMBED_SALT="([^"]+)"/)[1], 'base64');
@@ -86,7 +86,7 @@ try {
   for (let i = 0; i < 10; i++) g.doPost({ postData: { contents: JSON.stringify({ t: 'login', id: 'hong2', p: '0'.repeat(64) }) } });
   ok(/여러 번 틀려/.test(g.doPost({ postData: { contents: JSON.stringify({ t: 'login', id: 'hong2', p: '0'.repeat(64) }) } })), '10번 틀리면 잠시 막힘');
   ok(!/app-test/.test(g.doPost({ postData: { contents: JSON.stringify({ t: 'me', token: 'a.1.9999999999999.b' }) } })), '꾸며 낸 로그인 표로는 자료 비밀번호를 받지 못함');
-  g.APPROVE = true; await join(p3.context() && q, 'kim', '김가상', APP); ok(await said(q, '승인하면'), '승인제: 가입 신청'); await login(q, 'kim', 'pw1'); ok(await said(q, '승인을 기다리고'), '승인제: 승인 전에는 막힘'); g.APPROVE = false;
+  g.APPROVE = true; await join(p3.context() && q, 'kim', '김가상', APP); ok(await said(q, '승인하면'), '승인제: 가입 신청'); await login(q, 'kim', 'pw1'); ok(await said(q, '승인을 기다리고'), '승인제: 승인 전에는 막힘'); g.doPost({ postData: { contents: JSON.stringify({ t: "admin", pw: ADM, act: "ok", no: grid.at(-1)[0] }) } }); await login(q, "kim", "pw1"); await opened(q); ok(true, "승인제: 승인하면 로그인됨"); g.APPROVE = false;
   // 휴대폰 폭
   const m = await (await ctx0({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2 })).newPage(); await m.goto(base); await m.waitForSelector('#mbForm'); await m.click('[data-mb=join]'); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 375), '휴대폰 폭에서 옆으로 넘치지 않음'); await shot(m, '5_휴대폰_회원가입');
   await m.click('[data-mbpriv]'); await shot(m, '6_처리방침');
