@@ -5,6 +5,7 @@
   'use strict';
   var NAMES = { 고용형태별: '고용형태별(기간제·공무직 등)', 복무근로시간: '복무·근로시간', 보수급여: '보수·급여', 징계상벌: '징계·상벌' };
   var IX = null, Z = {}, H = null, el = null, dlg = null, RUN = 0, HITS = [], SHOWN = 0, CMP = null, COLS = [], CS = 0, timer = 0, KEY = '';
+  var NOMIN = '확인하지 못함';
   var PAGE = 40, WIDE = 20;
   var $ = function (id) { return document.getElementById(id); };
   function gname(i) { return NAMES[IX.groups[i]] || IX.groups[i]; }
@@ -18,11 +19,16 @@
     if (IX && el.innerHTML) return;
     el.innerHTML = '<div class="lw-card lw-empty">공공기관 자료를 불러오는 중입니다.</div>';
     (IX ? Promise.resolve() : get('index').then(gun).then(function (d) {
-      IX = d; d.docs = d.docs.map(function (x, i) { return { i: i, o: x[0], org: d.orgs[x[0]][0], type: d.orgs[x[0]][1], g: x[1], title: x[2], day: x[3], seq: x[4], s: x[5], note: d.notes[x[6]], ocr: x[7], ck: H.flat(d.orgs[x[0]][0]) }; });
+      IX = d; d.docs = d.docs.map(function (x, i) { return { i: i, o: x[0], org: d.orgs[x[0]][0], type: d.orgs[x[0]][1], min: d.orgs[x[0]][2] || NOMIN, g: x[1], title: x[2], day: x[3], seq: x[4], s: x[5], note: d.notes[x[6]], ocr: x[7], ck: H.flat(d.orgs[x[0]][0]) }; });
     })).then(function () { if (el && el.isConnected) draw(); }).catch(function (e) { if (el) el.innerHTML = '<div class="lw-card lw-empty">' + H.esc(e.message) + ' <button type="button" data-pa="again">다시 불러오기</button></div>'; });
   }
   function wipe() { RUN++; CS++; clearTimeout(timer); HITS = []; COLS = []; CMP = null; el = null; }
   function groups(sel, all) { return (all ? '<option value="">모든 분류</option>' : '') + IX.groups.map(function (g, i) { return '<option value="' + i + '"' + (String(i) === String(sel) ? ' selected' : '') + '>' + H.esc(gname(i)) + '</option>'; }).join(''); }
+  // 주무부처마다 기관이 몇 곳인지. 이름은 재정경제부의 공공기관 지정현황에 적힌 그대로입니다
+  function mins() {
+    var M = {}; IX.orgs.forEach(function (o) { var m = o[2] || NOMIN; M[m] = (M[m] || 0) + 1; });
+    return Object.keys(M).sort(function (a, b) { return a === NOMIN ? 1 : b === NOMIN ? -1 : H.ko(a, b); }).map(function (m) { return [m, M[m]]; });
+  }
   function types() { return H.uniq(IX.orgs.map(function (o) { return o[1]; })).sort(H.ko); }
 
   // ---------- 목록과 찾기 ----------
@@ -30,18 +36,19 @@
     el.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="pbQ" placeholder="조항 찾기: 예) 경조휴가, 임금피크제, 직위해제" aria-label="조항 찾기">' +
       '<input type="search" id="pbOrg" class="pb-org" list="pbOrgs" placeholder="기관명" aria-label="기관명"><datalist id="pbOrgs">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist>' +
       '<select id="pbType" aria-label="기관유형"><option value="">모든 기관유형</option>' + types().map(function (t) { return '<option>' + H.esc(t) + '</option>'; }).join('') + '</select>' +
-      '<select id="pbG" aria-label="분류">' + groups('', true) + '</select><button type="button" class="primary" data-pa="cmp">각사별 비교</button></div>' +
+      '<select id="pbMin" aria-label="주무부처"><option value="">모든 주무부처</option>' + mins().map(function (m) { return '<option value="' + H.esc(m[0]) + '">' + H.esc(m[0]) + ' (' + m[1] + '곳)</option>'; }).join('') + '</select>' +
+      '<select id="pbG" aria-label="분류">' + groups('', true) + '</select><select id="pbYear" aria-label="연도">' + H.years(IX.docs, '') + '</select><button type="button" class="primary" data-pa="cmp">각사별 비교</button></div>' +
       '<div class="lw-hint" id="pbHint" role="status"></div></div><div id="pbList"></div>' +
-      '<div class="fm-none">출처: <a href="https://www.alio.go.kr" target="_blank" rel="noopener">알리오(공공기관 경영정보 공개시스템)</a>에 공개된 내부규정, ' + H.ymd(IX.at) + ' 수집. 그 뒤에 개정된 내용은 들어 있지 않으니 「알리오 원문」에서 확인해 주세요.</div>';
+      '<div class="fm-none">출처: <a href="https://www.alio.go.kr" target="_blank" rel="noopener">알리오(공공기관 경영정보 공개시스템)</a>에 공개된 내부규정, ' + H.ymd(IX.at) + ' 수집. 그 뒤에 개정된 내용은 들어 있지 않으니 「알리오 원문」에서 확인해 주세요. 주무부처는 <a href="https://www.data.go.kr/data/15088742/fileData.do" target="_blank" rel="noopener">재정경제부 공공기관 지정현황(2026. 6. 17.)</a>에 적힌 이름입니다. 거기에 없는 기관은 예전 지정 자료나 그 기관의 규정에서 확인했고, 부처 이름이 바뀐 곳은 지금 이름으로 적었습니다.</div>';
     $('pbQ').addEventListener('input', later); $('pbOrg').addEventListener('input', later);
-    $('pbType').addEventListener('change', find); $('pbG').addEventListener('change', find);
+    $('pbType').addEventListener('change', find); $('pbG').addEventListener('change', find); $('pbMin').addEventListener('change', find); $('pbYear').addEventListener('change', find);
     find();
   }
   function later() { clearTimeout(timer); timer = setTimeout(find, 400); }
-  function some(o, t, g) {
+  function some(o, t, g, m, y) {
     o = H.flat(o || '');
     var own = o && IX.docs.some(function (x) { return x.ck === o; });      // 이름이 꼭 맞는 기관이 있으면 그 기관만
-    return IX.docs.filter(function (x) { return (!o || (own ? x.ck === o : x.ck.indexOf(o) >= 0)) && (!t || x.type === t) && (g === '' || x.g === +g); });
+    return IX.docs.filter(function (x) { return (!o || (own ? x.ck === o : x.ck.indexOf(o) >= 0)) && (!t || x.type === t) && (g === '' || x.g === +g) && (!m || x.min === m) && (!y || H.yearOf(x) === y); });
   }
   async function scan(D, on, live, each) {                    // 본문이 든 묶음을 차례로 풀어 each(서류, 조항들)
     var S = {}, ks; D.forEach(function (x) { if (x.s >= 0) (S[x.s] = S[x.s] || []).push(x); });
@@ -58,7 +65,7 @@
   function find() {
     clearTimeout(timer);
     if (!el || !$('pbQ')) return;
-    var run = ++RUN, q = H.terms($('pbQ').value), D = some($('pbOrg').value, $('pbType').value, $('pbG').value), hint = $('pbHint');
+    var run = ++RUN, q = H.terms($('pbQ').value), D = some($('pbOrg').value, $('pbType').value, $('pbG').value, $('pbMin').value, $('pbYear').value), hint = $('pbHint');
     HITS = []; SHOWN = 0; $('pbList').innerHTML = '';
     if (!q.length) {
       HITS = D.map(function (x) { return { x: x }; });
@@ -89,7 +96,7 @@
     if (SHOWN < HITS.length) box.insertAdjacentHTML('beforeend', '<div class="pb-more"><button type="button" data-pa="more">' + PAGE + '건 더 보기(' + (HITS.length - SHOWN).toLocaleString('ko-KR') + '건 남음)</button></div>');
     if (!HITS.length && !$('pbQ').value.trim()) box.innerHTML = '<div class="lw-card lw-empty">조건에 맞는 규정이 없습니다.</div>';
   }
-  function meta(x) { return [gname(x.g), x.type, x.day ? '재·개정 ' + H.ymd(x.day) : '', x.ocr ? '스캔본 인식(원문 확인)' : ''].filter(Boolean).map(H.esc).join(' · '); }
+  function meta(x) { return [gname(x.g), x.min === NOMIN ? '' : x.min, x.type, x.day ? '재·개정 ' + H.ymd(x.day) : '', x.ocr ? '스캔본 인식(원문 확인)' : ''].filter(Boolean).map(H.esc).join(' · '); }
   function link(x) { return '<a class="pb-src" href="https://www.alio.go.kr/occasional/ruleDtl.do?seq=' + x.seq + '" target="_blank" rel="noopener">알리오 원문</a>'; }
   function card(h) {
     var x = h.x, re = h.re;
@@ -110,13 +117,17 @@
 
   // ---------- 각사별 비교 ----------
   function compare(key, g) {
-    CMP = { key: key || '', g: g === undefined || g === '' ? 0 : +g, types: [], word: '', orgs: [] };
+    CMP = { key: key || '', g: g === undefined || g === '' ? 0 : +g, types: [], mins: [], year: '', word: '', orgs: [] };
     var t = $('pbOrg') && $('pbOrg').value.trim(), ty = $('pbType') && $('pbType').value; if (ty) CMP.types = [ty];
+    var mi = $('pbMin') && $('pbMin').value; if (mi) CMP.mins = [mi]; CMP.year = $('pbYear') ? $('pbYear').value : '';
     if (t && !key) { var o = named(t); if (o >= 0) CMP.orgs = [o]; }
     dlg.className = 'wide';
-    dlg.innerHTML = H.top('각사별 비교', '공공기관 규정의 같은 조항을 기관별로 나란히 봅니다') + '<div class="fm-ctl"><label>분류<select id="pcG">' + groups(CMP.g) + '</select></label><label>조항<select id="pcKey"></select></label><label>직접 찾기<input type="search" id="pcWord" placeholder="예) 경조금"></label><label>기관 고르기<input type="search" id="pcOrg" list="pbOrgs2" placeholder="기관명을 넣으면 그 기관만 비교"></label><datalist id="pbOrgs2">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist></div>' +
-      '<fieldset class="fm-biz" id="pcType"><legend>기관유형 <small>고르지 않으면 모든 유형</small></legend>' + types().map(function (t) { return '<label><input type="checkbox" value="' + H.esc(t) + '"' + (CMP.types.indexOf(t) >= 0 ? ' checked' : '') + '>' + H.esc(t) + '</label>'; }).join('') + '</fieldset><div class="fm-chips" id="pcOrgs"></div><div class="fm-bd" id="pcBody"></div>';
-    $('pcG').addEventListener('change', function () { CMP.g = +this.value; keys(); show(); });
+    dlg.innerHTML = H.top('각사별 비교', '공공기관 규정의 같은 조항을 기관별로 나란히 봅니다') + '<div class="fm-ctl"><label>분류<select id="pcG">' + groups(CMP.g) + '</select></label><label>조항<select id="pcKey"></select></label><label>연도<select id="pcYear"></select></label><label>직접 찾기<input type="search" id="pcWord" placeholder="예) 경조금"></label><label>기관 고르기<input type="search" id="pcOrg" list="pbOrgs2" placeholder="기관명을 넣으면 그 기관만 비교"></label><datalist id="pbOrgs2">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist></div>' +
+      '<fieldset class="fm-biz" id="pcType"><legend>기관유형 <small>고르지 않으면 모든 유형</small></legend>' + types().map(function (t) { return '<label><input type="checkbox" value="' + H.esc(t) + '"' + (CMP.types.indexOf(t) >= 0 ? ' checked' : '') + '>' + H.esc(t) + '</label>'; }).join('') + '</fieldset>' +
+      '<fieldset class="fm-biz" id="pcMin"><legend>주무부처 <small>고르지 않으면 모든 부처</small></legend>' + mins().map(function (m) { return '<label><input type="checkbox" value="' + H.esc(m[0]) + '"' + (CMP.mins.indexOf(m[0]) >= 0 ? ' checked' : '') + '>' + H.esc(m[0]) + ' (' + m[1] + '곳)</label>'; }).join('') + '</fieldset><div class="fm-chips" id="pcOrgs"></div><div class="fm-bd" id="pcBody"></div>';
+    $('pcG').addEventListener('change', function () { CMP.g = +this.value; yrs(); keys(); show(); });
+    $('pcYear').addEventListener('change', function () { CMP.year = this.value; show(); });
+    $('pcMin').addEventListener('change', function () { CMP.mins = [].map.call(this.querySelectorAll('input:checked'), function (c) { return c.value; }); show(); });
     $('pcKey').addEventListener('change', function () { CMP.key = this.value; CMP.word = $('pcWord').value = ''; show(); });
     $('pcWord').addEventListener('input', function () { CMP.word = this.value.trim(); clearTimeout(timer); timer = setTimeout(show, 400); });
     $('pcType').addEventListener('change', function () { CMP.types = [].map.call(this.querySelectorAll('input:checked'), function (c) { return c.value; }); show(); });
@@ -125,8 +136,13 @@
       if (e.key !== 'Enter') return; var k = H.flat(this.value), m = k ? IX.orgs.map(function (o, i) { return i; }).filter(function (i) { return H.flat(IX.orgs[i][0]).indexOf(k) >= 0; }) : [];
       if (m.length === 1) { if (CMP.orgs.indexOf(m[0]) < 0) CMP.orgs.push(m[0]); this.value = ''; show(); }
     });
-    keys(); show();
+    yrs(); keys(); show();
     if (!dlg.open) dlg.showModal();
+  }
+  function yrs() {
+    var D = IX.docs.filter(function (x) { return x.g === CMP.g; });
+    if (CMP.year && !D.some(function (x) { return H.yearOf(x) === CMP.year; })) CMP.year = '';
+    $('pcYear').innerHTML = H.years(D, CMP.year);
   }
   function named(v) { v = H.flat(v); return v ? IX.orgs.findIndex(function (o) { return H.flat(o[0]) === v; }) : -1; }
   function keys() {
@@ -137,7 +153,7 @@
   function show() {
     clearTimeout(timer); if (!CMP || !$('pcBody')) return;
     var c = ++CS, M = CMP, re = M.word ? H.reOf([M.word]) : null, k = H.flat(M.word), rx = H.RE[M.key], loose = [], none = 0;
-    var D = IX.docs.filter(function (x) { return x.s >= 0 && x.g === M.g && (!M.types.length || M.types.indexOf(x.type) >= 0) && (!M.orgs.length || M.orgs.indexOf(x.o) >= 0); });
+    var D = IX.docs.filter(function (x) { return x.s >= 0 && x.g === M.g && (!M.types.length || M.types.indexOf(x.type) >= 0) && (!M.mins.length || M.mins.indexOf(x.min) >= 0) && (!M.year || H.yearOf(x) === M.year) && (!M.orgs.length || M.orgs.indexOf(x.o) >= 0); });
     $('pcOrgs').innerHTML = M.orgs.map(function (o) { return '<button type="button" class="tab sm on" data-pa="org" data-o="' + o + '" title="비교에서 빼기">' + H.esc(IX.orgs[o][0]) + ' ×</button>'; }).join('');
     COLS = []; $('pcBody').innerHTML = '<div class="lw-empty" role="status">조항을 찾는 중입니다.</div>';
     scan(D, function (i, all) { if (i < all) $('pcBody').firstChild.textContent = '조항을 찾는 중입니다(' + Math.round(i / all * 100) + '%).'; }, function () { return c === CS && dlg.open && !!$('pcBody'); }, function (x, A) {
@@ -159,7 +175,7 @@
     var box = $('pcCols'), b = box.querySelector('.pb-more'), n = CMP.shown; if (b) b.remove();
     box.insertAdjacentHTML('beforeend', COLS.slice(n, n + WIDE).map(function (r) {
       var x = r.x;
-      return '<section class="fm-col" data-pi="' + x.i + '"><h4>' + H.esc(x.org) + '<small>' + H.esc(x.title) + (x.day ? ' · ' + H.ymd(x.day) : '') + '<br>' + H.esc(x.type) + (x.ocr ? ' · 스캔본에서 읽은 글(원문 확인)' : '') + ' · ' + link(x) + '</small></h4>' + (x.note ? '<div class="fm-warn">' + H.esc(x.note) + '</div>' : '') + (r.loose ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
+      return '<section class="fm-col" data-pi="' + x.i + '"><h4>' + H.esc(x.org) + '<small>' + H.esc(x.title) + (x.day ? ' · ' + H.ymd(x.day) : '') + '<br>' + H.esc((x.min === NOMIN ? '' : x.min + ' · ') + x.type) + (x.ocr ? ' · 스캔본에서 읽은 글(원문 확인)' : '') + ' · ' + link(x) + '</small></h4>' + (x.note ? '<div class="fm-warn">' + H.esc(x.note) + '</div>' : '') + (r.loose ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r.hit.map(function (a) { return '<div class="fm-art"><b>' + H.hl(H.headOf(a), re) + '</b><div class="fm-tx">' + H.hl(a.text, re) + '</div></div>'; }).join('') + '</section>';
     }).join(''));
     CMP.shown = Math.min(COLS.length, n + WIDE);

@@ -53,3 +53,4 @@
 .fm-col .fm-art:first-of-type{border-top:0;margin-top:0}
 .fm-none{position:sticky;left:0;margin-top:14px;font-size:13px;color:var(--muted)}
 @media (max-width:640px){#formsWrap .lw-top input[type=search]{flex:1 1 100%;min-width:0;width:100%}.fm-col{flex-basis:260px;width:260px}}
+@media (max-width:640px){#fmDlg.wide[open]{display:block;overflow:auto}#fmDlg.wide .fm-bd{overflow:visible;overflow-x:auto}}
