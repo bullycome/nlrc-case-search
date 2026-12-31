@@ -5,7 +5,7 @@
   'use strict';
   var TOC = window.NLRC_OPTOC, ETC = window.NLRC_OPREAD.ETC;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var ROW = 29, ROWN = 34, HEAD = 46, GAP = 20, FLIP = 1000, STRIPS = 20, LAG = .55;     // 조문 한 줄(휴대폰은 ROWN)과 장 제목의 높이, 장 사이 간격, 넘기는 시간(ms), 낱장을 나누는 수, 책등 쪽이 늦게 따라오는 정도. 높이는 opinions.css 와 맞춥니다
+  var ROW = 29, ROWN = 34, HEAD = 46, GAP = 20, FLIP = 1000, STRIPS = 12, LAG = .55;     // 조문 한 줄(휴대폰은 ROWN)과 장 제목의 높이, 장 사이 간격, 넘기는 시간(ms), 낱장을 나누는 수, 책등 쪽이 늦게 따라오는 정도. 높이는 opinions.css 와 맞춥니다
   // BOOKS[0] 근로기준법, [1] 노동조합법, [2] 기간제/파견법, [3] 기타 법령. 장(area)의 vol 은 색과 새 쪽을 나누는 번호, part 는 장 목록의 머리말, run 은 쪽 위의 책 이름입니다
   // 목차 값(id)은 근로기준법은 「제60조」, 다른 법은 「노동조합법 제81조」처럼 법 이름을 붙입니다. 저장되는 값이라 바꾸면 안 됩니다
   var BOOKS = [TOC.map(function (c) { return { vol: c.vol, part: '제' + c.vol + '권', run: '근로기준법 주해 제' + c.vol + '권', name: c.name, items: c.items }; })]
@@ -88,21 +88,21 @@
       // 낱장을 세로로 잘게 나누어 바깥쪽부터 들어 올립니다. 책등 쪽은 늦게 따라와 종이처럼 휘었다가 펴집니다
       var W = R.clientWidth, w = W / STRIPS, el = document.createElement('div'), S = []; el.className = 'op-leaf'; el.inert = true; el.setAttribute('aria-hidden', 'true');
       var front = pages[two ? (fwd ? from + 1 : n + 1) : fwd ? from : n], back = two ? pages[fwd ? n : from] : null;      // front: 오른쪽에 놓일 면, back: 왼쪽에 놓일 면(휴대폰은 빈 종이)
-      function face(k, pg, x) { var f = document.createElement('div'), c; f.className = 'op-face ' + k; f.style.width = w + .8 + 'px'; c = pg ? pg.cloneNode(true) : document.createElement('div'); c.classList.add('op-page'); c.style.cssText = 'width:' + W + 'px;right:auto;left:' + x + 'px'; f.appendChild(c); f.appendChild(document.createElement('i')); return f; }
-      for (var k = 0; k < STRIPS; k++) { var d = document.createElement('div'); d.className = 'op-strip'; d.style.width = w + .8 + 'px'; d.appendChild(face('a', front, -k * w)); d.appendChild(face('b', back, (k + 1) * w - W + .8)); el.appendChild(d); S.push({ el: d, a: d.firstChild.lastChild, b: d.lastChild.lastChild }); }
-      var cast = document.createElement('div'); cast.className = 'op-cast'; book.appendChild(cast); book.appendChild(el);
+      function face(k, pg, x) { var f = document.createElement('div'), c; f.className = 'op-face ' + k; f.style.width = w + .8 + 'px'; c = pg ? pg.cloneNode(true) : document.createElement('div'); c.classList.add('op-page'); c.style.cssText = 'width:' + W + 'px;right:auto;left:' + x + 'px'; f.appendChild(c); f.appendChild(document.createElement('i')); f.appendChild(document.createElement('i')); return f; }
+      for (var k = 0; k < STRIPS; k++) { var d = document.createElement('div'); d.className = 'op-strip'; d.style.width = w + .8 + 'px'; d.appendChild(face('a', front, -k * w)); d.appendChild(face('b', back, (k + 1) * w - W + .8)); el.appendChild(d); S.push({ el: d, a: d.firstChild.children, b: d.lastChild.children }); }
+      var cast = document.createElement('div'); cast.className = 'op-cast'; cast.style.left = (two ? W : 0) + 'px'; cast.style.width = W + 'px'; book.appendChild(cast); book.appendChild(el);
       if (two) { if (fwd) put(R, n + 1); else put(L, n); } else if (fwd) put(R, n);
       mark();
       function pose(t) {
         var x = 0, z = 0;
         function ang(u) { var v = Math.max(0, Math.min(1, t * (1 + LAG) - LAG * (1 - u))), a = Math.PI * v * v * (3 - 2 * v); return fwd ? a : Math.PI - a; }
-        function ink(a, m) { return 'rgba(58,50,34,' + (m * Math.sin(a)).toFixed(3) + ')'; }
+        function ink(a, m) { return (m * Math.sin(a)).toFixed(3); }
         S.forEach(function (s, k) {
           var a = ang((k + .5) / STRIPS), p = ang(k / STRIPS), q = ang((k + 1) / STRIPS);
           s.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,' + z.toFixed(2) + 'px) rotateY(' + (-a * 180 / Math.PI).toFixed(2) + 'deg)';
-          x += w * Math.cos(a); z += w * Math.sin(a); s.a.style.background = 'linear-gradient(90deg,' + ink(p, .3) + ',' + ink(q, .3) + ')'; s.b.style.background = 'linear-gradient(270deg,' + ink(p, .2) + ',' + ink(q, .2) + ')';
+          x += w * Math.cos(a); z += w * Math.sin(a); s.a[1].style.opacity = ink(p, .3); s.a[2].style.opacity = ink(q, .3); s.b[1].style.opacity = ink(q, .2); s.b[2].style.opacity = ink(p, .2);
         });
-        var h = Math.min(1, z / (W * .5)); cast.style.left = (two ? W : 0) + (x < 0 ? x - 26 * h : 0) + 'px'; cast.style.width = Math.abs(x) + 26 * h + 'px'; cast.style.opacity = (.34 * h).toFixed(3); cast.classList.toggle('l', x < 0);      // 들린 종이가 아래 쪽에 드리우는 그늘
+        var h = Math.min(1, z / (W * .5)); cast.style.transform = 'scaleX(' + ((x < 0 ? -1 : 1) * (Math.abs(x) + 26 * h) / W).toFixed(4) + ')'; cast.style.opacity = (.34 * h).toFixed(3);      // 들린 종이가 아래 쪽에 드리우는 그늘
       }
       var me = leaf = { el: el, cast: cast, then: then, id: 0 }, t0 = 0; pose(0);
       me.id = requestAnimationFrame(function tick(now) { if (leaf !== me) return; t0 = t0 || now; var t = (now - t0) / FLIP; if (t >= 1) return settle(); pose(t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)); me.id = requestAnimationFrame(tick); });
