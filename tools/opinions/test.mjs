@@ -3,7 +3,8 @@ import fs from 'node:fs'; import path from 'node:path'; import vm from 'node:vm'
 const D = path.join(path.dirname(new URL(import.meta.url).pathname), '../../docs/');
 const w = {}; vm.createContext(w); w.window = w;
 for (const f of ['opinions-toc.js', 'opinions-laws.js', 'opinions-read.js']) vm.runInContext(fs.readFileSync(D + f, 'utf8'), w);
-const R = w.NLRC_OPREAD, ids = new Set([...w.NLRC_OPTOC.flatMap(c => c.items.map(t => t[0])), ...w.NLRC_OPLAWS.flatMap(b => b.laws.flatMap(l => l.ch.flatMap(c => c.items.filter(t => t[1] !== '삭제').map(t => l.abbr + ' ' + t[0]))))]);
+const R = w.NLRC_OPREAD, ids = new Set([...w.NLRC_OPTOC.flatMap(c => c.items.map(t => t[0])), ...w.NLRC_OPLAWS.flatMap(b => b.laws.flatMap(l => l.ch.flatMap(c => c.items.filter(t => t[1] !== '삭제').map(t => l.abbr + ' ' + t[0])))), ...w.NLRC_OPREST.map(r => r[0])]);
+assert(w.NLRC_OPREST.length === 16 && w.NLRC_OPREST.every(r => R.WORD[r[0]] && R.bookOf(r[0]) === 3) && !ids.has('노동조합법 제87조') && !ids.has('파견법 제43조') && ids.has('기간제법 제17조'));
 assert(fs.readFileSync(D + 'opinions-laws.js', 'utf8') === text(), '법령이 바뀌었습니다. node tools/opinions/laws.mjs 를 다시 돌리세요');
 for (const k of Object.keys(R.WORD)) assert(ids.has(k), '목차에 없는 이름: ' + k);
 const J = x => JSON.parse(JSON.stringify(x));
@@ -22,6 +23,9 @@ const T = [
   { n: '부당노동행위', book: 1, f: 'd.txt', p: ['조합원 전보의 부당노동행위 해당 여부 검토의견서\n「노동조합 및 노동관계조정법」 제81조 제1항 제1호의 불이익 취급에 해당하는지 본다. 노조법 제81조. 단체교섭'], title: '조합원 전보의 부당노동행위 해당 여부 검토의견서', day: '', co: '', a: [], top: '노동조합법 제81조' },
   { n: '기간제', book: 2, f: 'e.txt', p: ['계약직 갱신 거절 검토의견서\n기간제법 제4조에 따라 2년을 초과하여 사용한 경우 무기계약으로 본다. 근로기준법 제23조 해고'], title: '계약직 갱신 거절 검토의견서', day: '', co: '', a: [], top: '기간제법 제4조' },
   { n: '파견', book: 2, f: 'f.txt', p: ['사내하도급의 불법파견 해당 여부 검토의견서\n파견근로자 보호 등에 관한 법률 제2조, 파견법 제6조의2에 따른 직접고용 의무가 있는지 본다. 근로자파견에 해당'], title: '사내하도급의 불법파견 해당 여부 검토의견서', day: '', co: '', a: [], top: '파견법 제2조' },
+  { n: '기타 법령: 성희롱', book: 3, f: 'h.txt', p: ['직장 내 성희롱 조사 절차 검토의견서\n남녀고용평등과 일·가정 양립 지원에 관한 법률 제14조에 따라 조사하여야 한다. 직장 내 성희롱'], title: '직장 내 성희롱 조사 절차 검토의견서', day: '', co: '', a: [], top: '남녀고용평등법' },
+  { n: '기타 법령: 법률 이름', book: 3, f: 'i.txt', p: ['수급업체 사고 책임 검토의견서\n중대재해 처벌 등에 관한 법률과 산업안전보건법을 본다. 중대재해처벌법 제4조, 중대재해처벌법 제5조, 경영책임자'], title: '수급업체 사고 책임 검토의견서', day: '', co: '', a: [], top: '중대재해처벌법' },
+  { n: '기타 법령: 개인정보', book: 3, f: 'j.txt', p: ['사업장 CCTV 열람 검토의견서\n개인정보 보호법 제25조. 정보주체의 동의'], title: '사업장 CCTV 열람 검토의견서', day: '', co: '', a: [], top: '개인정보보호법' },
   { n: '대분류와 맞지 않으면 추천 안 함', book: 2, f: 'g.txt', p: ['연차휴가 검토의견서\n연차휴가 연차휴가 연차휴가 근로기준법 제60조'], title: '연차휴가 검토의견서', day: '', co: '', a: [], top: undefined }
 ];
 let bad = 0;
