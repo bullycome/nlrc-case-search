@@ -193,6 +193,7 @@
 **앱 비밀번호를 바꾸면** 구글 쪽 회원 저장소 `Code.gs`의 `APP_PASSWORD`도 함께 바꾸고 새 버전으로 배포해야 로그인됩니다.
 
 - 화면: `docs/member.js`, `docs/member.css`. 자료 열기는 `index.html`의 `openWith`(= `NLRC_OPEN`)를 같이 씁니다.
+- 배경: `docs/login-scene.js`, `docs/login-scene.css`. 실사 영상 3개(`docs/login-bg/`, 출처와 이용 조건은 그 안의 `출처.md`)가 9초마다 바뀝니다. 장면은 `login-scene.js`의 `LIST`에서 바꿉니다.
 - 저장소: `tools/member/Code.gs`(구글 Apps Script 웹 앱). 설정 순서, 적용할 때 할 일, 한계는 `tools/member/README.md`
 - 회원 정보와 비밀번호는 저장소에 커밋하지 않습니다. 고친 뒤 `node tools/member/test.mjs`로 점검합니다.
 
