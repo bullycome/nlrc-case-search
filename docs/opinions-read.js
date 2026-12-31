@@ -223,7 +223,6 @@
     '노동조합법 제81조': '부당 노동 행위|지배 ?[·ㆍ,]? ?개입|불이익 취급|황견 계약|반조합 계약|운영비 원조|경비 원조',
     '노동조합법 제82조': '부당노동행위 구제|구제 신청',
     '노동조합법 제84조': '구제 명령',
-    '노동조합법 제94조': '양벌 규정',
     '기간제법 제2조': '기간제근로자의 정의|단시간근로자의 정의',
     '기간제법 제3조': '기간제법의 적용 ?범위|4인 이하|4명 이하',
     '기간제법 제4조': '기간제|무기 계약|갱신 기대권|갱신 거절|계약 만료|기간의 정함이 없는|사용 기간 제한|2년을 초과|2년 초과',
@@ -254,9 +253,29 @@
     '파견법 제32조': '사용사업관리책임자',
     '파견법 제33조': '사용사업관리대장',
     '파견법 제34조': '사용사업주의 책임|사용사업주를 사용자로|근로기준법」?의 적용에 관한 특례',
-    '파견법 제35조': '산업안전보건법」?의 적용에 관한 특례'
+    '파견법 제35조': '산업안전보건법」?의 적용에 관한 특례',
+    // 기타 법령(법률마다 한 줄)
+    '남녀고용평등법': '직장 ?내 ?성희롱|성희롱|육아 ?휴직|육아기 근로시간|배우자 출산 ?(?:전후 ?)?휴가|난임 ?치료|가족 ?돌봄|동일 가치 노동|성차별|남녀 차별',
+    '근로자참여법': '노사 ?협의회|고충 ?처리|근로자 ?위원|사용자 ?위원|협의회 규정',
+    '근로자퇴직급여보장법': '퇴직금|퇴직 ?급여|퇴직 ?연금|중간 ?정산|확정 ?급여형|확정 ?기여형',
+    '산업재해보상보험법': '업무상 재해|업무상 질병|산재|요양 ?급여|휴업 ?급여|장해 ?급여|유족 ?급여|출퇴근 재해',
+    '고용보험법': '실업 ?급여|구직 ?급여|이직 ?확인서|이직 ?사유|고용유지 ?지원금|수급 ?자격|피보험 ?자격',
+    '장애인고용법': '장애인 ?고용|장애인 의무 ?고용|의무 ?고용률|고용 ?부담금|장애인 표준 ?사업장|장애인 ?인식 ?개선',
+    '외국인고용법': '외국인 ?근로자|고용 ?허가제?|비전문 ?취업|방문 ?취업|E-9|H-2',
+    '채용절차법': '채용 ?절차|거짓 ?채용|채용 ?광고|채용 ?서류|구직자|채용 ?강요|채용 ?심사',
+    '고령자고용법': '고령자|정년|연령 ?차별|임금 ?피크제|재고용',
+    '산업안전보건법': '산업 ?안전 ?보건|안전 ?보건 ?관리|위험성 ?평가|안전 ?조치|보건 ?조치|작업 ?중지|산업안전보건위원회|건강 ?진단|고객 ?응대|도급인의 안전',
+    '중대재해처벌법': '중대 ?재해|중대 ?산업 ?재해|경영 ?책임자|안전보건 ?확보 ?의무|안전보건 ?관리 ?체계',
+    '공무원노조법': '공무원 ?노동조합|공무원 ?노조|공무원의 노동조합',
+    '교원노조법': '교원 ?노동조합|교원 ?노조|교원의 노동조합',
+    '국가인권위원회법': '인권 ?위원회|인권위|평등권 ?침해|인권 ?침해',
+    '개인정보보호법': '개인 ?정보|정보 ?주체|CCTV|영상정보 ?처리 ?기기|민감 ?정보|고유 ?식별 ?정보',
+    '근로복지기본법': '사내 ?근로 ?복지 ?기금|사내 ?복지 ?기금|공동 ?근로 ?복지 ?기금|우리 ?사주|선택적 ?복지'
   };
   Object.keys(MORE).forEach(function (k) { WORD[k] = MORE[k]; });
+  // 기타 법령은 조문이 아니라 법률 이름이 나온 횟수를 셉니다. 정식 명칭과 목차 이름, 흔한 약칭
+  var REST = {}, ALIAS = { '근로자참여법': '근참법', '근로자퇴직급여보장법': '퇴직급여법|근퇴법|퇴직급여보장법', '산업재해보상보험법': '산재보험법|산재법', '장애인고용법': '장애인고용촉진법', '외국인고용법': '외국인근로자고용법', '고령자고용법': '연령차별금지법|고령자고용촉진법', '산업안전보건법': '산안법', '중대재해처벌법': '중처법', '국가인권위원회법': '인권위법' };
+  window.NLRC_OPREST.forEach(function (r) { REST[r[0]] = new RegExp([r[1].replace(/ㆍ/g, '[ㆍ·・]').replace(/ /g, '\\s*'), r[0]].concat(ALIAS[r[0]] || []).join('|'), 'g'); });
   var KEYS = [];
   Object.keys(WORD).forEach(function (id) {
     WORD[id].split('|').forEach(function (w) { KEYS.push({ id: id, w: w, book: bookOf(id), re: new RegExp((w.replace(/ /g, '').length < 3 ? '(?<![가-힣])' : '') + w.replace(/ \?| /g, '\\s*'), 'g') }); });
@@ -266,7 +285,7 @@
   // 다른 법은 법 이름(약칭, 정식 명칭)이 바로 앞에 있는 조문만 셉니다
   var LAWNAME = { '노동조합법': '노동조합\\s*및\\s*노동관계\\s*조정법|노동조합법|노조법', '기간제법': '기간제\\s*및\\s*단시간\\s*근로자\\s*보호\\s*등에\\s*관한\\s*법률|기간제법|기단법', '파견법': '파견\\s*근로자\\s*보호\\s*등에\\s*관한\\s*법률|파견근로자보호법|파견법' };
   window.NLRC_OPLAWS.forEach(function (b) { b.laws.forEach(function (l) { l.ch.forEach(function (c) { c.items.forEach(function (t) { IDS[l.abbr + ' ' + t[0]] = !/^삭제/.test(t[1]); }); }); }); });
-  function bookOf(id) { return id === ETC ? 3 : id.indexOf('노동조합법 ') === 0 ? 1 : /^(?:기간제|파견)법 /.test(id) ? 2 : 0; }
+  function bookOf(id) { return id === ETC || REST[id] ? 3 : id.indexOf('노동조합법 ') === 0 ? 1 : /^(?:기간제|파견)법 /.test(id) ? 2 : 0; }
   function citesOf(text, abbr, C) {
     var re = new RegExp('(?:' + LAWNAME[abbr] + ')\\s*[」』]?\\s*(?:[(（][^)）]{0,30}[)）]\\s*)?제\\s*(\\d{1,3})\\s*조(?:\\s*의\\s*(\\d))?', 'g'), m;
     while ((m = re.exec(text))) { var id = abbr + ' 제' + m[1] + '조' + (m[2] ? '의' + m[2] : ''); if (IDS[id]) C[id] = C[id] || { n: 0, a: id }, C[id].n++; }
@@ -282,7 +301,7 @@
   // book: 대분류(0 근로기준법, 1 노동조합법, 2 기간제/파견법). 그 법령의 목차에서만 고릅니다
   // → [{ id, score, why }] 점수가 높은 순서로 셋까지. 근거가 약하면 빈 배열(직접 고르게 함)
   function suggest(ttl, text, book) {
-    var S = {}, C = {}; if (!book) C = cites(text); else if (book === 1) citesOf(text, '노동조합법', C); else { citesOf(text, '기간제법', C); citesOf(text, '파견법', C); }
+    var S = {}, C = {}; if (!book) C = cites(text); else if (book === 3) Object.keys(REST).forEach(function (k) { var n = (text.match(REST[k]) || []).length; if (n) C[k] = { n: n * 2, a: k, k: n }; if (new RegExp(REST[k].source).test(ttl)) get(k).t = 24, get(k).tw = [k]; }); else if (book === 1) citesOf(text, '노동조합법', C); else { citesOf(text, '기간제법', C); citesOf(text, '파견법', C); }
     function get(id) { return S[id] || (S[id] = { id: id, t: 0, b: 0, c: 0, tw: [], bw: [], cw: '' }); }
     KEYS.forEach(function (k) {
       if (k.book !== (book || 0)) return;
@@ -291,7 +310,7 @@
       var n = count(k.re, text, 99); if (!n) return;
       var s = get(k.id); k.re.lastIndex = 0; s.b += Math.min(n, 12); s.bw.push([k.re.exec(text)[0].replace(/\s+/g, ' '), n]);
     });
-    Object.keys(C).forEach(function (id) { var s = get(id); s.c = Math.min(C[id].n, 6) * 1.5; s.cw = '「' + (book ? '' : '근로기준법 ') + C[id].a + '」 ' + C[id].n + '번'; });
+    Object.keys(C).forEach(function (id) { var s = get(id); s.c = Math.min(C[id].n, 6) * 1.5; s.cw = '「' + (book ? '' : '근로기준법 ') + C[id].a + '」 ' + (C[id].k || C[id].n) + '번'; });
     return Object.keys(S).map(function (id) {
       var s = S[id], w = s.bw.sort(function (a, b) { return b[1] - a[1]; }).slice(0, 2).map(function (x) { return '「' + x[0] + '」 ' + (x[1] === 99 ? '99번 이상' : x[1] + '번'); });
       return { id: id, score: s.t + Math.min(s.b, 24) + s.c, why: [s.tw.length ? '제목에 「' + s.tw[0] + '」' : '', w.length || s.cw ? '본문에 ' + w.concat(s.cw || []).join(', ') : ''].filter(Boolean).join(', ') };

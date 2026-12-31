@@ -8,7 +8,7 @@
   var F = window.NLRC_FORMS && window.NLRC_FORMS.tools, R = window.NLRC_OPREAD, M = window.NLRC_OPMAP;
   if (!F || !R || !M) return;
   var TYPES = ['대기업', '중견기업', '중소기업', '외국계 기업', '공공기관', '지방공기업·출자출연기관', '국가·지방자치단체', '학교·교육기관', '병원·의료기관', '비영리법인·단체', '기타'], NOTYPE = '성격을 고르지 않음';
-  var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'doc', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024, ETC = R.ETC, TOPS = 3, LAWS = ['근로기준법', '노동조합법', '기간제/파견법', '기타 법령'], REST = 3, LAW = 0;      // LAWS 의 번호는 opinions-map.js 의 책 번호와 같습니다. REST: 목차가 아직 없는 기타 법령
+  var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'doc', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024, ETC = R.ETC, TOPS = 3, LAWS = ['근로기준법', '노동조합법', '기간제/파견법', '기타 법령'], LAW = 0;      // LAWS 의 번호는 opinions-map.js 의 책 번호와 같습니다.
   var MB = function () { return window.NLRC_MEMBER; }, CAN = {}, ADM = false, gen = 0;      // CAN: { see, dl, admin } 구글 쪽이 알려 준 권한
   var ITEMS = null, TEXT = {}, UP = [], busy = false, TYPE = '', map = null, pmap = null, VIEW = null, PICK = null;
   var $ = function (id) { return document.getElementById(id); }, esc = F.esc, ymd = F.ymd, size = F.size;
@@ -44,18 +44,16 @@
   function frame() {
     w.innerHTML = '<div class="panel"><div class="lw-top"><button type="button" class="primary" data-act="up" id="opUp" aria-expanded="false">의견서 올리기</button>' +
       '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select></div><div class="lw-hint"><span id="opHint"></span>' + (CAN.admin ? ' · 관리자로 보는 중 <button type="button" class="fm-sm" data-act="admoff">관리자 끄기</button>' : '') + '</div></div>' +
-      '<div id="opForm"></div><div id="opFind"></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="law" data-n="' + i + '" aria-pressed="' + !i + '">' + t + (i === REST ? '<small>정비중</small>' : '') + '</button>'; }).join('') + '</div><div id="opMap"></div><div id="opSoon" class="op-soon" hidden></div>';
+      '<div id="opForm"></div><div id="opFind"></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="law" data-n="' + i + '" aria-pressed="' + !i + '">' + t + '</button>'; }).join('') + '</div><div id="opMap"></div>';
     law(LAW);
     $('opQ').addEventListener('input', find); $('opType').addEventListener('change', function () { TYPE = this.value; tell(); });
     tell();
   }
-  // 법령 탭. 법령마다 목차 책이 따로 있고, 기타 법령은 정비중으로 표시합니다
+  // 법령 탭. 탭마다 목차 책이 따로 있습니다
   function law(n) {
     w.querySelectorAll('.op-laws button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === n); });
-    var soon = n === REST, fresh = !map || !soon && n !== map.book; LAW = n; $('opMap').hidden = soon; $('opSoon').hidden = !soon;
-    if (soon) $('opSoon').innerHTML = '<b>' + LAWS[n] + ' 목차는 정비중입니다</b><span>그동안 이 분야의 의견서는 「' + ETC + '」에 모아 둡니다.</span><button type="button" data-act="etc">「' + ETC + '」 의견서 보기</button>';
-    if (!fresh) return;
-    var b = soon ? 0 : n; if (map) map.off(); map = book($('opMap'), b, { mute: !CAN.see, on: function (id) { open(id); } });
+    LAW = n; if (map && map.book === n) return;
+    if (map) map.off(); map = book($('opMap'), n, { mute: !CAN.see, on: function (id) { open(id); } });
   }
   function book(el, n, o) {                                    // 목차 책을 새로 폅니다. 앞서 편 책의 누르기 동작이 남지 않게 자리를 새로 만듭니다
     var e = el.cloneNode(false); el.replaceWith(e); o.book = n; o.count = function (id) { return at([id]).length; }; o.areaCount = function (a) { return at(a).length; };
@@ -181,9 +179,9 @@
   /* ---------- 팝업: 목차 고르기 ---------- */
   function choose(sel, done, first) {
     PICK = { sel: sel.slice(), done: done };
-    pdl.innerHTML = head('opPT', '목차 고르기', '의견서를 넣을 자리를 누르세요. ' + TOPS + '곳까지 고를 수 있습니다') + '<div class="op-ctl"><input type="search" id="opPQ" placeholder="목차 찾기: 예) 징계, 제60조" aria-label="목차 찾기"></div><div class="op-sel" id="opPF" hidden></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.slice(0, REST).map(function (t, i) { return '<button type="button" data-act="plaw" data-n="' + i + '">' + t + '</button>'; }).join('') + '</div><div id="opPMap"></div><div class="op-pf"><span class="t" id="opPS" role="status"></span><button type="button" data-act="pclose">취소</button><button type="button" class="primary" data-act="pdone">이 목차에 넣기</button></div>';
+    pdl.innerHTML = head('opPT', '목차 고르기', '의견서를 넣을 자리를 누르세요. ' + TOPS + '곳까지 고를 수 있습니다') + '<div class="op-ctl"><input type="search" id="opPQ" placeholder="목차 찾기: 예) 징계, 제60조" aria-label="목차 찾기"></div><div class="op-sel" id="opPF" hidden></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="plaw" data-n="' + i + '">' + t + '</button>'; }).join('') + '</div><div id="opPMap"></div><div class="op-pf"><span class="t" id="opPS" role="status"></span><button type="button" data-act="pclose">취소</button><button type="button" class="primary" data-act="pdone">이 목차에 넣기</button></div>';
     pdl.showModal();
-    shelf(sel.length ? M.info[sel[0]].book : first < REST ? first : 0);
+    shelf(sel.length ? M.info[sel[0]].book : first);
     $('opPQ').addEventListener('input', function () { var q = one(this.value), T = q ? tocHits(q) : [], f = $('opPF'); f.hidden = !q; f.innerHTML = T.length ? '<div class="op-toc">' + T.slice(0, 14).map(function (id) { return '<button type="button" data-act="pgo" data-id="' + esc(id) + '">' + esc(M.label(id)) + '</button>'; }).join('') + '</div>' : '맞는 목차가 없습니다.'; });
     picked();
   }
@@ -251,7 +249,7 @@
   function advise(p) {
     if (p.law < 0 || p.reading) return;
     p.top = p.top.filter(function (t) { return t !== p.auto; }); p.auto = '';
-    p.sug = p.law === REST ? [{ id: ETC, why: '기타 법령 목차는 정비중이라 우선 여기에 넣습니다' }] : p.pages.length ? R.suggest(p.title, p.pages, p.name, p.law) : [];
+    p.sug = p.pages.length ? R.suggest(p.title, p.pages, p.name, p.law) : [];
     if (!p.top.length && p.sug.length) p.top = [p.auto = p.sug[0].id];
   }
   // 공공기관은 알리오에서 받은 기관 목록(pubrules)에 이름이 있을 때만, 학교·병원은 이름에 적혀 있을 때만 골라 둡니다. 나머지는 비워 둡니다
@@ -332,7 +330,6 @@
     if (a === 'reload') return load(); if (!ITEMS) return;
     if (a === 'admoff') { ADM = false; MB().forget(); return load(); } if (a === 'up') return form();
     if (a === 'law') return law(+b.dataset.n);
-    if (a === 'etc') return open(ETC);
     if (a === 'go') { law(M.info[b.dataset.id].book); map.go(b.dataset.id); $('opMap').scrollIntoView({ block: 'nearest' }); return; }
     if (a === 'hit') return open(get(b.dataset.id).top[0], b.dataset.id);
     var c = b.closest('[data-u]'), p = c && UP[+c.dataset.u]; if (!p || busy) return;
