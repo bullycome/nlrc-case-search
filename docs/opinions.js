@@ -1,4 +1,4 @@
-// 왼쪽 탭 「의견서 찾기」. 근로기준법 주해 목차 지도에서 목차를 누르면 그 자리에 넣은 의견서를 팝업에서 탭으로 비교합니다.
+// 왼쪽 탭 「의견서 찾기」. 근로기준법 주해 목차 책에서 조문을 누르면 그 자리에 넣은 의견서를 팝업에서 탭으로 비교합니다.
 // share.js, forms.js, opinions-toc.js, opinions-read.js, opinions-map.js 뒤, laws.js 보다 먼저 불러야 합니다.
 // 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Opinion.gs). 올리기는 로그인한 회원 누구나, 검색과 다운로드는 관리자가 아이디별로 허용한 회원만 됩니다.
 // 권한은 구글 쪽에서 확인합니다. 권한이 없으면 제목과 건수도 받지 못하므로, 이 파일을 고쳐도 볼 수 없습니다.
@@ -45,7 +45,7 @@
     w.innerHTML = '<div class="panel"><div class="lw-top"><button type="button" class="primary" data-act="up" id="opUp" aria-expanded="false">의견서 올리기</button>' +
       '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select><button type="button" data-act="adm">' + (CAN.admin ? '권한 관리' : '관리자') + '</button>' + (CAN.admin ? '<button type="button" data-act="admoff">관리자 끄기</button>' : '') + '</div><div class="lw-hint" id="opHint"></div></div>' +
       '<div id="opForm"></div><div id="opFind"></div><div id="opMap"></div>' +
-      '<div class="op-key"><span>왼쪽에서 장을 누르면 그 장으로 옮기고, 조문을 누르면 의견서가 열립니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
+      '<div class="op-key"><span>양옆 단추나 쪽의 빈 곳, 화살표 키로 책장을 넘깁니다. 조문을 누르면 의견서가 열립니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
     map = M.mount($('opMap'), { mute: !CAN.see, count: function (id) { return at([id]).length; }, areaCount: function (a) { return at(a).length; }, on: function (id) { open(id); } });
     $('opQ').addEventListener('input', find); $('opType').addEventListener('change', function () { TYPE = this.value; tell(); });
     tell();
@@ -57,7 +57,7 @@
     if (TYPE && !n[TYPE]) TYPE = '';
     return '<option value="">회사 성격: 모두</option>' + TYPES.concat(NOTYPE).filter(function (t) { return n[t]; }).map(function (t) { return '<option value="' + esc(t) + '"' + (t === TYPE ? ' selected' : '') + '>' + esc(t) + ' (' + n[t] + '건)</option>'; }).join('');
   }
-  function tell() {                                            // 건수가 바뀌면 지도, 고르기 칸, 찾은 결과를 함께 고칩니다
+  function tell() {                                            // 건수가 바뀌면 목차 책, 고르기 칸, 찾은 결과를 함께 고칩니다
     if (!ITEMS || !map) return;
     $('opType').innerHTML = typeOpts(); map.refresh();
     $('opHint').textContent = !CAN.see ? '의견서는 누구나 올릴 수 있습니다. 검색과 다운로드는 관리자가 허용한 회원만 할 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
