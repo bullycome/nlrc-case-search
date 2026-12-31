@@ -95,6 +95,12 @@
     var tail = { '은': '는', '이': '가', '을': '를', '과': '와' };
     return function (t) { return String(t).replace(new RegExp(re.source + '(?:(은|이|을|과)(?=[\\s,]))?', 'gi'), function (m, j) { return to + (j ? tail[j] : ''); }); };
   }
+  // 네이버 검색을 새 창에서 엽니다. 나가는 것은 회사명과 검색어(업종 상시근로자수)뿐입니다. 값은 노무사님이 보고 적습니다
+  var NAVER = '<div class="fm-naver"><button type="button" data-act="naver">네이버에서 업종·상시근로자수 찾기</button><span class="sh-msg" role="status"></span></div>';
+  function naver(co, b) {
+    co = one(co); b.nextElementSibling.textContent = co ? '' : '회사명을 먼저 적어 주세요.';
+    if (co) window.open('https://search.naver.com/search.naver?query=' + encodeURIComponent(co + ' 업종 상시근로자수'), '_blank', 'noopener,noreferrer');
+  }
   // 업종·상시근로자수·비고는 대장의 「메모」 칸에 세 줄로 함께 적습니다(구글 쪽 코드를 바꾸지 않으려고). 이 꼴이 아닌 메모는 비고로 봅니다
   function pack(b, n, t) { b = one(b); n = one(n); t = String(t || '').trim(); return b || n ? '업종: ' + b + '\n상시근로자수: ' + n + '\n비고: ' + t : t; }
   function one(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
@@ -199,7 +205,7 @@
     if (!on) { if (!busy) { f.innerHTML = ''; PICK = []; } return; }
     f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2><p>노무사님 구글 드라이브의 비공개 폴더에 저장하고, 비밀번호를 넣은 화면에서만 보입니다. 근로자 이름과 주민등록번호가 적힌 서류는 지우고 올려 주세요.</p>' +
       '<label>회사<input id="fmNewCo" maxlength="60" required placeholder="회사명"><small><b>자료 업로드 시 회사명은 자동으로 이니셜 처리됩니다.</b> 원본 파일은 그대로 보관됩니다.</small></label>' +
-      '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="30" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' +
+      '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="30" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' + NAVER +
       '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔본과 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
       '<div id="fmPick"></div><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="fmMsg" role="status"></span></div></form>';
     $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); });
@@ -258,7 +264,7 @@
     var b = c.querySelector('.fm-edit');
     if (b.innerHTML) { b.innerHTML = ''; return; }
     b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.tt) + '"></label><label>회사(바꿀 때만 적기)<input data-f="co" maxlength="60" placeholder="' + esc(x.nm) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day) + '"></label></div>' +
-      '<div class="sh-row fm-co"><label>업종<input data-f="biz" maxlength="60" value="' + esc(x.biz) + '"></label><label>상시근로자수<input data-f="num" maxlength="30" inputmode="numeric" value="' + esc(x.num) + '"></label><label>비고(그룹 등)<input data-f="note" maxlength="300" value="' + esc(x.mm) + '"></label></div><label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
+      '<div class="sh-row fm-co"><label>업종<input data-f="biz" maxlength="60" value="' + esc(x.biz) + '"></label><label>상시근로자수<input data-f="num" maxlength="30" inputmode="numeric" value="' + esc(x.num) + '"></label><label>비고(그룹 등)<input data-f="note" maxlength="300" value="' + esc(x.mm) + '"></label></div>' + NAVER + '<label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
       '<div class="sh-acts"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
     b.querySelector('.fm-body').value = shown(x);
   }
@@ -351,6 +357,7 @@
     if (act === 'close') return dlg.close();
     if (act === 'lock') return V.lock();
     if (act === 'up') return form();
+    if (act === 'naver') return naver(x ? c.querySelector('[data-f="co"]').value || x.co : $('fmNewCo').value, b);
     if (act === 'co') { CMP.off[x.id] = !CMP.off[x.id]; return show(); }
     if (act === 'cmp') { var a = b.dataset.art !== undefined && x && arts(x.id)[+b.dataset.art]; return a ? compare(a.key, x.kind) : compare('', $('fmKind').value || undefined); }
     if (!x) return;
