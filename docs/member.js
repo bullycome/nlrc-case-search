@@ -19,6 +19,7 @@
   if (!lb || !old) return;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var me = null;
+  function when(s) { return +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '. ' + s.slice(11, 16); }          // 2027-01-07T16:20:00 → 1. 7. 16:20
 
   /* ---------- 로그인 유지 ---------- */
   function mark(on) { document.cookie = MARK + '=' + (on ? '1' : '; max-age=0') + '; path=' + PATH + '; samesite=strict' + (location.protocol === 'https:' ? '; secure' : ''); }
@@ -88,7 +89,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name }; pill(); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until }; pill(); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -113,7 +114,7 @@
     derive(id, pw).then(function (p) {
       if (!join) return send({ t: 'login', id: id, p: p }).then(function (d) { keep(d.token); return enter(d); });
       return send({ t: 'join', id: id, name: v('mbName'), p: p, app: v('mbApp'), agree: true }).then(function (d) {
-        show('login', d.wait ? '가입 신청을 마쳤습니다. 관리자가 승인하면 로그인할 수 있습니다.' : '가입했습니다. 로그인해 주세요.');
+        show('login', d.until ? '가입했습니다. 관리자 승인 전에도 ' + when(d.until) + '까지 쓸 수 있습니다. 로그인해 주세요.' : d.wait ? '가입 신청을 마쳤습니다. 관리자가 승인하면 로그인할 수 있습니다.' : '가입했습니다. 로그인해 주세요.');
         box.querySelector('#mbId').value = id; box.querySelector('#mbPw').focus();
       });
     }).catch(function (x) { b.disabled = false; msg(x.message); });
@@ -132,7 +133,7 @@
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
-    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님</button><button type="button" data-a="out">로그아웃</button>';
+    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '</button><button type="button" data-a="out">로그아웃</button>';
     s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else info(); });
     h.appendChild(s);
   }
@@ -189,7 +190,7 @@
       var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
       w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
         d.items.map(function (x) {
-          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
+          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + (x.over ? '<br><small>기한 지나 막힘</small>' : x.until ? '<br><small>' + when(x.until) + '까지 사용</small>' : '') + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
             (x.st === '정상' ? '<button type="button" data-a="stop">정지</button>' : '<button type="button" data-a="ok">' + (x.st === '대기' ? '승인' : '정지 해제') + '</button>') + '<button type="button" data-a="reset">임시 비밀번호</button><button type="button" data-a="del">삭제</button></td></tr>';
         }).join('') + (d.items.length ? '' : '<tr><td colspan="6">아직 회원이 없습니다.</td></tr>') + '</tbody></table></div><div class="st-err" role="status"></div>';
       w.querySelector('tbody').addEventListener('click', function (e) {

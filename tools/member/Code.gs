@@ -13,8 +13,10 @@
 var APP_PASSWORD = '여기에_첫_화면_비밀번호';
 // ▼ 회원 관리 비밀번호. 이 코드는 노무사님 구글 계정 안에만 있어 바깥에서 보이지 않습니다.
 var ADMIN_PASSWORD = '여기에_회원_관리_비밀번호';
-// ▼ true 면 관리자가 승인한 회원만 로그인됩니다. false 로 바꾸면 가입한 뒤 바로 로그인됩니다.
+// ▼ true 면 관리자 승인이 필요합니다. false 로 바꾸면 승인 없이 계속 쓸 수 있습니다.
 var APPROVE = true;
+// ▼ 승인 전에도 쓸 수 있는 날수(가입한 때부터). 이 기간 안에 승인하지 않으면 막힙니다. 0 이면 승인해야만 쓸 수 있습니다.
+var TRIAL_DAYS = 7;
 
 var SHEET = '회원';
 var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대'];
@@ -67,14 +69,14 @@ function join_(r) {
     v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1;
     var no = v[C.no]; v[C.no] = txt_(no);
     sheet_().appendRow(v);
-    return APPROVE ? { ok: true, wait: true } : { ok: true };
+    return APPROVE ? { ok: true, wait: true, until: TRIAL_DAYS > 0 ? iso_(until_({ at: now })) : '' } : { ok: true };
   });
 }
 
 function login_(r) {
   var id = id_(r.id), m = check_(id, derived_(r.p));
-  if (m.st === '대기') fail_('관리자 승인을 기다리고 있습니다.', 'wait');
-  if (m.st !== '정상') fail_('이용이 정지된 아이디입니다. 관리자에게 문의해 주세요.', 'stop');
+  if (m.st === '대기' && !usable_(m)) fail_(WAIT, 'wait');
+  if (!usable_(m)) fail_('이용이 정지된 아이디입니다. 관리자에게 문의해 주세요.', 'stop');
   locked_(function () { var x = byNo_(m.no); if (x) cell_(x, C.last, new Date()); });
   var o = enter_(m); o.token = token_(m); return o;
 }
@@ -89,7 +91,12 @@ function check_(id, p) {
   return m;
 }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD }; }
+var WAIT = TRIAL_DAYS > 0 ? '승인 없이 쓸 수 있는 ' + TRIAL_DAYS + '일이 지났습니다. 관리자가 승인하면 다시 쓸 수 있습니다.' : '관리자 승인을 기다리고 있습니다.';
+function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
+// 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
+function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
+
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '' }; }
 
 function password_(r) {
   var m = member_(r.token); check_(m.id, derived_(r.p));
@@ -118,7 +125,7 @@ function admin_(r) {
     else if (r.act === 'reset') setPw_(x, derived_(r.np));
     else fail_('알 수 없는 요청입니다.');
   });
-  return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, st: x.st, at: iso_(x.at), last: iso_(x.last) }; }).reverse() };
+  return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, st: x.st, at: iso_(x.at), last: iso_(x.last), until: x.st === '대기' && x.at instanceof Date ? iso_(until_(x)) : '', over: x.st === '대기' && !usable_(x) }; }).reverse() };
 }
 
 /* ---------- 로그인 표 ---------- */
@@ -129,7 +136,9 @@ function member_(t) {
   if (p.length !== 4 || sign_(p.slice(0, 3).join('.')) !== p[3]) out();
   if (Date.now() - Number(p[2]) > TOKEN_DAYS * 86400000) out();
   var m = byNo_(p[0]);
-  if (!m || String(m.gen) !== p[1] || m.st !== '정상') out();
+  if (!m || String(m.gen) !== p[1]) out();
+  if (m.st === '대기' && !usable_(m)) fail_(WAIT, 'login');
+  if (!usable_(m)) out();
   return m;
 }
 function sign_(s) { return hex_(Utilities.computeHmacSha256Signature(s, prop_('SECRET'))); }

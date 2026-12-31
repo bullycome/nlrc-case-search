@@ -32,3 +32,4 @@
 #lock [hidden],.mb-dlg [hidden]{display:none!important}
 /* 휴대폰: 떠 있는 「이용약관」「관리자」 단추가 입력칸을 가리지 않게 */
 @media (max-width:900px){#lock:not([style*="none"]):has(#mbBox)~#termsBtn{display:none}body:has(#lock:not([style*="none"]) #mbBox) #stAdminBtn{bottom:4px!important;right:8px!important}#lock .lb:has(#mbBox){padding-bottom:44px;max-height:92vh}}
+#mbMe small{color:#a15c00;font-weight:700}
