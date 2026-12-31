@@ -43,9 +43,8 @@
   }
   function frame() {
     w.innerHTML = '<div class="panel"><div class="lw-top"><button type="button" class="primary" data-act="up" id="opUp" aria-expanded="false">의견서 올리기</button>' +
-      '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select><button type="button" data-act="adm">' + (CAN.admin ? '권한 관리' : '관리자') + '</button>' + (CAN.admin ? '<button type="button" data-act="admoff">관리자 끄기</button>' : '') + '</div><div class="lw-hint" id="opHint"></div></div>' +
-      '<div id="opForm"></div><div id="opFind"></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="law" data-n="' + i + '" aria-pressed="' + !i + '">' + t + (i === REST ? '<small>정비중</small>' : '') + '</button>'; }).join('') + '</div><div id="opMap"></div><div id="opSoon" class="op-soon" hidden></div>' +
-      '<div class="op-key"><span>양옆 단추나 쪽의 빈 곳, 화살표 키로 책장을 넘깁니다. 조문을 누르면 의견서가 열립니다.</span><span id="opSrc"></span></div>';
+      '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select></div><div class="lw-hint"><span id="opHint"></span>' + (CAN.admin ? ' · 관리자로 보는 중 <button type="button" class="fm-sm" data-act="admoff">관리자 끄기</button>' : '') + '</div></div>' +
+      '<div id="opForm"></div><div id="opFind"></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="law" data-n="' + i + '" aria-pressed="' + !i + '">' + t + (i === REST ? '<small>정비중</small>' : '') + '</button>'; }).join('') + '</div><div id="opMap"></div><div id="opSoon" class="op-soon" hidden></div>';
     law(LAW);
     $('opQ').addEventListener('input', find); $('opType').addEventListener('change', function () { TYPE = this.value; tell(); });
     tell();
@@ -53,11 +52,10 @@
   // 법령 탭. 법령마다 목차 책이 따로 있고, 기타 법령은 정비중으로 표시합니다
   function law(n) {
     w.querySelectorAll('.op-laws button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.n === n); });
-    var soon = n === REST, fresh = !map || !soon && n !== map.book; LAW = n; $('opMap').hidden = soon; $('opSoon').hidden = !soon; w.querySelector('.op-key').hidden = soon;
+    var soon = n === REST, fresh = !map || !soon && n !== map.book; LAW = n; $('opMap').hidden = soon; $('opSoon').hidden = !soon;
     if (soon) $('opSoon').innerHTML = '<b>' + LAWS[n] + ' 목차는 정비중입니다</b><span>그동안 이 분야의 의견서는 「' + ETC + '」에 모아 둡니다.</span><button type="button" data-act="etc">「' + ETC + '」 의견서 보기</button>';
     if (!fresh) return;
     var b = soon ? 0 : n; if (map) map.off(); map = book($('opMap'), b, { mute: !CAN.see, on: function (id) { open(id); } });
-    $('opSrc').innerHTML = b ? '목차: ' + M.laws[b - 1].laws.map(function (l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.name) + '</a> ' + esc(l.head); }).join(', ') + ' (국가법령정보센터)' : '목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)';
   }
   function book(el, n, o) {                                    // 목차 책을 새로 폅니다. 앞서 편 책의 누르기 동작이 남지 않게 자리를 새로 만듭니다
     var e = el.cloneNode(false); el.replaceWith(e); o.book = n; o.count = function (id) { return at([id]).length; }; o.areaCount = function (a) { return at(a).length; };
@@ -83,13 +81,14 @@
   function find() {
     var q = one($('opQ').value), box = $('opFind'); if (!q) { box.innerHTML = ''; return; }
     var T = tocHits(q), k = q.split(/\s+/).map(flat).filter(Boolean), re = F.reOf(q.split(/\s+/));
-    var D = ITEMS.filter(fits).map(function (x) { var h = flat([x.title, x.co, x.by, x.type, x.top.map(M.label).join(' ')].join(' ')), b = flat((TEXT[x.id] || []).join('')); return { x: x, n: k.filter(function (t) { return h.indexOf(t) >= 0; }).length, ok: k.every(function (t) { return h.indexOf(t) >= 0 || b.indexOf(t) >= 0; }) }; }).filter(function (r) { return r.ok; }).sort(function (a, b) { return b.n - a.n; });
+    var D = ITEMS.filter(fits).map(function (x) { var h = flat([x.title, x.co, x.by, x.type, x.top.map(M.label).join(' ')].join(' ')), b = flat(plain(x.id)); return { x: x, n: k.filter(function (t) { return h.indexOf(t) >= 0; }).length, ok: k.every(function (t) { return h.indexOf(t) >= 0 || b.indexOf(t) >= 0; }) }; }).filter(function (r) { return r.ok; }).sort(function (a, b) { return b.n - a.n; });
     box.innerHTML = '<div class="lw-card op-find"><h4>목차 ' + T.length + '곳</h4>' + (T.length ? '<div class="op-toc">' + T.slice(0, 24).map(function (id) { var n = at([id]).length; return '<button type="button" data-act="go" data-id="' + esc(id) + '">' + F.hl(M.label(id), re) + (n ? ' · 의견서 ' + n : '') + '</button>'; }).join('') + '</div>' : '<div class="sh-meta">맞는 목차가 없습니다.</div>') +
       (!CAN.see ? '' : '<h4>의견서 ' + D.length + '건</h4>' + D.slice(0, 50).map(function (r) {
-        var x = r.x, t = (TEXT[x.id] || []).join(' ').replace(/\s+/g, ' '), i = t.search(re);
+        var x = r.x, t = plain(x.id).replace(/\s+/g, ' '), i = t.search(re);
         return '<button type="button" class="op-hit" data-act="hit" data-id="' + esc(x.id) + '"><b>' + F.hl(x.title, re) + '</b><small>' + F.hl(brief(x), re) + ' · ' + F.hl(x.top.map(M.label).join(', '), re) + '</small>' + (i >= 0 ? '<span>' + (i > 60 ? '… ' : '') + F.hl(t.slice(Math.max(0, i - 60), i + 160), re) + ' …</span>' : '') + '</button>';
       }).join('') + (D.length > 50 ? '<div class="sh-meta">앞의 50건만 보입니다. 낱말을 더해 보세요.</div>' : '')) + '</div>';
   }
+  function plain(id) { var t = (TEXT[id] || []).join('\n'), N = []; return R.bare(t.replace(R.NOTE, function (m, k, n, s) { N.push(s); return m; })) + (N.length ? '\n' + N.join('\n') : ''); }      // 찾기용: 각주 때문에 낱말이 끊기지 않게 각주를 맨 뒤로
   function brief(x) { return [x.co, x.by, x.day ? ymd(x.day) : '날짜 없음'].filter(Boolean).join(' · '); }
 
   /* ---------- 팝업: 의견서 비교 ---------- */
@@ -111,17 +110,40 @@
         '<div class="op-panes' + (many ? ' many' : '') + '">' + VIEW.show.map(pane).join('') + '</div>' : '<div class="fm-bd"><div class="lw-empty">' + (TYPE ? '고른 회사 성격의 의견서가 없습니다.' : '이 목차에 넣은 의견서가 아직 없습니다. 첫 화면의 「의견서 올리기」로 등록할 수 있습니다.') + '</div></div>'));
     if (!CAN.see) return;
     $('opType2').addEventListener('change', function () { TYPE = this.value; tell(); paint(); });
+    VIEW.show.forEach(function (s) { renote(get(s)); });
     var on = dlg.querySelector('.op-tab.on'), bar = dlg.querySelector('.op-tabs'); if (on) bar.scrollLeft = on.offsetLeft - 60;
     dlg.querySelectorAll('[data-type]').forEach(function (s) { s.addEventListener('change', function () { retype(get(s.dataset.type), s); }); });
   }
   function doc(x) {
     var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 원본을 다운로드해 확인해 주세요.</div>';
-    var L = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean), n = R.start(L), E = R.ending(L), Q = R.questions(L);
+    var W = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).reduce(function (a, l) { if (a.length && !R.bare(l).trim()) a[a.length - 1] += l; else a.push(l); return a; }, []), L = W.map(function (l) { return R.bare(l).trim(); }), n = R.start(L), E = R.ending(L), Q = R.questions(L);
     // 표지·수신·목차는 접어 두고 본문부터 보여 줍니다. 본문이 시작하는 곳을 못 찾으면 처음부터 보여 줍니다
-    return (n ? '<details class="op-front"><summary>표지 등 앞부분 ' + n + '줄 보기</summary>' + lines(L.slice(0, n), E, Q, 0) + '</details>' : '') + lines(L.slice(n), E, Q, n);
+    return (n ? '<details class="op-front"><summary>표지 등 앞부분 ' + n + '줄 보기</summary>' + lines(L.slice(0, n), W, E, Q, 0) + '</details>' : '') + lines(L.slice(n), W, E, Q, n);
   }
-  function lines(L, E, Q, from) {
-    return L.map(function (l, i) { var e = E[from + i]; return l ? '<p' + (e ? ' class="' + e + (E[from + i - 1] === e ? '' : ' first') + '"' : Q[from + i] ? ' class="' + Q[from + i] + '"' : l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + esc(l) + '</p>' : ''; }).join('');
+  function noted(s) {                                          // 각주 번호를 단추로 바꿉니다
+    var o = '', at = 0; s.replace(R.NOTE, function (m, k, n, t, i) { o += esc(s.slice(at, i)) + '<button type="button" class="op-fn" data-act="fn" data-k="' + k + '" data-n="' + n + '" data-t="' + esc(t) + '" aria-label="' + k + ' ' + n + ' 보기" aria-expanded="false">' + (k === '미주' ? '미주 ' : '') + n + ')</button>'; at = i + m.length; return m; });
+    return o + esc(s.slice(at));
+  }
+  var tip = null;
+  function untip() { if (tip) { tip.b.setAttribute('aria-expanded', 'false'); tip.el.remove(); tip = null; } }
+  function note(b) {                                           // 각주 말풍선. 번호를 다시 누르거나 다른 곳을 누르거나 본문을 굴리면 닫힙니다
+    var same = tip && tip.b === b; untip(); if (same) return;
+    var e = document.createElement('div'); e.className = 'op-tip'; e.setAttribute('role', 'note'); e.tabIndex = -1; e.innerHTML = '<b>' + b.dataset.k + ' ' + b.dataset.n + '</b><div>' + esc(b.dataset.t) + '</div><i></i>'; dlg.appendChild(e); b.setAttribute('aria-expanded', 'true');
+    var r = b.getBoundingClientRect(), W = innerWidth, h = e.offsetHeight, wd = e.offsetWidth, x = Math.max(10, Math.min(W - wd - 10, r.left + r.width / 2 - wd / 2)), up = r.top - h - 12 > 10;
+    e.classList.toggle('below', !up); e.style.left = x + 'px'; e.style.top = (up ? r.top - h - 10 : r.bottom + 10) + 'px'; e.lastChild.style.left = Math.max(12, Math.min(wd - 24, r.left + r.width / 2 - x - 6)) + 'px';
+    tip = { b: b, el: e };
+  }
+  // 각주 표시를 넣기 전에 올린 의견서는 저장된 글에 각주 자리가 없습니다. 다운로드가 허용된 회원이 열면 원본을 다시 읽어 표시합니다(저장된 글은 그대로)
+  var SINCE = '2027-01-01T01:00:00';
+  function renote(x) {
+    var g = TEXT[x.id], now = gen; if (!CAN.dl || !g || x.re || x.at > SINCE || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(g) || g.join('').indexOf('⟦') >= 0) return; x.re = 1;
+    call({ act: 'get', id: x.id }).then(function (d) { return F.extract(new Blob([F.bytes(d.data)]), x.ext, true); }).then(function (p) {
+      if (now !== gen || p.join('').search(R.NOTE) < 0) return; TEXT[x.id] = p;
+      dlg.querySelectorAll('.op-pane').forEach(function (s) { if (s.dataset.id !== x.id) return; var o = s.querySelector('.op-doc'), y = o.scrollTop; o.innerHTML = doc(x); o.scrollTop = y; });
+    }).catch(function () { });
+  }
+  function lines(L, W, E, Q, from) {
+    return L.map(function (l, i) { var e = E[from + i]; return l ? '<p' + (e ? ' class="' + e + (E[from + i - 1] === e ? '' : ' first') + '"' : Q[from + i] ? ' class="' + Q[from + i] + '"' : l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + noted(W[from + i]) + '</p>' : ''; }).join('');
   }
   function pane(id, i) {
     var x = get(id), f = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
@@ -202,7 +224,7 @@
   }
   async function pagesOf(p) {
     var x = ext(p.name); if (EXTS.indexOf(x) < 0) throw new Error('올릴 수 없는 파일 형식입니다.'); if (!p.f.size) throw new Error('빈 파일입니다.'); if (p.f.size > MAX) throw new Error('파일이 20MB를 넘습니다.');
-    var g = await F.extract(p.f, x); if (!F.scanned(g, x)) return g;
+    var g = await F.extract(p.f, x, true); if (!F.scanned(g, x)) return g;
     p.scan = true;
     try { return await F.ocr(new Uint8Array(await p.f.arrayBuffer()), x, g, function (t) { p.st = t; stat(p); }, function () { return UP.indexOf(p) >= 0; }); } catch (e) { return []; }
   }
@@ -280,33 +302,12 @@
   }
 
   /* ---------- 관리자: 아이디별 권한 ---------- */
-  // 회원 관리 비밀번호가 맞으면 모든 의견서를 보고 고칠 수 있고, 회원마다 검색과 다운로드를 켜고 끕니다. 「관리자」 창의 회원 관리에도 같은 표가 나옵니다
-  var adl = dialog('opAdm', 'opAT');
-  function admin(msg) {
-    adl.classList.toggle('small', !CAN.admin);
-    adl.innerHTML = head('opAT', '의견서 권한 관리', '') + '<div class="fm-bd">' + (CAN.admin ? '<div id="opPerm"></div>' : '<form class="sh-login op-login" autocomplete="off"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit" class="primary">열기</button><span class="sh-msg" role="status">' + esc(msg || '') + '</span></form>') + '</div>';
-    if (!adl.open) adl.showModal();
-    place();
-    if (CAN.admin) return perms($('opPerm'));
-    adl.querySelector('form').addEventListener('submit', function (e) {
-      e.preventDefault(); var p = this.querySelector('input').value, b = this.querySelector('button'), m = this.querySelector('.sh-msg'); if (!p) return;
-      if (busy || UP.some(function (u) { return !u.done; })) return say(m, '올리던 의견서가 있습니다. 마치거나 닫은 뒤 다시 해 주세요.');
-      b.disabled = true; say(m, '확인하는 중입니다.', true);
-      MB().opinion({ act: 'members' }, true, p).then(function () { ADM = true; return load(); }).then(function () { if (CAN.admin && adl.open) admin(); }).catch(function (e) { b.disabled = false; say(m, why(e)); });
-    });
-  }
-  // 가운데에 띄운 뒤 왼쪽 위를 고정해, 오른쪽 아래 모서리를 끌면 끈 만큼 커지게 합니다
-  function place() { adl.style.cssText = ''; var r = adl.getBoundingClientRect(); adl.style.margin = '0'; adl.style.left = r.left + 'px'; adl.style.top = r.top + 'px'; }
-  window.addEventListener('resize', function () { if (adl.open) place(); });
-  // 바깥을 누르면 닫습니다. 모서리를 끄는 동작은 바깥을 누른 것으로 보지 않습니다
-  var out = false; function off(e) { var r = adl.getBoundingClientRect(); return e.target === adl && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); }
-  adl.addEventListener('pointerdown', function (e) { out = off(e); });
-  adl.addEventListener('click', function (e) { if (out && off(e) || e.target.closest('[data-act=close]')) adl.close(); });
+  // 사이트의 「관리자」 창 > 회원 관리 아래에 나오는 표입니다(member.js 가 부름). 비밀번호가 맞으면 이 탭에서도 관리자로 모든 의견서를 보고 고칠 수 있고, 새로고침하거나 「관리자 끄기」를 누르면 끝납니다
   function perms(el) {
     var D = null; el.setAttribute('data-private', '');
     el.innerHTML = '<h4>의견서 권한</h4><div class="op-perr">불러오는 중입니다.</div>';
     MB().opinion({ act: 'members' }, true).then(function (d) {
-      D = d.members;
+      D = d.members; if (!ADM) { ADM = true; if (w.style.display === 'block') enter(); }
       el.innerHTML = '<h4>의견서 권한</h4><p class="op-pn">올리기는 모든 회원이 할 수 있습니다. 검색(목록과 본문 보기)과 다운로드는 체크한 회원만 됩니다. 처음에는 모두 꺼져 있고, 다운로드를 켜면 검색도 켜집니다. 검색이 허용된 회원은 화면의 본문을 복사할 수 있습니다.</p>' +
         '<input type="search" class="op-pq" placeholder="아이디나 이름 찾기" aria-label="아이디나 이름 찾기"><div class="op-pw"><table class="op-pt"><thead><tr><th>아이디</th><th>이름</th><th>소속팀, 직책</th><th>검색</th><th>다운로드</th></tr></thead><tbody></tbody></table></div><div class="op-perr" role="status"></div>';
       rows(''); el.querySelector('.op-pq').addEventListener('input', function () { rows(this.value); });
@@ -329,7 +330,7 @@
   w.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
     if (a === 'reload') return load(); if (!ITEMS) return;
-    if (a === 'adm') return admin(); if (a === 'admoff') { ADM = false; MB().forget(); return load(); } if (a === 'up') return form();
+    if (a === 'admoff') { ADM = false; MB().forget(); return load(); } if (a === 'up') return form();
     if (a === 'law') return law(+b.dataset.n);
     if (a === 'etc') return open(ETC);
     if (a === 'go') { law(M.info[b.dataset.id].book); map.go(b.dataset.id); $('opMap').scrollIntoView({ block: 'nearest' }); return; }
@@ -340,11 +341,14 @@
     if (a === 'sug') { p.auto = ''; var i = p.top.indexOf(b.dataset.id); if (i >= 0) p.top.splice(i, 1); else if (p.top.length < TOPS) p.top.push(b.dataset.id); else { p.bad = true; p.st = '목차는 ' + TOPS + '곳까지 넣을 수 있습니다.'; } return card(p); }
     if (a === 'choose') choose(p.top, function (s) { p.top = s; p.auto = ''; if (p.law < 0) { p.law = R.bookOf(s[0]); advise(p); } p.bad = false; p.st = ''; card(p); }, p.law < 0 ? 0 : p.law);
   });
+  dlg.addEventListener('scroll', untip, true); dlg.addEventListener('close', untip); window.addEventListener('resize', untip);
+  dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip) { e.preventDefault(); var b = tip.b; untip(); b.focus(); } });
   dlg.addEventListener('click', function (e) {
+    if (e.target.closest('.op-tip')) return; var fn = e.target.closest('[data-act=fn]'); if (!fn) untip();
     if (e.target === dlg) return dlg.close();
     var b = e.target.closest('[data-act]'), p = e.target.closest('.op-pane'), a = b && b.dataset.act; if (!ITEMS || !VIEW) return;
     if (p && +p.dataset.pane !== VIEW.pane) { VIEW.pane = +p.dataset.pane; dlg.querySelectorAll('.op-pane').forEach(function (s, i) { s.classList.toggle('on', i === VIEW.pane); }); dlg.querySelectorAll('.op-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.id === VIEW.show[VIEW.pane]); }); }
-    if (!b) return;
+    if (!b) return; if (a === 'fn') return note(b);
     if (a === 'close') return dlg.close();
     if (a === 'tab') { var at0 = VIEW.show.indexOf(b.dataset.id); if (at0 >= 0) VIEW.pane = at0; else VIEW.show[VIEW.pane] = b.dataset.id; VIEW.edit = ''; VIEW.tops = null; return paint(); }
     if (a === 'cols') {
@@ -375,6 +379,6 @@
   document.addEventListener('nlrc-login', function () { if (w.style.display === 'block') enter(); });
   window.NLRC_OPINIONS = { perms: perms, show: function (on) {
     var was = w.style.display === 'block'; w.style.display = on ? 'block' : 'none';
-    if (!on) { [pdl, dlg, adl].forEach(function (d) { if (d.open) d.close(); }); return; } if (!was) enter();
+    if (!on) { [pdl, dlg].forEach(function (d) { if (d.open) d.close(); }); return; } if (!was) enter();
   } };
 })();
