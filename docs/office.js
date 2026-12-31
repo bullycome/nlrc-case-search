@@ -1,4 +1,4 @@
-// 왼쪽 메뉴 「내부관리」: 휴가 등 신청, 외근 등록, 업무현황, 결재/승인, 메신저(chat.js). vault.js, chat.js, work.js(업무현황) 뒤에, laws.js 보다 먼저 불러야 합니다.
+// 왼쪽 메뉴 「내부관리」: 휴가 등 신청, 업무 일정(외근 등록), 업무현황, 결재/승인, 메신저(chat.js). vault.js, chat.js, work.js(업무현황) 뒤에, laws.js 보다 먼저 불러야 합니다.
 // 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Office.gs). 누구인지는 회원 로그인으로 확인하고, 결재 차례와 조회 기간도 구글 쪽에서 가립니다.
 // 신청·외근 내용은 이 저장소와 브라우저 저장소에 남기지 않습니다. 화면에 data-private 을 달아 이용 기록에도 넣지 않습니다.
 (function () {
@@ -7,7 +7,7 @@
   var READY = false;
   // 법정 휴가 이름은 근로기준법 제60조·제73조·제74조, 남녀고용평등법 제18조의2부터 제18조의4까지, 제22조의2를 따릅니다(2026. 12. 31. 시행 중인 법)
   var KINDS = ['연차휴가', '반차(오전)', '반차(오후)', '경조휴가', '병가', '공가', '생리휴가', '출산전후휴가', '유산·사산휴가', '배우자 출산전후휴가', '배우자 유산·사산휴가', '난임치료휴가', '가족돌봄휴가'];
-  var NAME = { leave: '휴가 등 신청', outing: '외근 등록', work: '업무현황', approve: '결재/승인', chat: '메신저' }, TABS = {};
+  var NAME = { leave: '휴가 등 신청', outing: '업무 일정', work: '업무현황', approve: '결재/승인', chat: '메신저' }, TABS = {};
   Object.keys(NAME).forEach(function (k) { TABS[k] = NAME[k] + (READY ? '' : ' (준비중)'); });
   var V = window.NLRC_VAULT, CH = window.NLRC_CHAT;
   if (!CH) { delete NAME.chat; delete TABS.chat; }
