@@ -3,6 +3,7 @@
 // 회사명과 서류 내용은 저장소, 브라우저 저장소, 이용 기록에 남기지 않고 다른 서비스로 보내지 않습니다. 본문 추출과 비교도 브라우저 안에서 합니다.
 (function () {
   'use strict';
+  var PUB = window.NLRC_PUB, SEG = 'mine';                    // SEG: 회원사 자료(mine) · 공공기관 자료(pub)
   var V = window.NLRC_VAULT, CHK = window.NLRC_RULES_CHECK, SHR = window.NLRC_SHARE;
   if (!V || !CHK) return;
   var KINDS = ['취업규칙', '단체협약', '근로계약서', '유연근무제 합의서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'], ADDED = ['단체협약', '유연근무제 합의서'];      // ADDED: 구글 쪽 코드가 모르는 종류라 메모의 첫 줄에 적습니다
@@ -136,25 +137,34 @@
   function wipe() {                                           // 잠기면 화면과 메모리의 서류 내용을 지웁니다
     ITEMS = null; TEXT = {}; ARTS = {}; PICK = []; CMP = null; CKS = []; busy = false;
     if (dlg.open) dlg.close();
-    dlg.innerHTML = ''; w.innerHTML = '';
+    dlg.innerHTML = ''; w.innerHTML = ''; if (PUB) PUB.wipe();
     if (w.style.display === 'block') enter();
   }
   V.onLock(wipe);
-  function enter() { V.gate(w, '회원사 각종 서식 및 규정', load); }
+  function enter() { V.gate(w, '회원사 각종 서식 및 규정', frame); }
+  function frame() {
+    w.innerHTML = (PUB ? '<div class="fm-seg" role="group" aria-label="자료 구분"><button type="button" data-act="seg" data-v="mine">회원사 자료</button><button type="button" data-act="seg" data-v="pub">공공기관 자료</button></div>' : '') + '<div id="fmMine"></div><div id="fmPub"></div>';
+    seg(SEG); load();
+  }
+  function seg(v) {                                           // 회원사 서류와 공개된 공공기관 규정을 따로 보여 줍니다
+    SEG = v; $('fmMine').hidden = v !== 'mine'; $('fmPub').hidden = v !== 'pub';
+    w.querySelectorAll('[data-act="seg"]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
+    if (v === 'pub') PUB.mount($('fmPub'), dlg, { esc: esc, ko: ko, uniq: uniq, ymd: ymd, flat: flat, terms: terms, reOf: reOf, hl: hl, cut: cut, headOf: headOf, top: top, RE: RE });
+  }
   function load() {
-    w.innerHTML = '<div class="lw-card lw-empty">서류를 불러오는 중입니다.</div>';
+    $('fmMine').innerHTML = '<div class="lw-card lw-empty">서류를 불러오는 중입니다.</div>';
     V.call({ t: 'list' }).then(function (d) {
       var u = bytes(d.z);
       return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (!V.on()) return; ITEMS = d.items.map(dress); TEXT = T; ARTS = {}; draw(); });
     }).catch(function (e) {
       if (!V.on()) return;
-      w.innerHTML = '<div class="lw-card lw-empty">' + esc(e.message) + ' <button type="button" data-act="reload">다시 불러오기</button></div>';
+      $('fmMine').innerHTML = '<div class="lw-card lw-empty">' + esc(e.message) + ' <button type="button" data-act="reload">다시 불러오기</button></div>';
     });
   }
   function bytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
 
   function draw() {
-    w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="fmQ" placeholder="조항 찾기: 예) 경조휴가, 수습 3개월, 비밀유지" aria-label="조항 찾기">' +
+    $('fmMine').innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="fmQ" placeholder="조항 찾기: 예) 경조휴가, 수습 3개월, 비밀유지" aria-label="조항 찾기">' +
       '<select id="fmCo" aria-label="회사"></select><select id="fmKind" aria-label="서류 종류">' + opts(KINDS, '', '모든 서류') + '</select>' +
       '<button type="button" class="primary" data-act="cmp">각사별 비교</button><button type="button" data-act="up" id="fmUp" aria-expanded="false">서류 올리기</button><button type="button" data-act="lock">잠그기</button></div>' +
       '<div class="lw-hint" id="fmHint"></div></div><div id="fmForm"></div><div id="fmList"></div>';
@@ -513,10 +523,12 @@
   }
 
   function click(e) {
-    var b = e.target.closest('[data-act]'); if (!b || !ITEMS && b.dataset.act !== 'reload') return;
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    if (b.dataset.act === 'seg') return seg(b.dataset.v);
+    if (b.dataset.act === 'close') return dlg.close();
+    if (!ITEMS && b.dataset.act !== 'reload') return;
     var act = b.dataset.act, c = b.closest('[data-id]'), x = c && ITEMS && ITEMS.filter(function (y) { return y.id === c.dataset.id; })[0];
     if (act === 'reload') return load();
-    if (act === 'close') return dlg.close();
     if (act === 'lock') return V.lock();
     if (act === 'up') return form();
     if (act === 'naver') return naver(x ? c.querySelector('[data-f="co"]').value || x.co : $('fmNewCo').value, b);
