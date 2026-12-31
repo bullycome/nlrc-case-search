@@ -48,6 +48,7 @@ mailDown = true; ok(of(T.shin, 'submit', D).ok, '메일을 못 보내도 상신�
 ok(seen() === '0,0,0' && of(T.shin, 'docs').mine[0].st === '반려' && of(T.shin, 'docs').mine[0].steps[0].note === '=1+1' && of(T.sam, 'docs').done[0].steps[0].note === '인수인계 확인', '반려하면 멈추고 신청인이 사유를 봄');
 books['휴가 등 신청'][1][1] = new Date(Date.now() - 367 * 86400000);
 ok(of(T.shin, 'docs').mine.length === 1 && of(T.il, 'docs').done.length === 1 && adm('adminDocs').docs.length === 2, '1년이 지나면 본인과 결재권자에게는 안 보이고 관리자에게는 보임');
+{ const n = adm('adminDocs').docs, x = n[0].id; ok(!of(T.il, 'adminDocDel', { id: x }).ok && !post({ t: 'office', pw: 'x', act: 'adminDocDel', id: x }).ok && adm('adminDocs').docs.length === n.length && !adm('adminDocDel', { id: '' }).ok, '문서 지우기는 회원 관리 비밀번호가 있어야 함'); adm('adminDocDel', { id: x }); ok(adm('adminDocs').docs.every(d => d.id !== x) && adm('adminDocs').docs.length === n.length - 1 && !adm('adminDocDel', { id: x }).ok, '고른 문서 하나만 지워짐'); }
 of(T.shin, 'outadd', { day: '2027-01-05', name: '신청인', place: '가상 노동청', time: '2시간' }); const oid = of(T.il, 'outs', { ym: '2027-01' }).items[0];
 ok(oid && !oid.mine && !of(T.il, 'outdel', { id: oid.id }).ok && !of(T.il, 'outs', { ym: '2027-02' }).items.length, '외근은 회원 모두가 달별로 보고, 지우기는 등록한 사람만');
 ok(!JSON.stringify([of(T.shin, 'docs'), of(T.shin, 'teams'), of(T.il, 'outs', { ym: '2027-01' })]).includes(no.il), '회원번호는 회원에게 내보내지 않음');
@@ -78,7 +79,7 @@ const go = async (p, m) => { await p.click(`#sideNav [data-mode=${m}]`); await p
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } }, text = (p, t) => p.locator('#officeWrap', { hasText: t }).waitFor().then(() => true, () => false);
 try {
   const a = await open('u1', '김신청'), b = await open('u2', '박일차'), c = await open('u3', '최이차');
-  ok(await a.evaluate(() => [...document.querySelectorAll('#sideNav>*')].map(e => e.textContent.trim()).join('|')).then(t => (/^내부관리\|휴가 등 신청 \(준비중\)\|외근 등록 \(준비중\)\|업무현황 \(준비중\)\|결재\/승인 \(준비중\)\|업무관리\|(New)?행정해석/.test(t))), '왼쪽 메뉴가 내부관리와 업무관리로 나뉨');
+  ok(await a.evaluate(() => [...document.querySelectorAll('#sideNav>*')].map(e => e.textContent.trim()).join('|')).then(t => (/^내부관리\|휴가 등 신청 \(준비중\)\|외근 등록 \(준비중\)\|업무현황 \(준비중\)\|결재\/승인 \(준비중\)\|채팅 \(준비중\)\|업무관리\|(New)?행정해석/.test(t))), '왼쪽 메뉴가 내부관리와 업무관리로 나뉨');
   await a.hover('#sideNav'); await shot(a, '1_왼쪽_메뉴');
   await a.click('#sideNav [data-mode=leave]'); await a.fill('#officeWrap .sh-login input', 'no'); await a.click('#officeWrap .sh-login button'); ok(await text(a, '맞지 않습니다') && !await a.locator('#ofLeave').count(), '관리자 비밀번호가 틀리면 안 열림');
   await go(a, 'leave'); ok(await text(a, '아직 등록된 팀이 없습니다'), '팀이 없으면 안내');
@@ -95,7 +96,8 @@ try {
   const r2 = b.locator('.of-t tr', { hasText: '포상휴가' }); await r2.locator('[data-of=no]').click(); await r2.locator('[data-of=reject]').click(); ok(await text(b, '반려 사유를 적어 주세요'), '화면에서도 사유 없이는 반려 안 됨'); await shot(b, '4b_반려'); await r2.locator('textarea').fill('일정 조정'); await r2.locator('[data-of=reject]').click(); ok(await text(b, '반려했습니다'), '반려'); await b.click('[data-box=done]'); ok(await b.locator('.of-t tbody tr').count() === 2, '결재한 문서 현황');
   await go(c, 'work'); await go(c, 'approve'); await c.locator('.of-t tbody tr', { hasText: '연차휴가' }).waitFor(); ok(true, '1차 승인 뒤 2차 화면에 나옴');
   await go(a, 'approve'); await a.click('[data-box=mine]'); ok(await text(a, '반려 사유: 일정 조정') && await text(a, '의견: 인수인계 후'), '신청인이 결과와 사유를 봄'); await shot(a, '5_내가_올린_문서');
-  await c.click('[data-box=all]'); await c.fill('#ofAdm input', ADM); await c.click('#ofAdm button'); await c.locator('.of-t tbody tr').nth(1).waitFor(); ok(true, '관리자 전체 문서');
+  await c.click('[data-box=all]'); await c.fill('#ofAdm input', ADM); await c.click('#ofAdm button'); await c.locator('.of-t tbody tr').nth(1).waitFor(); ok(true, '관리자 전체 문서'); await shot(c, '5b_전체_문서');
+  const dr = c.locator('.of-t tbody tr', { hasText: '포상휴가' }); await dr.locator('.of-del').click(); await dr.locator('.of-del').click(); await dr.waitFor({ state: 'detached' }); ok(await c.locator('.of-t tbody tr').count() === 1 && books['휴가 등 신청'].length === 2, '관리자가 문서를 지움'); await c.click('[data-box=mine]');
   await go(a, 'outing'); await a.fill('[name=day]', '2027-01-05'); await a.fill('[name=place]', '가상 노동청'); await a.fill('[name=time]', '14:00~16:00'); await a.click('#ofOut [type=submit]'); await a.waitForSelector('.of-ev'); ok(await text(a, '2027년 1월'), '외근을 등록하면 그 달 달력에 나옴');
   for (const [d, n, pl, t] of [['2027-01-05', '박일차', '가상전자 본사', '3시간'], ['2027-01-14', '최이차', '가상지방노동위원회', '4시간'], ['2027-01-21', '김신청', '가상물류 공장', '2시간']]) { await a.fill('[name=day]', d); await a.fill('[name=name]', n); await a.fill('[name=place]', pl); await a.fill('[name=time]', t); await a.click('#ofOut [type=submit]'); await a.locator('.of-ev', { hasText: pl }).waitFor(); }
   await shot(a, '6_외근_달력'); const ev = a.locator('.of-ev', { hasText: '가상물류' }); await ev.locator('button').click(); await ev.locator('button').click(); await ev.waitFor({ state: 'detached' }); await a.click('[data-of=next]'); ok(await text(a, '2027년 2월') && await text(a, '등록된 외근이 없습니다'), '지우기와 다음 달');

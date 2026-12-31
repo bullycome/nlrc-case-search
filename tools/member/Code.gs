@@ -51,6 +51,7 @@ function doPost(e) {
       case 'leave': return out_(leave_(r));
       case 'admin': return out_(admin_(r));
       case 'office': return out_(office_(r));                  // 내부관리(Office.gs)
+      case 'chat': return out_(chat_(r));                      // 채팅(Chat.gs)
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
     }
   } catch (err) {
@@ -123,16 +124,20 @@ function head_() { sheet_().getRange(1, 1, 1, HEAD.length).setValues([HEAD]); }
 
 function password_(r) {
   var m = member_(r.token); check_(m.id, derived_(r.p));
-  return locked_(function () {
+  var o = locked_(function () {
     var x = byNo_(m.no); setPw_(x, derived_(r.np));
     m.gen = x.gen + 1; return { ok: true, token: token_(m) };  // 다른 기기의 로그인은 풀리고 이 브라우저만 이어집니다
   });
+  chatEnd_(m, false); return o;
 }
 
 function leave_(r) {
   var m = member_(r.token); check_(m.id, derived_(r.p));
-  return locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
+  var o = locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
+  chatEnd_(m, true); return o;
 }
+// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다
+function chatEnd_(m, gone) { if (typeof chatOut_ === 'function') chatOut_(m, gone); }
 
 /* ---------- 회원 관리 ---------- */
 function admin_(r) {
@@ -140,14 +145,16 @@ function admin_(r) {
   if (n >= FAIL_MAX) fail_('비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤 다시 해 주세요.', 'auth');
   if (String(r.pw || '') !== ADMIN_PASSWORD) { c.put('admin', String(n + 1), FAIL_SEC); fail_('회원 관리 비밀번호가 맞지 않습니다.', 'auth'); }
   c.remove('admin');
+  var hit = null;
   if (r.act && r.act !== 'list') locked_(function () {
-    var x = byNo_(String(r.no || '')); if (!x) fail_('회원을 찾을 수 없습니다.');
+    var x = hit = byNo_(String(r.no || '')); if (!x) fail_('회원을 찾을 수 없습니다.');
     if (r.act === 'ok') cell_(x, C.st, '정상');
     else if (r.act === 'stop') cell_(x, C.st, '정지');
     else if (r.act === 'del') sheet_().deleteRow(x.n);
     else if (r.act === 'reset') setPw_(x, derived_(r.np));
     else fail_('알 수 없는 요청입니다.');
   });
+  if (hit && r.act !== 'ok') chatEnd_(hit, r.act === 'del');
   return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: x.mail, role: x.role, team: x.team, st: x.st, at: iso_(x.at), last: iso_(x.last), until: x.st === '대기' && x.at instanceof Date ? iso_(until_(x)) : '', over: x.st === '대기' && !usable_(x) }; }).reverse() };
 }
 
