@@ -263,9 +263,14 @@
   }
   // 충돌 표시(conflict.js)에 넘길 것. 공유 자료는 쓴 날짜를 알 수 없어, 인용한 판례·해석이 바뀐 것만 봅니다
   function what(x) { var u = x.u, d = x.d, c = u.c && u.c.length ? u.c[u.c.length - 1] : null; return { set: 'g', doc: d.id, id: '', court: u.j ? u.j[0] : '', no: u.j ? u.j[2] : c ? c[0] : '', date: u.j ? u.j[1] : c ? c[1] : d.shared || !d.date ? '' : d.date.length < 7 ? d.date.slice(0, 4) + '-12-31' : d.date.length < 10 ? d.date + '-28' : d.date, unknown: d.shared, title: u.title, text: u.t }; }
+  // 결과의 제목(guides-search.js 의 heading). 본문에서 옮긴 문장은 따옴표로 묶고, 원래 소제목은 출처 옆에 적습니다. 옮길 문장이 없으면 회시번호를 씁니다
+  function head(r) {
+    var u = r.x.u, h = r.h || (r.h = E.heading(u, R.slots, r.best)), c = cite(u);
+    return h.cut ? '“' + mk(h.t) + '”' : h.weak && c.length ? esc(c.slice(-1)[0]) + (h.t.length > 1 ? ' ' + mk(h.t) : '') : mk(h.t);
+  }
   function row(r) {
-    var u = r.x.u, d = r.x.d, m = named(d, u);
-    return '<span class="t">' + mk(u.title) + '</span><span class="c">' + esc(m.cite || m.doc) + isNew(d) + (CF && CF.has(what(r.x)) ? ' <i>주의</i>' : '') + '</span>';
+    var u = r.x.u, d = r.x.d, m = named(d, u), t = head(r), s = r.h.cut && r.h.sec.length < 40 && r.h.sec !== m.doc ? r.h.sec : '';
+    return '<span class="t">' + t + '</span><span class="c">' + esc((m.cite || m.doc) + (s ? ' · ' + s : '')) + isNew(d) + (CF && CF.has(what(r.x)) ? ' <i>주의</i>' : '') + '</span>';
   }
   // 오른쪽에 먼저 보여 줄 대목(원문 그대로): 찾은 말이 모인 곳에서 시작해 900자쯤까지. 짧은 글은 다 보여 줍니다
   function brief(u, r) {
@@ -283,8 +288,8 @@
     PICK = u;
     var pt = whole(d, u).length;
     var same = t.all && pt === 1 && !u.o && !(u.a || []).length;          // 이미 전문이 다 보이면 「전체 보기」를 두지 않습니다
-    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(u.title) + '</h3><div class="gd-src">' + (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + '<b>' + esc(m.cite || m.doc) + '</b>' + isNew(d) +
-      (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) : '') + '</div>' +
+    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + head(r) + '</h3><div class="gd-src">' + (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + '<b>' + esc(m.cite || m.doc) + '</b>' + isNew(d) +
+      (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) + (r.h.t !== u.title ? ' > ' + esc(u.title) : '') : r.h.t !== u.title ? '<br>' + esc(u.title) : '') + '</div>' +
       '<div class="gd-acts">' + (same ? '' : '<button type="button" data-act="open">전체 보기</button>') + '<button type="button" data-act="src">원본 자료 보기</button><button type="button" data-act="from" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
       window.NLRC_PREC.source([['자료', d.title], [d.shared ? '올린 사람' : '낸 곳', d.by], ['분야', d.cat], ['종류', d.kind + (d.sort ? ' · ' + d.sort : '')], [d.shared ? '공유일' : '발행', d.shared ? ymd(d.at) : ymd(d.date) || '표시 없음'], ['위치', where(d, u)]]);
     if (CF) h += CF.box(what(r.x));
