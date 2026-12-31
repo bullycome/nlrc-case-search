@@ -93,7 +93,7 @@ try {
   await b.mouse.move(box.x + 600, box.y + 200); await b.mouse.wheel(0, -500); await b.waitForTimeout(100); const t1 = await tf(); await b.mouse.down(); await b.mouse.move(box.x + 500, box.y + 260, { steps: 4 }); await b.mouse.up(); const t2 = await tf();
   ok(t1[2] > t0[2] && Math.abs(t2[0] - t1[0] + 100) < 1 && Math.abs(t2[1] - t1[1] - 60) < 1 && !await b.evaluate(() => document.querySelector('#opDlg').open), '휠로 확대하고 끌어서 옮김');
   await b.click('[data-z=fit]'); await b.waitForTimeout(400); await b.click('.op-area.v2 .op-far'); await b.waitForTimeout(400); await b.mouse.move(700, 40); await shot(b, '6_가까이_본_지도'); await row(b, S).locator('.c').click();
-  ok(await b.locator('.op-tab').count() === 3 && await b.locator('.op-pane').count() === 1, '목차 오른쪽 단추로 의견서 팝업, 의견서마다 탭'); await b.click('[data-act=cols][data-n="2"]'); await shot(b, '7_나란히_비교');
+  ok(await b.locator('.op-tab').count() === 3 && await b.locator('.op-pane').count() === 1, '목차 오른쪽 단추로 의견서 팝업, 의견서마다 탭'); await b.click('[data-act=cols][data-n="2"]'); ok(await b.locator('.op-front:not([open])').count() === 2 && /질의 요지/.test(await b.locator('.op-doc > p').first().textContent()), '표지는 접고 본문부터 보임'); await shot(b, '7_나란히_비교');
   await b.locator('.op-tab').nth(2).click(); ok((await b.locator('.op-pane h3').allTextContents()).join() === '징계해고 절차와 징계사유 검토의견서,영업팀장 징계해고의 정당성에 관한 의견서', '탭을 누르면 고른 칸이 바뀜');
   ok(!await b.locator('[data-act=down]').count() && !await b.locator('.op-pane [data-act=edit]').count(), '다운로드와 관리 단추가 없음');
   await b.selectOption('#opType2', '병원·의료기관'); ok(await b.locator('.op-tab').count() === 1, '회사 성격으로 거름'); await b.selectOption('#opType2', ''); await b.click('#opDlg [data-act=close]');

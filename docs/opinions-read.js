@@ -195,5 +195,32 @@
     var E = ends(pages), text = pages.join('\n').normalize('NFC'), t = title(E, file), a = authors(E.head.concat(E.tail)), d = day(E), c = company(E, text, file);
     return { title: t, authors: a, day: d, company: c, topics: suggest(t.title + ' ' + file.normalize('NFC').replace(/_/g, ' '), text) };
   }
-  window.NLRC_OPREAD = { read: read, suggest: suggest, ETC: ETC, WORD: WORD };
+  // 본문이 시작하는 줄. 첫 번호 제목(Ⅰ., 1., 제1장)이나 「질의 요지」 같은 제목 바로 뒤에 문장이 오는 곳입니다.
+  // 차례(제목만 이어짐)는 건너뜁니다. 앞부분에 긴 문장이 여럿이면 접지 않도록 0을 돌려줍니다.
+  var NAMED = /^[\[【〔<■□○●◆◇▶\s]*(?:질의\s*(?:의\s*)?(?:요지|내용|사항|배경)|질의|사실\s*관계|기초\s*사실|사안의\s*(?:개요|요지)|검토\s*(?:의\s*)?(?:배경|의견|사항|내용|요지))[\]】〕>\s:：]*$/;
+  function level(l) {
+    if (l.length > 70 || /(?:다|요|까)[.?]?$/.test(l) || /(?:\.{3,}|…|·{3,}|\s)\s*\d+\s*$/.test(l)) return 0;
+    if (/^(?:Ⅰ|I)\s*[.．、]?\s*[가-힣]|^제\s*1\s*장/.test(l)) return 1;
+    if (/^(?:[ⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|I[IVX]+\s*[.．]|V[I]*\s*[.．]|제\s*\d+\s*장)/.test(l)) return 9;
+    if (/^1\s*[.．]\s*[가-힣(「]/.test(l) || NAMED.test(l)) return 2;
+    if (/^\d{1,2}\s*[.．]\s*[가-힣(「]/.test(l)) return 9;
+    return /^(?:[가-하]\s*[.．)]|\(?\d{1,2}\)|[①-⑳])/.test(l) ? 3 : 0;
+  }
+  function start(L) {
+    var long = 0, chars = 0;
+    for (var i = 0; i < L.length && i < 150; i++) {
+      var v = level(L[i]);
+      if (v === 1 || v === 2) {
+        for (var k = i + 1, up = v; k < L.length && k < i + 5; k++) {
+          var n = level(L[k]); if (n) { if (n === 9 || n < up || (n === up && !NAMED.test(L[i]))) break; up = n; continue; }
+          if (L[k].length >= 20 && !/\s\d+\s*$|\.{3,}|…\s*\d/.test(L[k])) return i;
+        }
+      }
+      if (L[i].length >= 40 && /다\.?$/.test(L[i])) long++;
+      chars += L[i].length;
+      if (long > 2 || chars > 2500) return 0;
+    }
+    return 0;
+  }
+  window.NLRC_OPREAD = { read: read, start: start, suggest: suggest, ETC: ETC, WORD: WORD };
 })();
