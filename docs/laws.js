@@ -56,6 +56,7 @@
 
   // ---------- 화면 뼈대 ----------
   var ICON = {
+    chat: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12.5h5"/></svg>',
     leave: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M4 10h16"/><path d="M9 15.5l2 2 4-4"/></svg>',
     outing: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     work: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12 20V9"/><path d="M17 20V4"/></svg>',
@@ -232,7 +233,7 @@
       else if (m === 'forms' && !/^#forms/.test(location.hash)) history.replaceState(null, '', '#forms');
       else if (m === 'bully' && !/^#bully/.test(location.hash)) history.replaceState(null, '', '#bully');
       else if (INNER.indexOf(m) >= 0) history.replaceState(null, '', '#' + m);
-      else if (m === 'case' && /^#(leave|outing|work|approve|law|issue|guide|interp|share|rules|forms|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (m === 'case' && /^#(leave|outing|work|approve|chat|law|issue|guide|interp|share|rules|forms|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }
@@ -493,7 +494,7 @@
     return loadDoc(id).then(function (d) {
       var chs = [], seen = {};
       d.articles.forEach(function (a) { var c = a.ch.split(' > ')[0]; if (c && !seen[c]) { seen[c] = 1; chs.push([c, a.k]); } });
-      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span></div>' +
+      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span> <button type="button" data-chat="#law=' + esc(id) + '" data-t="' + esc(d.name) + '" data-s="' + esc(d.head) + '">채팅에 보내기</button></div>' +
         '<div class="lw-meta">조문 ' + d.articles.length + '개 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a> · 받은 날 ' + esc(d.fetchedAt) + '</div>' +
         // 본문이 첨부파일(PDF·HWP)로만 올라온 행정규칙(예: 최저임금 고시): 받은 글은 담당 부서 한 줄뿐이라 원문 첨부파일을 보라고 알립니다.
         (/폐지\]\s*$/.test(d.head || '') ? '<div class="lw-notice lw-repeal"><b>폐지 고시</b> 이 고시는 다른 고시를 폐지하는 고시입니다. 시행일(' + esc((d.head.match(/시행\s*([\d.\s]+?)\.?\]/) || ['', ''])[1]) + '.)부터 폐지 대상 고시는 효력을 잃습니다.</div>' : '') +

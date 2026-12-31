@@ -204,7 +204,7 @@
   function what(x) { return { set: 'i', id: x.id, no: x.no, date: x.date, title: x.title, text: x.text }; }
   function card(r, n) {
     var u = r.x.u, x = u.x, s = D.sources[x.s];
-    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (x.share && x.share.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
+    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (x.share && x.share.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + (x.share ? '' : '<button type="button" data-chat="interp|i|' + esc(x.no || x.title) + '" data-t="' + esc(x.title) + '" data-s="' + esc(cite(x)) + '">채팅에 보내기</button>') + '</div>' +
       window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src], ['공유', x.share && [x.share.by && '올린 사람 ' + x.share.by, ymd(x.at) + ' 「업무자료 공유」'].filter(Boolean).join(', ')], ['같은 회시', (x.d || []).map(function (a) { return a[0] + (a[1] ? ' (회시일 ' + ymd(a[1]) + '로 표기)' : ''); }).join(', ')], ['같은 내용의 다른 번호', (x.n || []).join(', ')]]);
     if (CF) h += CF.box(what(x));
     h += (window.NLRC_GUIDES ? window.NLRC_GUIDES.related(what(x)) : '');

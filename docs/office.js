@@ -1,4 +1,4 @@
-// 왼쪽 메뉴 「내부관리」: 휴가 등 신청, 외근 등록, 업무현황, 결재/승인. vault.js 뒤에, laws.js 보다 먼저 불러야 합니다.
+// 왼쪽 메뉴 「내부관리」: 휴가 등 신청, 외근 등록, 업무현황, 결재/승인, 채팅(chat.js). vault.js 와 chat.js 뒤에, laws.js 보다 먼저 불러야 합니다.
 // 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Office.gs). 누구인지는 회원 로그인으로 확인하고, 결재 차례와 조회 기간도 구글 쪽에서 가립니다.
 // 신청·외근 내용은 이 저장소와 브라우저 저장소에 남기지 않습니다. 화면에 data-private 을 달아 이용 기록에도 넣지 않습니다.
 (function () {
@@ -7,9 +7,10 @@
   var READY = false;
   // 법정 휴가 이름은 근로기준법 제60조·제73조·제74조, 남녀고용평등법 제18조의2부터 제18조의4까지, 제22조의2를 따릅니다(2026. 12. 31. 시행 중인 법)
   var KINDS = ['연차휴가', '반차(오전)', '반차(오후)', '경조휴가', '병가', '공가', '생리휴가', '출산전후휴가', '유산·사산휴가', '배우자 출산전후휴가', '배우자 유산·사산휴가', '난임치료휴가', '가족돌봄휴가'];
-  var NAME = { leave: '휴가 등 신청', outing: '외근 등록', work: '업무현황', approve: '결재/승인' }, TABS = {};
+  var NAME = { leave: '휴가 등 신청', outing: '외근 등록', work: '업무현황', approve: '결재/승인', chat: '채팅' }, TABS = {};
   Object.keys(NAME).forEach(function (k) { TABS[k] = NAME[k] + (READY ? '' : ' (준비중)'); });
-  var V = window.NLRC_VAULT;
+  var V = window.NLRC_VAULT, CH = window.NLRC_CHAT;
+  if (!CH) { delete NAME.chat; delete TABS.chat; }
   if (!V && !READY) return;
   var mode = '', gen = 0, ym = '', box = 'mine', team = '';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -112,18 +113,18 @@
   }
 
   /* ---------- 결재/승인 ---------- */
-  var DOCS = null, BOX = [['mine', '내가 올린 문서'], ['wait', '결재 대기'], ['done', '내가 결재한 문서'], ['all', '전체 문서(관리자)']];
+  var DOCS = null, BOX = [['mine', '내가 올린 문서'], ['wait', '결재 대기'], ['done', '내가 결재한 문서']];
   function approve() { wait(); load({ act: 'docs' }, function (d) { DOCS = d; docs(); }); }
   function docs(note) {
     w.innerHTML = '<div class="lw-card"><div class="tabs">' + BOX.map(function (b) { return '<button type="button" class="tab' + (box === b[0] ? ' on' : '') + '" data-box="' + b[0] + '">' + b[1] + (DOCS[b[0]] ? '<span class="n">' + DOCS[b[0]].length + '</span>' : '') + '</button>'; }).join('') + '</div>' +
-      '<div class="sh-meta">' + (box === 'all' ? '기간 제한 없이 모든 문서를 봅니다.' : '상신한 날부터 1년 안의 문서를 봅니다.') + '</div><span class="sh-msg ok" id="ofMsg" role="status">' + esc(note || '') + '</span><div id="ofList"></div></div>';
+      '<div class="sh-meta">' + (box === 'all' ? '기간 제한 없이 모든 문서를 봅니다.' : '상신한 날부터 1년 안의 문서를 봅니다.') + '</div><span class="sh-msg ok" id="ofMsg" role="status">' + esc(note || '') + '</span><div id="ofList"></div><button type="button" class="of-all" data-box="all">전체 문서</button></div>';
     if (box === 'all' && !DOCS.all) return all();
     var a = DOCS[box], none = { mine: '올린 문서가 없습니다.', wait: '결재할 문서가 없습니다.', done: '결재한 문서가 없습니다.', all: '문서가 없습니다.' }[box];
-    $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>상신</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>기타(사유 등)</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
+    $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>상신</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>기타(사유 등)</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : box === 'all' ? '<th></th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
       return '<tr data-id="' + esc(d.id) + '"><td>' + time(d.at) + '</td><td>' + esc(d.name) + '</td><td>' + esc(d.team) + '</td><td>' + esc(d.kind) + '</td><td>' + day(d.from) + (d.to !== d.from ? ' ~ ' + day(d.to) : '') + '</td><td class="of-memo">' + esc(d.memo) + '</td><td>' + d.steps.map(function (s, i) {
         return '<div class="of-s"><b>' + (i + 1) + '차</b> ' + esc(s.name) + ' <span class="' + (s.res === '승인' ? 'y' : s.res ? 'x' : '') + '">' + (s.res || (d.cur === i ? '결재 대기' : '-')) + '</span>' + (s.at ? ' <small>' + time(s.at) + '</small>' : '') + (s.note ? '<div class="of-note">' + (s.res === '반려' ? '반려 사유: ' : '의견: ') + esc(s.note) + '</div>' : '') + '</div>';
       }).join('') + '</td><td><b class="of-st ' + (d.st === '승인' ? 'y' : d.st === '반려' ? 'x' : '') + '">' + (d.st === '진행' ? '결재 중' : esc(d.st)) + '</b>' + '</td>' +
-        (box === 'wait' ? '<td class="of-act"><button type="button" class="primary" data-of="yes">승인</button> <button type="button" data-of="no">반려</button></td>' : '') + '</tr>';
+        (box === 'wait' ? '<td class="of-act"><button type="button" class="primary" data-of="yes">승인</button> <button type="button" data-of="no">반려</button></td>' : box === 'all' ? '<td class="of-act"><button type="button" class="of-del" data-of="docdel">삭제</button></td>' : '') + '</tr>';
     }).join('') + '</tbody></table></div>' : '<div class="lw-empty">' + none + '</div>';
   }
   function all(pw) {
@@ -133,6 +134,12 @@
       say('#ofMsg', e.code === 'auth' ? e.message : why(e));
       if (e.code === 'auth') { $('#ofList').innerHTML = '<form class="sh-login" id="ofAdm"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit" class="primary">열기</button></form>'; $('#ofAdm input').focus(); }
     });
+  }
+  // 관리자 삭제. 시트에서 그 줄이 없어지고 되돌릴 수 없습니다
+  function erase(b) {
+    var g = ++gen, id = b.closest('tr').dataset.id; b.disabled = true; say('#ofMsg', '지우는 중입니다.', true);
+    M().officeAdmin({ act: 'adminDocDel', id: id }).then(function () { return call({ act: 'docs' }); }).then(function (d) { if (g === gen) { DOCS = d; docs('지웠습니다.'); } },
+      function (e) { if (g !== gen) return; if (e.code === 'auth') { DOCS.all = null; return docs(); } b.disabled = false; say('#ofMsg', /알 수 없는 요청/.test(e.message) ? '구글 저장소의 코드를 새 것으로 바꾼 뒤에 지울 수 있습니다.' : e.message); });
   }
   function decide(tr, ok, note) {
     var g = ++gen, id = tr.dataset.id; tr.querySelectorAll('button,textarea').forEach(function (b) { b.disabled = true; }); say('#ofMsg', '처리하는 중입니다.', true);
@@ -152,6 +159,7 @@
     if (a === 'again') view();
     else if (a === 'prev') shift(-1); else if (a === 'next') shift(1); else if (a === 'now') { ym = today().slice(0, 7); month(); }
     else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (w.contains(b)) month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
+    else if (a === 'docdel') { if (sure(b, '정말 삭제')) erase(b); }
     else if (a === 'yes' || a === 'no') { var y = a === 'yes', ph = y ? '의견(선택)' : '반려 사유(필수)'; b.closest('td').innerHTML = '<textarea rows="2" maxlength="300" aria-label="' + ph + '" placeholder="' + ph + '"></textarea><button type="button" class="primary" data-of="' + (y ? 'accept">승인' : 'reject">반려') + ' 확정</button> <button type="button" data-of="back">취소</button>'; tr.querySelector('textarea').focus(); }
     else if (a === 'back') docs();
     else if (a === 'accept' || a === 'reject') {
@@ -197,10 +205,13 @@
 
   /* ---------- 열기와 잠그기 ---------- */
   function view() {
-    if (mode === 'leave') leave(); else if (mode === 'outing') outing(); else if (mode === 'approve') approve();
+    if (mode === 'leave') leave(); else if (mode === 'outing') outing(); else if (mode === 'approve') approve(); else if (mode === 'chat') CH.open(w);
     else w.innerHTML = '<div class="lw-card lw-empty">업무현황은 개발 중입니다.</div>';
   }
-  function open() { gen++; DOCS = null; w.innerHTML = ''; if (!mode) return; if (READY || V.on()) view(); else V.gate(w, NAME[mode], function () { if (mode) view(); }); }
-  if (!READY) V.onLock(function () { if (M()) M().forget(); open(); });
+  function open() { gen++; DOCS = null; if (CH) CH.hide(); w.innerHTML = ''; if (!mode) return; if (READY || V.on()) view(); else V.gate(w, NAME[mode], function () { if (mode) view(); }); }
+  if (!READY) V.onLock(function () { if (M()) M().forget(); if (CH) CH.stop(); open(); });
+  if (CH) CH.bind(w);
+  // 모두에게 열면, 로그인하자마자 연결해 접속 표시와 「새 글」 표시가 나오게 합니다
+  if (CH && READY) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); CH.start().catch(function () { }); } }, 1000); }
   window.NLRC_OFFICE = { tabs: TABS, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: lines };
 })();

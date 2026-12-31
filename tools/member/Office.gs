@@ -131,6 +131,10 @@ function ofOutDel_(m, r) {
 function ofAdmin_(r) {
   var who = admin_({ pw: r.pw }).items;                        // 비밀번호가 맞지 않으면 여기서 멈춥니다
   if (r.act === 'adminDocs') return { ok: true, docs: ofDocs_().reverse().map(ofShow_) };
+  if (r.act === 'adminDocDel') return locked_(function () {    // 결재 문서 지우기. 시트에서 그 줄이 없어집니다
+    var d = ofDocs_().filter(function (x) { return r.id && x.id === r.id; })[0]; if (!d) fail_('이미 지워졌거나 없는 문서입니다.');
+    ofSheet_(OF_DOC).deleteRow(d.n); return { ok: true };
+  });
   if (r.act === 'adminSave') ofLineSave_(r, who);
   else if (r.act === 'adminDel') locked_(function () { ofSheet_(OF_LINE).deleteRow(ofLineAt_(r.old).n); });
   else if (r.act !== 'adminLines') fail_('알 수 없는 요청입니다.');
