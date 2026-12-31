@@ -290,7 +290,7 @@
     // 앞 번호를 떼고, 찾은 말이 들어 있는 제목(질의회시·판결은 뜻이 통하는 길이면)은 그대로 쓰고, 아니면 본문에서 찾은 말이 가장 많이 모인 문장을 옮깁니다.
     // → { t: 제목, cut: 본문에서 옮겼는지, sec: 번호를 뗀 원래 소제목 }
     function heading(u, S, best) {
-      var bare = plain(u.title), sec = bare.split(/\s*\|\s*/).filter(Boolean)[0] || '', own = !!(u.r || u.j || u.q || u.c && u.c.length), len = sq(sec).length;
+      var bare = plain(u.title), sec = bare.split(/\s*\|\s*/).filter(Boolean)[0] || '', own = !!(u.r || u.j || u.q || u.c && u.c.length || /^\[(?:불?인정 의제|일부 인정)|^판단 결과 ·/.test(bare)), len = sq(sec).length;
       var got = function (t) { var w = sq(t), n = 0; (S || []).forEach(function (s) { var m = 0; s.terms.forEach(function (x) { if (x[1] > m && w.indexOf(x[0]) >= 0) m = x[1]; }); n += m * s.idf; }); return n; };
       var L = u.t.split('\n'), T = sq(u.title), out = { t: sec || u.title, cut: false, sec: sec, weak: false }, hit = got(sec) > 0;
       // 본문의 첫 문장이 제목 자리에 잘려 들어간 것
