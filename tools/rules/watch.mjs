@@ -13,7 +13,8 @@ const FILE = './watched.json', SRC = ['../../docs/rules-check.js', '../../docs/r
 const used = {};
 for (const f of SRC) read(f).split('\n').forEach((line, i) => { for (const m of line.matchAll(/'([가-힣]+ \d+-\d+)'/g)) if (C.LAW[m[1].split(' ')[0]]) { const u = used[m[1]] ||= []; const w = f.replace(/^.*\//, '') + ':' + (i + 1); if (!u.includes(w)) u.push(w); } });
 
-const hash = (s) => createHash('sha256').update(s.replace(/\s/g, '')).digest('hex').slice(0, 16);
+// 띄어쓰기, 가운뎃점의 글자 모양(· ㆍ ‧), 따옴표 모양, <개정 …> 표시는 바뀌어도 내용이 같으므로 보지 않습니다
+const hash = (s) => createHash('sha256').update(s.replace(/<(?:개정|신설|전문개정|제목개정)[^>]*>|\[(?:제목|전문)개정[^\]]*\]/g, '').replace(/[ㆍ‧･∙]/g, '·').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s/g, '')).digest('hex').slice(0, 16);
 const now = {};
 for (const [k, id] of Object.entries(C.LAW)) {
   const l = json(`../../docs/laws/${id}.json`), a = {};
