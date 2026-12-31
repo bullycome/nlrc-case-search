@@ -34,7 +34,7 @@ const hide = s => s.replace(/(?<!\d)\d{6}(\s*-\s*)[1-4]\d{6}(?!\d)/g, '******$1*
   }));
   await b.close();
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-  const notes = [''], keys = {}, shards = []; let cur = null, size = 0;
+  const notes = [''], ALL = {}, keys = {}, shards = []; let cur = null, size = 0;
   const flush = () => { if (cur) { fs.writeFileSync(path.join(OUT, shards.length - 1 + '.gz'), zlib.gzipSync(JSON.stringify(cur), { level: 9 })); shards[shards.length - 1].push(Object.keys(cur).length); } cur = null; size = 0; };
   let g0 = '';
   const docs = D.map((d, i) => {
@@ -42,14 +42,15 @@ const hide = s => s.replace(/(?<!\d)\d{6}(\s*-\s*)[1-4]\d{6}(?!\d)/g, '******$1*
     if (d.arts.length) {
       if (!cur || d.group !== g0 || size > SHARD) { flush(); cur = {}; shards.push([G.indexOf(d.group)]); g0 = d.group; }
       cur[i] = d.arts; size += n; sh = shards.length - 1;
-      const K = keys[d.group] = keys[d.group] || {}; new Set(d.arts.map(a => a[4]).filter(Boolean)).forEach(k => { (K[k] = K[k] || new Set()).add(d.org); });
+      const K = keys[d.group] = keys[d.group] || {}; new Set(d.arts.map(a => a[4]).filter(Boolean)).forEach(k => { (K[k] = K[k] || new Set()).add(d.org); (ALL[k] = ALL[k] || new Set()).add(d.org); });
     }
     let t = notes.indexOf(d.note || ''); if (t < 0) t = notes.push(d.note) - 1;
     return [no.get(d.org), G.indexOf(d.group), d.title, d.day, d.seq, sh, t, d.ocr ? 1 : 0];
   });
   flush();
   // 두 기관 이상에 있는 조항만 고르는 칸에 보입니다. 나머지는 「직접 찾기」로 찾습니다
-  const K = G.map(g => Object.entries(keys[g] || {}).map(([k, s]) => [k, s.size]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, 150));
+  // 맨 끝(분류 번호 8)은 「전체 규정」
+  const K = [...G.map(g => keys[g] || {}), ALL].map((o, i) => Object.entries(o).map(([k, s]) => [k, s.size]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, i < G.length ? 150 : 200));
   fs.writeFileSync(path.join(OUT, 'index.gz'), zlib.gzipSync(JSON.stringify({ at, groups: G, orgs, notes, shards: shards.map(s => s[0]), keys: K, docs }), { level: 9 }));
   console.log(docs.length, '건', orgs.length, '곳', shards.length, '묶음', docs.filter(d => d[5] < 0).length, '건 본문 없음');
 })();
