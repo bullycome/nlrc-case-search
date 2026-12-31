@@ -36,13 +36,13 @@ ok(of(T.shin, 'submit', { ...D, name: '다른사람' }).first === '일차장' &&
 const seen = () => ['il', 'i', 'sam'].map(k => of(T[k], 'docs').wait.length).join(), id = of(T.shin, 'docs').mine[0].id;
 ok(seen() === '1,0,0', '1차가 결재하기 전에는 1차에게만 보임');
 ok(!of(T.i, 'decide', { id, ok: true }).ok && !of(T.shin, 'decide', { id, ok: true }).ok, '차례가 아닌 사람과 신청인은 결재 안 됨');
-of(T.il, 'decide', { id, ok: true }); ok(seen() === '0,1,0' && !of(T.il, 'decide', { id, ok: false }).ok, '1차 승인 뒤 2차에게만 보이고, 한 번 한 결재는 못 바꿈');
+of(T.il, 'decide', { id, ok: true, note: '인수인계 확인' }); ok(seen() === '0,1,0' && !of(T.il, 'decide', { id, ok: false }).ok, '1차 승인 뒤 2차에게만 보이고, 한 번 한 결재는 못 바꿈');
 adm('adminSave', { old: '자문1팀', team: '자문1팀', nos: [no.il] });
 of(T.i, 'decide', { id, ok: true }); ok(seen() === '0,0,1' && of(T.shin, 'docs').mine[0].st === '진행', '라인을 바꿔도 이미 올린 문서는 3차까지 감');
 of(T.sam, 'decide', { id, ok: true }); ok(of(T.shin, 'docs').mine[0].st === '승인' && of(T.il, 'docs').done.length === 1, '3차까지 승인하면 완료, 1차는 결재한 문서로 확인');
 adm('adminSave', { old: '자문1팀', team: '자문1팀', nos: [no.il, no.i, no.sam] });
-of(T.shin, 'submit', D); const id2 = of(T.shin, 'docs').mine[0].id; of(T.il, 'decide', { id: id2, ok: false, note: '=1+1' });
-ok(seen() === '0,0,0' && of(T.shin, 'docs').mine[0].st === '반려' && of(T.shin, 'docs').mine[0].note === '=1+1', '반려하면 멈추고 신청인이 사유를 봄');
+of(T.shin, 'submit', D); const id2 = of(T.shin, 'docs').mine[0].id; ok(!of(T.il, 'decide', { id: id2, ok: false, note: ' ' }).ok && of(T.il, 'docs').wait.length === 1, '사유 없이는 반려 안 됨'); of(T.il, 'decide', { id: id2, ok: false, note: '=1+1' });
+ok(seen() === '0,0,0' && of(T.shin, 'docs').mine[0].st === '반려' && of(T.shin, 'docs').mine[0].steps[0].note === '=1+1' && of(T.sam, 'docs').done[0].steps[0].note === '인수인계 확인', '반려하면 멈추고 신청인이 사유를 봄');
 books['휴가 등 신청'][1][1] = new Date(Date.now() - 367 * 86400000);
 ok(of(T.shin, 'docs').mine.length === 1 && of(T.il, 'docs').done.length === 1 && adm('adminDocs').docs.length === 2, '1년이 지나면 본인과 결재권자에게는 안 보이고 관리자에게는 보임');
 of(T.shin, 'outadd', { day: '2027-01-05', name: '신청인', place: '가상 노동청', time: '2시간' }); const oid = of(T.il, 'outs', { ym: '2027-01' }).items[0];
@@ -88,10 +88,10 @@ try {
   await a.selectOption('[name=kind]', '연차휴가'); await a.fill('[name=from]', '2027-01-11'); await a.fill('[name=to]', '2027-01-12'); await a.fill('[name=memo]', '가족 행사 참석'); await shot(a, '3_휴가_신청'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다. 1차 결재권자 박일차'), '상신');
   await a.selectOption('[name=kind]', '*'); await a.fill('[name=etc]', '포상휴가'); await a.fill('[name=from]', '2027-01-20'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '상신했습니다'), '기타 휴가 상신');
   await go(c, 'approve'); await c.click('[data-box=wait]'); ok(await text(c, '결재할 문서가 없습니다'), '2차 화면에는 아직 없음');
-  await go(b, 'approve'); await b.click('[data-box=wait]'); ok(await text(b, '가족 행사 참석'), '결재권자에게 기타(사유 등)가 보임'); await shot(b, '4_결재_대기'); const r1 = b.locator('.of-t tr', { hasText: '연차휴가' }); await r1.locator('[data-of=yes]').click(); await r1.locator('[data-of=yes]').click(); ok(await text(b, '최이차 님에게 올라갔습니다'), '1차 승인');
-  const r2 = b.locator('.of-t tr', { hasText: '포상휴가' }); await r2.locator('[data-of=no]').click(); await r2.locator('input').fill('일정 조정'); await r2.locator('[data-of=reject]').click(); ok(await text(b, '반려했습니다'), '반려'); await b.click('[data-box=done]'); ok(await b.locator('.of-t tbody tr').count() === 2, '결재한 문서 현황');
+  await go(b, 'approve'); await b.click('[data-box=wait]'); ok(await text(b, '가족 행사 참석'), '결재권자에게 기타(사유 등)가 보임'); await shot(b, '4_결재_대기'); const r1 = b.locator('.of-t tr', { hasText: '연차휴가' }); await r1.locator('[data-of=yes]').click(); await r1.locator('textarea').fill('인수인계 후 사용하세요.'); await r1.locator('[data-of=accept]').click(); ok(await text(b, '최이차 님에게 올라갔습니다'), '1차 승인');
+  const r2 = b.locator('.of-t tr', { hasText: '포상휴가' }); await r2.locator('[data-of=no]').click(); await r2.locator('[data-of=reject]').click(); ok(await text(b, '반려 사유를 적어 주세요'), '화면에서도 사유 없이는 반려 안 됨'); await shot(b, '4b_반려'); await r2.locator('textarea').fill('일정 조정'); await r2.locator('[data-of=reject]').click(); ok(await text(b, '반려했습니다'), '반려'); await b.click('[data-box=done]'); ok(await b.locator('.of-t tbody tr').count() === 2, '결재한 문서 현황');
   await go(c, 'work'); await go(c, 'approve'); await c.locator('.of-t tbody tr', { hasText: '연차휴가' }).waitFor(); ok(true, '1차 승인 뒤 2차 화면에 나옴');
-  await go(a, 'approve'); await a.click('[data-box=mine]'); ok(await text(a, '반려 사유: 일정 조정'), '신청인이 결과와 사유를 봄'); await shot(a, '5_내가_올린_문서');
+  await go(a, 'approve'); await a.click('[data-box=mine]'); ok(await text(a, '반려 사유: 일정 조정') && await text(a, '의견: 인수인계 후'), '신청인이 결과와 사유를 봄'); await shot(a, '5_내가_올린_문서');
   await c.click('[data-box=all]'); await c.fill('#ofAdm input', ADM); await c.click('#ofAdm button'); await c.locator('.of-t tbody tr').nth(1).waitFor(); ok(true, '관리자 전체 문서');
   await go(a, 'outing'); await a.fill('[name=day]', '2027-01-05'); await a.fill('[name=place]', '가상 노동청'); await a.fill('[name=time]', '14:00~16:00'); await a.click('#ofOut [type=submit]'); await a.waitForSelector('.of-ev'); ok(await text(a, '2027년 1월'), '외근을 등록하면 그 달 달력에 나옴');
   for (const [d, n, pl, t] of [['2027-01-05', '박일차', '가상전자 본사', '3시간'], ['2027-01-14', '최이차', '가상지방노동위원회', '4시간'], ['2027-01-21', '김신청', '가상물류 공장', '2시간']]) { await a.fill('[name=day]', d); await a.fill('[name=name]', n); await a.fill('[name=place]', pl); await a.fill('[name=time]', t); await a.click('#ofOut [type=submit]'); await a.locator('.of-ev', { hasText: pl }).waitFor(); }

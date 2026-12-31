@@ -12,8 +12,8 @@
 var OF_STEPS = 3;                                              // 결재는 3차까지
 var OF_YEARS = 1;                                              // 관리자가 아닌 사람이 볼 수 있는 기간(상신한 때부터, 년)
 var OF_LINE = { name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
-var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '반려 사유',
-  '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '기타(사유 등)'] };
+var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
+  '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
 var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고'] };
 
 function office_(r) {
@@ -41,15 +41,14 @@ function ofSubmit_(m, r) {
   return locked_(function () {
     var line = ofLines_().filter(function (x) { return x.team === team; })[0];
     if (!line || !line.steps.length) fail_('이 팀의 결재라인이 아직 없습니다. 관리자에게 알려 주세요.');
-    var all = rows_().map(view_), v = [txt_(rand_().slice(0, 16)), new Date(), txt_(m.no), txt_(m.name), txt_(team), txt_(kind), txt_(from), txt_(to), '진행', ''];
+    var all = rows_().map(view_), v = [txt_(rand_().slice(0, 16)), new Date(), txt_(m.no), txt_(m.name), txt_(team), txt_(kind), txt_(from), txt_(to), '진행', txt_(clean_(r.memo, 500))];
     // 결재라인은 상신할 때의 것을 문서에 적어 둡니다. 나중에 라인을 바꿔도 이미 올린 문서는 그대로입니다
     line.steps.forEach(function (s) {
       var a = all.filter(function (x) { return x.no === s.no && x.st !== '정지'; })[0];
       if (!a) fail_('결재권자 ' + s.name + ' 님이 지금 회원이 아닙니다. 관리자에게 결재라인을 고쳐 달라고 해 주세요.');
-      v.push(txt_(s.no), txt_(a.name), '', '');
+      v.push(txt_(s.no), txt_(a.name), '', '', '');
     });
-    while (v.length < OF_DOC.head.length - 1) v.push('');
-    v.push(txt_(clean_(r.memo, 500)));                         // 맨 끝 칸
+    while (v.length < OF_DOC.head.length) v.push('');
     ofSheet_(OF_DOC).appendRow(v);
     return { ok: true, first: line.steps[0].name };
   });
@@ -65,28 +64,29 @@ function ofMyDocs_(m) {
 }
 function ofDecide_(m, r) {
   if (r.ok !== true && r.ok !== false) fail_('승인인지 반려인지 알 수 없습니다.');
+  var note = clean_(r.note, 300);
+  if (!r.ok && !note) fail_('반려 사유를 적어 주세요.');
   return locked_(function () {
     var d = ofDocs_().filter(function (x) { return r.id && x.id === r.id; })[0];
     if (!d || !ofTurn_(d, m)) fail_('지금 결재할 수 있는 문서가 아닙니다. 새로 고쳐 확인해 주세요.');
     var sh = ofSheet_(OF_DOC), i = d.cur, last = i === d.steps.length - 1;
-    sh.getRange(d.n, 13 + i * 4, 1, 2).setValues([[r.ok ? '승인' : '반려', new Date()]]);
-    if (!r.ok) sh.getRange(d.n, 9, 1, 2).setValues([['반려', txt_(clean_(r.note, 300))]]);
-    else if (last) sh.getRange(d.n, 9).setValue('승인');
+    sh.getRange(d.n, 13 + i * 5, 1, 3).setValues([[r.ok ? '승인' : '반려', new Date(), note ? txt_(note) : '']]);
+    if (!r.ok || last) sh.getRange(d.n, 9).setValue(r.ok ? '승인' : '반려');
     return { ok: true, next: r.ok && !last ? d.steps[i + 1].name : '' };
   });
 }
 function ofTurn_(d, m) { return d.st === '진행' && d.cur >= 0 && d.steps[d.cur].no === m.no; }
 function ofDocs_() {
   return ofRows_(OF_DOC).map(function (x, i) {
-    var d = { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), name: String(x[3]), team: String(x[4]), kind: String(x[5]), from: String(x[6]), to: String(x[7]), st: String(x[8]), note: String(x[9]), memo: String(x[10 + OF_STEPS * 4]), steps: [], cur: -1 };
-    for (var s = 0; s < OF_STEPS; s++) { var c = 10 + s * 4; if (x[c]) d.steps.push({ no: String(x[c]), name: String(x[c + 1]), res: String(x[c + 2]), at: x[c + 3] }); }
+    var d = { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), name: String(x[3]), team: String(x[4]), kind: String(x[5]), from: String(x[6]), to: String(x[7]), st: String(x[8]), memo: String(x[9]), steps: [], cur: -1 };
+    for (var s = 0; s < OF_STEPS; s++) { var c = 10 + s * 5; if (x[c]) d.steps.push({ no: String(x[c]), name: String(x[c + 1]), res: String(x[c + 2]), at: x[c + 3], note: String(x[c + 4]) }); }
     for (var k = 0; k < d.steps.length; k++) if (!d.steps[k].res) { d.cur = k; break; }
     return d;
   });
 }
 function ofShow_(d) {
-  return { id: d.id, at: iso_(d.at), name: d.name, team: d.team, kind: d.kind, from: d.from, to: d.to, st: d.st, note: d.note, memo: d.memo, cur: d.st === '진행' ? d.cur : -1,
-    steps: d.steps.map(function (s) { return { name: s.name, res: s.res, at: iso_(s.at) }; }) };
+  return { id: d.id, at: iso_(d.at), name: d.name, team: d.team, kind: d.kind, from: d.from, to: d.to, st: d.st, memo: d.memo, cur: d.st === '진행' ? d.cur : -1,
+    steps: d.steps.map(function (s) { return { name: s.name, res: s.res, at: iso_(s.at), note: s.note }; }) };
 }
 
 /* ---------- 외근 등록 ---------- */
