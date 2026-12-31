@@ -1,0 +1,339 @@
+// 왼쪽 탭 「의견서 찾기」. 근로기준법 주해 목차 지도에서 목차를 누르면 그 자리에 넣은 의견서를 팝업에서 탭으로 비교합니다.
+// share.js, forms.js, opinions-toc.js, opinions-read.js, opinions-map.js 뒤, laws.js 보다 먼저 불러야 합니다.
+// 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Opinion.gs). 올리기는 로그인한 회원 누구나, 검색과 다운로드는 관리자가 아이디별로 허용한 회원만 됩니다.
+// 권한은 구글 쪽에서 확인합니다. 권한이 없으면 제목과 건수도 받지 못하므로, 이 파일을 고쳐도 볼 수 없습니다.
+// 회사명과 의견서 내용은 저장소, 브라우저 저장소, 이용 기록에 남기지 않고 다른 서비스나 AI로 보내지 않습니다. 읽기와 추천도 브라우저 안에서 합니다.
+(function () {
+  'use strict';
+  var F = window.NLRC_FORMS && window.NLRC_FORMS.tools, R = window.NLRC_OPREAD, M = window.NLRC_OPMAP;
+  if (!F || !R || !M) return;
+  var TYPES = ['대기업', '중견기업', '중소기업', '외국계 기업', '공공기관', '지방공기업·출자출연기관', '국가·지방자치단체', '학교·교육기관', '병원·의료기관', '비영리법인·단체', '기타'], NOTYPE = '성격을 고르지 않음';
+  var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'doc', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024, ETC = R.ETC, TOPS = 3;
+  var MB = function () { return window.NLRC_MEMBER; }, CAN = {}, ADM = false, gen = 0;      // CAN: { see, dl, admin } 구글 쪽이 알려 준 권한
+  var ITEMS = null, TEXT = {}, UP = [], busy = false, TYPE = '', map = null, pmap = null, VIEW = null, PICK = null;
+  var $ = function (id) { return document.getElementById(id); }, esc = F.esc, ymd = F.ymd, size = F.size;
+  function say(el, t, ok) { if (el) { el.textContent = t; el.className = 'sh-msg' + (ok ? ' ok' : ''); } }
+  function one(s) { return String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim(); }
+
+  function dress(x) { x.top = (x.top || []).filter(function (t) { return M.info[t]; }); if (!x.top.length) x.top = [ETC]; return x; }
+  function call(o) { return MB() && MB().me() ? MB().opinion(o, ADM) : Promise.reject(new Error('회원으로 로그인해야 쓸 수 있습니다.')); }
+  function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 저장소에 의견서 코드가 아직 없습니다. 관리자가 코드를 넣으면 쓸 수 있습니다.' : e.message; }
+
+  /* ---------- 화면 ---------- */
+  var w = document.createElement('div'); w.className = 'wrap'; w.id = 'opWrap'; w.setAttribute('data-private', '');
+  var foot = $('foot'); if (foot) foot.parentNode.insertBefore(w, foot); else document.body.appendChild(w);
+  function dialog(id, t) { var d = document.createElement('dialog'); d.id = id; d.setAttribute('data-private', ''); d.setAttribute('aria-labelledby', t); document.body.appendChild(d); return d; }
+  var dlg = dialog('opDlg', 'opT'), pdl = dialog('opPick', 'opPT');
+  function opts(a, sel, first) { return (first === undefined ? '' : '<option value="">' + first + '</option>') + a.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
+  function head(id, t, sub) { return '<div class="fm-top"><b id="' + id + '">' + t + '</b><span class="sh-meta">' + (sub || '') + '</span><button type="button" class="fm-x" data-act="close" aria-label="닫기">×</button></div>'; }
+
+  function clear() {                                           // 화면과 메모리의 내용을 지웁니다
+    gen++; ITEMS = null; TEXT = {}; UP = []; busy = false; TYPE = ''; VIEW = PICK = null; CAN = {};
+    [map, pmap].forEach(function (m) { if (m) m.off(); }); map = pmap = null;
+    [pdl, dlg].forEach(function (d) { if (d.open) d.close(); d.innerHTML = ''; }); w.innerHTML = '';
+  }
+  function load() {
+    clear(); var g = gen;
+    w.innerHTML = '<div class="lw-card lw-empty">의견서 목록을 불러오는 중입니다.</div>';
+    return call({ act: 'list' }).then(function (d) {
+      return (d.z ? new Response(new Blob([F.bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
+        if (g !== gen) return; CAN = { see: d.see, dl: d.dl, admin: d.admin }; ITEMS = (d.items || []).map(dress); TEXT = T; frame();
+      });
+    }).catch(function (e) { if (g !== gen) return; if (e.code === 'auth') ADM = false; w.innerHTML = '<div class="lw-card lw-empty">' + esc(why(e)) + ' <button type="button" data-act="reload">다시 불러오기</button></div>'; });
+  }
+  function frame() {
+    w.innerHTML = '<div class="panel"><div class="lw-top"><button type="button" class="primary" data-act="up" id="opUp" aria-expanded="false">의견서 올리기</button>' +
+      '<input type="search" id="opQ" placeholder="' + (CAN.see ? '목차나 의견서 찾기: 예) 통상임금, 제60조, 회사명, 작성자' : '목차 찾기: 예) 통상임금, 제60조') + '" aria-label="찾기"><select id="opType" aria-label="회사 성격"' + (CAN.see ? '' : ' hidden') + '></select><button type="button" data-act="adm">' + (CAN.admin ? '권한 관리' : '관리자') + '</button>' + (CAN.admin ? '<button type="button" data-act="admoff">관리자 끄기</button>' : '') + '</div><div class="lw-hint" id="opHint"></div></div>' +
+      '<div id="opForm"></div><div id="opFind"></div><div id="opMap"></div>' +
+      '<div class="op-key"><span><i style="background:#5f8fc4"></i>제1권</span><span><i style="background:#58a873"></i>제2권</span><span><i style="background:#d0a045"></i>제3권</span><span>끌면 상하좌우로 움직이고, 마우스 휠이나 ＋ － 단추로 확대합니다. 장 이름을 누르면 그 장으로 들어갑니다.</span><span>목차: 근로기준법 주해 제2판 수정증보판(노동법실무연구회, 박영사, 2025)</span></div>';
+    map = M.mount($('opMap'), { mute: !CAN.see, count: function (id) { return at([id]).length; }, areaCount: function (a) { return at(a).length; }, on: function (id) { open(id); } });
+    $('opQ').addEventListener('input', find); $('opType').addEventListener('change', function () { TYPE = this.value; tell(); });
+    tell();
+  }
+  function fits(x) { return !TYPE || (TYPE === NOTYPE ? !x.type : x.type === TYPE); }
+  function at(ids) { return ITEMS.filter(function (x) { return fits(x) && x.top.some(function (t) { return ids.indexOf(t) >= 0; }); }).sort(function (a, b) { return a.day === b.day ? (a.at < b.at ? 1 : -1) : a.day < b.day ? 1 : -1; }); }
+  function typeOpts() {
+    var n = {}; ITEMS.forEach(function (x) { var t = x.type || NOTYPE; n[t] = (n[t] || 0) + 1; });
+    if (TYPE && !n[TYPE]) TYPE = '';
+    return '<option value="">회사 성격: 모두</option>' + TYPES.concat(NOTYPE).filter(function (t) { return n[t]; }).map(function (t) { return '<option value="' + esc(t) + '"' + (t === TYPE ? ' selected' : '') + '>' + esc(t) + ' (' + n[t] + '건)</option>'; }).join('');
+  }
+  function tell() {                                            // 건수가 바뀌면 지도, 고르기 칸, 찾은 결과를 함께 고칩니다
+    if (!ITEMS || !map) return;
+    $('opType').innerHTML = typeOpts(); map.refresh();
+    $('opHint').textContent = !CAN.see ? '의견서는 누구나 올릴 수 있습니다. 검색과 다운로드는 관리자가 허용한 회원만 할 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
+    find();
+  }
+
+  /* ---------- 찾기 ---------- */
+  function flat(s) { return String(s).normalize('NFC').toLowerCase().replace(/[\s·ㆍ]+/g, ''); }
+  function tocHits(q) { var k = q.split(/\s+/).map(flat).filter(Boolean); return M.ids.filter(function (id) { var t = flat(M.label(id) + M.info[id].ch); return !/^삭제/.test(M.info[id].title) && k.every(function (x) { return t.indexOf(x) >= 0; }); }).sort(function (a, b) { return (flat(M.label(b)).indexOf(k[0]) >= 0) - (flat(M.label(a)).indexOf(k[0]) >= 0); }); }
+  function find() {
+    var q = one($('opQ').value), box = $('opFind'); if (!q) { box.innerHTML = ''; return; }
+    var T = tocHits(q), k = q.split(/\s+/).map(flat).filter(Boolean), re = F.reOf(q.split(/\s+/));
+    var D = ITEMS.filter(fits).map(function (x) { var h = flat([x.title, x.co, x.by, x.type, x.top.map(M.label).join(' ')].join(' ')), b = flat((TEXT[x.id] || []).join('')); return { x: x, n: k.filter(function (t) { return h.indexOf(t) >= 0; }).length, ok: k.every(function (t) { return h.indexOf(t) >= 0 || b.indexOf(t) >= 0; }) }; }).filter(function (r) { return r.ok; }).sort(function (a, b) { return b.n - a.n; });
+    box.innerHTML = '<div class="lw-card op-find"><h4>목차 ' + T.length + '곳</h4>' + (T.length ? '<div class="op-toc">' + T.slice(0, 24).map(function (id) { var n = at([id]).length; return '<button type="button" data-act="go" data-id="' + esc(id) + '">' + F.hl(M.label(id), re) + (n ? ' · 의견서 ' + n : '') + '</button>'; }).join('') + '</div>' : '<div class="sh-meta">맞는 목차가 없습니다.</div>') +
+      (!CAN.see ? '' : '<h4>의견서 ' + D.length + '건</h4>' + D.slice(0, 50).map(function (r) {
+        var x = r.x, t = (TEXT[x.id] || []).join(' ').replace(/\s+/g, ' '), i = t.search(re);
+        return '<button type="button" class="op-hit" data-act="hit" data-id="' + esc(x.id) + '"><b>' + F.hl(x.title, re) + '</b><small>' + F.hl(brief(x), re) + ' · ' + F.hl(x.top.map(M.label).join(', '), re) + '</small>' + (i >= 0 ? '<span>' + (i > 60 ? '… ' : '') + F.hl(t.slice(Math.max(0, i - 60), i + 160), re) + ' …</span>' : '') + '</button>';
+      }).join('') + (D.length > 50 ? '<div class="sh-meta">앞의 50건만 보입니다. 낱말을 더해 보세요.</div>' : '')) + '</div>';
+  }
+  function brief(x) { return [x.co, x.by, x.day ? ymd(x.day) : '날짜 없음'].filter(Boolean).join(' · '); }
+
+  /* ---------- 팝업: 의견서 비교 ---------- */
+  // 탭은 왼쪽부터 최근 의견서 순. 나란히 볼 때 탭을 누르면 고른 칸(초록 줄)의 의견서가 바뀝니다
+  function open(id, first) {
+    var D = at([id]);
+    VIEW = { top: id, pane: 0, show: D.length ? [first || D[0].id] : [], edit: '' };
+    if (!dlg.open) dlg.showModal(); paint();
+  }
+  function get(id) { return ITEMS.filter(function (x) { return x.id === id; })[0]; }
+  function paint() {
+    var D = at([VIEW.top]), i = M.info[VIEW.top], many;
+    VIEW.show = VIEW.show.filter(function (s) { return D.some(function (x) { return x.id === s; }); }); if (!VIEW.show.length && D.length) VIEW.show = [D[0].id];
+    VIEW.pane = Math.min(VIEW.pane, Math.max(0, VIEW.show.length - 1)); many = VIEW.show.length > 1;
+    dlg.innerHTML = head('opT', esc(M.label(VIEW.top)), i.vol ? esc(i.ch) + ' · 근로기준법 주해 제' + i.vol + '권 ' + i.page + '쪽' : '') + (!CAN.see ? '<div class="fm-bd"><div class="lw-empty">의견서 검색 권한이 없습니다. 관리자에게 아이디를 알려 주고 권한을 요청해 주세요.</div></div>' :
+      '<div class="op-ctl"><select id="opType2" aria-label="회사 성격">' + typeOpts() + '</select><span class="sh-meta">의견서 ' + D.length + '건' + (many ? '. 탭을 누르면 초록 줄이 있는 칸이 바뀝니다' : '') + '</span>' +
+      (D.length > 1 ? '<div class="lw-seg" role="group" aria-label="나란히 보기">' + [1, 2, 3].filter(function (n) { return n <= D.length; }).map(function (n) { return '<button type="button" data-act="cols" data-n="' + n + '" class="' + (VIEW.show.length === n ? 'on' : '') + '" aria-pressed="' + (VIEW.show.length === n) + '">' + (n === 1 ? '한 건씩' : n + '건 나란히') + '</button>'; }).join('') + '</div>' : '') + '</div>' +
+      (D.length ? '<div class="op-tabs" role="group" aria-label="의견서">' + D.map(function (x) { var p = VIEW.show.indexOf(x.id); return '<button type="button" class="op-tab' + (p >= 0 ? ' open' : '') + (p === VIEW.pane ? ' on' : '') + '" data-act="tab" data-id="' + esc(x.id) + '" aria-pressed="' + (p >= 0) + '" title="' + esc(x.title + '\n' + brief(x)) + '"><span>' + esc(x.title) + '</span><small>' + esc(x.co + (x.day ? ' · ' + ymd(x.day) : '')) + '</small></button>'; }).join('') + '</div>' +
+        '<div class="op-panes' + (many ? ' many' : '') + '">' + VIEW.show.map(pane).join('') + '</div>' : '<div class="fm-bd"><div class="lw-empty">' + (TYPE ? '고른 회사 성격의 의견서가 없습니다.' : '이 목차에 넣은 의견서가 아직 없습니다. 첫 화면의 「의견서 올리기」로 등록할 수 있습니다.') + '</div></div>'));
+    if (!CAN.see) return;
+    $('opType2').addEventListener('change', function () { TYPE = this.value; tell(); paint(); });
+    var on = dlg.querySelector('.op-tab.on'), bar = dlg.querySelector('.op-tabs'); if (on) bar.scrollLeft = on.offsetLeft - 60;
+    dlg.querySelectorAll('[data-type]').forEach(function (s) { s.addEventListener('change', function () { retype(get(s.dataset.type), s); }); });
+  }
+  function doc(x) {
+    var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 원본을 다운로드해 확인해 주세요.</div>';
+    return g.join('\n').split('\n').map(function (l) { l = l.trim(); return l ? '<p' + (l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + esc(l) + '</p>' : ''; }).join('');
+  }
+  function pane(id, i) {
+    var x = get(id), f = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
+    return '<section class="op-pane' + (i === VIEW.pane ? ' on' : '') + '" data-pane="' + i + '" data-id="' + esc(id) + '"><div class="op-hd"><h3>' + esc(x.title) + '</h3><dl class="op-facts">' + f('작성자', x.by) + f('날짜', ymd(x.day)) + f('회사', x.co) + f('올린 사람', x.who) + '</dl>' +
+      '<div class="op-acts"><label>회사 성격 ' + (x.own ? '<select data-type="' + esc(id) + '">' + opts(TYPES, x.type, '고르지 않음') + '</select>' : '<b>' + esc(x.type || '고르지 않음') + '</b>') + '</label>' + (CAN.dl ? '<button type="button" data-act="down">다운로드</button>' : '<span class="sh-meta">다운로드는 관리자가 허용한 회원만 됩니다</span>') + (x.own ? '<button type="button" data-act="edit" aria-expanded="' + (VIEW.edit === id) + '">관리</button>' : '') + '<span class="sh-msg" role="status"></span></div>' + (VIEW.edit === id ? editor(x) : '') + '</div>' +
+      '<div class="op-doc" tabindex="0" aria-label="' + esc(x.title) + ' 본문">' + (F.byOcr(TEXT[id]) ? '<div class="fm-warn">스캔본에서 읽은 글입니다. 인용할 때는 원본을 확인해 주세요.</div>' : '') + doc(x) + '</div></section>';
+  }
+  function editor(x) {
+    return '<div class="op-edit sh-form"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.title) + '"></label><div class="sh-row"><label>회사명<input data-f="co" maxlength="60" value="' + esc(x.co) + '"></label><label>작성자<input data-f="by" maxlength="120" value="' + esc(x.by) + '"></label><label>날짜<input type="date" data-f="day" value="' + esc(x.day) + '"></label></div>' +
+      '<div class="op-place"><b>목차</b> <span class="op-now">' + esc((VIEW.tops || x.top).map(M.label).join(', ')) + '</span> <button type="button" data-act="retop">목차 바꾸기</button></div>' +
+      '<div class="sh-acts" style="margin-top:12px"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
+  }
+  function put(x, v) {                                         // v: 바꿀 값. 나머지는 그대로 둡니다
+    var n = { title: x.title, co: x.co, day: x.day, by: x.by, type: x.type, top: x.top }; Object.keys(v).forEach(function (k) { n[k] = v[k]; });
+    return call({ act: 'edit', id: x.id, co: one(n.co), title: one(n.title), by: one(n.by), day: n.day, type: n.type, top: n.top }).then(function (d) { if (ITEMS) ITEMS[ITEMS.indexOf(x)] = dress(d.item); });
+  }
+  function retype(x, s) {
+    var m = s.closest('.op-acts').querySelector('.sh-msg'); s.disabled = true; say(m, '저장하는 중입니다.', true);
+    put(x, { type: s.value }).then(function () { if (!ITEMS) return; s.disabled = false; say(m, '저장했습니다.', true); tell(); $('opType2').innerHTML = typeOpts(); }).catch(function (e) { s.value = x.type; s.disabled = false; say(m, e.message); });
+  }
+  function save(x, p) {
+    var v = {}, m = p.querySelector('.op-edit .sh-msg'); p.querySelectorAll('[data-f]').forEach(function (i) { v[i.dataset.f] = i.value; });
+    if (!one(v.title) || !one(v.co)) return say(m, '제목과 회사명을 적어 주세요.');
+    if (VIEW.tops) v.top = VIEW.tops;
+    lockBtns(p, true); say(m, '저장하는 중입니다.', true);
+    put(x, v).then(function () { if (!ITEMS) return; VIEW.edit = ''; VIEW.tops = null; tell(); paint(); }).catch(function (e) { lockBtns(p, false); say(m, e.message); });
+  }
+  function lockBtns(c, on) { c.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
+  function del(b, x, p) {
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 삭제'; return; }
+    lockBtns(p, true);
+    call({ act: 'del', id: x.id }).then(function () { if (!ITEMS) return; ITEMS.splice(ITEMS.indexOf(x), 1); delete TEXT[x.id]; VIEW.edit = ''; tell(); paint(); }).catch(function (e) { lockBtns(p, false); say(p.querySelector('.op-edit .sh-msg'), e.message); });
+  }
+
+  /* ---------- 팝업: 목차 고르기 ---------- */
+  function choose(sel, done) {
+    PICK = { sel: sel.slice(), done: done };
+    pdl.innerHTML = head('opPT', '목차 고르기', '의견서를 넣을 자리를 누르세요. ' + TOPS + '곳까지 고를 수 있습니다') + '<div class="op-ctl"><input type="search" id="opPQ" placeholder="목차 찾기: 예) 징계, 제60조" aria-label="목차 찾기"></div><div class="op-sel" id="opPF" hidden></div><div id="opPMap"></div><div class="op-pf"><span class="t" id="opPS" role="status"></span><button type="button" data-act="pclose">취소</button><button type="button" class="primary" data-act="pdone">이 목차에 넣기</button></div>';
+    pdl.showModal();
+    if (pmap) pmap.off();
+    pmap = M.mount($('opPMap'), { pick: true, count: function (id) { return at([id]).length; }, areaCount: function (a) { return at(a).length; }, picked: function (id) { return PICK.sel.indexOf(id) >= 0; }, on: toggle });
+    $('opPQ').addEventListener('input', function () { var q = one(this.value), T = q ? tocHits(q) : [], f = $('opPF'); f.hidden = !q; f.innerHTML = T.length ? '<div class="op-toc">' + T.slice(0, 14).map(function (id) { return '<button type="button" data-act="pgo" data-id="' + esc(id) + '">' + esc(M.label(id)) + '</button>'; }).join('') + '</div>' : '맞는 목차가 없습니다.'; });
+    picked();
+  }
+  function toggle(id) {
+    var i = PICK.sel.indexOf(id), full = i < 0 && PICK.sel.length >= TOPS;
+    if (i >= 0) PICK.sel.splice(i, 1); else if (!full) PICK.sel.push(id);
+    picked(full ? TOPS + '곳까지만 고를 수 있습니다. 고른 목차를 한 번 더 누르면 빠집니다. ' : '');
+  }
+  function picked(note) { $('opPS').textContent = (note || '') + (PICK.sel.length ? '고른 목차: ' + PICK.sel.map(M.label).join(', ') : '아직 고른 목차가 없습니다.'); pdl.querySelector('[data-act=pdone]').disabled = !PICK.sel.length; pmap.refresh(); }
+
+  /* ---------- 올리기 ---------- */
+  function ext(n) { return (/\.([a-z0-9]+)$/i.exec(n) || ['', ''])[1].toLowerCase(); }
+  function form() {
+    var f = $('opForm'), on = !f.innerHTML; if (!on && busy) return; $('opUp').setAttribute('aria-expanded', on);
+    if (!on) { f.innerHTML = ''; UP = []; return; }
+    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>의견서 올리기</h2><p>제목, 회사명, 작성자, 날짜를 의견서에서 읽어 채우고 들어갈 목차를 추천합니다. 올리기 전에 확인해 주세요. 올린 의견서는 관리자가 검색을 허용한 회원에게만 보입니다.</p>' +
+      '<label class="op-drop" id="opDrop"><input type="file" id="opFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><b>파일을 여기에 놓거나 눌러서 고르세요</b><small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트, 사진(jpg·png). 여러 개를 함께 고를 수 있고 파일마다 20MB까지입니다. 스캔본은 이 컴퓨터 안에서 글자를 읽습니다. 옛 워드(doc)는 글자를 읽지 못해 직접 적어야 합니다.</small></label>' +
+      '<div id="opList"></div><div class="sh-acts" style="margin-top:12px"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="opMsg" role="status"></span></div></form>';
+    var d = $('opDrop'); $('opFile').addEventListener('change', function () { add(this.files); this.value = ''; });
+    ['dragenter', 'dragover'].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.classList.add('over'); }); });
+    ['dragleave', 'drop'].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.classList.remove('over'); }); });
+    d.addEventListener('drop', function (e) { add(e.dataTransfer.files); });
+    $('opList').addEventListener('input', edited); $('opList').addEventListener('change', edited);
+    f.querySelector('form').addEventListener('submit', send);
+  }
+  function edited(e) { var c = e.target.closest('[data-u]'), p = c && UP[+c.dataset.u], k = e.target.dataset.f; if (p && k) { p[k] = e.target.value; p.hand[k] = 1; } }
+  function add(files) {
+    if (busy) return say($('opMsg'), '올리는 중입니다. 끝난 뒤에 더해 주세요.');
+    [].forEach.call(files, function (f) {
+      var n = f.name.normalize('NFC'), p = { f: f, name: n, title: n.replace(/\.[^.]+$/, '').slice(0, 100), co: '', by: '', day: '', type: '', top: [], hand: {}, sug: [], notes: [], st: '', reading: true };
+      UP.push(p); p.wait = fillIn(p);
+    });
+    cards();
+  }
+  async function pagesOf(p) {
+    var x = ext(p.name); if (EXTS.indexOf(x) < 0) throw new Error('올릴 수 없는 파일 형식입니다.'); if (!p.f.size) throw new Error('빈 파일입니다.'); if (p.f.size > MAX) throw new Error('파일이 20MB를 넘습니다.');
+    var g = await F.extract(p.f, x); if (!F.scanned(g, x)) return g;
+    p.scan = true;
+    try { return await F.ocr(new Uint8Array(await p.f.arrayBuffer()), x, g, function (t) { p.st = t; stat(p); }, function () { return UP.indexOf(p) >= 0; }); } catch (e) { return []; }
+  }
+  async function fillIn(p) {
+    p.st = '의견서를 읽는 중입니다.';
+    try { p.pages = await pagesOf(p); } catch (e) { p.no = true; p.pages = []; p.st = e.message; p.bad = true; p.reading = false; return card(p); }
+    if (UP.indexOf(p) < 0) return;
+    p.st = ''; p.reading = false;
+    var set = function (k, v) { if (v && !p.hand[k]) p[k] = v; }, N = p.notes;
+    if (!p.pages.length) { N.push('글자를 읽지 못하는 파일입니다. 빈칸과 목차를 직접 채워 주세요.'); p.asked = true; return card(p); }
+    var r = R.read(p.pages, p.name), miss = [];
+    set('title', r.title.title);
+    if (r.company.co) { set('co', r.company.co); N.push('회사명은 ' + (r.company.src === '파일 이름' ? '파일 이름' : '「' + r.company.src + '」') + '에서'); } else miss.push('회사명');
+    if (r.authors.list.length) { set('by', r.authors.list.join(', ')); N.push('작성자는 「' + r.authors.src[0] + '」' + (r.authors.src.length > 1 ? ' 등' : '') + '에서'); } else miss.push('작성자');
+    if (r.day.day) { set('day', r.day.day); N.push('날짜는 「' + r.day.src + '」에서'); } else miss.push(r.day.month ? '날짜(「' + r.day.month + '」까지만 적혀 있음)' : '날짜');
+    p.notes = [(N.length ? N.join(', ') + ' 읽었습니다.' : ''), miss.length ? '찾지 못한 값: ' + miss.join(', ') + '. 직접 적어 주세요.' : ''].filter(Boolean);
+    if (p.scan) p.notes.unshift('스캔본에서 글자를 읽어 잘못 읽은 글자가 있을 수 있습니다.');
+    p.sug = r.topics; p.asked = true; if (!p.top.length && p.sug.length) p.top = [p.sug[0].id];
+    if (p.co && !p.hand.type) { var t = await typeOf(p.co); if (t && !p.type && !p.hand.type) { p.type = t[0]; p.notes.push('회사 성격은 ' + t[1] + ' 「' + t[0] + '」으로 골랐습니다.'); } }
+    card(p);
+  }
+  // 공공기관은 알리오에서 받은 기관 목록(pubrules)에 이름이 있을 때만, 학교·병원은 이름에 적혀 있을 때만 골라 둡니다. 나머지는 비워 둡니다
+  var ORGS = null;
+  function typeOf(co) {
+    var k = function (s) { return s.replace(/[(（][^)）]*[)）]|주식\s*회사|재단\s*법인|사단\s*법인|㈜|\s/g, ''); };
+    ORGS = ORGS || fetch('pubrules/index.gz').then(function (r) { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json(); }).then(function (d) { var o = {}; d.orgs.forEach(function (x) { o[k(x[0])] = 1; }); return o; }).catch(function () { ORGS = null; return {}; });
+    return ORGS.then(function (o) { return o[k(co)] ? ['공공기관', '알리오 기관 목록에 이름이 있어'] : /학교\s*법인|대학교|고등학교|중학교|초등학교/.test(co) ? ['학교·교육기관', '회사명을 보고'] : /의료\s*법인|병원|의료원/.test(co) ? ['병원·의료기관', '회사명을 보고'] : /(?:특별시|광역시|특별자치[시도]|[가-힣]+[도시군구]청)$/.test(co) ? ['국가·지방자치단체', '회사명을 보고'] : null; });
+  }
+  function elOf(p) { return $('opList') && $('opList').querySelector('[data-u="' + UP.indexOf(p) + '"]'); }
+  function stat(p) { var c = elOf(p); if (c) say(c.querySelector('.op-st'), p.st, !p.bad); }
+  function cards() { $('opList').innerHTML = UP.map(cardHtml).join(''); }
+  function card(p) {                                           // 적고 있던 칸의 커서를 지킵니다
+    var c = elOf(p); if (!c) return; var a = document.activeElement, k = c.contains(a) && a.dataset.f, s = k && a.type !== 'date' && a.selectionStart;
+    c.outerHTML = cardHtml(p, UP.indexOf(p)); if (k) { var n = elOf(p).querySelector('[data-f="' + k + '"]'); if (n) { n.focus(); if (typeof s === 'number') try { n.setSelectionRange(s, s); } catch (e) { } } }
+  }
+  function cardHtml(p, i) {
+    var o = p.no || p.done;
+    return '<div class="op-up' + (p.done ? ' done' : '') + '" data-u="' + i + '"><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="op-st sh-msg' + (p.bad ? '' : ' ok') + '" role="status">' + esc(p.st) + '</span>' + (p.done || busy ? '' : ' <button type="button" class="fm-sm" data-act="drop">빼기</button>') + '</div>' + (o ? '' :
+      '<div class="fm-hint">' + esc(p.notes.join(' ')) + '</div><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label>' +
+      '<div class="sh-row"><label>회사명<input data-f="co" maxlength="60" value="' + esc(p.co) + '"></label><label>회사 성격(선택)<select data-f="type">' + opts(TYPES, p.type, '고르지 않음') + '</select></label><label>작성자(여러 명은 쉼표로)<input data-f="by" maxlength="120" value="' + esc(p.by) + '"></label><label>날짜<input type="date" data-f="day" value="' + esc(p.day) + '"></label></div>' +
+      '<div class="op-place"><b>들어갈 목차</b>' + (p.reading ? ' <span class="sh-meta">의견서를 읽고 추천합니다.</span>' : p.sug.length ? ' <span class="sh-meta">추천 순서입니다. 눌러서 넣거나 뺄 수 있습니다.</span>' : p.asked ? ' <span class="sh-meta">추천할 목차를 찾지 못했습니다. 직접 골라 주세요.</span>' : '') +
+      '<ul>' + p.sug.map(function (s) { return li(p, s.id, s.why); }).join('') + p.top.filter(function (t) { return !p.sug.some(function (s) { return s.id === t; }); }).map(function (t) { return li(p, t, '직접 고름'); }).join('') + '</ul><button type="button" data-act="choose">목차에서 직접 고르기</button></div>') + '</div>';
+  }
+  function li(p, id, why) { return '<li><button type="button" data-act="sug" data-id="' + esc(id) + '" aria-pressed="' + (p.top.indexOf(id) >= 0) + '">' + (p.top.indexOf(id) >= 0 ? '✓ ' : '') + esc(M.label(id)) + '</button><small>' + esc(why) + '</small></li>'; }
+  function b64(file) { return F.b64(file); }
+  async function send(e) {
+    e.preventDefault(); if (busy) return;
+    var todo = UP.filter(function (p) { return !p.done && !p.no; }), n = 0, bad = 0, m = $('opMsg');
+    if (!todo.length) return say(m, '올릴 파일을 골라 주세요.');
+    if (todo.some(function (p) { return p.reading; })) { say(m, '의견서를 읽는 중입니다. 다 읽은 뒤 채워진 값을 확인하고 올려 주세요.'); return; }
+    var lack = todo.filter(function (p) { var a = []; if (!one(p.title)) a.push('제목'); if (!one(p.co)) a.push('회사명'); if (!p.top.length) a.push('목차'); p.bad = a.length > 0; p.st = a.length ? a.join(', ') + ' 칸을 채워 주세요.' : ''; stat(p); return a.length; });
+    if (lack.length) { say(m, lack.length + '건에 빈칸이 있습니다. 파일별 안내를 확인해 주세요.'); var c = elOf(lack[0]); if (c) c.scrollIntoView({ block: 'center' }); return; }
+    busy = true; w.querySelector('#opForm [type=submit]').disabled = true; cards();
+    for (var k = 0; k < todo.length; k++) {
+      var p = todo[k], v = { title: one(p.title), co: one(p.co), by: one(p.by), day: p.day, type: p.type, top: p.top.slice() };
+      p.bad = false; p.st = '올리는 중입니다'; stat(p); say(m, todo.length + '건 가운데 ' + (k + 1) + '번째를 올리는 중입니다. 창을 닫지 마세요.', true);
+      try {
+        var g = gen, d = await call({ act: 'add', co: v.co, title: v.title, by: v.by, day: v.day, type: v.type, top: v.top, file: p.name, data: await b64(p.f), pages: p.pages });
+        if (g !== gen) return;                                 // 올리는 사이 관리자를 켜고 껐거나 다시 불러옴
+        if (d.item) ITEMS.unshift(dress(d.item)); if (d.item && p.pages.length) TEXT[d.item.id] = p.pages;
+        p.done = true; n++; p.st = '「' + v.top.map(M.label).join(', ') + '」에 넣었습니다.';
+      } catch (err) { if (g !== gen) return; p.bad = true; bad++; p.st = why(err); }
+      cards();
+    }
+    busy = false; w.querySelector('#opForm [type=submit]').disabled = false; cards();
+    say(m, n + '건을 올렸습니다.' + (bad ? ' ' + bad + '건은 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad); tell();
+  }
+
+  /* ---------- 관리자: 아이디별 권한 ---------- */
+  // 회원 관리 비밀번호가 맞으면 모든 의견서를 보고 고칠 수 있고, 회원마다 검색과 다운로드를 켜고 끕니다. 「관리자」 창의 회원 관리에도 같은 표가 나옵니다
+  var adl = dialog('opAdm', 'opAT');
+  function admin(msg) {
+    adl.innerHTML = head('opAT', '의견서 권한 관리', '') + '<div class="fm-bd">' + (CAN.admin ? '<div id="opPerm"></div>' : '<form class="sh-login op-login" autocomplete="off"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit" class="primary">열기</button><span class="sh-msg" role="status">' + esc(msg || '') + '</span></form>') + '</div>';
+    if (!adl.open) adl.showModal();
+    if (CAN.admin) return perms($('opPerm'));
+    adl.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault(); var p = this.querySelector('input').value, b = this.querySelector('button'), m = this.querySelector('.sh-msg'); if (!p) return;
+      if (busy || UP.some(function (u) { return !u.done; })) return say(m, '올리던 의견서가 있습니다. 마치거나 닫은 뒤 다시 해 주세요.');
+      b.disabled = true; say(m, '확인하는 중입니다.', true);
+      MB().opinion({ act: 'members' }, true, p).then(function () { ADM = true; return load(); }).then(function () { if (CAN.admin && adl.open) admin(); }).catch(function (e) { b.disabled = false; say(m, why(e)); });
+    });
+  }
+  adl.addEventListener('click', function (e) { if (e.target === adl || e.target.closest('[data-act=close]')) adl.close(); });
+  function perms(el) {
+    var D = null; el.setAttribute('data-private', '');
+    el.innerHTML = '<h4>의견서 권한</h4><div class="op-perr">불러오는 중입니다.</div>';
+    MB().opinion({ act: 'members' }, true).then(function (d) {
+      D = d.members;
+      el.innerHTML = '<h4>의견서 권한</h4><p class="op-pn">올리기는 모든 회원이 할 수 있습니다. 검색(목록과 본문 보기)과 다운로드는 체크한 회원만 됩니다. 처음에는 모두 꺼져 있고, 다운로드를 켜면 검색도 켜집니다. 검색이 허용된 회원은 화면의 본문을 복사할 수 있습니다.</p>' +
+        '<input type="search" class="op-pq" placeholder="아이디나 이름 찾기" aria-label="아이디나 이름 찾기"><div class="op-pw"><table class="op-pt"><thead><tr><th>아이디</th><th>이름</th><th>소속팀, 직책</th><th>검색</th><th>다운로드</th></tr></thead><tbody></tbody></table></div><div class="op-perr" role="status"></div>';
+      rows(''); el.querySelector('.op-pq').addEventListener('input', function () { rows(this.value); });
+      el.querySelector('tbody').addEventListener('change', function (e) { set(e.target); });
+    }).catch(function (e) { el.innerHTML = '<h4>의견서 권한</h4><div class="op-perr">' + esc(why(e)) + '</div>'; });
+    function rows(q) {
+      var k = flat(q), A = D.filter(function (x) { return flat(x.id + ' ' + x.name).indexOf(k) >= 0; });
+      el.querySelector('tbody').innerHTML = A.map(function (x) { var c = function (f, t) { return '<td><label><input type="checkbox" data-no="' + esc(x.no) + '" data-k="' + f + '"' + (x[f] ? ' checked' : '') + ' aria-label="' + esc(x.id) + ' ' + t + '"></label></td>'; }; return '<tr><td><b>' + esc(x.id) + '</b></td><td>' + esc(x.name) + (x.st === '정상' ? '' : ' <small>' + esc(x.st) + '</small>') + '</td><td>' + esc([x.team, x.role].filter(Boolean).join(', ') || '-') + '</td>' + c('see', '검색') + c('dl', '다운로드') + '</tr>'; }).join('') || '<tr><td colspan="5">맞는 회원이 없습니다.</td></tr>';
+    }
+    function set(i) {
+      var x = D.filter(function (m) { return m.no === i.dataset.no; })[0], v = { see: x.see, dl: x.dl }, m = el.querySelectorAll('.op-perr'), note = m[m.length - 1]; v[i.dataset.k] = i.checked;
+      if (i.dataset.k === 'dl' && v.dl) v.see = true; if (!v.see) v.dl = false;
+      var tr = i.closest('tr'), box = tr.querySelectorAll('input'); box.forEach(function (b) { b.disabled = true; }); note.textContent = '저장하는 중입니다.';
+      MB().opinion({ act: 'perm', no: x.no, see: v.see, dl: v.dl }, true).then(function (d) { x.see = d.see; x.dl = d.dl; note.textContent = x.id + '(' + x.name + '): 검색 ' + (x.see ? '허용' : '안 됨') + ', 다운로드 ' + (x.dl ? '허용' : '안 됨') + '으로 저장했습니다.'; }, function (e) { note.textContent = why(e); })
+        .then(function () { box.forEach(function (b) { b.disabled = false; b.checked = x[b.dataset.k]; }); });
+    }
+  }
+
+  /* ---------- 누르기 ---------- */
+  w.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
+    if (a === 'reload') return load(); if (!ITEMS) return;
+    if (a === 'adm') return admin(); if (a === 'admoff') { ADM = false; MB().forget(); return load(); } if (a === 'up') return form();
+    if (a === 'go') { map.go(b.dataset.id); $('opMap').scrollIntoView({ block: 'nearest' }); return; }
+    if (a === 'hit') return open(get(b.dataset.id).top[0], b.dataset.id);
+    var c = b.closest('[data-u]'), p = c && UP[+c.dataset.u]; if (!p || busy) return;
+    if (a === 'drop') { UP.splice(UP.indexOf(p), 1); return cards(); }
+    if (a === 'sug') { var i = p.top.indexOf(b.dataset.id); if (i >= 0) p.top.splice(i, 1); else if (p.top.length < TOPS) p.top.push(b.dataset.id); else { p.bad = true; p.st = '목차는 ' + TOPS + '곳까지 넣을 수 있습니다.'; } return card(p); }
+    if (a === 'choose') choose(p.top, function (s) { p.top = s; p.bad = false; p.st = ''; card(p); });
+  });
+  dlg.addEventListener('click', function (e) {
+    if (e.target === dlg) return dlg.close();
+    var b = e.target.closest('[data-act]'), p = e.target.closest('.op-pane'), a = b && b.dataset.act; if (!ITEMS || !VIEW) return;
+    if (p && +p.dataset.pane !== VIEW.pane) { VIEW.pane = +p.dataset.pane; dlg.querySelectorAll('.op-pane').forEach(function (s, i) { s.classList.toggle('on', i === VIEW.pane); }); dlg.querySelectorAll('.op-tab').forEach(function (t) { t.classList.toggle('on', t.dataset.id === VIEW.show[VIEW.pane]); }); }
+    if (!b) return;
+    if (a === 'close') return dlg.close();
+    if (a === 'tab') { var at0 = VIEW.show.indexOf(b.dataset.id); if (at0 >= 0) VIEW.pane = at0; else VIEW.show[VIEW.pane] = b.dataset.id; VIEW.edit = ''; VIEW.tops = null; return paint(); }
+    if (a === 'cols') {
+      var n = +b.dataset.n, D = at([VIEW.top]); if (n < VIEW.show.length) VIEW.show = n === 1 ? [VIEW.show[VIEW.pane]] : VIEW.show.slice(0, n);
+      D.forEach(function (x) { if (VIEW.show.length < n && VIEW.show.indexOf(x.id) < 0) VIEW.show.push(x.id); }); if (n === 1) VIEW.pane = 0; return paint();
+    }
+    var x = p && get(p.dataset.id); if (!x) return;
+    if (a === 'down') return down(b, x);
+    if (a === 'edit') { VIEW.edit = VIEW.edit === x.id ? '' : x.id; VIEW.tops = null; return paint(); }
+    if (a === 'retop') return choose(VIEW.tops || x.top, function (s) { VIEW.tops = s; p.querySelector('.op-now').textContent = s.map(M.label).join(', '); });
+    if (a === 'save') save(x, p); else if (a === 'del') del(b, x, p);
+  });
+  pdl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'), a = b && b.dataset.act; if (!b || !PICK) return;
+    if (a === 'pgo') { pmap.go(b.dataset.id); if (PICK.sel.indexOf(b.dataset.id) < 0) toggle(b.dataset.id); return; }
+    if (a === 'pdone') { var f = PICK.done, s = PICK.sel; pdl.close(); return f(s); }
+    if (a === 'close' || a === 'pclose') pdl.close();
+  });
+  function down(b, x) {
+    var t = b.textContent, m = b.parentNode.querySelector('.sh-msg'); b.disabled = true; b.textContent = '받는 중';
+    call({ act: 'get', id: x.id }).then(function (d) {
+      var a = document.createElement('a'), url = URL.createObjectURL(new Blob([F.bytes(d.data)], { type: 'application/octet-stream' })); a.href = url; a.download = d.name; dlg.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    }).catch(function (e) { say(m, e.message); }).then(function () { b.disabled = false; b.textContent = t; });
+  }
+  // 권한이 바뀌었을 수 있어 탭을 열 때마다 다시 받습니다. 올리던 것이 있으면 그대로 둡니다
+  function enter() { if (MB() && MB().me()) { if (!ITEMS || !UP.length && !busy) load(); } else w.innerHTML = '<div class="lw-card lw-empty">회원으로 로그인하면 쓸 수 있습니다.</div>'; }
+  document.addEventListener('nlrc-login', function () { if (w.style.display === 'block') enter(); });
+  window.NLRC_OPINIONS = { perms: perms, show: function (on) {
+    var was = w.style.display === 'block'; w.style.display = on ? 'block' : 'none';
+    if (!on) { [pdl, dlg, adl].forEach(function (d) { if (d.open) d.close(); }); return; } if (!was) enter();
+  } };
+})();
