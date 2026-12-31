@@ -3,13 +3,13 @@
 // - 종류가 「강조」인 항목(text 제목, sub 설명)은 날짜 목록 위에 상자로 크게 보여 줍니다. to(왼쪽 탭의 이름, 예: rules)가 있으면 누를 때 그 탭으로 이동합니다.
 // - 비밀번호로 화면이 열린 뒤 한 번 띄웁니다.
 // - 최근 7일 안의 항목이 없으면 띄우지 않습니다.
+// - 같은 내용을 로그인 화면 왼쪽의 「공지·업데이트」 칸(login-scene.js 의 NLRC_BOARD)에도 넘깁니다. 로그인하지 않은 사람도 봅니다.
 // - 「오늘 하루 보지 않음」을 체크하고 닫으면 24시간 동안 띄우지 않습니다(이 브라우저 기준).
 (function () {
   'use strict';
   var DAYS = 7, KEY = 'nlrc-updates-hide-until';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   function hidden() { try { return +localStorage.getItem(KEY) > Date.now(); } catch (e) { return false; } }
-  if (hidden()) return;
 
   var css = '#updPop{position:fixed;inset:0;background:rgba(15,22,40,.45);display:flex;align-items:center;justify-content:center;z-index:265}' +
     '#updPop .ub{background:#fff;border-radius:14px;border-top:4px solid var(--brand,#0b7a33);width:520px;max-width:94vw;max-height:84vh;display:flex;flex-direction:column;box-shadow:0 14px 40px rgba(0,0,0,.2)}' +
@@ -101,6 +101,7 @@
     var all = ((r[0] && r[0].items) || []).concat(counted(r[1], r[2], r[3]));
     var cut = new Date(Date.parse(kstToday()) - (DAYS - 1) * 864e5).toISOString().slice(0, 10);
     var items = all.filter(function (x) { return x && x.date >= cut && x.text; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : rank(a) - rank(b); });
-    if (items.length) whenUnlocked(function () { setTimeout(function () { show(items); }, 300); });
+    if (window.NLRC_BOARD) window.NLRC_BOARD(all, cut);
+    if (items.length && !hidden()) whenUnlocked(function () { setTimeout(function () { show(items); }, 300); });
   }).catch(function () { });
 })();
