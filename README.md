@@ -187,7 +187,7 @@
 
 ## 회원가입·로그인(적용 전)
 
-첫 화면의 공용 비밀번호를 회원 로그인으로 바꾸는 기능입니다. `docs/member.js`의 `API`가 비어 있는 동안은 지금처럼 공용 비밀번호로 열립니다.
+첫 화면의 공용 비밀번호를 회원 로그인으로 바꾸는 기능입니다. `docs/member.js`의 `OPEN`이 `false`인 동안은 지금처럼 공용 비밀번호로 열리고, `?member=test`를 붙인 주소에서만 시험할 수 있습니다.
 
 - 화면: `docs/member.js`, `docs/member.css`. 자료 열기는 `index.html`의 `openWith`(= `NLRC_OPEN`)를 같이 씁니다.
 - 저장소: `tools/member/Code.gs`(구글 Apps Script 웹 앱). 설정 순서, 적용할 때 할 일, 한계는 `tools/member/README.md`

@@ -1,5 +1,5 @@
 // 회원가입·로그인. 첫 화면(#lock)의 비밀번호 칸 대신 로그인·회원가입 칸을 보여 줍니다. 저장소는 tools/member/Code.gs.
-// API 가 비어 있으면 아무것도 바꾸지 않고, 첫 화면은 지금처럼 공용 비밀번호로 열립니다.
+// OPEN 이 false 이면 아무것도 바꾸지 않고, 첫 화면은 지금처럼 공용 비밀번호로 열립니다.
 //
 // 로그인 유지: 로그인 표는 localStorage 에 두되, 브라우저를 닫으면 사라지는 쿠키(세션 쿠키)가 함께 있을 때만 씁니다.
 //   그래서 새로 고치거나 탭을 새로 열어도 이어지고, 브라우저를 닫으면 다시 로그인해야 합니다. 쿠키에는 표시만 넣고 로그인 표는 넣지 않습니다.
@@ -7,11 +7,13 @@
 (function () {
   'use strict';
   // ▼ Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
-  var API = '';
-  // ▼ 개인정보 처리방침에 적을 문의처(부서나 이름, 전화번호 등). API 를 넣을 때 함께 적습니다.
+  var API = 'https://script.google.com/macros/s/AKfycbzlXS4WbbIjIaVMYlTY7mvgOLbzw958djyeukwdobp4cjUFxPenrEiMo0E2EnwAnFuy9g/exec';
+  // ▼ true 로 바꾸면 모두에게 적용됩니다. false 인 동안은 주소 끝에 ?member=test 를 붙인 경우에만 보입니다(시험용)
+  var OPEN = false;
+  // ▼ 개인정보 처리방침에 적을 문의처(부서나 이름, 전화번호 등). 적용할 때 함께 적습니다.
   var CONTACT = '';
 
-  if (!API) return;
+  if (!API || !(OPEN || /[?&]member=test\b/.test(location.search))) return;
   var TOKEN = 'nlrcMember', MARK = 'nlrcLogin', PATH = location.pathname.replace(/[^/]*$/, '');
   var lb = document.querySelector('#lock .lb'), old = document.getElementById('lockForm');
   if (!lb || !old) return;
