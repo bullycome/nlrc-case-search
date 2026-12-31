@@ -203,12 +203,18 @@
   function form() {
     var f = $('fmForm'), on = !f.innerHTML; $('fmUp').setAttribute('aria-expanded', on);
     if (!on) { if (!busy) { f.innerHTML = ''; PICK = []; } return; }
-    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2><p>노무사님 구글 드라이브의 비공개 폴더에 저장하고, 비밀번호를 넣은 화면에서만 보입니다. 근로자 이름과 주민등록번호가 적힌 서류는 지우고 올려 주세요.</p>' +
+    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>서류 올리기</h2>' +
       '<label>회사<input id="fmNewCo" maxlength="60" required placeholder="회사명"><small><b>자료 업로드 시 회사명은 자동으로 이니셜 처리됩니다.</b> 원본 파일은 그대로 보관됩니다.</small></label>' +
       '<div class="sh-row fm-co"><label>업종(선택)<input id="fmBiz" maxlength="60" placeholder="예) 제조업"></label><label>상시근로자수(선택)<input id="fmNum" maxlength="30" inputmode="numeric" placeholder="예) 120"></label><label>비고(그룹 등, 선택)<input id="fmNote" maxlength="300"></label></div>' + NAVER +
       '<label>파일(여러 개 선택할 수 있습니다)<input type="file" id="fmFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>한글(hwp·hwpx), 워드(docx), PDF, 엑셀, 텍스트는 본문까지 검색됩니다. 스캔본과 옛 형식(doc·xls·ppt)은 보관만 됩니다. 파일마다 20MB까지</small></label>' +
       '<div id="fmPick"></div><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="fmMsg" role="status"></span></div></form>';
-    $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); });
+    $('fmFile').addEventListener('change', function () { PICK = [].map.call(this.files, function (x) { var n = x.name.normalize('NFC'); return { f: x, name: n, kind: guess(n), title: n.replace(/\.[^.]+$/, '').slice(0, 100), day: '', st: '' }; }); picks(); PICK.forEach(function (p) { p.wait = dated(p); }); });
+    $('fmPick').addEventListener('change', function (e) {
+      var c = e.target.closest('[data-i]'), p = c && PICK[+c.dataset.i], k = e.target.dataset.f; if (!p || !k) return;
+      p[k] = e.target.value;
+      if (k === 'kind') { if (p.kind === KINDS[0]) p.wait = dated(p); else { if (p.day === p.auto) p.day = ''; p.hint = ''; hint(p); } }
+      if (k === 'day') { p.auto = ''; p.hint = ''; hint(p); }
+    });
     f.querySelector('form').addEventListener('submit', send);
     $('fmNewCo').addEventListener('change', function () {     // 이미 올린 회사면 빈칸을 지난번에 적은 값으로 채웁니다
       var k = same(this.value);
@@ -218,9 +224,54 @@
     });
     $('fmNewCo').focus();
   }
+  // ---------- 취업규칙의 최근 개정일 ----------
+  // 「개정」 바로 앞이나 뒤에 붙은 연월일만 봅니다. 그 가운데 가장 늦은 날을 돌려줍니다. 일(日)이 없는 날짜와 법령의 개정일은 쓰지 않습니다
+  // → { day, src: 찾은 글귀 } / 개정일이 없으면 { day: '', eff: 부칙의 가장 늦은 시행일 }
+  var D8 = "(?:(?:19|20)\\d\\d|['’‘]\\d\\d)\\s*(?:년|[.\\/-])\\s*\\d{1,2}\\s*(?:월|[.\\/-])\\s*\\d{1,2}(?!\\d)\\s*(?:일|\\.)?", GAP = '[\\s:：|<>〈〉《》()\\[\\]·,.~-]*';
+  function iso(s) {
+    var m = /(\d{4}|\d\d)\D+(\d{1,2})\D+(\d{1,2})/.exec(s), y = +m[1] < 100 ? 2000 + +m[1] : +m[1], d = new Date(Date.UTC(y, m[2] - 1, +m[3]));
+    return d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[3] ? d.toISOString().slice(0, 10) : '';
+  }
+  function revised(text) {
+    var t = String(text).normalize('NFC').replace(/[^\S\n]+/g, ' '), best = { day: '', eff: '' }, m;
+    var LAW = /(?:[가-힣]법|법률|시행령|시행규칙|고시)[^가-힣]*(?:제\s*\d+\s*호)?[^가-힣]*$/;
+    var after = new RegExp('^개정\\s*(?:일자|일)?' + GAP + '(?:제?\\s*\\d+\\s*차)?' + GAP + '((?:' + D8 + '[\\s,·]*)+)'), before = new RegExp('(' + D8 + ')\\s*(?:부터|부로|자로|자|에)?' + GAP + '(?:제?\\s*\\d+\\s*차)?' + GAP + '(?:전부|전면|일부)?\\s*$');
+    var other = new RegExp('^' + GAP + '(?:제?\\s*\\d+\\s*차)?\\s*(?:전부|전면|일부)?\\s*(?:시행|제정|개정)(?!\\s*(?:일자|일)?' + GAP + D8 + ')');
+    function put(raw, at, end) {
+      if (LAW.test(t.slice(Math.max(0, at - 40), at).split('\n').pop())) return;
+      (raw.match(new RegExp(D8, 'g')) || []).forEach(function (x) { var d = iso(x); if (d > best.day) best = { day: d, src: t.slice(at, end).replace(/\s+/g, ' ').trim(), eff: '' }; });
+    }
+    for (var re = /개정/g; (m = re.exec(t));) {
+      var tail = t.slice(m.index, m.index + 400), a = after.exec(tail), head = t.slice(Math.max(0, m.index - 60), m.index), b = before.exec(head);
+      if (/^개정(?:된|되|법|\s*(?:근로|법률))/.test(tail)) continue;
+      if (a && !other.test(tail.slice(a[0].length))) put(a[1], m.index, m.index + a[0].length);
+      else if (b) put(b[1], m.index - head.length + b.index, m.index + 2);
+    }
+    if (!best.day) for (re = new RegExp('시행(?:일자|일)?[^\\S\\n]*[:：]?[^\\S\\n]*(' + D8 + ')|(' + D8 + ')[^\\S\\n]*(?:부터|부로|자로|에)?[^\\S\\n]*(?:시행|적용)', 'g'); (m = re.exec(t));) { var d = iso(m[1] || m[2]); if (d > best.eff && !LAW.test(t.slice(Math.max(0, m.index - 40), m.index).split('\n').pop())) best.eff = d; }
+    return best;
+  }
+  function told(r) { return r.day ? '본문의 「' + r.src.slice(0, 60) + '」에서 최근 개정일 ' + ymd(r.day) + '을 넣었습니다. 맞는지 확인해 주세요.' : '본문에서 개정일을 찾지 못했습니다. 기준일을 직접 입력해 주세요.' + (r.eff ? ' 본문에 적힌 시행일은 ' + ymd(r.eff) + '입니다.' : ''); }
+  function ext(n) { return (/\.([a-z0-9]+)$/i.exec(n) || ['', ''])[1].toLowerCase(); }
+  function read(p) { return p.pages || (p.pages = p.f.size > MAX ? Promise.resolve([]) : extract(p.f, ext(p.name)).catch(function (e) { p.pages = null; throw e; })); }
+  // 고른 파일이 취업규칙이면 기준일을 채웁니다. 직접 적은 날짜는 건드리지 않습니다
+  async function dated(p) {
+    if (p.done || p.kind !== KINDS[0] || p.day && p.day !== p.auto) return;
+    p.hint = '최근 개정일을 찾는 중입니다.'; hint(p);
+    try {
+      var g = await read(p), r = revised(g.join('\n'));
+      if (p.kind !== KINDS[0]) return;
+      if (p.day && p.day !== p.auto) p.hint = '';
+      else { p.day = p.auto = r.day; p.hint = g.length ? told(r) : '글자를 읽지 못하는 파일입니다. 기준일을 직접 입력해 주세요.'; }
+    } catch (e) { p.hint = '파일을 읽지 못했습니다. 기준일을 직접 입력해 주세요.'; }
+    hint(p);
+  }
+  function hint(p) {
+    var c = $('fmPick') && $('fmPick').querySelector('[data-i="' + PICK.indexOf(p) + '"]'); if (!c) return;
+    c.querySelector('[data-f=day]').value = p.day; c.querySelector('.fm-hint').textContent = p.hint || '';
+  }
   function picks() {
     $('fmPick').innerHTML = PICK.map(function (p, i) {
-      return '<div class="fm-pick" data-i="' + i + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label><label>종류<select data-f="kind" aria-label="종류">' + opts(KINDS, p.kind) + '</select></label><label>기준일(선택)<input type="date" data-f="day" value="' + p.day + '"></label></div><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="sh-msg' + (p.bad ? '' : ' ok') + '">' + esc(p.st) + '</span></div></div>';
+      return '<div class="fm-pick" data-i="' + i + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label><label>종류<select data-f="kind" aria-label="종류">' + opts(KINDS, p.kind) + '</select></label><label>기준일(선택)<input type="date" data-f="day" value="' + p.day + '"></label></div><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="sh-msg' + (p.bad ? '' : ' ok') + '">' + esc(p.st) + '</span></div><div class="fm-hint" role="status">' + esc(p.hint || '') + '</div></div>';
     }).join('');
   }
   function b64(file) { return new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); }; r.readAsDataURL(file); }); }
@@ -238,15 +289,16 @@
     $('fmPick').querySelectorAll('[data-f]').forEach(function (i) { PICK[+i.closest('[data-i]').dataset.i][i.dataset.f] = i.value; });
     busy = true; w.querySelector('#fmForm button[type=submit]').disabled = true;
     for (var k = 0; k < todo.length; k++) {
-      var p = todo[k], ext = (/\.([a-z0-9]+)$/i.exec(p.name) || ['', ''])[1].toLowerCase();
+      var p = todo[k];
       p.bad = false; p.st = '올리는 중입니다'; if ($('fmPick')) picks();
       say($('fmMsg'), todo.length + '개 가운데 ' + (k + 1) + '번째 파일을 올리는 중입니다. 창을 닫지 마세요.', true);
       try {
-        if (EXTS.indexOf(ext) < 0) throw new Error('올릴 수 없는 파일 형식입니다.');
+        if (EXTS.indexOf(ext(p.name)) < 0) throw new Error('올릴 수 없는 파일 형식입니다.');
         if (!p.f.size) throw new Error('빈 파일입니다.');
         if (p.f.size > MAX) throw new Error('파일이 20MB를 넘습니다.');
         if (ITEMS.some(function (x) { return x.ck === same(co) && x.orig === p.name && x.size === p.f.size; })) throw new Error('이 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
-        var pages = await extract(p.f, ext), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, memo: memo, file: p.name, data: await b64(p.f), pages: pages });
+        if (p.wait) await p.wait;
+        var pages = await read(p), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, memo: memo, file: p.name, data: await b64(p.f), pages: pages });
         if (!ITEMS) return;                                   // 올리는 사이 잠김
         ITEMS.unshift(dress(d.item)); if (pages.length) TEXT[d.item.id] = pages;
         p.done = true; n++; p.st = d.item.len ? '올렸습니다' : '올렸습니다. 글자를 읽지 못해 보관만 됩니다';
@@ -263,7 +315,8 @@
   function edit(x, c) {
     var b = c.querySelector('.fm-edit');
     if (b.innerHTML) { b.innerHTML = ''; return; }
-    b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.tt) + '"></label><label>회사(바꿀 때만 적기)<input data-f="co" maxlength="60" placeholder="' + esc(x.nm) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day) + '"></label></div>' +
+    var rv = !x.day && x.kind === KINDS[0] && TEXT[x.id] ? revised(shown(x)) : { day: '' }; if (rv.eff !== undefined && !rv.day) rv.none = true;
+    b.innerHTML = '<div class="sh-form"><div class="sh-row"><label>제목<input data-f="title" maxlength="100" value="' + esc(x.tt) + '"></label><label>회사(바꿀 때만 적기)<input data-f="co" maxlength="60" placeholder="' + esc(x.nm) + '"></label><label>종류<select data-f="kind">' + opts(KINDS, x.kind) + '</select></label><label>기준일<input type="date" data-f="day" value="' + esc(x.day || rv.day) + '"></label></div>' + (rv.src || rv.none ? '<div class="fm-hint">' + esc(told(rv)) + '</div>' : '') +
       '<div class="sh-row fm-co"><label>업종<input data-f="biz" maxlength="60" value="' + esc(x.biz) + '"></label><label>상시근로자수<input data-f="num" maxlength="30" inputmode="numeric" value="' + esc(x.num) + '"></label><label>비고(그룹 등)<input data-f="note" maxlength="300" value="' + esc(x.mm) + '"></label></div>' + NAVER + '<label>검색용 본문<textarea rows="8" class="fm-body"></textarea><small>검색과 비교에 쓰는 글입니다. 고쳐도 원본 파일은 바뀌지 않습니다.</small></label>' +
       '<div class="sh-acts"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
     b.querySelector('.fm-body').value = shown(x);
@@ -366,5 +419,5 @@
   w.addEventListener('click', click); dlg.addEventListener('click', click);
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
-  window.NLRC_FORMS = { split: split, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
+  window.NLRC_FORMS = { split: split, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
 })();
