@@ -1,4 +1,4 @@
-// 의견서 찾기 점검. Code.gs, Office.gs, Opinion.gs 를 구글 기능을 흉내 낸 환경에서 돌리고, 지어낸 회원과 의견서로 화면을 조작합니다.
+// 의견서 찾기 점검. Code.gs, Office.gs, Opinion.gs, Work.gs 를 구글 기능을 흉내 낸 환경에서 돌리고, 지어낸 회원과 의견서로 화면을 조작합니다.
 // 사용법: node tools/member/opinion-test.mjs [화면을 저장할 폴더]   (playwright 필요. 바깥으로는 아무것도 보내지 않습니다)
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import zlib from 'node:zlib';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -20,7 +20,7 @@ const g = { console, Date, Logger: { log() { } }, MailApp: { getRemainingDailyQu
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19), newBlob: (d, t, n) => blob(d, n), gzip: b => blob(zlib.gzipSync(b.buf)), base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), base64Decode: s => sg(Buffer.from(s, 'base64')),
     computeHmacSha256Signature: (v, k) => sg(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => sg(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f), 'utf8');
-vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs'), g); g.setup();
+vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs'), g); g.setup();
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), op = (token, act, o = {}) => post({ t: 'opinion', token, act, ...o }), adm = (act, o = {}) => post({ t: 'opinion', pw: ADM, act, ...o });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 
@@ -76,7 +76,7 @@ try {
   const n = a.locator('.op-up').nth(3); await n.locator('[data-f=co]').fill('다라상사'); await n.locator('[data-act=choose]').click(); await a.fill('#opPQ', '사용 촉진'); await a.click('#opPF button >> nth=0'); await a.waitForTimeout(400); await a.locator('#opPMap .op-row[data-id="제60조"]').click(); await shot(a, '3_목차_고르기');
   ok(await a.textContent('#opPS') === '고른 목차: 제61조 연차 유급휴가의 사용 촉진, 제60조 연차 유급휴가', '목차 창에서 직접 고름'); await a.click('[data-act=pdone]');
   ok(/^4건을 올렸습니다/.test(await send(a)) && books['의견서'].length === 5 && books['의견서'][1][4] === '김올림', '권한 없는 회원도 올릴 수 있음'); await a.click('#opForm [data-act=up]');
-  await a.click('.op-area.v2 .op-far'); await a.waitForTimeout(400); await row(a, S).click(); ok(/검색 권한이 없습니다/.test(await a.textContent('#opDlg')), '권한 없는 회원은 볼 수 없음'); await a.click('#opDlg [data-act=close]');
+  await a.click('[data-nav="2"]'); await a.waitForTimeout(400); await row(a, S).click(); ok(/검색 권한이 없습니다/.test(await a.textContent('#opDlg')), '권한 없는 회원은 볼 수 없음'); await a.click('#opDlg [data-act=close]');
   ok(!seen.join().includes('가나다전자') && !seen.join().includes('영업팀장'), '권한 없는 회원에게 회사명·제목을 보내지 않음');
   const id = String(books['의견서'][1][0]);
   ok(op(ta, 'list').items === undefined && !op(ta, 'get', { id }).ok && !op(ta, 'del', { id }).ok && !op(ta, 'edit', { id, co: 'x', title: 'x', top: ['제1조'] }).ok && !op(ta, 'members').ok && !op(ta, 'perm', { no: '1', see: true }).ok && op('', 'list').code === 'login' && op('', 'add', {}).code === 'login', '저장소가 권한 없는 요청과 로그인하지 않은 요청을 거절');
@@ -92,7 +92,7 @@ try {
   const box = await b.locator('#opMap').boundingBox(), tf = () => b.evaluate(() => document.querySelector('#opMap .op-world').style.transform.match(/-?[\d.]+/g).map(Number)), t0 = await tf();
   await b.mouse.move(box.x + 600, box.y + 200); await b.mouse.wheel(0, -500); await b.waitForTimeout(100); const t1 = await tf(); await b.mouse.down(); await b.mouse.move(box.x + 500, box.y + 260, { steps: 4 }); await b.mouse.up(); const t2 = await tf();
   ok(t1[2] > t0[2] && Math.abs(t2[0] - t1[0] + 100) < 1 && Math.abs(t2[1] - t1[1] - 60) < 1 && !await b.evaluate(() => document.querySelector('#opDlg').open), '휠로 확대하고 끌어서 옮김');
-  await b.click('[data-z=fit]'); await b.waitForTimeout(400); await b.click('.op-area.v2 .op-far'); await b.waitForTimeout(400); await b.mouse.move(700, 40); await shot(b, '6_가까이_본_지도'); await row(b, S).locator('.c').click();
+  await b.click('[data-z=fit]'); await b.waitForTimeout(400); await b.click('[data-nav="2"]'); await b.waitForTimeout(400); await b.mouse.move(700, 40); await shot(b, '6_가까이_본_지도'); await row(b, S).locator('.c').click();
   ok(await b.locator('.op-tab').count() === 3 && await b.locator('.op-pane').count() === 1, '목차 오른쪽 단추로 의견서 팝업, 의견서마다 탭'); await b.click('[data-act=cols][data-n="2"]'); ok(await b.locator('.op-front:not([open])').count() === 2 && /질의 요지/.test(await b.locator('.op-doc > p').first().textContent()), '표지는 접고 본문부터 보임'); await shot(b, '7_나란히_비교');
   await b.locator('.op-tab').nth(2).click(); ok((await b.locator('.op-pane h3').allTextContents()).join() === '징계해고 절차와 징계사유 검토의견서,영업팀장 징계해고의 정당성에 관한 의견서', '탭을 누르면 고른 칸이 바뀜');
   ok(!await b.locator('[data-act=down]').count() && !await b.locator('.op-pane [data-act=edit]').count(), '다운로드와 관리 단추가 없음');
@@ -100,13 +100,13 @@ try {
   await b.fill('#opQ', '가나다전자'); ok(await b.locator('.op-hit').count() === 1, '의견서 찾기'); await b.fill('#opQ', '징계해고'); await shot(b, '8_찾기'); await b.click('.op-hit >> nth=0'); ok(await b.evaluate(() => document.querySelector('#opDlg').open), '찾은 의견서를 엶'); await b.click('#opDlg [data-act=close]');
   /* 다운로드 허용, 관리자의 고치기·삭제 */
   await c.click('[data-act=adm]'); await c.waitForSelector('.op-pt tbody input'); await tick('u1', '다운로드'); ok(await c.locator('[aria-label="u1 검색"]').isChecked(), '다운로드를 켜면 검색도 켜짐'); await c.click('#opAdm [data-act=close]');
-  await a.click('#sideNav [data-mode=law]'); await a.click('#sideNav [data-mode=opinion]'); await a.waitForFunction(() => /의견서 4건/.test(document.querySelector('#opHint')?.textContent)); await a.mouse.move(700, 40); await a.waitForTimeout(300); await a.click('.op-area.v2 .op-far'); await a.waitForTimeout(400); await row(a, S).click();
+  await a.click('#sideNav [data-mode=law]'); await a.click('#sideNav [data-mode=opinion]'); await a.waitForFunction(() => /의견서 4건/.test(document.querySelector('#opHint')?.textContent)); await a.mouse.move(700, 40); await a.waitForTimeout(300); await a.click('[data-nav="2"]'); await a.waitForTimeout(400); await row(a, S).click();
   const [dl] = await Promise.all([a.waitForEvent('download'), a.click('[data-act=down]')]); ok(fs.readFileSync(await dl.path()).equals(B.buffer) , '허용된 회원은 원본을 받음 ' + dl.suggestedFilename());
   await a.locator('.op-pane select').selectOption('중견기업'); await a.waitForFunction(() => /저장했습니다/.test(document.querySelector('.op-acts .sh-msg').textContent)); ok(books['의견서'].some(r => r[6] === '중견기업'), '올린 본인이 회사 성격을 고름');
   await a.click('.op-pane [data-act=edit]'); await a.fill('[data-f=by]', '이철수'); await a.click('[data-act=retop]'); await a.fill('#opPQ', '제27조'); await a.click('#opPF button >> nth=0'); await a.click('[data-act=pdone]'); await shot(a, '9_관리'); await a.click('.op-edit [data-act=save]'); await a.waitForSelector('.op-edit', { state: 'detached' }); ok(books['의견서'].some(r => r[8] === '이철수' && r[10] === S + ' | 제27조'), '작성자와 목차 고치기'); await a.click('#opDlg [data-act=close]');
   await c.click('[data-act=admoff]'); await c.waitForFunction(() => /관리자가 허용한/.test(document.querySelector('#opHint')?.textContent)); ok(true, '관리자를 끄면 다시 안 보임');
   await c.click('[data-act=adm]'); await c.fill('#opAdm input[type=password]', ADM); await c.click('#opAdm [type=submit]'); await c.waitForSelector('.op-pt tbody input'); await tick('u2', '검색'); await c.click('#opAdm [data-act=close]'); ok(!op(tb, 'list').see, '권한을 끄면 바로 막힘');
-  await c.click('.op-area.v2 .op-far'); await c.waitForTimeout(400); await row(c, S).click(); await c.click('.op-pane [data-act=edit]'); await c.click('.op-edit [data-act=del]'); await c.click('.op-edit [data-act=del]'); await c.waitForFunction(() => document.querySelectorAll('.op-tab').length === 2); ok(books['의견서'].length === 4 && Object.values(files).filter(f => f.bin).length === 1, '관리자가 삭제'); await c.click('#opDlg [data-act=close]');
+  await c.click('[data-nav="2"]'); await c.waitForTimeout(400); await row(c, S).click(); await c.click('.op-pane [data-act=edit]'); await c.click('.op-edit [data-act=del]'); await c.click('.op-edit [data-act=del]'); await c.waitForFunction(() => document.querySelectorAll('.op-tab').length === 2); ok(books['의견서'].length === 4 && Object.values(files).filter(f => f.bin).length === 1, '관리자가 삭제'); await c.click('#opDlg [data-act=close]');
   /* 관리자 창의 회원 관리에도 같은 표, 회원 삭제 */
   await c.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:20px;z-index:999;max-height:none;overflow:auto;background:#fff"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); }); await c.waitForSelector('#tst .op-pt tbody tr'); ok(true, '「관리자」 창의 회원 관리에도 의견서 권한 표'); await shot(c, '10_관리자_창');
   const no = books['회원'].find(r => r[1] === 'u1')[0]; post({ t: 'admin', pw: ADM, act: 'del', no }); ok(!books['의견서 권한'].some(r => r[1] === 'u1') && books['의견서'].slice(1).every(r => !r[4]) && op(ta, 'list').code === 'login', '회원을 지우면 권한과 올린 사람 이름도 지워짐');
