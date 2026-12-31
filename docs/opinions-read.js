@@ -222,5 +222,23 @@
     }
     return 0;
   }
-  window.NLRC_OPREAD = { read: read, start: start, suggest: suggest, ETC: ETC, WORD: WORD };
+  // 끝부분의 정렬. 「-끝-」만 적힌 줄은 오른쪽('r'), 그 뒤나 문서 맨 끝에 있는 법인명·공인노무사·날짜 줄은 가운데('c')입니다.
+  // 읽은 글에는 정렬 정보가 없어 줄의 내용으로 정합니다. → { 줄 번호: 'r' 또는 'c' }
+  var DAYONLY = new RegExp('^' + DATE + '\\s*\\.?$');
+  function signer(l) { return l.length <= 45 && !/[다요음함]\s*\.?$/.test(l) && TITLE.test(l) && authors([l]).list.length > 0; }
+  function around(l) {                                         // 서명 줄과 붙어 있으면 함께 가운데에 놓을 줄
+    var t = l.replace(/\s/g, '');
+    return /^(?:\(?[가-힣A-Za-z]{0,10}\)?)노무법인[가-힣A-Za-z()]{0,12}$/.test(t) && t.length <= 22 || /^(?:대표|담당)?공인노무사$/.test(t) || DAYONLY.test(l) || (function () { var n = names(l); return n.list.length > 0 && !n.rest; })();
+  }
+  function ending(L) {
+    var out = {}, end = false;
+    for (var i = 0; i < L.length; i++) {
+      if (/^[\s\-–—―<(\[]*끝[\s\-–—―.>)\]]*$/.test(L[i])) { out[i] = 'r'; end = true; continue; }
+      for (var k = i, sure = false; k < L.length && (signer(L[k]) || around(L[k])); k++) if (TITLE.test(L[k])) sure = true;
+      if (k > i) { if (sure && (end || k > L.length - 12)) for (var j = i; j < k; j++) out[j] = 'c'; i = k - 1; }
+      end = false;
+    }
+    return out;
+  }
+  window.NLRC_OPREAD = { read: read, start: start, ending: ending, suggest: suggest, ETC: ETC, WORD: WORD };
 })();
