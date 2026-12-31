@@ -69,6 +69,7 @@
     share: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 17v-6"/><path d="M9.5 13.2L12 10.7l2.5 2.5"/></svg>',
     bully: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/></svg>',
     forms: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 8.5h3"/><path d="M5.5 12h3"/><path d="M15.5 8.5h3"/><path d="M15.5 12h3"/><path d="M15.5 15.5h3"/></svg>',
+    opinion: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg>',
     rules: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.3 2.3 4.7-4.8"/></svg>'
   };
   // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
@@ -93,6 +94,9 @@
   // 관리자 전용 탭. 「회원사 각종 서식 및 규정」은 forms.js 가 화면을 만들고 window.NLRC_FORMS 로 알려 줍니다. 이름 뒤 (준비중)은 다 열리면 뺍니다.
   var FRM = window.NLRC_FORMS || null;
   if (FRM) MODES.forms = { label: '회원사 각종 서식 및 규정 (준비중)', h1: '회원사 각종 서식 및 규정 (준비중)' };
+  // 「의견서 찾기」 탭은 opinions.js 가 화면을 만들고 window.NLRC_OPINIONS 로 알려 줍니다. 회원이면 올릴 수 있고, 검색·다운로드는 허용된 회원만 됩니다.
+  var OPN = window.NLRC_OPINIONS || null;
+  if (OPN) MODES.opinion = { label: '의견서 찾기', h1: '의견서 찾기' };
   // 「직장내 괴롭힘 판례」(bully.js)는 정해 둔 회원이 로그인한 뒤에만 넣습니다(아래 bullyTab). 그 전과 다른 회원에게는 BUL 이 비어 있어 탭도, #bully 주소도 없는 것과 같습니다.
   var BUL = null;
   // 「내부관리」의 네 탭은 office.js 가 화면을 만들고 window.NLRC_OFFICE 로 알려 줍니다. 다 열리면 office.js 의 READY 를 바꿉니다.
@@ -101,7 +105,7 @@
   function hashMode() { var h = location.hash.slice(1); return INNER.indexOf(h) >= 0 ? h : ''; }
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
   // 내부관리 묶음이 위, 지금까지의 업무용 탭은 모두 업무관리 묶음입니다.
-  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share', 'forms'].filter(function (m) { return MODES[m]; });
+  var ORDER = ['interp', 'case', 'guide', 'rules', 'issue', 'law', 'share', 'forms', 'opinion'].filter(function (m) { return MODES[m]; });
   var MODE = 'case', H1 = null, STATUS = null;
   // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -119,7 +123,7 @@
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
     else if (MODE === 'interp') v = ITP.checkedAt();
-    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'forms' || MODE === 'bully' || INNER.indexOf(MODE) >= 0) v = '';
+    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'forms' || MODE === 'opinion' || MODE === 'bully' || INNER.indexOf(MODE) >= 0) v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     window.NLRC_HISTORY.show(el, MODE, v);                                    // 직접 올린 것까지 합친 최종 업데이트와 내역(history.js)
   }
@@ -192,6 +196,7 @@
       if (SHR && /^#share/.test(location.hash) && MODE !== 'share') setMode('share', false);
       if (RUL && /^#rules/.test(location.hash) && MODE !== 'rules') setMode('rules', false);
       if (FRM && /^#forms/.test(location.hash) && MODE !== 'forms') setMode('forms', false);
+      if (OPN && /^#opinion/.test(location.hash) && MODE !== 'opinion') setMode('opinion', false);
       if (BUL && /^#bully/.test(location.hash) && MODE !== 'bully') setMode('bully', false);
       if (hashMode() && MODE !== hashMode()) setMode(hashMode(), false);
     });
@@ -204,6 +209,7 @@
     else if (SHR && /^#share/.test(location.hash)) setMode('share', false);
     else if (RUL && /^#rules/.test(location.hash)) setMode('rules', false);
     else if (FRM && /^#forms/.test(location.hash)) setMode('forms', false);
+    else if (OPN && /^#opinion/.test(location.hash)) setMode('opinion', false);
     else if (BUL && /^#bully/.test(location.hash)) setMode('bully', false);
     else if (hashMode()) setMode(hashMode(), false);
   }
@@ -224,6 +230,7 @@
     if (SHR) SHR.show(m === 'share');
     if (RUL) RUL.show(m === 'rules');
     if (FRM) FRM.show(m === 'forms');
+    if (OPN) OPN.show(m === 'opinion');
     if (BUL) BUL.show(m === 'bully');
     if (OFC) OFC.show(INNER.indexOf(m) >= 0 ? m : '');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
@@ -239,9 +246,10 @@
       else if (m === 'share' && !/^#share/.test(location.hash)) history.replaceState(null, '', '#share');
       else if (m === 'rules' && !/^#rules/.test(location.hash)) history.replaceState(null, '', '#rules');
       else if (m === 'forms' && !/^#forms/.test(location.hash)) history.replaceState(null, '', '#forms');
+      else if (m === 'opinion' && !/^#opinion/.test(location.hash)) history.replaceState(null, '', '#opinion');
       else if (m === 'bully' && !/^#bully/.test(location.hash)) history.replaceState(null, '', '#bully');
       else if (INNER.indexOf(m) >= 0) history.replaceState(null, '', '#' + m);
-      else if (m === 'case' && /^#(leave|outing|work|approve|chat|law|issue|guide|interp|share|rules|forms|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (m === 'case' && /^#(leave|outing|work|approve|chat|law|issue|guide|interp|share|rules|forms|opinion|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     }
     window.scrollTo(0, 0);
   }

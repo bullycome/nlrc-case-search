@@ -122,7 +122,7 @@
     var mi = $('pbMin') && $('pbMin').value; if (mi) CMP.mins = [mi]; CMP.year = $('pbYear') ? $('pbYear').value : '';
     if (t && !key) { var o = named(t); if (o >= 0) CMP.orgs = [o]; }
     dlg.className = 'wide';
-    dlg.innerHTML = H.top('각사별 비교', '공공기관 규정의 같은 조항을 기관별로 나란히 봅니다') + '<div class="fm-ctl"><label>분류<select id="pcG">' + groups(CMP.g) + '</select></label><label>조항<select id="pcKey"></select></label><label>연도<select id="pcYear"></select></label><label>직접 찾기<input type="search" id="pcWord" placeholder="예) 경조금"></label><label>기관 고르기<input type="search" id="pcOrg" list="pbOrgs2" placeholder="기관명을 넣으면 그 기관만 비교"></label><datalist id="pbOrgs2">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist></div>' +
+    dlg.innerHTML = H.top('각사별 비교', '공공기관 규정의 같은 조항을 기관별로 나란히 봅니다') + '<div class="fm-ctl"><label>분류<select id="pcG"><option value="' + IX.groups.length + '"' + (CMP.g === IX.groups.length ? ' selected' : '') + '>전체 규정</option>' + groups(CMP.g) + '</select></label><label>조항<select id="pcKey"></select></label><label>연도<select id="pcYear"></select></label><label>직접 찾기<input type="search" id="pcWord" placeholder="예) 경조금"></label><label>기관 고르기<input type="search" id="pcOrg" list="pbOrgs2" placeholder="기관명을 넣으면 그 기관만 비교"></label><datalist id="pbOrgs2">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist></div>' +
       '<fieldset class="fm-biz" id="pcType"><legend>기관유형 <small>고르지 않으면 모든 유형</small></legend>' + types().map(function (t) { return '<label><input type="checkbox" value="' + H.esc(t) + '"' + (CMP.types.indexOf(t) >= 0 ? ' checked' : '') + '>' + H.esc(t) + '</label>'; }).join('') + '</fieldset>' +
       '<fieldset class="fm-biz" id="pcMin"><legend>주무부처 <small>고르지 않으면 모든 부처</small></legend>' + mins().map(function (m) { return '<label><input type="checkbox" value="' + H.esc(m[0]) + '"' + (CMP.mins.indexOf(m[0]) >= 0 ? ' checked' : '') + '>' + H.esc(m[0]) + ' (' + m[1] + '곳)</label>'; }).join('') + '</fieldset><div class="fm-chips" id="pcOrgs"></div><div class="fm-bd" id="pcBody"></div>';
     $('pcG').addEventListener('change', function () { CMP.g = +this.value; yrs(); keys(); show(); });
@@ -139,8 +139,9 @@
     yrs(); keys(); show();
     if (!dlg.open) dlg.showModal();
   }
+  function whole() { return CMP.g === IX.groups.length; }      // 「전체 규정」을 골랐는지
   function yrs() {
-    var D = IX.docs.filter(function (x) { return x.g === CMP.g; });
+    var D = IX.docs.filter(function (x) { return whole() || x.g === CMP.g; });
     if (CMP.year && !D.some(function (x) { return H.yearOf(x) === CMP.year; })) CMP.year = '';
     $('pcYear').innerHTML = H.years(D, CMP.year);
   }
@@ -153,7 +154,7 @@
   function show() {
     clearTimeout(timer); if (!CMP || !$('pcBody')) return;
     var c = ++CS, M = CMP, re = M.word ? H.reOf([M.word]) : null, k = H.flat(M.word), rx = H.RE[M.key], loose = [], none = 0;
-    var D = IX.docs.filter(function (x) { return x.s >= 0 && x.g === M.g && (!M.types.length || M.types.indexOf(x.type) >= 0) && (!M.mins.length || M.mins.indexOf(x.min) >= 0) && (!M.year || H.yearOf(x) === M.year) && (!M.orgs.length || M.orgs.indexOf(x.o) >= 0); });
+    var D = IX.docs.filter(function (x) { return x.s >= 0 && (whole() || x.g === M.g) && (!M.types.length || M.types.indexOf(x.type) >= 0) && (!M.mins.length || M.mins.indexOf(x.min) >= 0) && (!M.year || H.yearOf(x) === M.year) && (!M.orgs.length || M.orgs.indexOf(x.o) >= 0); });
     $('pcOrgs').innerHTML = M.orgs.map(function (o) { return '<button type="button" class="tab sm on" data-pa="org" data-o="' + o + '" title="비교에서 빼기">' + H.esc(IX.orgs[o][0]) + ' ×</button>'; }).join('');
     COLS = []; $('pcBody').innerHTML = '<div class="lw-empty" role="status">조항을 찾는 중입니다.</div>';
     scan(D, function (i, all) { if (i < all) $('pcBody').firstChild.textContent = '조항을 찾는 중입니다(' + Math.round(i / all * 100) + '%).'; }, function () { return c === CS && dlg.open && !!$('pcBody'); }, function (x, A) {
@@ -164,6 +165,7 @@
       if (hit.length) loose.push({ x: x, hit: hit, loose: true }); else none++;
     }).then(function (ok) {
       if (!ok) return;
+      if (whole()) [COLS, loose].forEach(function (a) { a.sort(function (p, q) { return p.x.o - q.x.o || p.x.i - q.x.i; }); });      // 분류가 섞이므로 기관끼리 모읍니다
       COLS = COLS.concat(loose); M.shown = 0;                 // 제목이 같은 조항을 앞에, 본문에만 나오는 조항을 뒤에
       var a = COLS.length - loose.length;
       $('pcBody').innerHTML = COLS.length ? '<div class="lw-hint pb-sum">제목이 같은 조항이 있는 규정 ' + a.toLocaleString('ko-KR') + '건' + (loose.length ? ', 본문에 관련 문구가 있는 규정 ' + loose.length.toLocaleString('ko-KR') + '건' : '') + (none ? ', 찾지 못한 규정 ' + none.toLocaleString('ko-KR') + '건' : '') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div><div class="fm-cols" id="pcCols"></div>' :
@@ -175,7 +177,7 @@
     var box = $('pcCols'), b = box.querySelector('.pb-more'), n = CMP.shown; if (b) b.remove();
     box.insertAdjacentHTML('beforeend', COLS.slice(n, n + WIDE).map(function (r) {
       var x = r.x;
-      return '<section class="fm-col" data-pi="' + x.i + '"><h4>' + H.esc(x.org) + '<small>' + H.esc(x.title) + (x.day ? ' · ' + H.ymd(x.day) : '') + '<br>' + H.esc((x.min === NOMIN ? '' : x.min + ' · ') + x.type) + (x.ocr ? ' · 스캔본에서 읽은 글(원문 확인)' : '') + ' · ' + link(x) + '</small></h4>' + (x.note ? '<div class="fm-warn">' + H.esc(x.note) + '</div>' : '') + (r.loose ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
+      return '<section class="fm-col" data-pi="' + x.i + '"><h4>' + H.esc(x.org) + '<small>' + H.esc(x.title) + (x.day ? ' · ' + H.ymd(x.day) : '') + '<br>' + H.esc((whole() ? gname(x.g) + ' · ' : '') + (x.min === NOMIN ? '' : x.min + ' · ') + x.type) + (x.ocr ? ' · 스캔본에서 읽은 글(원문 확인)' : '') + ' · ' + link(x) + '</small></h4>' + (x.note ? '<div class="fm-warn">' + H.esc(x.note) + '</div>' : '') + (r.loose ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r.hit.map(function (a) { return '<div class="fm-art"><b>' + H.hl(H.headOf(a), re) + '</b><div class="fm-tx">' + H.hl(a.text, re) + '</div></div>'; }).join('') + '</section>';
     }).join(''));
     CMP.shown = Math.min(COLS.length, n + WIDE);

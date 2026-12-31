@@ -180,10 +180,10 @@
   // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
   function policy() {
     var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
-    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인</li>' +
-      '<li><b>처리 항목</b>: 이름, 이메일, 직책, 소속팀, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다.</li>' +
-      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지</li>' +
-      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지웁니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리</li>' +
+      '<li><b>처리 항목</b>: 이름, 이메일, 직책, 소속팀, 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하면 그 권한을 기록합니다.</li>' +
+      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지</li>' +
+      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록에서는 올린 사람의 이름과 권한을 지웁니다. 올린 의견서는 남습니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
       '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꿀 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
       '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·직책·소속팀·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
@@ -197,6 +197,12 @@
   // 내부관리(office.js)가 씁니다. 로그인 표와 회원 관리 비밀번호는 이 파일 밖으로 내주지 않습니다
   function office(o) { o.t = 'office'; o.token = token(); return send(o); }
   function chat(o) { o.t = 'chat'; o.token = token(); return send(o); }                                  // 채팅(chat.js)
+  // 의견서 찾기(opinions.js). adm 이면 회원 관리 비밀번호를 함께 보내고, 맞으면 이 창을 닫을 때까지 기억합니다
+  function opinion(o, adm, pw) {
+    o.t = 'opinion'; o.token = token(); if (!adm) return send(o);
+    var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error('회원 관리 비밀번호를 넣어 주세요.'), { code: 'auth' }));
+    o.pw = p; return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
+  }
   function officeAdmin(o, pw) {
     var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error(''), { code: 'auth' }));
     o.t = 'office'; o.pw = p;
@@ -205,8 +211,9 @@
   function mount(parent) {
     var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
     var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true; parent.appendChild(lines);   // 결재라인(office.js)
+    var perms = document.createElement('div'); perms.className = 'st-detail'; perms.hidden = true; parent.appendChild(perms);   // 의견서 권한(opinions.js)
     function login(t) {
-      lines.hidden = true; lines.innerHTML = '';
+      lines.hidden = perms.hidden = true; lines.innerHTML = perms.innerHTML = '';
       w.innerHTML = '<h4>회원 관리</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
       w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); apw = w.querySelector('input').value; act({}); });
     }
@@ -217,6 +224,7 @@
     }
     function draw(d) {
       if (lines.hidden && window.NLRC_OFFICE) { lines.hidden = false; window.NLRC_OFFICE.lines(lines); }
+      if (perms.hidden && window.NLRC_OPINIONS) { perms.hidden = false; window.NLRC_OPINIONS.perms(perms); }
       var n = {}; d.items.forEach(function (x) { n[x.name] = (n[x.name] || 0) + 1; });
       var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
       w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>소속팀, 직책, 이메일</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
@@ -237,6 +245,6 @@
     }
     if (apw) { w.innerHTML = '<h4>회원 관리</h4><div class="st-err"></div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { mount: mount, me: function () { return me; }, office: office, chat: chat, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { mount: mount, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();
