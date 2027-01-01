@@ -6,7 +6,7 @@
   var LIB = ['app', 'auth', 'database'].map(function (x) { return 'vendor/firebase/firebase-' + x + '-compat.js?v=13.5.1'; });
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var two = function (n) { return ('0' + n).slice(-2); }, M = function () { return window.NLRC_MEMBER; };
-  var el = null, run = 0, fb = null, S = null, busy = null, share = null, form = '';      // form: '' | 'new' | 'invite'
+  var el = null, run = 0, fb = null, S = null, busy = null, share = null, want = '', form = '';      // form: '' | 'new' | 'invite'
   // S: 연결한 뒤의 상태 { db, me, people, on, rooms:{id:{info,last,seen}}, cur, msgs, off:[] }
 
   // Firebase 로그인 오류를 고칠 곳으로 바꿔 말합니다. 모르는 오류는 구글이 준 이름을 그대로 붙입니다
@@ -63,17 +63,18 @@
   }
   function lost(e) { stop(); if (el) fail(e); }
   function stop() {
-    run++; busy = null; var s = S; S = null; form = ''; share = null;
+    run++; busy = null; var s = S; S = null; form = ''; share = null; want = ''; var w = document.getElementById('chPops'); if (w) w.remove();
     if (s) { clearInterval(s.timer); s.off.forEach(function (f) { f(); }); Object.keys(s.rooms).forEach(function (r) { s.rooms[r].off.forEach(function (f) { f(); }); }); if (s.here) s.here.remove().catch(function () { }); s.db.goOffline(); }
     document.body.classList.remove('chat-on'); dot();
   }
   function mine(s, ids) {
     Object.keys(s.rooms).forEach(function (r) { if (!ids[r]) { s.rooms[r].off.forEach(function (f) { f(); }); delete s.rooms[r]; if (s.cur === r) { s.cur = ''; s.msgs = {}; talk(); } } });
+    var first = !s.met; s.met = true;                          // 연결할 때 이미 있던 방은 그 뒤에 온 것만, 나중에 생긴 방은 첫 메시지부터 알립니다
     Object.keys(ids).forEach(function (r) {
       if (s.rooms[r]) return;
-      var o = s.rooms[r] = { info: null, last: 0, seen: 0, off: [] }, w = function (p, f) { var ref = s.db.ref(p), g = function (v) { if (S === s && s.rooms[r] === o) { f(v.val()); side(); dot(); } }; ref.on('value', g, function () { }); o.off.push(function () { ref.off('value', g); }); };
-      w('rooms/' + r, function (v) { if (!v) return; o.info = v; if (s.cur === r) { head(); if (!o.on) listen(r); } });
-      w('last/' + r, function (v) { o.last = v || 0; if (s.cur === r) seen(); });
+      var o = s.rooms[r] = { info: null, last: 0, seen: 0, told: first ? null : 0, off: [] }, w = function (p, f) { var ref = s.db.ref(p), g = function (v) { if (S === s && s.rooms[r] === o) { f(v.val()); side(); dot(); } }; ref.on('value', g, function () { }); o.off.push(function () { ref.off('value', g); }); };
+      w('rooms/' + r, function (v) { if (!v) return; o.info = v; ping(r); if (s.cur === r) { head(); if (!o.on) listen(r); } });
+      w('last/' + r, function (v) { o.last = v || 0; if (o.told === null) o.told = o.last; ping(r); if (s.cur === r) seen(); });
       w('seen/' + r, function (v) { o.seen = v && v[s.me] || 0; o.all = v || {}; if (s.cur === r) list(true); });
     });
     side();
@@ -98,7 +99,36 @@
   function fresh(r) { var o = S.rooms[r]; return o.info && o.last > o.seen && o.last >= o.info.m[S.me] && o.last > cut(); }
   function seen() { var r = S && S.cur; if (r && shown() && fresh(r)) S.db.ref('seen/' + r + '/' + S.me).set(firebase.database.ServerValue.TIMESTAMP).catch(function () { }); }
   function shown() { return !!el && el.isConnected && el.offsetParent !== null && !document.hidden; }
-  function dot() { var b = document.querySelector('#sideNav [data-mode=chat]'); if (b) b.classList.toggle('ch-new', !!S && Object.keys(S.rooms).some(fresh)); }
+  // 메뉴의 빨간 New 와 깜빡임. 새 글이 있는 대화를 모두 열어 보면 꺼집니다
+  function dot() {
+    var b = document.querySelector('#sideNav [data-mode=chat]'), on = !!S && Object.keys(S.rooms).some(fresh); if (!b || on === b.classList.contains('ch-new')) return;
+    b.classList.toggle('ch-new', on); b.querySelectorAll('.ch-nb').forEach(function (n) { n.remove(); });
+    if (on) ['.ic', '.lb'].forEach(function (q) { b.querySelector(q).insertAdjacentHTML('beforeend', '<span class="sn-new ch-nb"' + (q === '.ic' ? ' aria-hidden="true"' : ' title="읽지 않은 메시지"') + '>New</span>'); });
+  }
+  // 새 메시지 팝업(오른쪽 위, 5초). 보고 있는 대화, 본인이 보낸 것, 초대·나가기 안내에는 뜨지 않습니다
+  function ping(r) {
+    var s = S, o = s.rooms[r]; if (!o.info || o.told === null || o.last <= o.told) return;
+    var t = o.told = o.last; if (r === s.cur && shown()) return;
+    s.db.ref('msgs/' + r).orderByChild('at').startAt(o.info.m[s.me]).limitToLast(1).once('value').then(function (v) {
+      var m = v.val(), k = m && Object.keys(m)[0], x = k && m[k];
+      if (S !== s || !x || x.at < t || x.m === s.me || x.m === '-' || k === o.pop || (r === s.cur && shown())) return;
+      o.pop = k; popup(r, x);
+    }).catch(function () { });
+  }
+  function popup(r, x) {
+    var w = document.getElementById('chPops'); if (!w) { w = document.createElement('div'); w.id = 'chPops'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
+    var t = (x.x || (x.l ? '자료: ' + x.l.t : x.f ? '파일: ' + x.f.n : '')).replace(/\s+/g, ' '), old = w.querySelector('[data-pop="' + r + '"]'), d = document.createElement('div'), left = 5000, at = 0, timer = 0;
+    if (old) old.remove(); while (w.children.length > 2) w.firstChild.remove();                          // 같은 방은 마지막 것만, 모두 세 개까지
+    d.className = 'ch-pop'; d.dataset.pop = r;
+    d.innerHTML = '<button type="button" class="ch-pg"><b>' + esc(x.n) + (info(r).t === 'g' ? ' <small>' + esc(title(r)) + '</small>' : '') + '</b><span>' + esc(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</span></button><button type="button" class="ch-px" aria-label="닫기">×</button>';
+    // 다른 창을 보고 있거나 팝업에 마우스를 올린 동안은 시간을 세지 않습니다
+    var go = function () { if (!timer && !document.hidden) { at = Date.now(); timer = setTimeout(off, left); } }, wait = function () { if (timer) { clearTimeout(timer); timer = 0; left = Math.max(1500, left - (Date.now() - at)); } };
+    var vis = function () { if (document.hidden) wait(); else go(); }, off = function () { clearTimeout(timer); document.removeEventListener('visibilitychange', vis); d.remove(); };
+    d.addEventListener('mouseenter', wait); d.addEventListener('mouseleave', go); document.addEventListener('visibilitychange', vis);
+    d.querySelector('.ch-px').addEventListener('click', off);
+    d.querySelector('.ch-pg').addEventListener('click', function () { off(); if (!S || !info(r)) return; if ($('.ch')) return room(r); want = r; location.hash = '#chat'; });
+    w.appendChild(d); go();
+  }
   document.addEventListener('visibilitychange', seen);
 
   /* ---------- 화면 ---------- */
@@ -115,7 +145,7 @@
   function close() { var o = S.rooms[S.cur]; if (o && o.on) o.quiet(); S.cur = ''; S.msgs = {}; }
   function draw() {
     el.innerHTML = '<div class="ch"><div class="lw-card ch-side"><button type="button" class="primary" data-ch="new">단체 채팅방 만들기</button><div id="chSide"></div></div><div class="lw-card ch-main" id="chMain"></div></div>';
-    side(); talk();
+    side(); if (want && info(want)) room(want); else talk(); want = '';
   }
   function side() {
     var b = $('#chSide'); if (!b || !S) return;
@@ -166,7 +196,7 @@
   }
 
   /* ---------- 하는 일 ---------- */
-  function room(r) { if (S.cur && S.cur !== r) close(); form = ''; S.cur = r; S.msgs = {}; talk(); side(); if (info(r) && !S.rooms[r].on) listen(r); }
+  function room(r) { if (S.cur && S.cur !== r) close(); form = ''; S.cur = r; S.msgs = {}; talk(); side(); var p = document.querySelector('[data-pop="' + r + '"]'); if (p) p.remove(); if (info(r) && !S.rooms[r].on) listen(r); }
   function make(o, b) {
     var s = S; if (b) b.disabled = true; say('여는 중입니다.', true);
     return call('room', o).then(function (d) { if (S !== s) return; form = ''; var n = 0; (function f() { if (S !== s) return; if (info(d.id)) return room(d.id); if (n++ < 100) setTimeout(f, 100); })(); }, function (e) { if (b) b.disabled = false; if (S === s) { if ($('#chMsg')) say(why(e)); else { var m = $('#chMain'); if (m) m.insertAdjacentHTML('afterbegin', '<div class="sh-msg">' + esc(why(e)) + '</div>'); } } });

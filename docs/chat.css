@@ -45,7 +45,17 @@
 .sh-form .ch-pick small{display:inline;margin:0}
 .ch-pick small{color:var(--muted)}
 #sideNav .ch-new{position:relative}
-#sideNav .ch-new::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+#sideNav .ch-new{animation:ch-blink 1.1s ease-in-out infinite}
+@keyframes ch-blink{50%{background:#ffd3d0;color:#b71c1c}}
+/* 새 메시지 팝업 */
+#chPops{position:fixed;top:14px;right:16px;z-index:1300;display:flex;flex-direction:column;gap:8px;width:300px;max-width:calc(100vw - 32px)}
+.ch-pop{position:relative;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:10px;background:#fff;box-shadow:0 8px 26px rgba(0,0,0,.2);animation:ch-in .2s ease-out}
+.ch-pg{display:block;width:100%;padding:10px 34px 11px 13px;border:0;border-radius:10px;background:none;text-align:left;line-height:1.45}
+.ch-pg b{display:block;font-size:13px}.ch-pg small{color:var(--muted);font-size:11.5px;font-weight:400}
+.ch-pg span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px;color:#444;font-size:12.5px;overflow-wrap:anywhere}
+.ch-px{position:absolute;top:6px;right:6px;padding:0 6px;border:0;background:none;color:#888;font-size:17px;line-height:22px}
+@keyframes ch-in{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#sideNav .ch-new{animation:none;background:#ffd3d0;color:#b71c1c}.ch-pop{animation:none}}
 [data-chat]{display:none!important}
 body.chat-on [data-chat]{display:inline-block!important}
 @media (max-width:900px){.ch{flex-direction:column;height:auto}.ch-side{flex:none;max-height:260px}.ch-main{height:calc(100vh - 170px);min-height:420px;flex:none}}
