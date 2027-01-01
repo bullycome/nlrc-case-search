@@ -30,7 +30,7 @@
 .ls-bc time{flex:0 0 46px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ls-bn li{justify-content:space-between;font-weight:600}.ls-bn time{font-weight:400;text-align:right}
 /* 오늘(한국시간) 올라온 항목 */
-.ls-bc li.td{margin:0 -10px;padding-left:10px;padding-right:10px;background:#fffae0;font-weight:700}.ls-bc li.td time{color:var(--ink);font-weight:700}
+.ls-bc li.td{margin:0 -10px;padding-left:10px;padding-right:10px;background:#fff3b8;font-weight:700}.ls-bc li.td time{color:var(--ink);font-weight:700}
 .ls-bc li.td:not(.td + .td){border-radius:8px 8px 0 0;padding-top:5px}.ls-bc li.td:not(:has(+ .td)){border-radius:0 0 8px 8px;padding-bottom:5px;margin-bottom:3px}.ls-bc li.td:not(.td + .td):not(:has(+ .td)){border-radius:8px}
 /* 글은 공지 칸 위 빈 곳의 가운데쯤에(칸에서 20~120px 위) */
 @media (min-width:901px){
