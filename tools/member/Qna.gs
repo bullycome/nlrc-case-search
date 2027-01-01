@@ -60,7 +60,7 @@ function qnAdd_(m, r) {
     var Q = qnQs_(); qnMany_(Q, m, QN_ASK); if (Q.some(function (x) { return x.no === m.no && x.title === t && x.text === s; })) fail_('이미 올린 질문입니다.');
     ofSheet_(QN_Q).appendRow([txt_(id), new Date(), txt_(m.no), txt_(m.name), txt_(t), txt_(s), '']);
   });
-  return qnGet_(m, id);
+  var o = qnGet_(m, id); o.lv = ptLv_(m); o.earn = ptEarn_(m.no); return o;
 }
 function qnCom_(m, r) {
   var s = qnText_(r.text, '댓글'), got = 0, qid = String(r.q || '');
@@ -75,7 +75,7 @@ function qnCom_(m, r) {
     if (own) return; var k = priv ? '조언' : '답변'; got = Math.max(0, Math.min(PT_GIVE[k], QN_DAY - qnToday_(m.no)));
     if (got) ptPut_(m, k, got, '완료', q.title, { doc: id });
   });
-  var o = qnGet_(m, qid); o.got = got; o.lv = ptLv_(m); return o;
+  var o = qnGet_(m, qid); o.got = got; o.lv = ptLv_(m); o.earn = ptEarn_(m.no); return o;
 }
 function qnEdit_(m, r) {
   var id = String(r.id || ''), c = r.kind === 'com', s = qnText_(r.text, c ? '댓글' : '질문 내용'), t = clean_(r.title, 100), qid = id; if (!c && !t) fail_('제목을 적어 주세요.');
@@ -97,7 +97,7 @@ function qnDel_(m, r) {
     qnWipe_([id].concat(A.filter(function (a) { return a.to === id; }).map(function (a) { return a.id; })));
     ptRows_().forEach(function (y) { if (y.doc === id && /^(답변|조언)$/.test(y.kind) && y.st === '완료') ptSt_(y, '취소'); });
   });
-  if (!c) return qnList_(m); var o = qnGet_(m, qid); o.lv = ptLv_(m); return o;
+  var o = c ? qnGet_(m, qid) : qnList_(m); o.lv = ptLv_(m); o.earn = ptEarn_(m.no); return o;
 }
 // 탈퇴하거나 삭제된 회원(Code.gs 가 부름). 글은 남기고 회원번호와 이름을 지웁니다
 function qnOut_(m) {

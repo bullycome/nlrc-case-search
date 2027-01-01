@@ -77,7 +77,7 @@
   function back() { CUR = null; EDIT = REPLY = ''; url(''); if (L) draw(); load(); }
   function toast(t) { if (window.NLRC_POINT) window.NLRC_POINT.toast(t); }
   function load() { return call({ act: 'list' }).then(function (d) { L = d; dot(); if (w && !CUR) draw(); }, function (e) { if (w && !L) $('#qnBody').innerHTML = '<div class="lw-card lw-empty">' + esc(why(e)) + '</div>'; }); }
-  function took(d) { M().lv(d.lv); if (window.NLRC_POINT && window.NLRC_POINT.on()) window.NLRC_POINT.me().catch(function () { }); }
+  function took(d, at) { M().grow(d, at); if (window.NLRC_POINT && window.NLRC_POINT.on()) window.NLRC_POINT.me().catch(function () { }); }
 
   function click(e) {
     var b = e.target.closest('button'); if (!b || busy) return; var a = b.dataset.a, id = b.dataset.id;
@@ -92,7 +92,7 @@
     if (a === 'del') {
       if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = b.dataset.k === 'q' ? '댓글까지 모두 지우기' : '정말 지우기'; return; }
       busy = b.disabled = true; call({ act: 'del', kind: b.dataset.k, id: id }).then(function (d) {
-        busy = false; if (b.dataset.k === 'q') { L = d; CUR = null; url(''); draw(); dot(); return toast('질문을 지웠습니다.'); }
+        busy = false; if (b.dataset.k === 'q') { L = d; CUR = null; url(''); draw(); dot(); took(d); return toast('질문을 지웠습니다.'); }
         CUR = d; view(); took(d); toast('댓글을 지웠습니다.');
       }, function (x) { busy = b.disabled = false; say(why(x)); });
     }
@@ -103,10 +103,10 @@
     if (f.id === 'qnNew') o = { act: 'add', title: f.title.value, text: f.text.value };
     else if (f.dataset.k) o = { act: 'edit', kind: f.dataset.k, id: f.dataset.id, title: f.title && f.title.value, text: f.text.value };
     else o = { act: 'com', q: CUR.q.id, text: f.text.value, to: f.dataset.to || '', priv: !!(f.priv && f.priv.value) };
-    busy = b.disabled = true; s('올리는 중입니다.', true);
+    busy = b.disabled = true; s('올리는 중입니다.', true); var spot = b.getBoundingClientRect();      // 화면을 다시 그리면 단추가 사라지므로 자리를 적어 둡니다
     call(o).then(function (d) {
-      busy = false; ASK = false; EDIT = REPLY = ''; CUR = d; url(d.q.id); view(); if (o.act === 'add') window.scrollTo(0, 0);
-      if (o.act === 'com') { took(d); toast(d.got ? '댓글을 달았습니다. 업로드 실적 ' + d.got + '건이 인정되었습니다.' : d.q.mine ? '댓글을 달았습니다.' : '댓글을 달았습니다. 오늘 인정되는 실적을 모두 채워 실적은 더해지지 않았습니다.'); }
+      busy = false; ASK = false; EDIT = REPLY = ''; CUR = d; url(d.q.id); view(); if (o.act === 'add') { window.scrollTo(0, 0); took(d, spot); }
+      if (o.act === 'com') { took(d, spot); toast(d.got ? '댓글을 달았습니다. 업로드 실적 ' + d.got + '건이 인정되었습니다.' : d.q.mine ? '댓글을 달았습니다.' : '댓글을 달았습니다. 오늘 인정되는 실적을 모두 채워 실적은 더해지지 않았습니다.'); }
       else toast(o.act === 'add' ? '질문을 올렸습니다.' : '고쳤습니다.');
     }, function (x) { busy = b.disabled = false; s(why(x)); });
   }

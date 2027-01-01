@@ -26,3 +26,5 @@
 .st-box .pt-rt input[type=number]{width:66px;margin:0;padding:6px 8px;font-size:13px;letter-spacing:0;text-align:center}.pt-rt input::placeholder{color:#a3a8a0}.st-box .pt-rt .pt-q{width:280px;max-width:100%;margin:0 0 8px;padding:8px 12px;font-size:13.5px;letter-spacing:0;text-align:left}.pt-rt select{max-width:190px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:12.5px}.pt-rt :disabled{background:#f1f2ef;color:var(--muted)}.pt-rt td small{display:block;color:var(--muted)}.pt-rt tr.on td:first-child{box-shadow:inset 3px 0 0 #d9a514}
 .op-kind{display:inline-flex;gap:12px;font-size:14px}.op-kind label{display:inline-flex;gap:5px;align-items:center}.op-why .op-kind input{flex:none;width:auto}
 .pt-k{padding:1px 8px;border-radius:999px;background:#eef3ee;color:var(--brand);font-size:12px;font-style:normal}
+
+.pt-exp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;font-size:13.5px}.st-box .pt-exp input{width:72px;margin:0 0 0 4px;padding:7px 9px;font-size:13px;letter-spacing:0;text-align:center}

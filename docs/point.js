@@ -11,7 +11,7 @@
   var SAID = { wait: '관리자가 확인하면 업로드 실적으로 인정됩니다.', dup: '전에 올린 파일과 같아 업로드 실적에는 들어가지 않습니다.', other: '작성자에 본인 이름이 없어 업로드 실적에는 들어가지 않습니다.' };
 
   /* ---------- 내 업로드 실적 ---------- */
-  function me() { return call({ act: 'me' }).then(function (d) { D = d; M().lv(d.lv); document.querySelectorAll('[data-ptbal]').forEach(function (b) { b.textContent = d.bal + '건'; }); return d; }); }
+  function me() { return call({ act: 'me' }).then(function (d) { D = d; M().grow(d); document.querySelectorAll('[data-ptbal]').forEach(function (b) { b.textContent = d.bal + '건'; }); return d; }); }
   function chip(bal) { return on() ? '<button type="button" class="pt-chip" data-pt="me" title="내역 보기"><i aria-hidden="true">↑</i>내 업로드 실적 <b data-ptbal>' + (bal === undefined ? D ? D.bal + '건' : '…' : bal + '건') + '</b></button>' : ''; }
   function kn(k) { return esc({ '자료': '업무자료 올림', '규정': '회원사 규정 올림', '의견서': '의견서 올림', '답변': '공개 댓글', '조언': '비공개 댓글', '읽기': '의견서 읽음', '다운로드': '의견서 받음', '지급': '부여' }[k] || k); }      // 시트에 적힌 구분을 화면의 말로
   function st(x) { return '<em class="pt-st ' + ({ '대기': 'w', '완료': 'g', '승인': 'g', '사용': 'g' }[x] || 'r') + '">' + ({ '대기': '확인 대기' }[x] || x) + '</em>'; }
@@ -121,14 +121,17 @@
     function draw(d) {
       L = d; var W = d.log.filter(function (x) { return x.st === '대기'; }), H = d.log.filter(function (x) { return x.st !== '대기'; });
       el.innerHTML = '<h4>업로드 실적</h4><form class="pt-set"><label>업로드 실적이나 요청으로 읽고 받을 수 있는 회원 <select name="sell">' + Object.keys(SELL).map(function (k) { return '<option value="' + k + '"' + (k === d.sell ? ' selected' : '') + '>' + SELL[k] + '</option>'; }).join('') + '</select></label><button type="submit">저장</button></form><div class="st-err" role="status"></div>' +
+        (d.exp ? '<h4>활동별 경험치</h4><div class="st-sum">저장하면 지난 활동에도 바로 적용되어 회원의 레벨이 달라질 수 있습니다. 0으로 두면 그 활동은 경험치가 오르지 않습니다.</div><form class="pt-exp">' + Object.keys(d.exp).map(function (k) { return '<label>' + esc(window.NLRC_LEVEL.names[k] || k) + ' <input type="number" name="' + k + '" min="0" max="1000" step="1" required value="' + d.exp[k] + '" data-base="' + d.base[k] + '"></label>'; }).join('') + '<button type="submit" class="primary">저장</button><button type="button" data-a="base">처음 값으로</button></form>' : '') +
         '<h4>실적 확인 ' + W.length + '건' + (W.length > 1 ? ' <button type="button" data-a="all">모두 확인</button>' : '') + '</h4><div class="st-sum">확인하면 업로드 실적으로 인정됩니다. 업무자료는 공개하면 저절로 인정됩니다.</div>' + (W.length ? W.slice(0, 200).map(function (x) { return '<div class="pt-card"><div><b>' + esc(x.who) + '</b> <small>' + esc(x.kind) + ', ' + at(x.at) + '</small><p>' + esc(x.what) + '</p></div><strong class="p">+' + x.pt + '건</strong>' + (x.file ? '<button type="button" data-a="file" data-id="' + esc(x.id) + '">파일 받기</button>' : '') + '<button type="button" data-a="admno" data-id="' + esc(x.id) + '">반려</button><button type="button" data-a="admok" data-id="' + esc(x.id) + '" class="primary">확인</button></div>'; }).join('') : '<p class="st-note">확인할 것이 없습니다.</p>') +
         '<h4>회원별 실적</h4><div class="pt-mem">' + d.members.filter(function (x) { return x.bal; }).sort(function (a, b) { return b.bal - a.bal; }).map(function (x) { return '<span>' + esc(x.name) + ' <b>' + x.bal + '건</b></span>'; }).join('') + '</div><h4>실적 부여·회수</h4><div class="st-sum">부여하거나 회수한 내역과 이유는 그 회원의 「내 업로드 실적」에도 보입니다.</div><form class="pt-adj"><select name="no" required aria-label="회원"><option value="">회원 선택</option>' + d.members.map(function (x) { return '<option value="' + esc(x.no) + '">' + esc(x.name + ' (' + x.id + ') 실적 ' + x.bal + '건') + '</option>'; }).join('') + '</select><input name="n" type="number" min="0.5" max="1000" step="0.5" required placeholder="실적(건)" aria-label="실적(건)"><input name="memo" maxlength="100" placeholder="이유" aria-label="이유"><button type="submit" value="1">부여</button><button type="submit" value="-1">회수</button></form>' +
         '<h4>전체 내역</h4><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>시각</th><th>회원</th><th>구분</th><th>내용</th><th>실적</th><th>상태</th><th></th></tr></thead><tbody>' + (H.map(function (x) { return '<tr><td>' + at(x.at) + '</td><td>' + esc(x.who || '탈퇴한 회원') + '</td><td>' + kn(x.kind) + '</td><td class="t">' + esc(x.what) + '</td><td>' + (x.pt > 0 ? '+' : '') + x.pt + '건</td><td>' + st(x.st) + '</td><td>' + (x.st === '완료' && x.pt > 0 && x.kind !== '지급' ? '<button type="button" data-a="admno" data-id="' + esc(x.id) + '">인정 취소</button>' : '') + '</td></tr>'; }).join('') || '<tr><td colspan="7">아직 내역이 없습니다.</td></tr>') + '</tbody></table></div>';
       el.querySelector('.pt-set').addEventListener('submit', function (e) { e.preventDefault(); act({ act: 'admset', sell: this.sell.value }, '저장했습니다.'); });
+      if (d.exp) el.querySelector('.pt-exp').addEventListener('submit', function (e) { e.preventDefault(); var v = {}; this.querySelectorAll('input').forEach(function (i) { v[i.name] = i.value; }); act({ act: 'admexp', exp: v }, '활동별 경험치를 저장했습니다.'); });
       el.querySelector('.pt-adj').addEventListener('submit', function (e) { e.preventDefault(); var k = e.submitter && e.submitter.value === '-1' ? -1 : 1, s = this.no.selectedOptions[0].text.replace(/ \(.*/, ''); act({ act: 'admadj', no: this.no.value, n: k * this.n.value, memo: this.memo.value }, s + ' 님에게' + (k < 0 ? '서 ' : ' ') + '업로드 실적 ' + this.n.value + '건 ' + (k < 0 ? '회수' : '부여') + '를 마쳤습니다.'); });
     }
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, id = b.dataset.id;
+      if (a === 'base') { el.querySelectorAll('.pt-exp input').forEach(function (i) { i.value = i.dataset.base; }); return say('처음 값을 채웠습니다. 저장을 눌러야 적용됩니다.', true); }
       if (a === 'all') return act({ act: 'admok', ids: L.log.filter(function (x) { return x.st === '대기'; }).slice(0, 200).map(function (x) { return x.id; }) }, '모두 확인했습니다.');
       if (a === 'file') { b.disabled = true; return call({ act: 'admfile', id: id }, true).then(function (d) { save(d); b.disabled = false; }, function (x) { b.disabled = false; say(why(x)); }); }
       act({ act: a, ids: [id] }, a === 'admok' ? '실적으로 인정했습니다.' : '인정하지 않는 것으로 처리했습니다.');
@@ -156,7 +159,7 @@
         go = true; say('올리는 중입니다. 창을 닫지 마세요.', true);
         new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); }; r.readAsDataURL(x); })
           .then(function (s) { return call({ act: 'rule', co: f.co.value, title: f.title.value, file: x.name.normalize('NFC'), data: s }); })
-          .then(function (d) { f.reset(); say('올렸습니다. ' + SAID[d.pt], true); }, function (r) { say(why(r)); }).then(function () { go = false; });
+          .then(function (d) { f.reset(); say('올렸습니다. ' + SAID[d.pt], true); if (d.pt === 'wait') M().gain('규정', 1, f.querySelector('[type=submit]')); }, function (r) { say(why(r)); }).then(function () { go = false; });
       });
       me().catch(function () { });
     }
