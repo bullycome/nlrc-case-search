@@ -202,7 +202,7 @@
     var NW = window.NLRC_NEWS, mine = MB && MB.me();
     if(NW && mine && mine.news) S.push(['', '소식'], ['notes', '공지사항', NW.notes], ['titles', '직책 지정', NW.titles]);
     var PT = window.NLRC_POINT;
-    if(PT && mine && mine.point) S.push(['', '의견서와 포인트'], ['asks', '다운로드 승인', PT.asks], ['rates', '의견서 차감·공개', PT.rates], ['point', '업로드 포인트', PT.admin]);
+    if(PT && mine && mine.point) S.push(['', '의견서와 업로드 실적'], ['asks', '열람 승인', PT.asks], ['rates', '의견서 열람 기준', PT.rates], ['point', '업로드 실적', PT.admin]);
     S.push(['', '접속과 이용'], ['stats', '접속자 통계', showStats], ['use', '이용 기록', function(p){ p.appendChild(tabSection()); if(U) U.mount(p, adminPw, 'log'); loadTabs(); }]);
     if(U) S.push(['acl', '접속 차단·허용', function(p){ U.mount(p, adminPw, 'acl'); }]);
     box.classList.add('wide', 'ad'); body0.textContent = '';
