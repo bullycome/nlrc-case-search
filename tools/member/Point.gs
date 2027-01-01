@@ -1,17 +1,17 @@
 /**
- * 자문업무 도우미: 업로드 포인트, 의견서 구매, 다운로드 요청과 승인
+ * 자문업무 도우미: 업로드 포인트, 포인트로 의견서 다운로드, 다운로드 요청과 승인
  *
  * Code.gs, Office.gs, Opinion.gs, Perm.gs, News.gs 와 같은 Apps Script 프로젝트에 넣습니다. 시트와 폴더는 처음 쓸 때 저절로 생깁니다.
  *
  *  - 올리면 「대기」로 적히고, 시스템 관리자가 확인하면 포인트가 됩니다(자료 1, 회원사 규정 1, 본인이 작성한 의견서 3). 업무자료는 공개되면 저절로 확인됩니다.
  *  - 잔액은 따로 저장하지 않고 「포인트 기록」의 「완료」 줄을 더해 셉니다. 같은 파일(내용의 SHA-256이 같은 파일)은 한 번만 적습니다.
- *  - 산 의견서는 다시 받을 때 포인트를 쓰지 않습니다. 승인받은 요청은 한 번만 받을 수 있고, 받은 때를 적습니다.
+ *  - 포인트를 써서 받은 의견서는 다시 받을 때 포인트를 쓰지 않습니다. 승인받은 요청은 한 번만 받을 수 있고, 받은 때를 적습니다.
  *  - 승인은 관리자와 시스템 관리자만 합니다(News.gs 의 nwCan_). 누구인지는 로그인 표로 확인하고, 잠근 채로 다시 읽어 먼저 처리한 것만 남깁니다.
- *  - 적립 확인, 가격, 구매 범위, 포인트 지급과 회수는 시스템 관리자만 합니다(회원 관리 비밀번호와 계정).
+ *  - 적립 확인, 차감할 포인트, 다운로드 범위, 포인트 지급과 회수는 시스템 관리자만 합니다(회원 관리 비밀번호와 계정).
  */
 var PT_LOG = { name: '포인트 기록', head: ['기록번호', '시각', '회원번호', '이름', '구분', '포인트', '상태', '내용', '자료번호', '파일 확인값', '확장자', '크기(바이트)', '파일ID', '처리 시각'] };
 var PT_ASK = { name: '의견서 다운로드 요청', head: ['요청번호', '요청 시각', '회원번호', '이름', '등록번호', '의견서', '사유', '상태', '처리한 사람', '처리 시각', '내려받은 시각', '시스템 관리자 결정'] };
-var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3 }, PT_PRICE = 3, PT_SELLS = ['all', 'see', 'off'];   // 구매·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
+var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3 }, PT_PRICE = 3, PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
 var PT_DIR = '회원사 규정 접수(공유 금지)', PT_DAY = 50;                                               // 회원 한 사람이 하루에 올릴 수 있는 규정과 자료 수
 var PT_SHARE = 'https://script.google.com/macros/s/AKfycbzBEX9GjIu9s0wn9kIXLsOX1gTnEParGMvRrL0Z48OkESYR-cUJJ2-uQw-vgy-hxCvp/exec';   // 업무자료 공유 저장소(docs/share.js 의 API 와 같음)
 
@@ -111,17 +111,17 @@ function ptGone_(id) {
   ptAsks_().forEach(function (x) { if (x.doc === id && (x.st === '대기' || x.st === '승인')) ofSheet_(PT_ASK).getRange(x.n, 8).setValue('닫힘'); });
 }
 
-/* ---------- 구매와 다운로드 요청(Opinion.gs 가 부름) ---------- */
-// 이 회원이 이 의견서를 어떻게 받을 수 있는지: own 올린 본인, bought 구매함, ok 승인됨(한 번), wait 승인 대기, no 거부
+/* ---------- 포인트 다운로드와 요청(Opinion.gs 가 부름) ---------- */
+// 이 회원이 이 의견서를 어떻게 받을 수 있는지: own 올린 본인, paid 포인트로 받음, ok 승인됨(한 번), wait 승인 대기, no 거부
 function ptStates_(m, D) {
   var S = {}, L = {};
   ptAsks_().forEach(function (x) { if (x.no === m.no) L[x.doc] = x.st; });                             // 마지막 요청만 봅니다
   Object.keys(L).forEach(function (k) { var v = { '대기': 'wait', '승인': 'ok', '거부': 'no' }[L[k]]; if (v) S[k] = v; });
-  ptRows_().forEach(function (x) { if (x.no === m.no && x.kind === '구매' && x.st === '완료') S[x.doc] = 'bought'; });
+  ptRows_().forEach(function (x) { if (x.no === m.no && x.kind === '다운로드' && x.st === '완료') S[x.doc] = 'paid'; });
   D.forEach(function (x) { if (x.by === m.no) S[x.id] = 'own'; });
   return S;
 }
-function ptOpen_(m, see) { var s = ptSell_(); return (s === 'all' || (s === 'see' && see)) && pmOk_(pmOf_(m.no).off, 'opinion.buy'); }
+function ptOpen_(m, see) { var s = ptSell_(); return (s === 'all' || (s === 'see' && see)) && pmOk_(pmOf_(m.no).off, 'opinion.point'); }
 function ptInfo_(m, see, D) { return { bal: ptBal_(m.no), price: ptPrice_(), open: ptOpen_(m, see), st: ptStates_(m, D) }; }
 // 검색이 허용되지 않은 회원에게 보내는 목록. 회사명, 올린 사람, 작성자, 파일 이름, 본문은 보내지 않고 제목에 든 회사명은 가립니다
 function ptMask_(title, co) {
@@ -130,15 +130,15 @@ function ptMask_(title, co) {
   return t;
 }
 function ptShop_(D) { return D.slice().reverse().map(function (x) { return { id: x.id, at: '', who: '', co: '', type: '', title: ptMask_(x.title, x.co), by: '', day: x.day, top: x.top, orig: '', ext: x.ext, size: x.size, len: x.len, own: false }; }); }
-function ptFind_(c, id) { if (!c.m || !ptOpen_(c.m, c.see)) fail_('지금은 의견서 구매와 다운로드 요청을 할 수 없습니다.', 'perm'); return opFind_(id); }
-function ptBuy_(c, r) {
+function ptFind_(c, id) { if (!c.m || !ptOpen_(c.m, c.see)) fail_('지금은 의견서를 내려받거나 요청을 할 수 없습니다.', 'perm'); return opFind_(id); }
+function ptUse_(c, r) {
   ptFind_(c, r.id);
   return locked_(function () {
     var x = opFind_(r.id), s = ptStates_(c.m, [x])[x.id], p = ptPrice_(), have = ptBal_(c.m.no);
-    if (s !== 'own' && s !== 'bought') {
-      if (Number(r.price) !== p) fail_('가격이 ' + p + '포인트로 바뀌었습니다. 새로 불러온 뒤 다시 눌러 주세요.', 'price');
+    if (s !== 'own' && s !== 'paid') {
+      if (Number(r.price) !== p) fail_('차감할 포인트가 ' + p + '포인트로 바뀌었습니다. 새로 불러온 뒤 다시 눌러 주세요.', 'price');
       if (have < p) fail_('포인트가 모자랍니다. 지금 ' + have + '포인트이고 ' + p + '포인트가 필요합니다.', 'short');
-      opFile_(x); ptPut_(c.m, '구매', -p, '완료', ptMask_(x.title, x.co), { doc: x.id });
+      opFile_(x); ptPut_(c.m, '다운로드', -p, '완료', ptMask_(x.title, x.co), { doc: x.id });
     }
     return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
   });
@@ -153,7 +153,7 @@ function ptAsk_(c, r) {
   });
 }
 // 다운로드 권한이 없는 회원이 받을 때. 승인받은 요청이면 잠근 채로 「사용」으로 바꾸고, 그사이 다른 창에서 썼으면 멈춥니다
-function ptMay_(m, x) { var s = m && ptStates_(m, [x])[x.id]; return s === 'own' || s === 'bought' || s === 'ok' ? s : ''; }
+function ptMay_(m, x) { var s = m && ptStates_(m, [x])[x.id]; return s === 'own' || s === 'paid' || s === 'ok' ? s : ''; }
 function ptSpend_(m, x) {
   locked_(function () {
     var q = ptAsks_().filter(function (y) { return y.no === m.no && y.doc === x.id && y.st === '승인'; })[0], sh = ofSheet_(PT_ASK);
@@ -201,8 +201,8 @@ function ptAdmin_(r) {
     var f = DriveApp.getFileById(y.file); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
   if (r.act === 'admset') {
-    var p = Number(r.price); if (!(p >= 1 && p <= 1000 && Math.floor(p) === p)) fail_('가격은 1부터 1000까지의 숫자로 적어 주세요.');
-    if (PT_SELLS.indexOf(r.sell) < 0) fail_('구매할 수 있는 회원을 선택해 주세요.');
+    var p = Number(r.price); if (!(p >= 1 && p <= 1000 && Math.floor(p) === p)) fail_('차감할 포인트는 1부터 1000까지의 숫자로 적어 주세요.');
+    if (PT_SELLS.indexOf(r.sell) < 0) fail_('내려받을 수 있는 회원을 선택해 주세요.');
     ptProp_('PT_PRICE', p); ptProp_('PT_SELL', r.sell);
   } else if (r.act === 'admok' || r.act === 'admno') {
     var ids = Array.isArray(r.ids) ? r.ids : [];

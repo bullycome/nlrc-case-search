@@ -5,7 +5,7 @@
  *
  *  - 올리기: 로그인한 회원이면 누구나 할 수 있습니다.
  *  - 검색(보기)과 다운로드: 처음에는 모두 막혀 있고, 관리자가 아이디별로 허용한 회원만 됩니다. 허용되지 않은 회원에게는 제목, 회사명, 건수도 보내지 않습니다.
- *    다만 시스템 관리자가 구매 범위를 「모든 회원」으로 정하면 회사명을 가린 제목, 목차, 날짜를 보냅니다(Point.gs 의 ptShop_).
+ *    다만 시스템 관리자가 다운로드 범위를 「모든 회원」으로 정하면 회사명을 가린 제목, 목차, 날짜를 보냅니다(Point.gs 의 ptShop_).
  *  - 누구인지는 로그인 표(member_), 관리자인지는 회원 관리 비밀번호(admin_)로 확인합니다. 화면에서 보낸 이름이나 권한은 믿지 않습니다.
  *  - 원본과 검색용 본문은 드라이브의 비공개 폴더, 목록과 권한은 회원 시트와 같은 비공개 구글 시트에 둡니다. 다른 서비스나 AI로 보내지 않습니다.
  */
@@ -26,7 +26,7 @@ function opinion_(r) {
     case 'del': return opDel_(c, r);
     case 'get': return opGet_(c, r);
     case 'state': if (!c.m) fail_('회원으로 로그인해 주세요.'); return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
-    case 'buy': return ptBuy_(c, r);                          // 포인트로 구매, 다운로드 요청(Point.gs)
+    case 'use': return ptUse_(c, r);                          // 포인트로 다운로드, 다운로드 요청(Point.gs)
     case 'ask': return ptAsk_(c, r);
     case 'members': return opMembers_(c);
     case 'perm': return opSetPerm_(c, r);
@@ -125,7 +125,7 @@ function opDel_(c, r) {
   });
 }
 function opGet_(c, r) {
-  var no = '의견서 다운로드 권한이 없습니다. 포인트로 구매하거나 관리자에게 요청해 주세요.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
+  var no = '의견서 다운로드 권한이 없습니다. 포인트를 모으거나 관리자에게 요청해 주세요.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
   if (!how) fail_(no, 'perm'); if (!x) fail_('의견서를 찾을 수 없습니다.');
   var data = Utilities.base64Encode(opFile_(x).getBlob().getBytes());
   if (how === 'ok') ptSpend_(c.m, x);                          // 승인받은 1회. 파일을 읽은 뒤에 써서, 드라이브 오류로 1회를 잃지 않게 합니다

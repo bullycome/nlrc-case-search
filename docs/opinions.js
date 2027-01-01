@@ -2,7 +2,7 @@
 // share.js, forms.js, opinions-toc.js, opinions-laws.js, opinions-read.js, opinions-map.js 뒤, laws.js 보다 먼저 불러야 합니다.
 // 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Opinion.gs). 올리기는 로그인한 회원 누구나, 검색과 다운로드는 관리자가 아이디별로 허용한 회원만 됩니다.
 // 권한은 구글 쪽에서 확인합니다. 권한이 없으면 제목과 건수도 받지 못하므로, 이 파일을 고쳐도 볼 수 없습니다.
-// 다운로드 권한이 없는 회원은 포인트로 구매하거나 관리자에게 1회 다운로드를 요청합니다(Point.gs). 구매 범위가 「모든 회원」이면 검색 권한이 없는 회원에게도 회사명을 가린 제목이 옵니다(CAN.shop).
+// 다운로드 권한이 없는 회원은 포인트로 받거나 관리자에게 1회 다운로드를 요청합니다(Point.gs). 다운로드 범위가 「모든 회원」이면 검색 권한이 없는 회원에게도 회사명을 가린 제목이 옵니다(CAN.shop).
 // 회사명과 의견서 내용은 저장소, 브라우저 저장소, 이용 기록에 남기지 않고 다른 서비스나 AI로 보내지 않습니다. 읽기와 추천도 브라우저 안에서 합니다.
 (function () {
   'use strict';
@@ -73,7 +73,7 @@
   function tell() {                                            // 건수가 바뀌면 목차 책, 고르기 칸, 찾은 결과를 함께 고칩니다
     if (!ITEMS || !map) return;
     $('opType').innerHTML = typeOpts(); map.refresh();
-    $('opHint').textContent = CAN.shop ? '의견서 ' + ITEMS.length + '건. 회사명은 가려져 있고, 본문은 구매하거나 승인을 받은 뒤 원본으로 볼 수 있습니다.' : !CAN.see ? (window.NLRC_PERM.ok('opinion.add') ? '의견서는 누구나 올릴 수 있습니다. ' : '') + '검색과 다운로드는 관리자가 허용한 회원만 할 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
+    $('opHint').textContent = CAN.shop ? '의견서 ' + ITEMS.length + '건. 회사명은 가려져 있고, 본문은 내려받은 원본으로 볼 수 있습니다.' : !CAN.see ? (window.NLRC_PERM.ok('opinion.add') ? '의견서는 누구나 올릴 수 있습니다. ' : '') + '검색과 다운로드는 관리자가 허용한 회원만 할 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
     find();
   }
 
@@ -153,20 +153,19 @@
   function lines(L, W, E, Q, from) {
     return L.map(function (l, i) { var e = E[from + i]; return l ? '<p' + (e ? ' class="' + e + (E[from + i - 1] === e ? '' : ' first') + '"' : Q[from + i] ? ' class="' + Q[from + i] + '"' : l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + noted(W[from + i]) + '</p>' : ''; }).join('');
   }
-  // 다운로드 권한이 없는 회원이 받는 길. 상태는 구글 쪽이 알려 준 값입니다(own 본인이 올림, bought 구매함, ok 승인됨, wait 승인 대기, no 거부)
+  // 다운로드 권한이 없는 회원이 받는 길. 상태는 구글 쪽이 알려 준 값입니다(own 본인이 올림, paid 포인트로 받음, ok 승인됨, wait 승인 대기, no 거부)
   function gate(x) {
-    var p = CAN.pt, s = p && p.st[x.id], off = !window.NLRC_PERM.ok('opinion.buy'), b = function (a, t, c, d) { return '<button type="button" data-act="' + a + '"' + (c ? ' class="' + c + '"' : '') + (d ? ' disabled' : '') + '>' + t + '</button>'; };
+    var p = CAN.pt, s = p && p.st[x.id], off = !window.NLRC_PERM.ok('opinion.point'), b = function (a, t, c, d) { return '<button type="button" data-act="' + a + '"' + (c ? ' class="' + c + '"' : '') + (d ? ' disabled' : '') + '>' + t + '</button>'; };
     if (CAN.dl) return b('down', '다운로드'); if (!p) return '<span class="sh-meta">다운로드는 관리자가 허용한 회원만 됩니다</span>';
-    if (s === 'own' || s === 'bought') return b('down', '다운로드') + '<span class="sh-meta">' + (s === 'own' ? '본인이 올린 의견서' : '구매한 의견서') + '</span>';
+    if (s === 'own' || s === 'paid') return b('down', '다운로드') + '<span class="sh-meta">' + (s === 'own' ? '본인이 올린 의견서' : '포인트를 쓴 의견서라 다시 받아도 차감되지 않습니다') + '</span>';
     if (s === 'ok') return b('down', '다운로드(1회)', 'primary') + '<span class="sh-meta">관리자가 승인했습니다. 한 번만 받을 수 있습니다</span>';
     if (!p.open || off) return '<span class="sh-meta">' + (s === 'wait' ? '승인을 기다리는 중입니다' : '다운로드는 관리자가 허용한 회원만 됩니다') + '</span>';
-    return b('buy', p.price + '포인트로 구매', p.bal >= p.price ? 'primary' : '', p.bal < p.price) + (p.bal < p.price ? '<span class="sh-meta">' + (p.price - p.bal) + '포인트 부족</span>' : '') + (s === 'wait' ? '<span class="pt-st w">승인 대기 중</span>' : s === 'no' ? '<span class="pt-st r">다운로드 요청 거부됨</span>' : b('ask', '다운로드 요청'));
+    return b('use', '다운로드', p.bal >= p.price ? 'primary' : '', p.bal < p.price) + '<span class="sh-meta">' + (p.bal < p.price ? p.price + '포인트가 있어야 받을 수 있습니다(지금 ' + p.bal + '포인트)' : '받으면 ' + p.price + '포인트가 차감됩니다(지금 ' + p.bal + '포인트)') + '</span>' + (s === 'wait' ? '<span class="pt-st w">승인 대기 중</span>' : s === 'no' ? '<span class="pt-st r">다운로드 요청 거부됨</span>' : b('ask', '다운로드 요청'));
   }
-  function shop(x) { return '<div class="op-shop"><p>본문은 구매하거나 관리자의 승인을 받은 뒤 원본 파일로 볼 수 있습니다.<br>' + esc(x.ext.toUpperCase() + ' ' + size(x.size)) + (x.len ? ', 본문 ' + x.len.toLocaleString('ko-KR') + '자' : '') + '</p><div class="sh-meta">목차: ' + esc(x.top.map(M.label).join(', ')) + '</div></div>'; }
-  function buy(b, x) {                                         // 포인트를 쓰는 일이라 한 번 더 누르게 합니다
-    var m = b.parentNode.querySelector('.sh-msg'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 ' + CAN.pt.price + '포인트 사용'; return; }
-    lockBtns(b.parentNode, true); say(m, '구매하는 중입니다.', true);
-    call({ act: 'buy', id: x.id, price: CAN.pt.price }).then(function (d) { if (!ITEMS) return; fresh(d.pt); PT().me().catch(function () { }); var n = dlg.querySelector('.op-pane[data-id="' + x.id + '"] [data-act=down]'); if (n) down(n, x); }).catch(function (e) { if (e.code === 'price' || e.code === 'short') { dlg.close(); load(); PT().toast(e.message); } else { lockBtns(b.parentNode, false); say(m, e.message); } });
+  function shop(x) { return '<div class="op-shop"><p>본문은 내려받은 원본 파일로 볼 수 있습니다.<br>' + esc(x.ext.toUpperCase() + ' ' + size(x.size)) + (x.len ? ', 본문 ' + x.len.toLocaleString('ko-KR') + '자' : '') + '</p><div class="sh-meta">목차: ' + esc(x.top.map(M.label).join(', ')) + '</div></div>'; }
+  function use(b, x) {                                         // 누르면 구글 쪽이 포인트를 빼고, 이어서 내려받습니다
+    var m = b.parentNode.querySelector('.sh-msg'); lockBtns(b.parentNode, true); say(m, '내려받는 중입니다.', true);
+    call({ act: 'use', id: x.id, price: CAN.pt.price }).then(function (d) { if (!ITEMS) return; fresh(d.pt); PT().me().catch(function () { }); var n = dlg.querySelector('.op-pane[data-id="' + x.id + '"] [data-act=down]'); if (n) down(n, x); }).catch(function (e) { if (e.code === 'price' || e.code === 'short') { dlg.close(); load(); PT().toast(e.message); } else { lockBtns(b.parentNode, false); say(m, e.message); } });
   }
   function ask(b, x) {
     var h = b.closest('.op-hd'), o = h.querySelector('.op-why'); if (o) return o.remove();
@@ -371,7 +370,7 @@
       D.forEach(function (x) { if (VIEW.show.length < n && VIEW.show.indexOf(x.id) < 0) VIEW.show.push(x.id); }); if (n === 1) VIEW.pane = 0; return paint();
     }
     var x = p && get(p.dataset.id); if (!x) return;
-    if (a === 'down') return down(b, x); if (a === 'buy') return buy(b, x); if (a === 'ask') return ask(b, x);
+    if (a === 'down') return down(b, x); if (a === 'use') return use(b, x); if (a === 'ask') return ask(b, x);
     if (a === 'edit') { VIEW.edit = VIEW.edit === x.id ? '' : x.id; VIEW.tops = null; return paint(); }
     if (a === 'retop') return choose(VIEW.tops || x.top, function (s) { VIEW.tops = s; p.querySelector('.op-now').textContent = s.map(M.label).join(', '); });
     if (a === 'save') save(x, p); else if (a === 'del') del(b, x, p);
