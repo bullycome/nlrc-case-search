@@ -115,7 +115,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? rankOf_(m.name).badge : '', news: typeof news_ === 'function', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
