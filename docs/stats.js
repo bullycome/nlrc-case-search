@@ -1,4 +1,4 @@
-/* 접속자 통계 + 오른쪽 아래 「시스템 관리」 버튼
+/* 접속자 통계 + 오른쪽 아래 「시스템 코딩」 버튼
  *
  * 서버가 없는 정적 사이트라 무료 공개 카운터 API(Abacus, https://abacus.jasoncameron.dev)를 씁니다.
  *  - 방문자 수: 같은 브라우저는 하루·한 주·전체 기간마다 한 번만 셉니다(localStorage 표시).
@@ -128,9 +128,9 @@
 
   function build(){
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
-    var btn = el('button', {id:'stAdminBtn', type:'button', title:'시스템 관리'}, '시스템 관리');
+    var btn = el('button', {id:'stAdminBtn', type:'button', title:'시스템 코딩'}, '시스템 코딩');
     btn.addEventListener('click', open);
-    modal = el('div', {'class':'st-modal', role:'dialog', 'aria-modal':'true', 'aria-label':'시스템 관리'});
+    modal = el('div', {'class':'st-modal', role:'dialog', 'aria-modal':'true', 'aria-label':'시스템 코딩'});
     box = el('div', {'class':'st-box'});
     var x = el('button', {'class':'st-x', type:'button', 'aria-label':'닫기'}, '×');
     x.addEventListener('click', close);
@@ -152,7 +152,7 @@
 
   function showLogin(){
     box.classList.remove('wide', 'ad'); body.textContent = '';
-    body.appendChild(el('h3', null, '시스템 관리 확인'));
+    body.appendChild(el('h3', null, '시스템 코딩 확인'));
     var f = el('form');
     var inp = el('input', {type:'password', autocomplete:'current-password', placeholder:'비밀번호'});
     var err = el('div', {'class':'st-err'});
@@ -192,8 +192,9 @@
     return t;
   }
 
-  // 시스템 관리 창: 왼쪽 메뉴에서 하나씩 골라 봅니다. 회원 쪽 세 화면은 회원 관리 비밀번호를 한 번 더 묻습니다(member.js)
-  var sec = '';
+  // 시스템 코딩 창(전 이름: 시스템 관리): 왼쪽 메뉴에서 하나씩 골라 봅니다. 회원 쪽 세 화면은 회원 관리 비밀번호를 한 번 더 묻습니다(member.js)
+  var sec = '', permGo = null;
+  document.addEventListener('nlrc-perm-go', function(){ if(permGo) permGo(); });    // 직책 지정의 「권한 조정」
   function showAdmin(){
     var U = window.NLRC_USAGE, MB = window.NLRC_MEMBER, body0 = body;
     var S = [];
@@ -201,11 +202,11 @@
     var NW = window.NLRC_NEWS, mine = MB && MB.me();
     if(NW && mine && mine.news) S.push(['', '소식'], ['notes', '공지사항', NW.notes], ['titles', '직책 지정', NW.titles]);
     var PT = window.NLRC_POINT;
-    if(PT && mine && mine.point) S.push(['', '의견서와 포인트'], ['asks', '다운로드 승인', PT.asks], ['point', '업로드 포인트', PT.admin]);
+    if(PT && mine && mine.point) S.push(['', '의견서와 포인트'], ['asks', '다운로드 승인', PT.asks], ['rates', '의견서 차감·공개', PT.rates], ['point', '업로드 포인트', PT.admin]);
     S.push(['', '접속과 이용'], ['stats', '접속자 통계', showStats], ['use', '이용 기록', function(p){ p.appendChild(tabSection()); if(U) U.mount(p, adminPw, 'log'); loadTabs(); }]);
     if(U) S.push(['acl', '접속 차단·허용', function(p){ U.mount(p, adminPw, 'acl'); }]);
     box.classList.add('wide', 'ad'); body0.textContent = '';
-    var nav = el('nav', {'class':'ad-n', 'aria-label':'시스템 관리 메뉴'}); nav.appendChild(el('b', null, '시스템 관리'));
+    var nav = el('nav', {'class':'ad-n', 'aria-label':'시스템 코딩 메뉴'}); nav.appendChild(el('b', null, '시스템 코딩'));
     body0.appendChild(nav); var pane = null;
     function go(k){
       sec = k; if(timer){ clearInterval(timer); timer = null; }
@@ -218,6 +219,7 @@
       if(!s[0]) return nav.appendChild(el('span', null, s[1]));
       var b = el('button', {type:'button', 'data-s':s[0]}, s[1]); b.addEventListener('click', function(){ go(s[0]); }); nav.appendChild(b);
     });
+    permGo = function(){ go('perm'); };
     go(S.some(function(s){ return s[0] && s[0] === sec; }) ? sec : S[1][0]);
   }
 

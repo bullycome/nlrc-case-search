@@ -5,13 +5,17 @@
  *
  *  - 올리면 「대기」로 적히고, 시스템 관리자가 확인하면 포인트가 됩니다(자료 1, 회원사 규정 1, 본인이 작성한 의견서 3). 업무자료는 공개되면 저절로 확인됩니다.
  *  - 잔액은 따로 저장하지 않고 「포인트 기록」의 「완료」 줄을 더해 셉니다. 같은 파일(내용의 SHA-256이 같은 파일)은 한 번만 적습니다.
+ *  - 의견서를 읽거나 내려받으면 정한 포인트를 뺍니다. 기준과 의견서별 값, 공개 여부는 관리자와 시스템 관리자가 정하고 시스템 관리자가 정한 값이 늘 우선합니다(ptRate_).
  *  - 포인트를 써서 받은 의견서는 다시 받을 때 포인트를 쓰지 않습니다. 승인받은 요청은 한 번만 받을 수 있고, 받은 때를 적습니다.
  *  - 승인은 관리자와 시스템 관리자만 합니다(News.gs 의 nwCan_). 누구인지는 로그인 표로 확인하고, 잠근 채로 다시 읽어 먼저 처리한 것만 남깁니다.
- *  - 적립 확인, 차감할 포인트, 다운로드 범위, 포인트 지급과 회수는 시스템 관리자만 합니다(회원 관리 비밀번호와 계정).
+ *  - 적립 확인, 포인트를 쓸 수 있는 회원의 범위, 포인트 지급과 회수는 시스템 관리자만 합니다(회원 관리 비밀번호와 계정).
  */
 var PT_LOG = { name: '포인트 기록', head: ['기록번호', '시각', '회원번호', '이름', '구분', '포인트', '상태', '내용', '자료번호', '파일 확인값', '확장자', '크기(바이트)', '파일ID', '처리 시각'] };
 var PT_ASK = { name: '의견서 다운로드 요청', head: ['요청번호', '요청 시각', '회원번호', '이름', '등록번호', '의견서', '사유', '상태', '처리한 사람', '처리 시각', '내려받은 시각', '시스템 관리자 결정'] };
-var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3 }, PT_PRICE = 3, PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
+var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3 }, PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
+// 의견서마다(등록번호 * 는 모든 의견서의 기준) 시스템 관리자의 줄과 관리자의 줄을 따로 둡니다. 빈칸은 정하지 않음
+var PT_SET = { name: '의견서 차감 기준', head: ['등록번호', '정한 쪽', '공개', '읽기', '다운로드', '팀장·선임팀장 읽기', '팀장·선임팀장 다운로드', '바꾼 사람', '바꾼 시각'] };
+var PT_RATE = ['Y', 0.5, 2, 0, 1], PT_LEAD = ['팀장', '선임팀장'];                                    // 처음 값(노무사님 결정, 2027. 1. 1.)
 var PT_DIR = '회원사 규정 접수(공유 금지)', PT_DAY = 50;                                               // 회원 한 사람이 하루에 올릴 수 있는 규정과 자료 수
 var PT_SHARE = 'https://script.google.com/macros/s/AKfycbzBEX9GjIu9s0wn9kIXLsOX1gTnEParGMvRrL0Z48OkESYR-cUJJ2-uQw-vgy-hxCvp/exec';   // 업무자료 공유 저장소(docs/share.js 의 API 와 같음)
 
@@ -22,13 +26,14 @@ function point_(r) {
     case 'me': ptSettle_(); return ptMe_(m);
     case 'share': pmNeed_(m, 'point', r); return ptShare_(m, r);
     case 'rule': pmNeed_(m, 'point', r); return ptRule_(m, r);
-    case 'asks': ptMgr_(m); return ptAskAll_(m);
-    case 'decide': ptMgr_(m); return ptDecide_(m, r);
+    case 'asks': ptMgr_(m, 'mgr.ask'); return ptAskAll_(m);
+    case 'decide': ptMgr_(m, 'mgr.ask'); return ptDecide_(m, r);
+    case 'rates': ptMgr_(m, 'mgr.rate'); return ptRates_(m);
+    case 'rateset': ptMgr_(m, 'mgr.rate'); ptRateSet_(m, r); return ptRates_(m);
     default: fail_('알 수 없는 요청입니다.');
   }
 }
 function ptProp_(k, v) { var p = PropertiesService.getScriptProperties(); if (v === undefined) return p.getProperty(k); p.setProperty(k, String(v)); }
-function ptPrice_() { return Number(ptProp_('PT_PRICE')) || PT_PRICE; }
 function ptSell_() { var v = ptProp_('PT_SELL'); return PT_SELLS.indexOf(v) >= 0 ? v : 'all'; }        // 정하기 전에는 모든 회원(노무사님 결정, 2027. 1. 1.)
 
 /* ---------- 기록 ---------- */
@@ -48,7 +53,7 @@ function ptDup_(hash) { return ptRows_().some(function (x) { return x.hash === h
 function ptMany_(m) { var t = Date.now() - 86400000; if (ptRows_().filter(function (x) { return x.no === m.no && /^(자료|규정)$/.test(x.kind) && x.at >= t; }).length >= PT_DAY) fail_('하루에 올릴 수 있는 수를 넘었습니다. 내일 다시 올려 주세요.'); }
 function ptMe_(m) {
   var R = ptRows_();
-  return { ok: true, bal: ptBal_(m.no, R), price: ptPrice_(), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
+  return { ok: true, bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
 }
 
 /* ---------- 올리기 ---------- */
@@ -105,8 +110,11 @@ function ptOpinion_(m, id, f, b, ext) {
   var h = ptHash_(b); if (ptDup_(h)) return 'dup';
   ptPut_(m, '의견서', PT_GIVE['의견서'], '대기', f.title, { doc: id, hash: h, ext: ext, size: b.length }); return 'wait';
 }
+// 의견서를 지우면 차감 기준도 지웁니다
+function ptSetGone_(id) { var d = ptSet_()[id] || {}; [d.top, d.mgr].filter(Boolean).map(function (x) { return x.n; }).sort(function (a, b) { return b - a; }).forEach(function (n) { ofSheet_(PT_SET).deleteRow(n); }); }
 // 의견서를 지우면 그 포인트도 거둡니다(이미 썼으면 잔액이 0보다 작아질 수 있음). 기다리던 요청은 닫습니다
 function ptGone_(id) {
+  ptSetGone_(id);
   ptRows_().forEach(function (x) { if (x.kind === '의견서' && x.doc === id && x.st !== '취소') ptSt_(x, '취소'); });
   ptAsks_().forEach(function (x) { if (x.doc === id && (x.st === '대기' || x.st === '승인')) ofSheet_(PT_ASK).getRange(x.n, 8).setValue('닫힘'); });
 }
@@ -122,38 +130,98 @@ function ptStates_(m, D) {
   return S;
 }
 function ptOpen_(m, see) { var s = ptSell_(); return (s === 'all' || (s === 'see' && see)) && pmOk_(pmOf_(m.no).off, 'opinion.point'); }
-function ptInfo_(m, see, D) { return { bal: ptBal_(m.no), price: ptPrice_(), open: ptOpen_(m, see), st: ptStates_(m, D) }; }
+// cost: 의견서마다 [읽기, 다운로드] 포인트. 비공개로 정한 의견서는 들어가지 않습니다. rd: 이미 포인트를 써서 더 빼지 않고 읽는 의견서
+function ptInfo_(m, see, D) {
+  var S = ptSet_(), st = ptStates_(m, D), cost = {}, rd = ptReads_(m);
+  D.forEach(function (x) { if (ptPub_(S, x.id)) cost[x.id] = ptCost_(S, x.id, m); else { if (st[x.id] !== 'own') delete st[x.id]; delete rd[x.id]; } });
+  Object.keys(st).forEach(function (k) { if (st[k] === 'own' || st[k] === 'paid') rd[k] = 1; });
+  return { bal: ptBal_(m.no), cost: cost, rd: rd, open: ptOpen_(m, see), st: st };
+}
+function ptReads_(m) { var o = {}; ptRows_().forEach(function (x) { if (x.no === m.no && x.kind === '읽기' && x.st === '완료') o[x.doc] = 1; }); return o; }
+
+/* ---------- 차감 기준과 공개 여부 ---------- */
+function ptSet_() { var o = {}; ofRows_(PT_SET).forEach(function (x, i) { var d = o[String(x[0])] = o[String(x[0])] || {}; d[x[1] === '시스템 관리자' ? 'top' : 'mgr'] = { n: i + 2, v: x.slice(2, 7).map(function (y, j) { return y === '' ? '' : j ? Number(y) : String(y); }), by: String(x[7]) }; }); return o; }
+// i: 0 공개, 1 읽기, 2 다운로드, 3 팀장·선임팀장 읽기, 4 팀장·선임팀장 다운로드. 그 의견서에 정한 값, 기준, 처음 값 순서이고 각각 시스템 관리자가 정한 것이 먼저입니다
+function ptRate_(S, id, i, skip) {
+  var L = []; (id === '*' ? ['*'] : [id, '*']).forEach(function (k) { var d = S[k] || {}; ['top', 'mgr'].forEach(function (w) { if (!(k === id && w === skip)) L.push(d[w]); }); });      // skip: 그 의견서에서 빼고 볼 쪽
+  for (var j = 0; j < L.length; j++) if (L[j] && L[j].v[i] !== '') return L[j].v[i];
+  return PT_RATE[i];
+}
+function ptPub_(S, id) { return ptRate_(S, id, 0) !== 'N'; }
+function ptCost_(S, id, m) { var k = PT_LEAD.indexOf(m.role) >= 0 ? 3 : 1; return [ptRate_(S, id, k), ptRate_(S, id, k + 1)]; }
+// own: 내가 정한 값, lock: 시스템 관리자가 정해 바꿀 수 없는 칸, base: 내가 정하지 않으면 쓰이는 값
+function ptRates_(m) {
+  var S = ptSet_(), top = ptTop_(m), see = top || opPermOf_(m.no).see, one = function (id) {
+    var d = S[id] || {}, me = top ? d.top : d.mgr, o = { id: id, own: [], lock: [], base: [] };
+    PT_RATE.forEach(function (x, i) {
+      o.own.push(me ? me.v[i] : ''); o.lock.push(!top && !!d.top && d.top.v[i] !== '');
+      o.base.push(ptRate_(S, id, i, top ? 'top' : 'mgr'));
+    });
+    return o;
+  };
+  return { ok: true, top: top, all: one('*'), docs: opDocs_().reverse().map(function (x) { var o = one(x.id); o.title = see ? x.title : ptMask_(x.title, x.co); o.day = x.day; o.top = x.top; return o; }) };
+}
+function ptRateSet_(m, r) {
+  var id = String(r.id || ''), v = Array.isArray(r.v) ? r.v : [], top = ptTop_(m), who = top ? '시스템 관리자' : '관리자';
+  if (v.length !== 5 || ['', 'Y', 'N'].indexOf(v[0]) < 0 || (id === '*' && v[0])) fail_('공개 여부를 선택해 주세요.');
+  v = v.map(function (x, i) { if (!i || x === '' || x === null) return x || ''; var n = Number(x); if (!(n >= 0 && n <= 1000 && n * 2 === Math.floor(n * 2))) fail_('포인트는 0부터 1000까지 0.5 단위로 적어 주세요.'); return n; });
+  locked_(function () {
+    if (id !== '*') opFind_(id);
+    var d = ptSet_()[id] || {}, old = top ? d.top : d.mgr, sh = ofSheet_(PT_SET);
+    if (!top && d.top) v = v.map(function (x, i) { return d.top.v[i] === '' ? x : old ? old.v[i] : ''; });      // 시스템 관리자가 정한 칸은 바꾸지 못합니다
+    if (v.every(function (x) { return x === ''; })) { if (old) sh.deleteRow(old.n); return; }
+    var row = [txt_(id), who].concat(v, [txt_(m.name), new Date()]);
+    if (old) sh.getRange(old.n, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  });
+}
 // 검색이 허용되지 않은 회원에게 보내는 목록. 회사명, 올린 사람, 작성자, 파일 이름, 본문은 보내지 않고 제목에 든 회사명은 가립니다
-function ptMask_(title, co) {
+// body: 본문은 회사명 전체만 가립니다(「한국」처럼 회사명에 든 낱말까지 가리면 읽을 수 없으므로)
+function ptMask_(title, co, body) {
   var k = String(co).replace(/\(주\)|㈜|\(유\)|\(사\)|\(재\)|주식\s*회사|유한\s*회사|(?:재단|사단|의료|학교|사회복지)\s*법인/g, ' ').trim(), t = String(title);
-  [String(co).trim(), k, k.replace(/\s+/g, '')].concat(k.split(/\s+/)).filter(function (s) { return s.length > 1; }).sort(function (a, b) { return b.length - a.length; }).forEach(function (s) { t = t.split(s).join('○○'); });
+  [String(co).trim(), k, k.replace(/\s+/g, '')].concat(body ? [] : k.split(/\s+/)).filter(function (s) { return s.length > 1; }).sort(function (a, b) { return b.length - a.length; }).forEach(function (s) { t = t.split(s).join('○○'); });
   return t;
 }
-function ptShop_(D) { return D.slice().reverse().map(function (x) { return { id: x.id, at: '', who: '', co: '', type: '', title: ptMask_(x.title, x.co), by: '', day: x.day, top: x.top, orig: '', ext: x.ext, size: x.size, len: x.len, own: false }; }); }
-function ptFind_(c, id) { if (!c.m || !ptOpen_(c.m, c.see)) fail_('지금은 의견서를 내려받거나 요청을 할 수 없습니다.', 'perm'); return opFind_(id); }
+// 비공개로 정한 의견서는 올린 본인에게만 보냅니다
+function ptShop_(D, m) { var S = ptSet_(); return D.filter(function (x) { return x.by === m.no || ptPub_(S, x.id); }).reverse().map(function (x) { return { id: x.id, at: '', who: '', co: '', type: '', title: ptMask_(x.title, x.co), by: '', day: x.day, top: x.top, orig: '', ext: x.ext, size: x.size, len: x.len, own: false }; }); }
+function ptFind_(c, id) {
+  if (!c.m || !ptOpen_(c.m, c.see)) fail_('지금은 포인트로 읽거나 내려받을 수 없습니다.', 'perm');
+  var x = opFind_(id); if (x.by !== c.m.no && !ptPub_(ptSet_(), x.id)) fail_('공개하지 않은 의견서입니다.', 'perm'); return x;
+}
+// 잠근 뒤에 부릅니다. i: 0 읽기, 1 다운로드
+function ptPay_(c, r, x, i, kind) {
+  var p = ptCost_(ptSet_(), x.id, c.m)[i], have = ptBal_(c.m.no);
+  if (Number(r.price) !== p) fail_('차감할 포인트가 ' + p + '포인트로 바뀌었습니다. 새로 불러온 뒤 다시 눌러 주세요.', 'price');
+  if (have < p) fail_('포인트가 모자랍니다. 지금 ' + have + '포인트이고 ' + p + '포인트가 필요합니다.', 'short');
+  return function () { if (p || i) ptPut_(c.m, kind, p ? -p : 0, '완료', ptMask_(x.title, x.co), { doc: x.id }); };
+}
 function ptUse_(c, r) {
   ptFind_(c, r.id);
   return locked_(function () {
-    var x = opFind_(r.id), s = ptStates_(c.m, [x])[x.id], p = ptPrice_(), have = ptBal_(c.m.no);
-    if (s !== 'own' && s !== 'paid') {
-      if (Number(r.price) !== p) fail_('차감할 포인트가 ' + p + '포인트로 바뀌었습니다. 새로 불러온 뒤 다시 눌러 주세요.', 'price');
-      if (have < p) fail_('포인트가 모자랍니다. 지금 ' + have + '포인트이고 ' + p + '포인트가 필요합니다.', 'short');
-      opFile_(x); ptPut_(c.m, '다운로드', -p, '완료', ptMask_(x.title, x.co), { doc: x.id });
-    }
+    var x = ptFind_(c, r.id), s = ptStates_(c.m, [x])[x.id];
+    if (s !== 'own' && s !== 'paid') { var pay = ptPay_(c, r, x, 1, '다운로드'); opFile_(x); pay(); }
     return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
+  });
+}
+// 읽기. 본문은 이때 보냅니다. 올린 본인이 아니면 본문에 든 회사명도 가립니다
+function ptRead_(c, r) {
+  ptFind_(c, r.id);
+  return locked_(function () {
+    var x = ptFind_(c, r.id), s = ptStates_(c.m, [x])[x.id], t = opTexts_()[x.id]; if (!t) fail_('글자를 읽지 못한 파일이라 내려받아 확인해야 합니다.');
+    if (s !== 'own' && s !== 'paid' && !ptReads_(c.m)[x.id]) ptPay_(c, r, x, 0, '읽기')();
+    return { ok: true, pages: s === 'own' ? t : t.map(function (y) { return ptMask_(y, x.co, true); }), pt: ptInfo_(c.m, c.see, opDocs_()) };
   });
 }
 function ptAsk_(c, r) {
   ptFind_(c, r.id);
   return locked_(function () {
-    var x = opFind_(r.id), s = ptStates_(c.m, [x])[x.id];
+    var x = ptFind_(c, r.id), s = ptStates_(c.m, [x])[x.id];
     if (s === 'no') fail_('관리자가 거부한 의견서입니다.'); if (s) fail_(s === 'wait' ? '이미 요청했습니다. 승인을 기다려 주세요.' : '지금 내려받을 수 있는 의견서입니다.');
     ofSheet_(PT_ASK).appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(c.m.no), txt_(c.m.name), txt_(x.id), txt_(ptMask_(x.title, x.co)), txt_(clean_(r.why, 200)), '대기', '', '', '', '']);
     return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
   });
 }
 // 다운로드 권한이 없는 회원이 받을 때. 승인받은 요청이면 잠근 채로 「사용」으로 바꾸고, 그사이 다른 창에서 썼으면 멈춥니다
-function ptMay_(m, x) { var s = m && ptStates_(m, [x])[x.id]; return s === 'own' || s === 'paid' || s === 'ok' ? s : ''; }
+function ptMay_(m, x) { if (m && x.by !== m.no && !ptPub_(ptSet_(), x.id)) return ''; var s = m && ptStates_(m, [x])[x.id]; return s === 'own' || s === 'paid' || s === 'ok' ? s : ''; }
 function ptSpend_(m, x) {
   locked_(function () {
     var q = ptAsks_().filter(function (y) { return y.no === m.no && y.doc === x.id && y.st === '승인'; })[0], sh = ofSheet_(PT_ASK);
@@ -164,12 +232,12 @@ function ptSpend_(m, x) {
 
 /* ---------- 요청 승인(관리자와 시스템 관리자) ---------- */
 // 왕관 이름과 똑같은 이름으로 가입한 사람이 승인 상태로 둘 이상이면, 누구인지 가려질 때까지 시스템 관리자만 처리합니다
-function ptCan_(m) {
-  if (!nwCan_(m)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR) return true;   // 시스템 관리자가 회원번호로 정한 관리자
+function ptCan_(m, key) {
+  if (!nwCan_(m, key)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR || pmOf_(m.no).on.indexOf(key) >= 0) return true;   // 시스템 관리자가 회원번호로 정한 관리자
   var k = function (s) { return String(s).replace(/\s/g, ''); };
   return rows_().map(view_).filter(function (x) { return x.st === '정상' && k(x.name) === k(m.name); }).length === 1;
 }
-function ptMgr_(m) { if (!ptCan_(m)) fail_('관리자만 할 수 있습니다.', 'perm'); }
+function ptMgr_(m, key) { if (!ptCan_(m, key)) fail_('관리자만 할 수 있습니다.', 'perm'); }
 function ptAsks_() { return ofRows_(PT_ASK).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), doc: String(x[4]), what: String(x[5]), why: String(x[6]), st: String(x[7]), by: String(x[8]), done: x[9], used: x[10], top: x[11] === '예' }; }); }
 function ptAskShow_(x) { return { id: x.id, at: iso_(x.at), who: x.who, what: x.what, why: x.why, st: x.st, by: x.by, done: iso_(x.done), used: iso_(x.used), top: x.top }; }
 function ptTop_(m) { return ownerSet_() && sys_(m); }
@@ -201,9 +269,8 @@ function ptAdmin_(r) {
     var f = DriveApp.getFileById(y.file); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
   if (r.act === 'admset') {
-    var p = Number(r.price); if (!(p >= 1 && p <= 1000 && Math.floor(p) === p)) fail_('차감할 포인트는 1부터 1000까지의 숫자로 적어 주세요.');
-    if (PT_SELLS.indexOf(r.sell) < 0) fail_('내려받을 수 있는 회원을 선택해 주세요.');
-    ptProp_('PT_PRICE', p); ptProp_('PT_SELL', r.sell);
+    if (PT_SELLS.indexOf(r.sell) < 0) fail_('포인트를 쓸 수 있는 회원을 선택해 주세요.');
+    ptProp_('PT_SELL', r.sell);
   } else if (r.act === 'admok' || r.act === 'admno') {
     var ids = Array.isArray(r.ids) ? r.ids : [];
     locked_(function () {
@@ -214,7 +281,7 @@ function ptAdmin_(r) {
     });
   } else if (r.act === 'admadj') {
     var m = byNo_(String(r.no || '')), n = Number(r.n); if (!m) fail_('회원을 선택해 주세요.');
-    if (!n || Math.floor(n) !== n || Math.abs(n) > 1000) fail_('포인트를 1부터 1000까지의 숫자로 적어 주세요.');
+    if (!n || n * 2 !== Math.floor(n * 2) || Math.abs(n) > 1000) fail_('포인트는 0.5부터 1000까지 0.5 단위로 적어 주세요.');
     locked_(function () {
       var b = ptBal_(m.no); if (n < 0 && b + n < 0) fail_('남은 포인트(' + b + ')보다 많이 회수할 수 없습니다.');
       ptPut_(m, n > 0 ? '지급' : '회수', n, '완료', clean_(r.memo, 100) || '시스템 관리자가 ' + (n > 0 ? '지급' : '회수'));
@@ -222,7 +289,7 @@ function ptAdmin_(r) {
   } else if (r.act === 'adm') { ptSettle_(); ptOld_(); }
   else fail_('알 수 없는 요청입니다.');
   var R = ptRows_(), B = {}; R.forEach(function (x) { if (x.st === '완료') B[x.no] = (B[x.no] || 0) + x.pt; });
-  return { ok: true, price: ptPrice_(), sell: ptSell_(), log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
+  return { ok: true, sell: ptSell_(), log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
     members: rows_().map(view_).filter(usable_).map(function (x) { return { no: x.no, name: x.name, id: x.id, team: x.team, bal: B[x.no] || 0 }; }) };
 }
 // 이 기능이 생기기 전에 본인이 작성해 올린 의견서도 확인 대기에 한 번 올립니다

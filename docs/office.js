@@ -49,7 +49,7 @@
       var nz = function (s) { return String(s || '').replace(/\s/g, ''); }, mineT = TEAMS.filter(function (t) { return nz(t.team) === nz(d.team); })[0];
       if (!team && mineT) team = mineT.team;
       w.innerHTML = '<form class="lw-card sh-form of-form" id="ofLeave"><h2>휴가 등 신청</h2>' +
-        (TEAMS.length ? '' : '<div class="sh-guide">아직 등록된 팀이 없습니다. 오른쪽 아래 「시스템 관리」의 「결재라인」에서 팀과 결재권자를 먼저 등록해야 신청할 수 있습니다.</div>') +
+        (TEAMS.length ? '' : '<div class="sh-guide">아직 등록된 팀이 없습니다. 오른쪽 아래 「시스템 코딩」의 「결재라인」에서 팀과 결재권자를 먼저 등록해야 신청할 수 있습니다.</div>') +
         '<div class="sh-row of-row"><label>성명<input name="name" value="' + esc(d.name) + '" readonly><small>로그인한 회원의 이름입니다.</small></label>' +
         '<label>소속팀<select name="team" required><option value="">선택</option>' + TEAMS.map(function (t) { return '<option' + (t.team === team ? ' selected' : '') + '>' + esc(t.team) + '</option>'; }).join('') + '</select></label>' +
         '<label>휴가 종류<select name="kind" required><option value="">선택</option>' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></label>' +
