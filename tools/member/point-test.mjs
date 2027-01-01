@@ -35,7 +35,7 @@ const a1 = add('kim', '주식회사 가나다전자 연차휴가 사용촉진 �
 ok(a1.pt === 'wait' && bal('kim') === 0, '본인 의견서를 올리면 확인 대기(아직 0포인트)');
 ok(add('kim', '다른 제목', '김가상', '다른회사', '가나다전자 연차휴가 본문 비밀문장').pt === 'dup' && add('kim', '남이 쓴 의견서', '홍길동', '라마바상사', '남이 쓴 본문').pt === 'other' && add('kim', '비슷한 이름', '김가상수', '라마바상사', '이름이 비슷').pt === 'other', '같은 파일과 본인이 작성하지 않은 의견서는 적립하지 않음');
 ok(!pt('kim', 'adm', { pw: ADM }).ok && !pt('mgr1', 'adm', { pw: ADM }).ok && !pt('top', 'adm', { pw: 'x' }).ok && !post({ t: 'point', act: 'me' }).ok, '적립 확인은 시스템 관리자 계정과 비밀번호로만');
-let d = ad('adm'); ok(d.sell === 'see' && d.price === 3 && d.log.filter(x => x.st === '대기').length === 1, '처음 범위는 좁은 쪽, 확인 대기 1건');
+let d = ad('adm'); ok(d.sell === 'all' && d.price === 3 && d.log.filter(x => x.st === '대기').length === 1, '처음 범위는 모든 회원, 확인 대기 1건'); ad('admset', { price: 3, sell: 'see' });
 ad('admok', { ids: [d.log[0].id] }); ad('admok', { ids: [d.log[0].id] }); ok(bal('kim') === 3, '확인하면 3포인트, 두 번 눌러도 한 번만');
 ok(pt('lee', 'rule', { co: '라마바상사', title: '취업규칙', file: 'a.txt', data: b64('규칙') }).pt === 'wait' && !pt('kim', 'rule', { co: '라마바상사', title: '취업규칙', file: 'b.txt', data: b64('규칙') }).ok && !pt('lee', 'rule', { co: '', title: 'x', file: 'a.txt', data: b64('x') }).ok && !pt('lee', 'rule', { co: 'x', title: 'x', file: 'a.exe', data: b64('x') }).ok, '회원사 규정 접수, 같은 파일과 빈칸과 다른 형식은 거절');
 d = ad('adm'); const r0 = d.log.find(x => x.kind === '규정'); ok(Buffer.from(ad('admfile', { id: r0.id }).data, 'base64').toString() === '규칙' && !pt('lee', 'admfile', { id: r0.id, pw: ADM }).ok, '규정 파일은 시스템 관리자만 받음'); ad('admok', { ids: [r0.id] });

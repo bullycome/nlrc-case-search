@@ -29,7 +29,7 @@ function point_(r) {
 }
 function ptProp_(k, v) { var p = PropertiesService.getScriptProperties(); if (v === undefined) return p.getProperty(k); p.setProperty(k, String(v)); }
 function ptPrice_() { return Number(ptProp_('PT_PRICE')) || PT_PRICE; }
-function ptSell_() { var v = ptProp_('PT_SELL'); return PT_SELLS.indexOf(v) >= 0 ? v : 'see'; }        // 정하기 전에는 좁은 쪽
+function ptSell_() { var v = ptProp_('PT_SELL'); return PT_SELLS.indexOf(v) >= 0 ? v : 'all'; }        // 정하기 전에는 모든 회원(노무사님 결정, 2027. 1. 1.)
 
 /* ---------- 기록 ---------- */
 function ptRows_() {
