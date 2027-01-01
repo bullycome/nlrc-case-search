@@ -74,8 +74,7 @@
 .of-pm .of-d .n{flex:none}
 .of-pm .of-tl,.of-wd .of-tl{margin-top:auto;flex:none}
 .of-pm .of-d .n{padding-left:6px}
-.of-tl{position:relative;background:linear-gradient(#0000 var(--noon),#9aa69722 var(--noon));border-top:1px dotted var(--line)}
-.of-tl:after{content:"";position:absolute;top:var(--noon);left:0;right:0;border-top:1px dashed var(--dot);pointer-events:none}
+.of-tl{position:relative}
 .of-bk{position:absolute;z-index:1;box-sizing:border-box;padding:1px 3px 0 5px;border-left:3px solid var(--brand2);border-radius:4px;background:#dcefe0;box-shadow:0 0 0 1px #fff;font-size:12px;line-height:1.35;overflow:hidden;overflow-wrap:anywhere}
 .of-bk small{display:block;color:var(--muted);font-size:11.5px}
 .of-bk.can{cursor:pointer}
@@ -86,15 +85,28 @@
 .of-wd .h{padding:6px;border-bottom:1px solid var(--line);background:#f4f6f3;font-size:12.5px;font-weight:700;text-align:center}
 .of-wd.sun .h{color:var(--red)}.of-wd.sat .h{color:#1450c8}
 .of-wd.today .h{background:var(--brand);color:#fff}
-.of-wd .of-tl{background:repeating-linear-gradient(#0000 0,#0000 calc(var(--hour) - 1px),var(--line) calc(var(--hour) - 1px),var(--line) var(--hour)),linear-gradient(#0000 var(--noon),#9aa69722 var(--noon))}
+.of-wd .of-tl{background:repeating-linear-gradient(#0000 0,#0000 calc(var(--hour) - 1px),#eef0ec calc(var(--hour) - 1px),#eef0ec var(--hour))}
 .of-ax{display:flex;align-items:flex-end}
 .of-ax div{position:relative;width:100%}
 .of-ax span{position:absolute;right:5px;color:var(--muted);font-size:11px;line-height:1}
 .of-ax span:last-child{transform:translateY(-100%)}
-.of-key{margin-left:6px;padding-left:5px;border-left:3px solid var(--brand2)}.of-key.room{border-color:#1450c8}
+.of-keys{display:flex;gap:14px;color:var(--muted);font-size:13px}
+.of-key{padding-left:6px;border-left:3px solid var(--brand2)}.of-key.room{border-color:#1450c8}
+.of-calh h3{margin:0 4px 0 0;font-size:15px}
+.of-2nd{margin-top:24px}
+/* 사파리는 선택 칸의 안쪽 여백을 무시하고 날짜 칸을 더 높게 그립니다. 모양을 직접 정해 모든 칸의 높이를 맞춥니다 */
+#officeWrap select,.of-lines select,.wk-p select{-webkit-appearance:none;appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f706c' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
+#officeWrap .sh-form .of-row input,#officeWrap .sh-form .of-row select,#officeWrap .sh-form .of-mate input[name=mates]{box-sizing:border-box;height:42px;padding-top:0;padding-bottom:0;line-height:normal}
+#officeWrap .sh-form .of-row input[type=date]{-webkit-appearance:none;appearance:none}
+#officeWrap .sh-form .of-row input::-webkit-date-and-time-value{margin:0;text-align:left}
+#officeWrap .sh-form .of-row input::-webkit-datetime-edit{padding:0}
+#officeWrap .wk-f select,#officeWrap .wk-f input{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0}
+#ofOut .of-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+#ofOut .of-wide{grid-column:span 2}
+@media (max-width:900px){#ofOut .of-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){
   .of-pm .of-w{display:grid}.of-pm .of-g{display:grid}.of-pm .of-d.no,.of-pm .of-d.empty:not(.today){display:flex}.of-pm .of-d .n i{display:none}
-  #ofCal>.of-w,.of-d.no,.of-d.empty:not(.today){display:none}
+  .of-cal>.of-w,.of-d.no,.of-d.empty:not(.today){display:none}
   .of-g{display:block;border-top:1px solid var(--line)}
   .of-d{min-height:0}
   .of-d .n i{display:inline}
