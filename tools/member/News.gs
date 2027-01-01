@@ -3,13 +3,13 @@
  *
  * Code.gs, Office.gs 와 같은 Apps Script 프로젝트에 넣습니다. 시트는 처음 쓸 때 저절로 생깁니다.
  *
- *  - 공지사항 등록과 직책 지정은 비공개 표(RANK_TABLE)에 badge 를 적은 관리자와 시스템 관리자(owner)만 합니다. 누구인지는 로그인 표로 확인합니다.
- *  - 시스템 관리자가 정한 직책은 「직책 지정(시스템 관리)」 시트에 따로 두고 언제나 먼저 씁니다. 관리자는 그 회원의 직책을 바꿀 수 없고, 관리자를 정하거나 푸는 일은 시스템 관리자만 합니다.
- *    관리자가 할 수 있는 일은 이 둘과 의견서 다운로드 요청의 승인, 의견서의 차감 포인트와 공개 여부(Point.gs)입니다. 시스템 관리자가 「개인별 권한」에서 사람마다 막거나 다른 회원에게 열 수 있습니다. 회원 관리, 기능 권한, 의견서 관리, 업무현황의 조회 범위는 시스템 관리에서만 바꿉니다.
+ *  - 공지사항 등록은 비공개 표(RANK_TABLE)에 badge 를 적은 관리자와 시스템 관리자(owner)가, 직책 지정은 시스템 관리자만 합니다. 누구인지는 로그인 표로 확인합니다.
+ *  - 시스템 관리자가 정한 직책은 「직책 지정(시스템 관리)」 시트에 두고 언제나 먼저 씁니다. 관리자가 전에 정한 직책(「직책 지정」 시트)은 그대로 쓰이지만 관리자는 이제 직책을 바꾸지 못합니다.
+ *    관리자가 할 수 있는 일은 공지사항, 열람 승인(Point.gs), 결재권자 설정(Office.gs) 셋입니다(Perm.gs 의 PM_MGR). 시스템 관리자가 「개인별 권한」에서 사람마다 막거나 다른 회원에게 열 수 있습니다. 회원 관리, 기능 권한, 의견서 관리, 업무현황의 조회 범위는 시스템 관리에서만 바꿉니다.
  *  - 이용 순위는 동의한 회원만 셉니다. 동의하지 않은 회원의 이용량은 화면도 보내지 않고 여기에도 적지 않습니다.
  *  - 다음 주 생일도 이 동의를 한 회원만 나옵니다. 오늘 생일은 생일을 적을 때 받은 동의에 들어 있습니다.
  */
-var NW_NOTE = { name: '공지사항', head: ['번호', '내용', '등록한 회원번호', '등록한 사람', '등록 시각', '마지막 날'] };
+var NW_NOTE = { name: '공지사항', head: ['번호', '내용', '등록한 회원번호', '등록한 사람', '등록 시각', '마지막 날', '보이는 곳'] };     // 보이는 곳: 빈칸이면 아래쪽 바, 「팝업」이면 로그인할 때 창
 var NW_TITLE = { name: '직책 지정', head: ['회원번호', '아이디', '이름', '직책', '지정한 사람', '지정 시각'] };
 var NW_TOP = { name: '직책 지정(시스템 관리)', head: ['회원번호', '아이디', '이름', '직책', '지정한 사람', '지정 시각'] };   // 시스템 관리자가 정한 것
 var NW_AGREE = { name: '뉴스 바 동의', head: ['회원번호', '동의', '정한 시각'] };
@@ -50,23 +50,24 @@ function nwMgr_(m, key) { if (!nwCan_(m, key)) fail_('관리자만 할 수 있�
 function nwShow_(m) {
   var day = nwToday_(), A = nwAgreed_(), all = rows_().map(view_).filter(usable_), mon = nwAdd_(nwMonday_(day), 7), next = [];
   for (var i = 0; i < 7; i++) { var d = nwAdd_(mon, i); all.forEach(function (x) { if (x.bd && A[x.no] === 'Y' && isBday_(x.bd, x.bk, d)) next.push({ day: d, name: x.name }); }); }
-  return { ok: true, day: day, mgr: nwCan_(m), pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) { x.lock = true; x.by = ''; } delete x.top; return x; }), best: nwBest_(day, all, A),
+  return { ok: true, day: day, own: nwOwn_(m), way: true, mgr: nwCan_(m), pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) { x.lock = true; x.by = ''; } delete x.top; return x; }), best: nwBest_(day, all, A),
     bday: all.filter(function (x) { return x.bd && isBday_(x.bd, x.bk, day); }).map(function (x) { return x.name; }), next: next };
 }
 
 /* ---------- 공지사항 ---------- */
 function nwNotes_(day) {
-  return ofRows_(NW_NOTE).map(function (x) { return { id: String(x[0]), text: String(x[1]), by: String(x[3]), at: iso_(x[4]), until: nwDay_(x[5]), top: nwTopNo_(String(x[2]), x[3]) }; })
+  return ofRows_(NW_NOTE).map(function (x) { return { id: String(x[0]), text: String(x[1]), by: String(x[3]), at: iso_(x[4]), until: nwDay_(x[5]), pop: String(x[6]) === '팝업', top: nwTopNo_(String(x[2]), x[3]) }; })
     .filter(function (x) { return x.id && (!x.until || x.until >= day); }).reverse();
 }
 function nwNoteAdd_(m, r) {
-  var t = clean_(r.text, 200), u = String(r.until || ''), day = nwToday_();
+  var pop = r.pop === true, t = pop ? String(r.text == null ? '' : r.text).split(/\r?\n/).map(function (l) { return clean_(l, 1000); }).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000) : clean_(r.text, 200), u = String(r.until || ''), day = nwToday_();
   if (!t) fail_('공지할 내용을 적어 주세요.');
   if (u && (!/^\d{4}-\d\d-\d\d$/.test(u) || isNaN(Date.parse(u)))) fail_('마지막 날을 확인해 주세요.');
   if (u && u < day) fail_('마지막 날이 이미 지났습니다.');
   locked_(function () {
     if (nwNotes_(day).length >= NW_MAX) fail_('공지는 ' + NW_MAX + '개까지 올릴 수 있습니다. 지난 공지를 지워 주세요.');
-    ofSheet_(NW_NOTE).appendRow([txt_(Utilities.getUuid()), txt_(t), txt_(m.no), txt_(m.name), new Date(), txt_(u)]);
+    var sh = ofSheet_(NW_NOTE); sh.getRange(1, 7).setValue(NW_NOTE.head[6]);                     // 전에 만든 시트에는 이 칸의 제목이 없습니다
+    sh.appendRow([txt_(Utilities.getUuid()), txt_(t), txt_(m.no), txt_(m.name), new Date(), txt_(u), txt_(pop ? '팝업' : '')]);
   });
 }
 function nwNoteDel_(m, r) {

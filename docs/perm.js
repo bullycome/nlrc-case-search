@@ -28,7 +28,7 @@
       ['issue', '최근 노동이슈', 's', [send('issue')]]]],
     // 관리자는 처음부터 켜져 있고, 그 밖의 회원(팀장, 선임팀장 포함)은 여기서 켜야 됩니다
     ['관리자 권한', [
-      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.title', '직책 지정', ''], ['mgr.ask', '의견서 열람 승인', ''], ['mgr.line', '결재권자 설정', ''], ['mgr.rate', '의견서 열람 기준', '']]]]]
+      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.ask', '의견서 열람 승인', ''], ['mgr.line', '결재권자 설정', '']]]]]
   ];
   var TABS = [], HIDE = {}; LIST.forEach(function (g) { g[1].forEach(function (t) { TABS.push(t); t[3].forEach(function (f) { HIDE[f[0]] = f[2]; }); }); });
 
@@ -69,12 +69,12 @@
         });
       });
     }
-    function first(x, k) { return k === 'bully' ? !!x.bully : k === 'mgr.rate' ? false : /^mgr/.test(k) ? !!x.badge : true; }      // 정하지 않았을 때의 상태
+    function first(x, k) { return k === 'bully' ? !!x.bully : /^mgr/.test(k) ? !!x.badge : true; }      // 정하지 않았을 때의 상태
     function val(no) { return E[no] || B[no]; }
     function dirty(no) { return !!E[no] && JSON.stringify(E[no]) !== JSON.stringify(B[no]); }
     function who(no) { return D.members.filter(function (x) { return x.no === no; })[0]; }
     // 처음 상태보다 막힌 것의 수(의견서 검색·다운로드와 괴롭힘 판례는 처음부터 꺼져 있어 세지 않음)
-    function cut(x) { var v = val(x.no), n = 0; TABS.forEach(function (t) { if (t[0] === 'bully' || (t[0] === 'mgr' && !x.badge)) return; if (!v[t[0]]) n++; else t[3].forEach(function (f) { if (!v[f[0]] && !/^opinion\.(see|dl)$|^mgr\.rate$/.test(f[0])) n++; }); }); return n; }
+    function cut(x) { var v = val(x.no), n = 0; TABS.forEach(function (t) { if (t[0] === 'bully' || (t[0] === 'mgr' && !x.badge)) return; if (!v[t[0]]) n++; else t[3].forEach(function (f) { if (!v[f[0]] && !/^opinion\.(see|dl)$/.test(f[0])) n++; }); }); return n; }
     function list() {
       var q = $('.pm-q').value.replace(/\s/g, '').toLowerCase();
       $('.pm-l').innerHTML = D.members.filter(function (x) { return (x.name + x.id + x.team).replace(/\s/g, '').toLowerCase().indexOf(q) >= 0; }).map(function (x) {
@@ -123,7 +123,7 @@
       var t = e.target, k = t.dataset.k; if (busy) return;
       if (t.matches('.pm-cp')) { if (!t.value) return; var from = val(t.value), n = who(t.value).name; edit(function (v) { Object.keys(from).forEach(function (f) { if (f !== 'grade' && f !== 'team' && f !== 'bully' && !/^mgr/.test(f)) v[f] = from[f]; }); }); list(); paint(); return say(n + ' 님의 설정을 불러왔습니다. 업무 조회 범위, 팀, 괴롭힘 판례, 관리자 권한은 그대로입니다. 저장해야 적용됩니다.'); }
       if (t.matches('[data-g]')) { var g = t.value; edit(function (v) { v.grade = g; }); }
-      else if (k) edit(function (v) { v[k] = t.checked; if (k === 'mgr' && t.checked && !who(cur).badge) Object.keys(v).forEach(function (f) { if (/^mgr\./.test(f) && f !== 'mgr.rate') v[f] = true; }); if (k === 'opinion.dl' && t.checked) v['opinion.see'] = true; if (k === 'opinion.see' && !t.checked) v['opinion.dl'] = false; });   // 다운로드에는 검색이 필요합니다
+      else if (k) edit(function (v) { v[k] = t.checked; if (k === 'mgr' && t.checked && !who(cur).badge) Object.keys(v).forEach(function (f) { if (/^mgr\./.test(f)) v[f] = true; }); if (k === 'opinion.dl' && t.checked) v['opinion.see'] = true; if (k === 'opinion.see' && !t.checked) v['opinion.dl'] = false; });   // 다운로드에는 검색이 필요합니다
       else return;
       list(); paint(); var f = k && $('.pm-m [data-k="' + k + '"]'); if (f) f.focus();
     };
