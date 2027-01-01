@@ -88,7 +88,7 @@ const go = async (p, m) => { await p.click(`#sideNav [data-mode=${m}]`); await p
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } }, text = (p, t) => p.locator('#officeWrap', { hasText: t }).waitFor().then(() => true, () => false);
 try {
   const a = await open('u1', '김신청'), b = await open('u2', '박일차'), c = await open('u3', '최이차');
-  ok(await a.evaluate(() => [...document.querySelectorAll('#sideNav>*')].map(e => e.textContent.trim()).join('|')).then(t => (/^내부관리\|휴가 등 신청 \(준비중\)\|업무 일정 \(준비중\)\|업무 현황 \(준비중\)\|결재\/승인 \(준비중\)\|메신저 \(준비중\)\|업무관리\|(New)?행정해석/.test(t))), '왼쪽 메뉴가 내부관리와 업무관리로 나뉨');
+  ok(await a.evaluate(() => [...document.querySelectorAll('#sideNav>*')].map(e => e.textContent.trim()).join('|')).then(t => (/^내부관리\|휴가 등 신청 \(준비중\)\|업무 일정 \(준비중\)\|업무 현황 \(준비중\)\|결재\/승인 \(준비중\)\|메신저\|업무관리\|(New)?행정해석/.test(t))), '왼쪽 메뉴가 내부관리와 업무관리로 나뉨');
   ok(await a.evaluate(() => [...document.querySelectorAll('#sideNav>*')].map(e => e.dataset.mode || e.textContent).join()) === '내부관리,leave,outing,work,approve,chat,업무관리,interp,case,guide,law,share,forms,opinion,편의기능,rules,issue' && await a.evaluate(() => ['interp', 'guide'].map(m => document.querySelector('#sideNav [data-mode=' + m + ']').title).join()) === '행정해석,지침/매뉴얼', '편의기능 묶음과 바뀐 이름');
   await a.hover('#sideNav'); await shot(a, '1_왼쪽_메뉴');
   await a.click('#sideNav [data-mode=leave]'); await a.fill('#officeWrap .sh-login input', 'no'); await a.click('#officeWrap .sh-login button'); ok(await text(a, '맞지 않습니다') && !await a.locator('#ofLeave').count(), '관리자 비밀번호가 틀리면 안 열림');

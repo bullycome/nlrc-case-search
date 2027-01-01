@@ -54,7 +54,7 @@
 
 # 채팅 설정 (Firebase 무료 요금제 + Apps Script)
 
-화면은 `docs/chat.js`(내부관리의 「메신저 (준비중)」), 저장소 코드는 `Chat.gs`입니다. `Code.gs`, `Office.gs`와 같은 프로젝트에 넣습니다.
+화면은 `docs/chat.js`(내부관리의 「메신저」), 저장소 코드는 `Chat.gs`입니다. `Code.gs`, `Office.gs`와 같은 프로젝트에 넣습니다.
 
 1. https://console.firebase.google.com 에서 Apps Script와 같은 구글 계정으로 프로젝트를 만듭니다. 애널리틱스는 끕니다. 요금제는 Spark(무료) 그대로 둡니다.
 2. 실시간 데이터베이스(Realtime Database)를 만듭니다. 위치는 싱가포르, 보안 규칙은 「잠금 모드」. Firestore가 아닙니다.
@@ -69,7 +69,7 @@
 - 파일: 20MB까지. 드라이브의 비공개 폴더 「자문업무 도우미 채팅 파일」에 두고 방에 있는 사람만 받습니다.
 - 관리자: 앱에는 남의 대화를 보는 화면이 없습니다. 다만 Firebase 콘솔과 드라이브의 주인은 저장된 내용을 볼 수 있습니다.
 - 정지, 탈퇴, 삭제, 비밀번호 변경 때 그 회원의 열린 채팅을 끊습니다.
-- 모두에게 열기 전에 개인정보 처리방침에 대화 내용, 파일, 접속 여부, 회원끼리 보이는 이름·직책·소속팀을 넣어야 합니다.
+- 2027. 1. 1. 회원 모두에게 열었습니다. 처리하는 항목이나 보관 기간이 바뀌면 개인정보 처리방침(`docs/member.js`의 `policy`)도 고칩니다.
 - 점검: `node tools/member/chat-test.mjs <firebase-database-emulator.jar>`
 - `docs/vendor/firebase`는 npm `firebase` 13.5.1의 compat 파일입니다(Apache-2.0).
 
