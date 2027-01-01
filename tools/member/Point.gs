@@ -168,7 +168,7 @@ function ptRates_(m) {
 function ptRateSet_(m, r) {
   var id = String(r.id || ''), v = Array.isArray(r.v) ? r.v : [], top = ptTop_(m), who = top ? '시스템 관리자' : '관리자';
   if (v.length !== 5 || ['', 'Y', 'N'].indexOf(v[0]) < 0 || (id === '*' && v[0])) fail_('공개 여부를 선택해 주세요.');
-  v = v.map(function (x, i) { if (!i || x === '' || x === null) return x || ''; var n = Number(x); if (!(n >= 0 && n <= 1000 && n * 2 === Math.floor(n * 2))) fail_('실적은 0부터 1000까지 0.5 단위로 적어 주세요.'); return n; });
+  v = v.map(function (x, i) { if (!i || x === '' || x === null) return x || ''; var n = Number(x); if (!(n >= 0 && n <= 1000 && n * 2 === Math.floor(n * 2))) fail_('실적은 0건부터 1000건까지 0.5건 단위로 적어 주세요.'); return n; });
   locked_(function () {
     if (id !== '*') opFind_(id);
     var d = ptSet_()[id] || {}, old = top ? d.top : d.mgr, sh = ofSheet_(PT_SET);
@@ -194,15 +194,15 @@ function ptFind_(c, id) {
 // 잠근 뒤에 부릅니다. i: 0 읽기, 1 다운로드
 function ptPay_(c, r, x, i, kind) {
   var p = ptCost_(ptSet_(), x.id, c.m)[i], have = ptBal_(c.m.no);
-  if (Number(r.price) !== p) fail_('필요한 실적이 ' + p + '(으)로 바뀌었습니다. 다시 눌러 주세요.', 'price');
-  if (have < p) fail_('업로드 실적이 모자랍니다. 지금 ' + have + ', 필요한 실적 ' + p + '. 관리자에게 요청할 수 있습니다.', 'short');
+  if (Number(r.price) !== p) fail_('필요한 실적이 ' + p + '건으로 바뀌었습니다. 다시 눌러 주세요.', 'price');
+  if (have < p) fail_('업로드 실적이 모자랍니다. 지금 ' + have + '건, 필요한 실적 ' + p + '건. 관리자에게 요청할 수 있습니다.', 'short');
   return function () { if (p || i) ptPut_(c.m, kind, p ? -p : 0, '완료', ptMask_(x.title, x.co), { doc: x.id }); };
 }
 function ptUse_(c, r) {
   ptFind_(c, r.id);
   return locked_(function () {
     var x = ptFind_(c, r.id), s = ptStates_(c.m, [x])[x.id];
-    if (s !== 'own' && s !== 'paid') { var pay = ptPay_(c, r, x, 1, '다운로드'); opFile_(x); pay(); }
+    if (s !== 'own' && s !== 'paid') { var pay = ptPay_(c, r, x, 1, '다운로드'); if (!opStampOk_(x)) opStamp_(c, x); opFile_(x); pay(); }
     return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
   });
 }
@@ -220,6 +220,7 @@ function ptAsk_(c, r) {
   return locked_(function () {
     var x = ptFind_(c, r.id), read = r.kind === 'read', s = ptStates_(c.m, [x])[x.id];
     if (read && s !== 'own' && s !== 'paid') { s = ptReads_(c.m)[x.id] ? 'ok' : ptAsked_(c.m, '읽기')[x.id]; if (!s && !x.len) fail_('글자를 읽지 못한 파일이라 다운로드를 요청해 주세요.'); }
+    if (!read && !s && !opStampOk_(x)) opStamp_(c, x);
     if (s === 'no') fail_('관리자가 거부한 의견서입니다.'); if (s) fail_(s === 'wait' ? '이미 요청했습니다. 승인을 기다려 주세요.' : '지금 ' + (read ? '읽을' : '내려받을') + ' 수 있는 의견서입니다.');
     ofSheet_(PT_ASK).appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(c.m.no), txt_(c.m.name), txt_(x.id), txt_(ptMask_(x.title, x.co)), txt_(clean_(r.why, 200)), '대기', '', '', '', '', read ? '읽기' : '다운로드']);
     return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
@@ -286,9 +287,9 @@ function ptAdmin_(r) {
     });
   } else if (r.act === 'admadj') {
     var m = byNo_(String(r.no || '')), n = Number(r.n); if (!m) fail_('회원을 선택해 주세요.');
-    if (!n || n * 2 !== Math.floor(n * 2) || Math.abs(n) > 1000) fail_('실적은 0.5부터 1000까지 0.5 단위로 적어 주세요.');
+    if (!n || n * 2 !== Math.floor(n * 2) || Math.abs(n) > 1000) fail_('실적은 0.5건부터 1000건까지 0.5건 단위로 적어 주세요.');
     locked_(function () {
-      var b = ptBal_(m.no); if (n < 0 && b + n < 0) fail_('남은 실적(' + b + ')보다 많이 회수할 수 없습니다.');
+      var b = ptBal_(m.no); if (n < 0 && b + n < 0) fail_('남은 실적(' + b + '건)보다 많이 회수할 수 없습니다.');
       ptPut_(m, n > 0 ? '지급' : '회수', n, '완료', clean_(r.memo, 100) || '시스템 관리자가 ' + (n > 0 ? '부여' : '회수'));
     });
   } else if (r.act === 'adm') { ptSettle_(); ptOld_(); }

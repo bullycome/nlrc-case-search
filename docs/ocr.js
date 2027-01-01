@@ -30,6 +30,7 @@
     };
   }
 
+  window.NLRC_PICTURES = pictures;      // 스캔본에 받은 사람을 찍을 때도 씁니다(opinion-pdf.js)
   window.NLRC_OCR = async function (u, ext, have, on) {
     var src = await pictures(u, ext), out = [], todo = [], W = [], done = 0, i;
     try {
