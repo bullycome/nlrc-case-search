@@ -6,7 +6,7 @@
   'use strict';
   var KEY = 'nlrcBar', MB = 1048576, BASE = 2600, PER = 3500;                      // 처음 쓸 때의 예상: 기본 2.6초 + 1MB에 3.5초
   var QUIET = /^(info|chat\/(cfg|open|get|quit)|point\/(asks|me)|news\/(get|use)|office\/teams|texts)$/;      // 사람이 누르지 않아도 때때로 오가는 것
-  var READ = /(^|\/)(list|get|docs|outs|rooms|worklist|workco|state|asks|titles|rates|mine|members|copyget|read|lines|adm|adminPerm|adminDocs|adminLines|adminWork|admfile|data\/get)$/;
+  var READ = /(^|\/)(list|get|docs|outs|rooms|worklist|workco|state|asks|titles|rates|mine|members|copyget|page|read|lines|adm|adminPerm|adminDocs|adminLines|adminWork|admfile|data\/get)$/;
   var ALWAYS = /^(me|login|join)$/;
   var acted = 0, S = null, box = null, tick = null;
   ['pointerdown', 'keydown', 'change', 'submit'].forEach(function (k) { document.addEventListener(k, function () { acted = Date.now(); }, { capture: true, passive: true }); });
@@ -15,7 +15,7 @@
   function label(k, size) {
     if (k === 'login') return '로그인하는 중'; if (k === 'me') return '로그인 확인하는 중'; if (k === 'join') return '가입하는 중';
     if (/^(opinion|admin|point)?\/?(get|admfile)$/.test(k) && !/^(news|qna)/.test(k)) return '내려받는 중';
-    if (READ.test(k)) return '불러오는 중'; if (/(del|leave)$/i.test(k)) return '지우는 중'; if (/ask$/.test(k)) return '요청하는 중'; if (/(decide|admok|admno|use)$/.test(k)) return '처리하는 중';
+    if (READ.test(k)) return '불러오는 중'; if (/(del|admdel|leave)$/i.test(k)) return '지우는 중'; if (/ask$/.test(k)) return '요청하는 중'; if (/(decide|admok|admno|use)$/.test(k)) return '처리하는 중';
     return size > MB / 5 ? '올리는 중' : /(add|submit|upload|com)$/.test(k) ? '등록하는 중' : '저장하는 중';
   }
   function guess(k, size) { var s = load()[k] || {}; return (s.b || BASE) + size / MB * (s.r || PER); }

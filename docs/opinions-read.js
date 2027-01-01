@@ -318,11 +318,12 @@
   }
 
   // top: 첫 장 위쪽에서 따로 읽은 줄들(share-text.js 의 top). 없으면 본문 앞부분에서 찾습니다
-  // 각주는 달린 자리에 「⟦각주 1: 내용⟧」으로 들어 있습니다(share-text.js). bare 는 각주를 뺀 글입니다
+  // 각주는 달린 자리에 「⟦각주 1: 내용⟧」으로 들어 있습니다(share-text.js). bare 는 각주를 뺀 글입니다. 표는 한 줄에 「칸 │ 칸」으로 들어 있고, flatten 은 읽기 쉽게 칸마다 줄을 나눕니다
   var NOTE = /⟦(각주|미주) (\d+): ([^⟧]*)⟧/g;
   function bare(s) { return String(s).replace(NOTE, ''); }
+  function flatten(s) { return bare(s).replace(/ *│ */g, '\n'); }
   function read(pages, file, top) {                             // 목차 추천은 대분류를 고른 뒤 suggest 로 따로 합니다
-    pages = pages.map(bare); var E = ends(pages), text = pages.join('\n').normalize('NFC'), t = title(E, file), a = authors(E.head.concat(E.tail)), d = day(E, top), c = company(E, text, file);
+    pages = pages.map(flatten); var E = ends(pages), text = pages.join('\n').normalize('NFC'), t = title(E, file), a = authors(E.head.concat(E.tail)), d = day(E, top), c = company(E, text, file);
     return { title: t, authors: a, day: d, company: c };
   }
   // 본문이 시작하는 줄. 첫 번호 제목(Ⅰ., 1., 제1장)이나 「질의 요지」 같은 제목 바로 뒤에 문장이 오는 곳입니다.
@@ -391,5 +392,5 @@
     }
     return out;
   }
-  window.NLRC_OPREAD = { read: read, dayOf: function (pages) { return day(ends(pages.map(bare)), []); }, start: start, ending: ending, questions: questions, suggest: function (ttl, pages, file, book) { return suggest(ttl + ' ' + file.normalize('NFC').replace(/_/g, ' '), pages.map(bare).join('\n').normalize('NFC'), book); }, bookOf: bookOf, bare: bare, NOTE: NOTE, ETC: ETC, WORD: WORD };
+  window.NLRC_OPREAD = { read: read, dayOf: function (pages) { return day(ends(pages.map(flatten)), []); }, start: start, ending: ending, questions: questions, suggest: function (ttl, pages, file, book) { return suggest(ttl + ' ' + file.normalize('NFC').replace(/_/g, ' '), pages.map(flatten).join('\n').normalize('NFC'), book); }, bookOf: bookOf, bare: bare, NOTE: NOTE, ETC: ETC, WORD: WORD };
 })();
