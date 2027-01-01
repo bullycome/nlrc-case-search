@@ -198,6 +198,8 @@
     var U = window.NLRC_USAGE, MB = window.NLRC_MEMBER, body0 = body;
     var S = [];
     if(MB) S.push(['', '회원'], ['members', '회원 관리', function(p){ MB.mount(p, 'members'); }], ['perm', '개인별 권한', function(p){ MB.mount(p, 'perm'); }], ['lines', '결재라인', function(p){ MB.mount(p, 'lines'); }]);
+    var NW = window.NLRC_NEWS, mine = MB && MB.me();
+    if(NW && mine && mine.news) S.push(['', '소식'], ['notes', '공지사항', NW.notes], ['titles', '직책 지정', NW.titles]);
     S.push(['', '접속과 이용'], ['stats', '접속자 통계', showStats], ['use', '이용 기록', function(p){ p.appendChild(tabSection()); if(U) U.mount(p, adminPw, 'log'); loadTabs(); }]);
     if(U) S.push(['acl', '접속 차단·허용', function(p){ U.mount(p, adminPw, 'acl'); }]);
     box.classList.add('wide', 'ad'); body0.textContent = '';
