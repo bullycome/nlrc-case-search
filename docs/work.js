@@ -12,7 +12,7 @@
   var SEES = { '팀장': '본인 업무와 소속팀원의 업무를 보고 고칠 수 있습니다.' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s == null ? '' : s).replace(/\s/g, '').toLowerCase(); };
-  var A, w, D, F, EDIT, XL, MAX, busy, TAB = 'my', MANY = 1000, STEP = 100;
+  var A, w, D, F, EDIT, XL, MAX, busy, TAB = 'my', VIEW = 'my', MANY = 1000, STEP = 100;
 
   function day(s) { return s ? +s.slice(0, 4) + '. ' + +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '.' : ''; }
   function fee(x) { return x === '' || x == null ? '' : x > 0 && x < 1 ? Math.round(x * 10000) / 100 + '%' : Number(x).toLocaleString('ko-KR') + '원'; }
@@ -34,7 +34,7 @@
       D = d; D.items.forEach(function (x) { x.v.sub = sub(x.v); }); EDIT = null; XL = null; busy = false;
       if (F.k && !D.people.some(function (p) { return p.k === F.k; })) F.k = '';
       D.items.sort(function (a, b) { return a.v.from < b.v.from ? 1 : a.v.from > b.v.from ? -1 : 0; });
-      w.innerHTML = '<div id="wkRoot">' + head('my') + '<div class="lw-card wk-h"><h2>개별 업무</h2><span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
+      w.innerHTML = '<div id="wkRoot">' + head('my') + '<div class="lw-card wk-h"><h2>개별 업무</h2>' + (split() ? '<div class="of-v" role="group" aria-label="업무 보기">' + [['my', '내 업무'], ['all', '전체 업무']].map(function (v) { return '<button type="button" data-wk="view" data-k="' + v[0] + '" aria-pressed="' + (VIEW === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>' : '') + '<span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
         // 권한 안내는 팀장과 파트너보 이상에게만 보입니다(노무사님 요청)
         (D.grade === '일반' ? '' : '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p>') + (D.v ? '' : '<p class="wk-old">구글 코드를 새 버전으로 배포해야 바뀐 유형과 세분류로 등록할 수 있습니다.</p>') + '<span class="sh-msg" id="wkMsg" role="status"></span></div>' +
         '<div id="wkBox"></div><div class="lw-card wk-sec"><div id="wkBars"></div><div id="wkLoad"></div></div><div class="lw-card wk-sec" id="wkList"></div></div>';
@@ -43,12 +43,18 @@
       paint(); if (msg) say(msg, true);
     });
   }
+  // 「내 업무」: 내가 올린 업무와, 수행자에 내 이름이 있는 업무. 「전체 업무」: 권한에 따라 받은 업무 모두. 남의 업무를 볼 권한이 없으면 나누지 않습니다
+  function me() { return D.people.filter(function (p) { return p.mine; })[0] || {}; }
+  function split() { return D.people.length > 1; }
+  function mine(x) { var n = flat(me().name); return x.own || !!n && x.v.per.some(function (p) { return flat(p) === n; }); }
+  function own() { return !split() || VIEW === 'my'; }
+  function pool() { return own() ? D.items.filter(mine) : D.items; }
   function inYear(x) { return (!F.y || x.v.from.slice(0, 4) === F.y) && (!F.c || (x.v.type || NONE) === F.c); }
   function paint() { bars(); list(); }
   function bars() {
-    var A0 = D.items.filter(inYear), me = function (p) { return p.mine ? 0 : 1; };
-    var P = D.people.slice().sort(function (a, b) { return me(a) - me(b) || String(a.team).localeCompare(b.team, 'ko') || a.name.localeCompare(b.name, 'ko'); }), many = P.length > 1;
-    var years = uniq(D.items.map(function (x) { return x.v.from.slice(0, 4); })).reverse();
+    var A0 = pool().filter(inYear), my = own(), top = function (p) { return p.mine ? 0 : 1; };
+    var P = D.people.filter(function (p) { return !my || p.mine; }).sort(function (a, b) { return top(a) - top(b) || String(a.team).localeCompare(b.team, 'ko') || a.name.localeCompare(b.name, 'ko'); }), many = P.length > 1;
+    var years = uniq(pool().map(function (x) { return x.v.from.slice(0, 4); })).reverse();
     var line = function (label, sub, a, k) {
       var n = a.length, f = a.filter(function (x) { return x.v.st === '완료'; }).length, pc = n ? Math.round(f / n * 100) : 0;
       var t = n ? '<b>' + pc + '%</b> 전체 ' + n + '건 중 완료 ' + f + '건, 진행중 ' + (n - f) + '건' : '<small>등록한 업무 없음</small>', tag = many ? 'button' : 'div';
@@ -56,12 +62,12 @@
     };
     $('#wkBars').innerHTML = '<div class="wk-f"><h2>업무 진척도</h2><select data-f="y" aria-label="착수 연도">' + '<option value="">전체 연도</option>' + years.map(function (y) { return '<option value="' + y + '"' + (y === F.y ? ' selected' : '') + '>' + y + '년 착수</option>'; }).join('') + '</select>' +
       '<select data-f="c" aria-label="진척도 유형">' + opts(TYPES.concat(NONE), F.c, '전체 유형') + '</select><small>' + (many ? '이름을 누르면 아래 목록에 그 사람의 업무만 나옵니다.' : '') + '</small></div>' +
-      (many ? line('전체', '', A0, '') : '') + P.map(function (p) { return line(p.name + (p.mine ? ' (나)' : ''), p.gone ? '현재 회원 아님' : p.team, A0.filter(function (x) { return x.k === p.k; }), p.k); }).join('');
+      (many ? line('전체', '', A0, '') : '') + P.map(function (p) { return line(p.name + (p.mine ? ' (나)' : ''), p.gone ? '현재 회원 아님' : p.team, A0.filter(function (x) { return my || x.k === p.k; }), p.k); }).join('');
     loads(A0.filter(function (x) { return x.v.st === '진행중'; }), P, many);
   }
   // 현재 업무량: 진행중인 업무를 사람과 유형으로 나눈 건수. 많을수록 칸이 진해집니다
   function loads(L, P, many) {
-    var T = TYPES.concat(L.some(function (x) { return !x.v.type; }) ? NONE : []), max = 1, n = function (k, t) { return L.filter(function (x) { return (!k || x.k === k) && (t == null || (x.v.type || NONE) === t); }).length; };
+    var T = TYPES.concat(L.some(function (x) { return !x.v.type; }) ? NONE : []), max = 1, n = function (k, t) { return L.filter(function (x) { return (!k || own() || x.k === k) && (t == null || (x.v.type || NONE) === t); }).length; };
     P.forEach(function (p) { T.forEach(function (t) { max = Math.max(max, n(p.k, t)); }); });
     var row = function (label, k, all) {
       return '<tr' + (all ? ' class="all"' : '') + '><th scope="row">' + esc(label) + '</th>' + T.map(function (t) {
@@ -77,9 +83,9 @@
   }
   function subs() { return opts(F.t ? SUBS[F.t] || [] : uniq(TYPES.reduce(function (a, t) { return a.concat(SUBS[t]); }, [])), F.s, '전체 세분류'); }
   function rows() {
-    var q = flat(F.q), many = D.people.length > 1, name = {}; D.people.forEach(function (p) { name[p.k] = p.name; });
-    var L = D.items.filter(function (x) { return inYear(x) && (!F.k || x.k === F.k) && (!F.st || x.v.st === F.st) && (!F.t || (x.v.type || NONE) === F.t) && (!F.s || x.v.sub === F.s) && (!q || flat([x.v.title, x.v.co, x.v.org, x.v.con.join(' '), x.v.per.join(' '), x.v.memo, x.v.type, x.v.sub, name[x.k]].join(' ')).indexOf(q) >= 0); });
-    $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (D.items.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
+    var q = flat(F.q), many = split(), all = pool(), name = {}; D.people.forEach(function (p) { name[p.k] = p.name; });
+    var L = all.filter(function (x) { return inYear(x) && (!F.k || own() || x.k === F.k) && (!F.st || x.v.st === F.st) && (!F.t || (x.v.type || NONE) === F.t) && (!F.s || x.v.sub === F.s) && (!q || flat([x.v.title, x.v.co, x.v.org, x.v.con.join(' '), x.v.per.join(' '), x.v.memo, x.v.type, x.v.sub, name[x.k]].join(' ')).indexOf(q) >= 0); });
+    $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (all.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
       '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>유형, 세분류</th><th>세부 업무 내용</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th>관리</th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
         var v = x.v;
         return '<tr data-id="' + esc(x.id) + '"><td class="d"><b class="' + (v.st === '완료' ? 'done' : 'ing') + '">' + esc(v.st) + '</b></td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
@@ -96,7 +102,7 @@
   /* ---------- 등록·고치기 ---------- */
   function form(x) {
     EDIT = x; XL = null;
-    var v = x ? x.v : { st: '진행중', from: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), to: '', sub: '', title: '', co: '', org: '', fee1: '', fee2: '', type: '', con: [], per: [((D.people.filter(function (p) { return p.mine; })[0]) || {}).name], memo: '' };
+    var v = x ? x.v : { st: '진행중', from: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), to: '', sub: '', title: '', co: '', org: '', fee1: '', fee2: '', type: '', con: [], per: [me().name], memo: '' };
     var inp = function (t, n, val, more) { return '<label>' + t + '<input name="' + n + '" value="' + esc(val) + '"' + (more || '') + '></label>'; };
     var four = function (t, n, a) { return '<div class="sh-row of-row">' + [0, 1, 2, 3].map(function (i) { return inp(t + (i + 1), n, a[i] || '', ' maxlength="40"'); }).join('') + '</div>'; };
     $('#wkBox').innerHTML = '<form class="lw-card sh-form of-form wk-form" id="wkForm"><h2>' + (x ? '업무 고치기' : '업무 등록') + '</h2>' +
@@ -133,6 +139,7 @@
     var b = e.target.closest('[data-wk]'); if (!b || busy) return;
     var a = b.dataset.wk, tr = b.closest('tr[data-id]'), x = tr && D.items.filter(function (i) { return i.id === tr.dataset.id; })[0];
     if (a === 'tab') { if (b.dataset.k !== TAB) { if (b.dataset.k !== 'again') TAB = b.dataset.k; open(w, A); } return; }
+    if (a === 'view') { VIEW = b.dataset.k; F.k = ''; MAX = STEP; w.querySelectorAll('[data-wk=view]').forEach(function (i) { i.setAttribute('aria-pressed', i === b); }); return paint(); }
     if (a === 'new') return form(null); if (a === 'edit') return form(x);
     if (a === 'close') { EDIT = XL = null; $('#wkBox').innerHTML = ''; return; }
     if (a === 'xl') return $('#wkFile').click();
@@ -213,8 +220,8 @@
     var st = t('st').replace(/\s/g, ''); v.st = st === '완료' || st === '진행중' ? st : v.to ? '완료' : '진행중'; if (st && st !== v.st) extra.push('진행상황: ' + st);
     var ty = t('type'), ts = t('sub'); v.type = TYPES.filter(function (x) { return flat(x) === flat(ty); })[0] || AUTO[v.c1 + '/' + v.c2] || AUTO[v.c1] || ''; v.sub = (SUBS[v.type] || []).filter(function (x) { return flat(x) === flat(ts); })[0] || sub(v); if (ts && flat(v.sub) !== flat(ts)) extra.push('세분류: ' + ts); if (ty && flat(v.type) !== flat(ty)) extra.push('유형: ' + ty);
     v.memo = [t('memo')].concat(extra).filter(Boolean).join(' / ').slice(0, 500);
-    var me = flat(((D.people.filter(function (p) { return p.mine; })[0]) || {}).name), mine = !!me && v.per.some(function (p) { return flat(p) === me; });
-    return { v: v, n: n, mine: mine, on: mine, moved: extra.length > 0 };
+    var is = mine({ v: v });
+    return { v: v, n: n, mine: is, on: is, moved: extra.length > 0 };
   }
   function preview() {
     var R = XL.rows, mine = R.filter(function (r) { return r.mine; }).length;
