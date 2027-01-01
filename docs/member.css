@@ -31,8 +31,10 @@
 .mb-al{display:flex;gap:6px}.st-box .mb-al input{width:auto;flex:1;margin:0;text-align:left;letter-spacing:0}
 .mb-dup{color:#a15c00;font-size:11.5px}
 #lock [hidden],.mb-dlg [hidden]{display:none!important}
-/* 휴대폰: 떠 있는 「이용약관」「관리자」 단추가 입력칸을 가리지 않게 */
+/* 휴대폰: 떠 있는 「이용약관」「시스템 관리」 단추가 입력칸을 가리지 않게 */
 @media (max-width:900px){#lock:not([style*="none"]):has(#mbBox)~#termsBtn{display:none}body:has(#lock:not([style*="none"]) #mbBox) #stAdminBtn{bottom:4px!important;right:8px!important}#lock .lb:has(#mbBox){padding-bottom:44px;max-height:92vh}}
+#mbMe .mb-gold{display:inline-flex;align-items:center;border:1.5px solid #cf9a2c;background:linear-gradient(180deg,#fffdf6,#fdf3d8)}#mbMe .mb-gold .mb-nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mb-ad{display:inline-flex;flex:none;align-items:center;gap:4px;margin:-2px 8px -2px 0;padding-right:9px;border-right:1px solid #e3c57c;color:#8a5a00;font-size:12px;font-style:normal;font-weight:700;line-height:18px}.mb-ad svg{width:18px;height:18px;color:#cf9a2c}
 #mbMe small{color:#a15c00;font-weight:700}
 
 /* 생일 칸과 생일 알림창 */

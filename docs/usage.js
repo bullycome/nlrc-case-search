@@ -354,7 +354,7 @@
       .then(function(r){ return r.json(); });
   }
 
-  // only: 'acl' 이면 접속 관리만, 'log' 이면 그 밖의 기록만(관리자 창의 메뉴)
+  // only: 'acl' 이면 접속 관리만, 'log' 이면 그 밖의 기록만(시스템 관리 창의 메뉴)
   function mount(box, pw, only){
     var namesP = loadNames(pw);
     var wrap = el('div', { 'class':'st-detail' });

@@ -22,6 +22,7 @@ var SHEET = '회원';
 var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분', '직급'];
 var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14, rank: 15 };
 // 직급과 직책은 본인이 고르지 않고 법인이 정한 표로 정합니다(노무사님 결정, 2027. 1. 1.). 표는 공개하지 않으므로 이 저장소에는 비워 두고, 구글에 붙여 넣는 코드에만 적습니다.
+// badge 를 적은 사람은 승인된 뒤 이름 앞에 왕관과 그 글자가 나옵니다. 보이기만 할 뿐이고 어떤 권한도 이 값으로 정하지 않습니다
 // 한 번 적어 붙이면 구글 프로젝트의 스크립트 속성에도 남아, 나중에 표가 빈 코드를 붙여도 그대로 쓰입니다
 var RANK_TABLE = null;
 var TEAMLESS = ['준파트너', '파트너보', '파트너'];              // 소속팀을 비워도 되는 직급
@@ -113,7 +114,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', badge: m.st === '정상' ? rankOf_(m.name).badge : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -139,7 +140,7 @@ function table_() {
   var s = JSON.stringify(RANK_TABLE); if (s !== old) p.setProperty('RANK_TABLE', s);
   return TABLE_ = RANK_TABLE;
 }
-function rankOf_(name) { var t = table_(), k = String(name || '').replace(/\s/g, ''), x = (k !== '*' && Object.prototype.hasOwnProperty.call(t, k) ? t[k] : t['*']) || {}; return { rank: x.rank || '', role: x.role || '', labels: x.labels || {} }; }
+function rankOf_(name) { var t = table_(), k = String(name || '').replace(/\s/g, ''), x = (k !== '*' && Object.prototype.hasOwnProperty.call(t, k) ? t[k] : t['*']) || {}; return { rank: x.rank || '', role: x.role || '', labels: x.labels || {}, badge: x.badge || '' }; }
 function free_(name) { return TEAMLESS.indexOf(rankOf_(name).rank) >= 0; }
 
 /* ---------- 생일(선택 항목) ---------- */

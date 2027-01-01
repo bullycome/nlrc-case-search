@@ -107,7 +107,7 @@ try {
   const a = await open('u1', '김일반'), c = await open('u2', '최팀장'), p = await open('u3', '정파트');
   g.RANK_TABLE = { '김일반': { role: '노무사' }, '최팀장': { role: '팀장' }, '정파트': { role: '파트너보' } }; vm.runInContext('TABLE_ = null', g);
   await go(a, 'work'); ok(await text(a, '아직 등록한 업무가 없습니다') && await a.locator('.wk-b').count() === 1, '처음 화면');
-  // 관리자 창
+  // 시스템 관리 창
   const mount = async q => { await q.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:30px;z-index:999;max-height:none"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); }); await q.fill('#tst input', ADM); await q.click('#tst [type=submit]'); await q.waitForSelector('.pm-l button'); };
   await mount(p); const grade = async (n, gr, team) => { await p.locator('.pm-l button', { hasText: n }).click(); const was = await p.inputValue('.pm [data-g]'); await p.selectOption('.pm [data-g]', gr); await p.fill('.pm [data-t]', team); await p.click('[data-p=save]'); await p.locator('.pm-e', { hasText: n + ' 님의 권한을 저장했습니다' }).waitFor(); return was; };
   ok([await grade('김일반', '일반', '자문1팀'), await grade('최팀장', '팀장', '자문 1팀'), await grade('정파트', '파트너보', '자문 1팀')].join() === ',,' && books['업무현황 권한'].length === 4 && await p.locator('.of-lines').count() === 1, '처음에는 정하지 않은 상태이고, 정하면 저장됨. 결재라인도 그대로'); await shot(p, '1_권한_관리'); await p.evaluate(() => document.getElementById('tst').remove());

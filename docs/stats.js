@@ -1,4 +1,4 @@
-/* 접속자 통계 + 오른쪽 아래 「관리자」 버튼
+/* 접속자 통계 + 오른쪽 아래 「시스템 관리」 버튼
  *
  * 서버가 없는 정적 사이트라 무료 공개 카운터 API(Abacus, https://abacus.jasoncameron.dev)를 씁니다.
  *  - 방문자 수: 같은 브라우저는 하루·한 주·전체 기간마다 한 번만 셉니다(localStorage 표시).
@@ -128,9 +128,9 @@
 
   function build(){
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
-    var btn = el('button', {id:'stAdminBtn', type:'button', title:'관리자'}, '관리자');
+    var btn = el('button', {id:'stAdminBtn', type:'button', title:'시스템 관리'}, '시스템 관리');
     btn.addEventListener('click', open);
-    modal = el('div', {'class':'st-modal', role:'dialog', 'aria-modal':'true', 'aria-label':'관리자'});
+    modal = el('div', {'class':'st-modal', role:'dialog', 'aria-modal':'true', 'aria-label':'시스템 관리'});
     box = el('div', {'class':'st-box'});
     var x = el('button', {'class':'st-x', type:'button', 'aria-label':'닫기'}, '×');
     x.addEventListener('click', close);
@@ -152,7 +152,7 @@
 
   function showLogin(){
     box.classList.remove('wide', 'ad'); body.textContent = '';
-    body.appendChild(el('h3', null, '관리자 확인'));
+    body.appendChild(el('h3', null, '시스템 관리 확인'));
     var f = el('form');
     var inp = el('input', {type:'password', autocomplete:'current-password', placeholder:'비밀번호'});
     var err = el('div', {'class':'st-err'});
@@ -192,7 +192,7 @@
     return t;
   }
 
-  // 관리자 창: 왼쪽 메뉴에서 하나씩 골라 봅니다. 회원 쪽 세 화면은 회원 관리 비밀번호를 한 번 더 묻습니다(member.js)
+  // 시스템 관리 창: 왼쪽 메뉴에서 하나씩 골라 봅니다. 회원 쪽 세 화면은 회원 관리 비밀번호를 한 번 더 묻습니다(member.js)
   var sec = '';
   function showAdmin(){
     var U = window.NLRC_USAGE, MB = window.NLRC_MEMBER, body0 = body;
@@ -201,7 +201,7 @@
     S.push(['', '접속과 이용'], ['stats', '접속자 통계', showStats], ['use', '이용 기록', function(p){ p.appendChild(tabSection()); if(U) U.mount(p, adminPw, 'log'); loadTabs(); }]);
     if(U) S.push(['acl', '접속 차단·허용', function(p){ U.mount(p, adminPw, 'acl'); }]);
     box.classList.add('wide', 'ad'); body0.textContent = '';
-    var nav = el('nav', {'class':'ad-n', 'aria-label':'관리자 메뉴'}); nav.appendChild(el('b', null, '관리자'));
+    var nav = el('nav', {'class':'ad-n', 'aria-label':'시스템 관리 메뉴'}); nav.appendChild(el('b', null, '시스템 관리'));
     body0.appendChild(nav); var pane = null;
     function go(k){
       sec = k; if(timer){ clearInterval(timer); timer = null; }

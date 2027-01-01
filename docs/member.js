@@ -177,10 +177,12 @@
     var t = [p.rank, p.role, p.team].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / '), need = p.free !== undefined ? [!p.mail && '이메일', !p.team && !p.free && '소속팀'].filter(Boolean).join('·') : !p.mail ? (p.rank === undefined ? '이메일·직책·소속팀' : '이메일·직급·소속팀') : p.rank === '' ? '직급' : '';
     return (t ? ' <em>' + esc(t) + '</em>' : '') + (need ? ' <small id="mbNeed">' + need + ' 입력 필요</small>' : '');
   }
+  // 왕관 표시(구글 코드의 비공개 표에서 정함). 보이기만 하고 권한과는 관계가 없습니다
+  var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2.6 7.6l4.9 4.1L12 4.2l4.5 7.5 4.9-4.1-1.9 10.2h-15zM4.5 19.2h15v2h-15z"/><circle cx="2.6" cy="6.6" r="1.5"/><circle cx="12" cy="3.2" r="1.6"/><circle cx="21.4" cy="6.6" r="1.5"/></svg>';
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
-    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '<span id="mbPos">' + pos() + '</span></button><button type="button" data-a="out">로그아웃</button>';
+    s.innerHTML = '<button type="button" data-a="info"' + (me.badge ? ' class="mb-gold"' : '') + '>' + (me.badge ? '<i class="mb-ad">' + CROWN + esc(me.badge) + '</i>' : '') + '<span class="mb-nm">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '<span id="mbPos">' + pos() + '</span></span></button><button type="button" data-a="out">로그아웃</button>';
     s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else info(); });
     h.appendChild(s);
   }
@@ -261,7 +263,7 @@
     o.t = 'office'; o.pw = p;
     return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
   }
-  // part: 관리자 창의 메뉴(members 회원 관리, perm 개인별 권한, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
+  // part: 시스템 관리 창의 메뉴(members 회원 관리, perm 개인별 권한, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
   function mount(parent, part) {
     var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
     var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true;   // 결재라인(office.js)
