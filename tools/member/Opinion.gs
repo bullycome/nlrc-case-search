@@ -27,6 +27,7 @@ function opinion_(r) {
     case 'get': return opGet_(c, r);
     case 'state': if (!c.m) fail_('회원으로 로그인해 주세요.'); return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
     case 'use': return ptUse_(c, r);                          // 포인트로 다운로드, 다운로드 요청(Point.gs)
+    case 'read': return ptRead_(c, r);
     case 'ask': return ptAsk_(c, r);
     case 'members': return opMembers_(c);
     case 'perm': return opSetPerm_(c, r);
@@ -77,7 +78,7 @@ function opFind_(id) { var x = opDocs_().filter(function (y) { return id && y.id
 function opList_(c) {
   var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin }, D = opDocs_();
   if (c.m && !c.dl) o.pt = ptInfo_(c.m, c.see, D);
-  if (!c.see) { if (o.pt && o.pt.open) o.items = ptShop_(D); return o; }
+  if (!c.see) { if (o.pt && o.pt.open) o.items = ptShop_(D, c.m); return o; }
   o.items = D.reverse().map(function (x) { return opShow_(x, c); });
   o.z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(opTexts_()), 'application/json', 't.json')).getBytes());
   return o;

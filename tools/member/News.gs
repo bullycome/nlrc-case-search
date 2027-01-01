@@ -5,7 +5,7 @@
  *
  *  - 공지사항 등록과 직책 지정은 비공개 표(RANK_TABLE)에 badge 를 적은 관리자와 시스템 관리자(owner)만 합니다. 누구인지는 로그인 표로 확인합니다.
  *  - 시스템 관리자가 정한 직책은 「직책 지정(시스템 관리)」 시트에 따로 두고 언제나 먼저 씁니다. 관리자는 그 회원의 직책을 바꿀 수 없고, 관리자를 정하거나 푸는 일은 시스템 관리자만 합니다.
- *    관리자가 할 수 있는 일은 이 둘과 의견서 다운로드 요청의 승인(Point.gs)뿐입니다. 회원 관리, 기능 권한, 의견서 관리, 업무현황의 조회 범위는 시스템 관리에서만 바꿉니다.
+ *    관리자가 할 수 있는 일은 이 둘과 의견서 다운로드 요청의 승인, 의견서의 차감 포인트와 공개 여부(Point.gs)입니다. 시스템 관리자가 「개인별 권한」에서 사람마다 막거나 다른 회원에게 열 수 있습니다. 회원 관리, 기능 권한, 의견서 관리, 업무현황의 조회 범위는 시스템 관리에서만 바꿉니다.
  *  - 이용 순위는 동의한 회원만 셉니다. 동의하지 않은 회원의 이용량은 화면도 보내지 않고 여기에도 적지 않습니다.
  *  - 다음 주 생일도 이 동의를 한 회원만 나옵니다. 오늘 생일은 생일을 적을 때 받은 동의에 들어 있습니다.
  */
@@ -23,10 +23,10 @@ function news_(r) {
     case 'get': break;
     case 'use': nwUse_(m, r); break;
     case 'agree': nwAgree_(m, r.on === true); break;
-    case 'noteadd': nwMgr_(m); nwNoteAdd_(m, r); break;
-    case 'notedel': nwMgr_(m); nwNoteDel_(m, r); break;
-    case 'titles': nwMgr_(m); return nwTitles_(m);
-    case 'titleset': nwMgr_(m); nwTitleSet_(m, r); return nwTitles_(m);
+    case 'noteadd': nwMgr_(m, 'mgr.note'); nwNoteAdd_(m, r); break;
+    case 'notedel': nwMgr_(m, 'mgr.note'); nwNoteDel_(m, r); break;
+    case 'titles': nwMgr_(m, 'mgr.title'); return nwTitles_(m);
+    case 'titleset': nwMgr_(m, 'mgr.title'); nwTitleSet_(m, r); return nwTitles_(m);
     default: fail_('알 수 없는 요청입니다.');
   }
   return nwShow_(m);
@@ -39,14 +39,18 @@ function nwDay_(v) { return v instanceof Date ? iso_(v).slice(0, 10) : String(v 
 
 /* ---------- 관리자 ---------- */
 function nwOwn_(m) { return m.st === '정상' && ownerSet_() && sys_(m); }                       // 시스템 관리자
-function nwCan_(m) { return m.st === '정상' && (!!nwBadge_(m.no, m.name) || nwOwn_(m)); }
-function nwMgr_(m) { if (!nwCan_(m)) fail_('관리자만 할 수 있습니다.', 'perm'); }
+// key: 관리자가 하는 일(Perm.gs 의 PM_MGR). 적지 않으면 그 가운데 하나라도 할 수 있는지 봅니다
+function nwCan_(m, key) {
+  if (m.st !== '정상') return false; if (nwOwn_(m)) return true;
+  var b = !!nwBadge_(m.no, m.name); return (key ? [key] : PM_MGR).some(function (k) { return pmMgr_(m, b, k); });
+}
+function nwMgr_(m, key) { if (!nwCan_(m, key)) fail_('관리자만 할 수 있습니다.', 'perm'); }
 
 /* ---------- 뉴스 바 ---------- */
 function nwShow_(m) {
   var day = nwToday_(), A = nwAgreed_(), all = rows_().map(view_).filter(usable_), mon = nwAdd_(nwMonday_(day), 7), next = [];
   for (var i = 0; i < 7; i++) { var d = nwAdd_(mon, i); all.forEach(function (x) { if (x.bd && A[x.no] === 'Y' && isBday_(x.bd, x.bk, d)) next.push({ day: d, name: x.name }); }); }
-  return { ok: true, day: day, mgr: nwCan_(m), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) x.lock = true; delete x.top; return x; }), best: nwBest_(day, all, A),
+  return { ok: true, day: day, mgr: nwCan_(m), pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) x.lock = true; delete x.top; return x; }), best: nwBest_(day, all, A),
     bday: all.filter(function (x) { return x.bd && isBday_(x.bd, x.bk, day); }).map(function (x) { return x.name; }), next: next };
 }
 
