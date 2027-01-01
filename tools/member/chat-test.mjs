@@ -92,15 +92,16 @@ const open = async (user, name, o) => {
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { errs.push('dialog'); d.dismiss(); }); await p.goto(base);
   await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 }); return p;
 };
-const go = async p => { await p.click('#sideNav [data-mode=chat]'); await p.mouse.move(700, 5); await p.fill('#officeWrap .sh-login input', VPW); await p.click('#officeWrap .sh-login button'); await p.waitForSelector('.ch'); };
+const go = async p => { await p.click('#sideNav [data-mode=chat]'); await p.mouse.move(700, 5); await p.waitForSelector('.ch'); };
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } }, text = (p, t, sel = '#officeWrap') => p.locator(sel, { hasText: t }).first().waitFor().then(() => true, () => false);
 const type_ = async (p, t) => { await p.fill('#chSend textarea', t); await p.press('#chSend textarea', 'Enter'); };
 try {
-  const a = await open('u1', '김가상'), b = await open('u2', '박가상'), c = await open('u3', '최가상');
-  ok(!await a.locator('[data-chat]:visible').count(), '채팅에 들어가기 전에는 「메신저로 보내기」가 보이지 않음');
-  await a.click('#sideNav [data-mode=chat]'); await a.fill('#officeWrap .sh-login input', VPW); const say = [];
+  deny = 'ADMIN_ONLY_OPERATION'; const a = await open('u1', '김가상');
+  ok(!/준비중/.test(await a.locator('#sideNav [data-mode=chat]').textContent()) && /준비중/.test(await a.locator('#sideNav [data-mode=leave]').textContent()), '메신저만 모두에게 열리고 나머지 내부관리는 (준비중)');
+  await a.click('#sideNav [data-mode=chat]'); await a.waitForSelector('[data-ch=again]'); const say = [];
   for (const [m, t] of [['ADMIN_ONLY_OPERATION', '「익명」 로그인이 꺼져'], ['OPERATION_NOT_ALLOWED', '「익명」 로그인이 꺼져'], ['CONFIGURATION_NOT_FOUND', '아직 시작되지 않았습니다'], ['API key not valid. Please pass a valid API key.', 'apiKey가 맞지 않습니다'], ['SOMETHING_NEW', '연결하지 못했습니다. (auth/']]) { deny = m; await a.locator('#officeWrap button').first().click(); const y = await text(a, t); if (!y) console.log(m, await a.locator('#officeWrap').innerText()); say.push(y); }
-  deny = ''; ok(say.every(Boolean), 'Firebase 설정이 빠지면 고칠 곳을 알려 줌'); await a.click('[data-ch=again]'); await a.waitForSelector('.ch'); await go(b); await go(c);
+  deny = ''; ok(say.every(Boolean), 'Firebase 설정이 빠지면 고칠 곳을 알려 줌'); await a.click('[data-ch=again]'); await a.waitForSelector('.ch');
+  const b = await open('u2', '박가상'), c = await open('u3', '최가상'); ok(await text(a, '접속 중 2명', '#chSide'), '로그인만 해도 메신저에 연결됨'); await go(b); await go(c);
   ok(await text(a, '접속 중 2명', '#chSide'), '접속 중인 회원이 이름으로 보임');
   await a.locator('.ch-p', { hasText: '박가상' }).click(); await a.waitForSelector('#chSend'); await type_(a, '안녕하세요 <img src=x onerror=alert(1)> https://www.law.go.kr/ 참고'); ok(await text(a, '안녕하세요 <img', '.ch-m.me'), '1:1 대화 보내기, 태그는 글자로');
   ok(await text(b, '새 글', '.ch-r') && await b.locator('#sideNav .ch-new').count() === 1 && await c.locator('.ch-r').count() === 0, '상대에게 바로 새 글 표시, 다른 회원에게는 안 보임');
@@ -125,7 +126,7 @@ try {
     await a.locator('.ch-p', { hasText: '박가상' }).click(); await a.waitForSelector('#chSend'); await a.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<button id="tst" data-chat="#law=x" data-t="가상 자료 제목" style="position:fixed;top:0;left:50%;z-index:9">x</button>'); }); await a.click('#tst'); await a.evaluate(() => document.getElementById('tst').remove()); await a.waitForSelector('.ch-b'); await a.click('#chSend [type=submit]'); ok(await text(b, '자료: 가상 자료 제목', '.ch-pop'), '자료만 보내면 제목이 나옴. 다른 대화를 보고 있어도 뜸'); await b.click('.ch-px'); ok(!await pop.count(), '닫기');
     await b.locator('.ch-r', { hasText: '김가상' }).click(); await text(b, '가상 자료 제목', '.ch-k'); await b.click('#sideNav [data-mode=case]'); await b.click('#sideNav [data-mode=chat]'); await b.waitForSelector('.ch'); await a.locator('.ch-r', { hasText: '가상전자' }).click(); }
   await c.context().close(); ok(await text(a, '접속 중 1명', '#chSide'), '창을 닫으면 접속 표시가 꺼짐');
-  await b.evaluate(() => NLRC_VAULT.lock()); ok(await b.locator('#officeWrap .sh-login').count() === 1 && !await b.locator('.ch').count() && await text(a, '접속 중 0명', '#chSide'), '잠기면 대화가 지워지고 연결이 끊김');
+  await b.evaluate(() => NLRC_VAULT.lock()); ok(await b.locator('.ch').count() === 1 && !await b.locator('#officeWrap .sh-login').count(), '관리자 전용 탭이 잠겨도 메신저는 그대로'); await b.click('#sideNav [data-mode=leave]'); ok(await b.locator('#officeWrap .sh-login').count() === 1, '휴가 등 신청은 비밀번호를 물음'); await b.context().close(); ok(await text(a, '접속 중 0명', '#chSide'), '모두 나가면 접속 중 0명');
   const m = await open('u2', '', { viewport: { width: 390, height: 780 } }); await go(m); await m.locator('.ch-r', { hasText: '가상전자' }).click(); await text(m, '봐 주세요'); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 390), '휴대폰 폭에서 옆으로 넘치지 않음'); await shot(m, '3_휴대폰'); ok(!await m.locator('.ch-pop').count(), '들어오기 전의 메시지로는 팝업이 안 뜸');
   ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));
 } catch (e) { bad++; console.log('FAIL', e.message.split('\n').slice(0, 8).join('\n'), errs.join(' / ')); }
