@@ -15,6 +15,8 @@
   function say(el, t, ok) { if (el) { el.textContent = t; el.className = 'sh-msg' + (ok ? ' ok' : ''); } }
   function one(s) { return String(s || '').normalize('NFC').replace(/\s+/g, ' ').trim(); }
 
+  // 날짜 없이 저장된 의견서는 저장된 글에서 날짜를 다시 읽어 보여 줍니다(올릴 때와 같은 규칙). 시트에는 「관리」에서 저장하거나 회사 성격을 바꿀 때 함께 적힙니다
+  function dated(x) { if (!x.day && TEXT[x.id]) { var d = R.dayOf(TEXT[x.id]); if (d.day) { x.day = d.day; x.dsrc = d.src; } } return x; }
   function dress(x) { x.top = (x.top || []).filter(function (t) { return M.info[t]; }); if (!x.top.length) x.top = [ETC]; return x; }
   function call(o) { return MB() && MB().me() ? MB().opinion(o, ADM) : Promise.reject(new Error('회원으로 로그인해야 쓸 수 있습니다.')); }
   function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 저장소에 의견서 코드가 아직 없습니다. 관리자가 코드를 넣으면 쓸 수 있습니다.' : e.message; }
@@ -37,7 +39,7 @@
     w.innerHTML = '<div class="lw-card lw-empty">의견서 목록을 불러오는 중입니다.</div>';
     return call({ act: 'list' }).then(function (d) {
       return (d.z ? new Response(new Blob([F.bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
-        if (g !== gen) return; CAN = { see: d.see, dl: d.dl, admin: d.admin }; ITEMS = (d.items || []).map(dress); TEXT = T; frame();
+        if (g !== gen) return; CAN = { see: d.see, dl: d.dl, admin: d.admin }; TEXT = T; ITEMS = (d.items || []).map(dress).map(dated); frame();
       });
     }).catch(function (e) { if (g !== gen) return; if (e.code === 'auth') ADM = false; w.innerHTML = '<div class="lw-card lw-empty">' + esc(why(e)) + ' <button type="button" data-act="reload">다시 불러오기</button></div>'; });
   }
@@ -112,9 +114,15 @@
     var on = dlg.querySelector('.op-tab.on'), bar = dlg.querySelector('.op-tabs'); if (on) bar.scrollLeft = on.offsetLeft - 60;
     dlg.querySelectorAll('[data-type]').forEach(function (s) { s.addEventListener('change', function () { retype(get(s.dataset.type), s); }); });
   }
+  // 본문 끝의 서명 줄(법인명, 공인노무사 이름)은 위에 작성자가 적혀 있으므로 보이지 않게 합니다. 작성자에 없는 이름이나 날짜가 함께 있는 줄은 남깁니다
+  function signed(l, by) {
+    var t = l.replace(/\s/g, ''); by.split(/[,\s]+/).filter(Boolean).forEach(function (b) { t = t.split(b).join(''); });
+    return !/[가-힣A-Za-z0-9]/.test(t.replace(/^[^\d]*노무법인[가-힣A-Za-z()]{0,12}?(?=$|(?:대표|담당)?(?:공인)?노무사)/, '').replace(/공인노무사|노무사|대표|담당|책임|수석|선임|파트너|[(（]?(?:인|印|서명)[)）]/g, ''));
+  }
   function doc(x) {
     var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 원본을 다운로드해 확인해 주세요.</div>';
     var W = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).reduce(function (a, l) { if (a.length && !R.bare(l).trim()) a[a.length - 1] += l; else a.push(l); return a; }, []), L = W.map(function (l) { return R.bare(l).trim(); }), n = R.start(L), E = R.ending(L), Q = R.questions(L);
+    if (x.by) L.forEach(function (l, i) { if (i >= n && E[i] && E[i].charAt(0) === 'c' && W[i].search(R.NOTE) < 0 && signed(l, x.by)) L[i] = ''; });
     // 표지·수신·목차는 접어 두고 본문부터 보여 줍니다. 본문이 시작하는 곳을 못 찾으면 처음부터 보여 줍니다
     return (n ? '<details class="op-front"><summary>표지 등 앞부분 ' + n + '줄 보기</summary>' + lines(L.slice(0, n), W, E, Q, 0) + '</details>' : '') + lines(L.slice(n), W, E, Q, n);
   }
@@ -144,8 +152,8 @@
     return L.map(function (l, i) { var e = E[from + i]; return l ? '<p' + (e ? ' class="' + e + (E[from + i - 1] === e ? '' : ' first') + '"' : Q[from + i] ? ' class="' + Q[from + i] + '"' : l.length < 70 && /^(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|제\s*\d+\s*장|\d{1,2}\s*\.\s*[가-힣]|[가-하]\s*\.\s|\[.+\]$|[<【].+[>】]$)/.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + noted(W[from + i]) + '</p>' : ''; }).join('');
   }
   function pane(id, i) {
-    var x = get(id), f = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
-    return '<section class="op-pane' + (i === VIEW.pane ? ' on' : '') + '" data-pane="' + i + '" data-id="' + esc(id) + '"><div class="op-hd"><h3>' + esc(x.title) + '</h3><dl class="op-facts">' + f('작성자', x.by) + f('날짜', ymd(x.day)) + f('회사', x.co) + f('올린 사람', x.who) + '</dl>' +
+    var x = get(id), f = function (k, v, s) { return '<div' + (s ? ' title="' + esc('의견서의 「' + s + '」에서 읽은 날짜') + '"' : '') + '><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
+    return '<section class="op-pane' + (i === VIEW.pane ? ' on' : '') + '" data-pane="' + i + '" data-id="' + esc(id) + '"><div class="op-hd"><h3>' + esc(x.title) + '</h3><dl class="op-facts">' + f('작성자', x.by) + f('날짜', ymd(x.day), x.dsrc) + f('회사', x.co) + f('올린 사람', x.who) + '</dl>' +
       '<div class="op-acts"><label>회사 성격 ' + (x.own ? '<select data-type="' + esc(id) + '">' + opts(TYPES, x.type, '선택하지 않음') + '</select>' : '<b>' + esc(x.type || '선택하지 않음') + '</b>') + '</label>' + (CAN.dl ? '<button type="button" data-act="down">다운로드</button>' : '<span class="sh-meta">다운로드는 관리자가 허용한 회원만 됩니다</span>') + (x.own ? '<button type="button" data-act="edit" aria-expanded="' + (VIEW.edit === id) + '">관리</button>' : '') + '<span class="sh-msg" role="status"></span></div>' + (VIEW.edit === id ? editor(x) : '') + '</div>' +
       '<div class="op-doc" tabindex="0" aria-label="' + esc(x.title) + ' 본문">' + (F.byOcr(TEXT[id]) ? '<div class="fm-warn">스캔본에서 읽은 글입니다. 인용할 때는 원본을 확인해 주세요.</div>' : '') + doc(x) + '</div></section>';
   }
@@ -156,7 +164,7 @@
   }
   function put(x, v) {                                         // v: 바꿀 값. 나머지는 그대로 둡니다
     var n = { title: x.title, co: x.co, day: x.day, by: x.by, type: x.type, top: x.top }; Object.keys(v).forEach(function (k) { n[k] = v[k]; });
-    return call({ act: 'edit', id: x.id, co: one(n.co), title: one(n.title), by: one(n.by), day: n.day, type: n.type, top: n.top }).then(function (d) { if (ITEMS) ITEMS[ITEMS.indexOf(x)] = dress(d.item); });
+    return call({ act: 'edit', id: x.id, co: one(n.co), title: one(n.title), by: one(n.by), day: n.day, type: n.type, top: n.top }).then(function (d) { if (ITEMS) ITEMS[ITEMS.indexOf(x)] = dated(dress(d.item)); });
   }
   function retype(x, s) {
     var m = s.closest('.op-acts').querySelector('.sh-msg'); s.disabled = true; say(m, '저장하는 중입니다.', true);
