@@ -128,9 +128,20 @@ function opDel_(c, r) {
 function opGet_(c, r) {
   var no = '의견서 다운로드 권한이 없습니다. 업로드 실적이 있거나 관리자가 승인해야 받을 수 있습니다.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
   if (!how) fail_(no, 'perm'); if (!x) fail_('의견서를 찾을 수 없습니다.');
+  // 다운로드 권한이 있거나 올린 본인은 원본, 그 밖의 회원은 받은 사람과 시각을 찍은 PDF 로 받습니다. 원본 파일은 보내지 않습니다
+  if (how !== 'dl' && how !== 'own') { var o = opStamp_(c, x); o.once = how === 'ok'; if (o.once) ptSpend_(c.m, x); return o; }
   var data = Utilities.base64Encode(opFile_(x).getBlob().getBytes());
-  if (how === 'ok') ptSpend_(c.m, x);                          // 승인받은 1회. 파일을 읽은 뒤에 써서, 드라이브 오류로 1회를 잃지 않게 합니다
-  return { ok: true, name: x.orig, data: data, once: how === 'ok' };
+  return { ok: true, name: x.orig, data: data };
+}
+// 이름 찍은 PDF 의 재료. PDF 는 화면(docs/opinion-pdf.js)이 만듭니다. 검색이 허용되지 않은 회원에게는 회사명을 가립니다
+// 글자를 읽지 못한 스캔본과 사진은 본문이 없어 그림을 보내고 그 위에 찍습니다. 글자도 그림도 못 쓰는 형식은 줄 수 없습니다
+function opStampOk_(x) { return !!x.len || /^(pdf|jpe?g|png)$/.test(x.ext); }
+function opStamp_(c, x) {
+  if (!opStampOk_(x)) fail_('글자를 읽지 못한 파일이라 이름을 찍은 PDF로 만들 수 없습니다. 관리자에게 문의해 주세요.', 'perm');
+  var t = opTexts_()[x.id], o = { ok: true, title: c.see ? x.title : ptMask_(x.title, x.co), day: x.day, stamp: { who: c.m.name + (c.m.team ? '(' + c.m.team + ')' : ''), at: iso_(new Date()) } };
+  if (t) o.pages = c.see ? t : t.map(function (y) { return ptMask_(y, x.co, true); });
+  else { o.ext = x.ext; o.data = Utilities.base64Encode(opFile_(x).getBlob().getBytes()); }
+  return o;
 }
 function opFile_(x) {
   var f = null; try { f = DriveApp.getFileById(x.file); } catch (e) { }

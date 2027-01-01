@@ -312,9 +312,10 @@
   function byOcr(x) { return !!TEXT[x.id] && String(TEXT[x.id][0]).indexOf(MARK) === 0; }
   function weak(t) { return (String(t).match(/[가-힣A-Za-z]/g) || []).length < 20; }
   function scanned(g, x) { return /^(jpe?g|png)$/.test(x) || x === 'pdf' && g.filter(weak).length * 2 >= g.length; }        // 글자가 거의 없는 쪽이 절반 이상인 PDF
+  function ocrjs() { return window.NLRC_OCR ? Promise.resolve() : (OCRJS = OCRJS || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ocr.js?v=20270102z'; s.onload = ok; s.onerror = function () { OCRJS = null; s.remove(); no(new Error('글자 인식 도구를 불러오지 못했습니다.')); }; document.head.appendChild(s); })); }
   async function ocr(u, x, g, tell, on) {
     tell('스캔본의 글자를 읽을 준비를 하는 중입니다.');
-    if (!window.NLRC_OCR) await (OCRJS = OCRJS || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ocr.js?v=20261231a'; s.onload = ok; s.onerror = function () { OCRJS = null; s.remove(); no(new Error('글자 인식 도구를 불러오지 못했습니다.')); }; document.head.appendChild(s); }));
+    await ocrjs();
     var out = await window.NLRC_OCR(u, x, g, { on: on, step: function (n, all) { tell('스캔본의 글자를 읽는 중입니다. ' + all + '쪽 가운데 ' + n + '쪽을 읽었습니다.'); } });
     if (out.length) out[0] = MARK + '\n' + out[0];
     return out;
@@ -562,5 +563,5 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
   // tools: 「법인 의견서」 탭(opinions.js)이 함께 쓰는 파일 읽기와 글자 표시
-  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, key: key, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (window.NLRC_POINT) window.NLRC_POINT.rule(on, w); if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
+  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, pictures: function () { return ocrjs().then(function () { return window.NLRC_PICTURES; }); }, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, key: key, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (window.NLRC_POINT) window.NLRC_POINT.rule(on, w); if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
 })();
