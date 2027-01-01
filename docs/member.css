@@ -33,8 +33,11 @@
 #lock [hidden],.mb-dlg [hidden]{display:none!important}
 /* 휴대폰: 떠 있는 「이용약관」「시스템 관리」 단추가 입력칸을 가리지 않게 */
 @media (max-width:900px){#lock:not([style*="none"]):has(#mbBox)~#termsBtn{display:none}body:has(#lock:not([style*="none"]) #mbBox) #stAdminBtn{bottom:4px!important;right:8px!important}#lock .lb:has(#mbBox){padding-bottom:44px;max-height:92vh}}
-#mbMe .mb-gold{display:inline-flex;align-items:center;border:1.5px solid #cf9a2c;background:linear-gradient(180deg,#fffdf6,#fdf3d8)}#mbMe .mb-gold .mb-nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.sys-off #stAdminBtn,body.sys-off .of-all{display:none}body.sys-off #termsBtn{right:14px}
+#mbMe .mb-gold,#mbMe .mb-has{display:inline-flex;align-items:center}#mbMe .mb-gold{border:1.5px solid #cf9a2c;background:linear-gradient(180deg,#fffdf6,#fdf3d8)}#mbMe .mb-nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mb-ad{display:inline-flex;flex:none;align-items:center;gap:4px;margin:-2px 8px -2px 0;padding-right:9px;border-right:1px solid #e3c57c;color:#8a5a00;font-size:12px;font-style:normal;font-weight:700;line-height:18px}.mb-ad svg{width:18px;height:18px;color:#cf9a2c}
+.mb-md{display:inline-flex;flex:none;align-items:center;gap:4px;margin:-2px 8px -2px -4px;padding:2px 9px 2px 7px;border-radius:999px;background:#eef1f3;color:#45525c;font-size:12px;font-style:normal;font-weight:700;line-height:18px}.mb-md svg{width:16px;height:16px;color:#8e99a3}.mb-md .r{fill:#5b7f9b}
+.mb-md.two{background:#f8eee2;color:#7a4a17}.mb-md.two svg{color:#b5793a}.mb-md.two .r{fill:#076324}
 #mbMe small{color:#a15c00;font-weight:700}
 
 /* 생일 칸과 생일 알림창 */
