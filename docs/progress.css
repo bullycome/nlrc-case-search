@@ -1,0 +1,7 @@
+/* 진행바(progress.js) */
+#pgBar{position:fixed;inset:14px auto auto 50%;z-index:1450;box-sizing:border-box;width:min(340px,calc(100vw - 32px));margin:0;padding:11px 16px 12px;transform:translateX(-50%);border:1px solid #cfe0d1;border-radius:12px;background:#fff;color:#1d2b21;box-shadow:0 8px 26px rgba(15,40,22,.2);font-size:13.5px;pointer-events:none}
+.pg-t{display:flex;justify-content:space-between;gap:10px}.pg-t b{color:#0b6a2d;font-variant-numeric:tabular-nums}
+.pg-l{height:9px;margin-top:7px;border-radius:99px;background:#e1e8df;overflow:hidden}
+.pg-l i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;transition:transform .16s linear;background:linear-gradient(90deg,#0b6a2d,#24a042 70%,#7bd38f);border-radius:99px}
+#pgBar small{display:block;min-height:15px;margin-top:5px;color:#66706a;font-size:11.5px;line-height:15px}
+#pgBar.ok small,#pgBar small:empty{display:none}#pgBar.ok .pg-l i{transition-duration:.3s}#pgBar.bad .pg-t b{visibility:hidden}#pgBar.bad .pg-t,#pgBar.bad .pg-t b{color:#b3261e}#pgBar.bad .pg-l i{background:#c8473d}
