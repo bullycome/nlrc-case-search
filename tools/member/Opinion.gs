@@ -5,6 +5,7 @@
  *
  *  - 올리기: 로그인한 회원이면 누구나 할 수 있습니다.
  *  - 검색(보기)과 다운로드: 처음에는 모두 막혀 있고, 관리자가 아이디별로 허용한 회원만 됩니다. 허용되지 않은 회원에게는 제목, 회사명, 건수도 보내지 않습니다.
+ *    다만 시스템 관리자가 구매 범위를 「모든 회원」으로 정하면 회사명을 가린 제목, 목차, 날짜를 보냅니다(Point.gs 의 ptShop_).
  *  - 누구인지는 로그인 표(member_), 관리자인지는 회원 관리 비밀번호(admin_)로 확인합니다. 화면에서 보낸 이름이나 권한은 믿지 않습니다.
  *  - 원본과 검색용 본문은 드라이브의 비공개 폴더, 목록과 권한은 회원 시트와 같은 비공개 구글 시트에 둡니다. 다른 서비스나 AI로 보내지 않습니다.
  */
@@ -24,6 +25,9 @@ function opinion_(r) {
     case 'edit': return opEdit_(c, r);
     case 'del': return opDel_(c, r);
     case 'get': return opGet_(c, r);
+    case 'state': if (!c.m) fail_('회원으로 로그인해 주세요.'); return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
+    case 'buy': return ptBuy_(c, r);                          // 포인트로 구매, 다운로드 요청(Point.gs)
+    case 'ask': return ptAsk_(c, r);
     case 'members': return opMembers_(c);
     case 'perm': return opSetPerm_(c, r);
     default: fail_('알 수 없는 요청입니다.');
@@ -71,9 +75,10 @@ function opShow_(x, c) { return { id: x.id, at: iso_(x.at), who: x.who, co: x.co
 function opOwn_(x, c) { return c.admin || !!(c.see && c.m && x.by === c.m.no); }
 function opFind_(id) { var x = opDocs_().filter(function (y) { return id && y.id === id; })[0]; if (!x) fail_('의견서를 찾을 수 없습니다.'); return x; }
 function opList_(c) {
-  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin };
-  if (!c.see) return o;
-  o.items = opDocs_().reverse().map(function (x) { return opShow_(x, c); });
+  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin }, D = opDocs_();
+  if (c.m && !c.dl) o.pt = ptInfo_(c.m, c.see, D);
+  if (!c.see) { if (o.pt && o.pt.open) o.items = ptShop_(D); return o; }
+  o.items = D.reverse().map(function (x) { return opShow_(x, c); });
   o.z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(opTexts_()), 'application/json', 't.json')).getBytes());
   return o;
 }
@@ -93,8 +98,9 @@ function opAdd_(c, r) {
     try {
       var n = opPut_(id, r.pages);
       ofSheet_(OP_DOC).appendRow([txt_(id), new Date(), '', txt_(c.m.no), txt_(c.m.name), txt_(f.co), txt_(f.type), txt_(f.title), txt_(f.author), txt_(f.day), txt_(f.top.join(' | ')), txt_(orig), ext, b.length, file.getId(), n]);
+      var pt = ptOpinion_(c.m, id, f, b, ext);
     } catch (e) { file.setTrashed(true); opPut_(id, null); throw e; }
-    return c.see ? { ok: true, item: opShow_(opFind_(id), c) } : { ok: true };
+    return c.see ? { ok: true, pt: pt, item: opShow_(opFind_(id), c) } : { ok: true, pt: pt };
   });
 }
 // 고치기와 삭제: 관리자, 또는 검색이 허용된 회원 가운데 올린 본인
@@ -114,16 +120,21 @@ function opDel_(c, r) {
     var x = opMine_(c, r.id);
     opPut_(x.id, null);
     try { DriveApp.getFileById(x.file).setTrashed(true); } catch (e) { }
-    ofSheet_(OP_DOC).deleteRow(x.n);
+    ofSheet_(OP_DOC).deleteRow(x.n); ptGone_(x.id);
     return { ok: true };
   });
 }
 function opGet_(c, r) {
-  if (!c.dl) fail_('의견서 다운로드 권한이 없습니다. 관리자에게 요청해 주세요.', 'perm');
-  var x = opFind_(r.id), f = null;
-  try { f = DriveApp.getFileById(x.file); } catch (e) { }
+  var no = '의견서 다운로드 권한이 없습니다. 포인트로 구매하거나 관리자에게 요청해 주세요.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
+  if (!how) fail_(no, 'perm'); if (!x) fail_('의견서를 찾을 수 없습니다.');
+  var data = Utilities.base64Encode(opFile_(x).getBlob().getBytes());
+  if (how === 'ok') ptSpend_(c.m, x);                          // 승인받은 1회. 파일을 읽은 뒤에 써서, 드라이브 오류로 1회를 잃지 않게 합니다
+  return { ok: true, name: x.orig, data: data, once: how === 'ok' };
+}
+function opFile_(x) {
+  var f = null; try { f = DriveApp.getFileById(x.file); } catch (e) { }
   if (!f || f.isTrashed()) fail_('드라이브에서 파일을 찾을 수 없습니다.');
-  return { ok: true, name: x.orig, data: Utilities.base64Encode(f.getBlob().getBytes()) };
+  return f;
 }
 function opName_(f, ext) { return [f.co, f.title, f.day].filter(String).join('_').replace(/[\\\/:*?"<>|\r\n]+/g, ' ').trim().slice(0, 180) + '.' + ext; }
 

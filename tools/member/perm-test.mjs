@@ -17,7 +17,7 @@ const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail() {
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, base64Encode: b => Buffer.from(b).toString('base64'), gzip: b => ({ getBytes: () => zlib.gzipSync(Buffer.from(b.d)) }), newBlob: d => ({ d }), formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f + '.gs'), 'utf8');
-vm.runInContext(src('Code').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + ['Office', 'Chat', 'Opinion', 'Work', 'Perm'].map(src).join('\n'), g); g.setup(); g.APPROVE = false;
+vm.runInContext(src('Code').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + ['Office', 'Chat', 'Opinion', 'Work', 'Perm', 'Point'].map(src).join('\n') + '\nfunction nwCan_() { return false; }', g); g.setup(); g.APPROVE = false;
 const unset = g.chUnset_; g.chUnset_ = () => false; g.chatOut_ = (m, gone) => { kicked.push(m.id + (gone ? '-' : '')); };
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), T = {}, as = (k, t, act, o = {}) => post({ t, token: T[k], act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
@@ -78,7 +78,7 @@ const tabs = p => p.evaluate(() => [...document.querySelectorAll('#sideNav .sn-i
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } };
 try {
   const a = await open('park'); await a.click('#stAdminBtn'); await a.fill('.st-box input', TOP); await a.click('.st-box [type=submit]'); await a.waitForSelector('.ad-n');
-  ok((await a.locator('.ad-n button').allTextContents()).join() === '회원 관리,개인별 권한,결재라인,접속자 통계,이용 기록,접속 차단·허용' && await a.locator('.ad-p input[type=password]').count() === 1, '관리자 창이 메뉴로 나뉨');
+  ok((await a.locator('.ad-n button').allTextContents()).join() === '회원 관리,개인별 권한,결재라인,다운로드 승인,업로드 포인트,접속자 통계,이용 기록,접속 차단·허용' && await a.locator('.ad-p input[type=password]').count() === 1, '관리자 창이 메뉴로 나뉨');
   await a.fill('.ad-p input', ADM); await a.click('.ad-p [type=submit]'); await a.waitForSelector('.ad-p [data-a=stop]'); ok(!await a.locator('.pm,.of-lines').count(), '회원 관리에는 회원 목록만'); await shot(a, '1_회원_관리');
   await a.click('[data-s=perm]'); await a.waitForSelector('.pm-t'); await a.locator('.pm-l button', { hasText: '박가상' }).click(); ok(await vis(a, '.pm-n'), '결재권자의 결재 탭에 안내'); const box = k => a.locator(`.pm-m [data-k="${k}"]`);
   await a.locator('.pm-l button', { hasText: '최가상' }).click(); ok(await box('bully').isChecked() && !await box('opinion.see').isChecked() && await box('case').isChecked(), '처음 상태: 정해 둔 회원만 괴롭힘 판례가 켜져 있음');

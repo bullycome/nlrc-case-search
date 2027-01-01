@@ -1,0 +1,136 @@
+/* 업로드 포인트, 다운로드 요청의 승인 창과 내역, 회원사 규정 올리기.
+ * 적립과 차감, 승인, 1회 내려받기는 모두 구글 쪽(tools/member/Point.gs, Opinion.gs)에서 확인합니다. 이 파일은 보여 주기만 합니다.
+ * opinions.js, share.js, forms.js, news.js, stats.js 가 window.NLRC_POINT 를 씁니다. 구글 코드가 옛 버전이면(me().point 가 없으면) 아무것도 나오지 않습니다. */
+(function () {
+  'use strict';
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var M = function () { return window.NLRC_MEMBER; }, POLL = 30000, FAST = 10000, D = null;      // D: 내 포인트(구글이 알려 준 값)
+  var on = function () { var m = M() && M().me(); return !!(m && m.point); }, at = function (s) { return s ? +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '. ' + s.slice(11, 16) : ''; };
+  function call(o, adm) { return M().point(o, adm); }
+  function why(e) { return /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 쓸 수 있습니다.' : e.message; }
+  var SAID = { wait: '관리자가 확인하면 포인트가 적립됩니다.', dup: '전에 올린 파일과 같아 포인트는 적립되지 않습니다.', other: '작성자에 본인 이름이 없어 포인트는 적립되지 않습니다.' };
+
+  /* ---------- 내 포인트 ---------- */
+  function me() { return call({ act: 'me' }).then(function (d) { D = d; document.querySelectorAll('[data-ptbal]').forEach(function (b) { b.textContent = d.bal; }); return d; }); }
+  function chip(bal) { return on() ? '<button type="button" class="pt-chip" data-pt="me" title="적립과 사용 내역 보기"><i aria-hidden="true">P</i>내 포인트 <b data-ptbal>' + (bal === undefined ? D ? D.bal : '…' : bal) + '</b></button>' : ''; }
+  function st(x) { return '<em class="pt-st ' + ({ '대기': 'w', '완료': 'g', '승인': 'g', '사용': 'g' }[x] || 'r') + '">' + ({ '대기': '확인 대기' }[x] || x) + '</em>'; }
+  function info() {
+    var d = M().dialog('내 포인트', '<div class="pt-me">불러오는 중입니다.</div>'); d.classList.add('pt-dlg');
+    me().then(function (r) {
+      d.querySelector('.pt-me').innerHTML = '<div class="pt-bal"><b>' + r.bal + '</b>포인트</div><ul class="pt-rule"><li>업무자료, 회원사 규정 올리기: 각 ' + r.give['자료'] + '포인트</li><li>본인이 작성한 의견서 올리기: ' + r.give['의견서'] + '포인트</li><li>의견서 구매: 한 건에 ' + r.price + '포인트. 산 의견서는 다시 받아도 포인트를 쓰지 않습니다.</li></ul><p class="mb-note">올린 자료를 관리자가 확인하면 적립됩니다. 같은 파일은 한 번만 적립되고, 올린 의견서를 지우면 그 포인트도 빠집니다.</p>' +
+        '<h4>적립과 사용 내역</h4>' + (r.log.length ? '<ul class="pt-log">' + r.log.map(function (x) { return '<li><span><b>' + esc(x.kind) + '</b> ' + esc(x.what) + '<small>' + at(x.at) + '</small></span>' + (x.st === '완료' ? '' : st(x.st)) + '<strong class="' + (x.st === '완료' ? x.pt < 0 ? 'm' : 'p' : 'z') + '">' + (x.pt > 0 ? '+' : '') + x.pt + '</strong></li>'; }).join('') + '</ul>' : '<p class="mb-note">아직 내역이 없습니다.</p>') +
+        (r.asks.length ? '<h4>다운로드 요청</h4><ul class="pt-log">' + r.asks.map(function (x) { return '<li><span>' + esc(x.what) + '<small>' + at(x.at) + (x.by ? ', ' + esc(x.by) + ' 님 처리' : '') + '</small></span>' + st(x.st === '사용' ? '받음' : x.st).replace('확인 대기', '승인 대기').replace('pt-st r">받음', 'pt-st g">받음') + '</li>'; }).join('') + '</ul>' : '');
+    }, function (e) { d.querySelector('.pt-me').textContent = why(e); });
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-pt=me]')) info(); });
+
+  /* ---------- 승인 창(관리자와 시스템 관리자) ---------- */
+  var MGR = false, pop = null, LATER = {}, timer = null, busy = false, seen = null;
+  function toast(t) { var e = document.getElementById('ptSay'); if (!e) { e = document.createElement('div'); e.id = 'ptSay'; e.setAttribute('role', 'status'); document.body.appendChild(e); } e.textContent = t; e.className = 'on'; if (e.showPopover) { e.popover = 'manual'; try { e.hidePopover(); } catch (x) { } e.showPopover(); } clearTimeout(e.t); e.t = setTimeout(function () { e.className = ''; if (e.hidePopover) try { e.hidePopover(); } catch (x) { } }, 5000); }
+  function next() { clearTimeout(timer); timer = setTimeout(check, pop ? FAST : POLL); }
+  function check() {
+    if (!MGR) return; if (document.hidden || busy) return next();
+    call({ act: 'asks' }).then(take, function (e) { if (e.code === 'perm' || e.code === 'login') { MGR = false; shut(); } }).then(next);
+  }
+  function take(d) {
+    if (busy) return;
+    var A = d.asks, W = A.filter(function (x) { return x.st === '대기'; }).reverse();
+    if (seen && !W.some(function (x) { return x.id === seen; })) { var x = A.filter(function (y) { return y.id === seen; })[0]; shut(); toast(x && x.by ? x.by + ' 님이 먼저 ' + (x.st === '거부' ? '거부' : '승인') + '했습니다.' : '처리가 끝난 요청입니다.'); }
+    W = W.filter(function (x) { return !LATER[x.id]; }); if (W.length) show(W[0], W.length); else shut();
+    document.dispatchEvent(new CustomEvent('nlrc-asks', { detail: d }));
+  }
+  function shut() { seen = null; if (pop) { pop.close(); pop.remove(); pop = null; } }
+  function show(x, n) {
+    if (seen === x.id) { pop.querySelector('.n').textContent = n > 1 ? '외 ' + (n - 1) + '건' : ''; return; } shut(); seen = x.id;
+    pop = document.createElement('dialog'); pop.className = 'pt-ask'; pop.setAttribute('data-private', ''); pop.setAttribute('aria-labelledby', 'ptAT');
+    pop.innerHTML = '<h3 id="ptAT">의견서 다운로드 요청 <small class="n">' + (n > 1 ? '외 ' + (n - 1) + '건' : '') + '</small></h3><dl><div><dt>요청한 사람</dt><dd><b>' + esc(x.who) + '</b>' + (x.team ? ' <small>' + esc(x.team) + '</small>' : '') + '</dd></div><div><dt>의견서</dt><dd>' + esc(x.what) + '</dd></div><div><dt>사유</dt><dd>' + esc(x.why || '적지 않음') + '</dd></div><div><dt>요청 시각</dt><dd>' + at(x.at) + '</dd></div></dl><p>승인하면 이 의견서의 원본을 한 번 내려받을 수 있습니다.</p><div class="sh-msg" role="status"></div><div class="b"><button type="button" data-y="">나중에</button><button type="button" data-y="거부" class="no">거부</button><button type="button" data-y="승인" class="primary">승인</button></div>';
+    pop.addEventListener('cancel', function () { LATER[x.id] = 1; seen = null; });
+    pop.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-y]'); if (!b || busy) return; if (!b.dataset.y) { LATER[x.id] = 1; shut(); return next(); }
+      busy = true; pop.querySelectorAll('button').forEach(function (i) { i.disabled = true; });
+      call({ act: 'decide', id: x.id, to: b.dataset.y, from: '대기' }).then(function (d) { busy = false; shut(); toast(x.who + ' 님의 요청을 ' + b.dataset.y + '했습니다.'); take(d); next(); }, function (r) {
+        busy = false; if (r.code === 'done') { shut(); toast(r.message); return check(); }
+        pop.querySelector('.sh-msg').textContent = r.message; pop.querySelectorAll('button').forEach(function (i) { i.disabled = false; });
+      });
+    });
+    document.body.appendChild(pop); pop.showModal(); next();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && MGR) check(); });
+
+  /* ---------- 승인 관리와 내역(관리자 창과 시스템 관리 창에서 함께 씀) ---------- */
+  function asks(el) {
+    el.setAttribute('data-private', ''); el.innerHTML = '<h4>의견서 다운로드 승인</h4><div class="st-sum">승인하면 그 회원이 그 의견서를 한 번 내려받을 수 있습니다. 관리자 가운데 먼저 처리한 사람의 결정이 적용되고, 시스템 관리자의 결정이 가장 우선합니다.</div><div class="st-err" role="status">불러오는 중입니다.</div><div class="pt-wait"></div><h4>처리 내역</h4><div class="st-pane pt-his"></div>';
+    var say = function (t, ok) { var m = el.querySelector('.st-err'); m.textContent = t; m.classList.toggle('ok', !!ok); }, L = [];
+    var btn = function (x, to, t, c) { return '<button type="button" data-id="' + esc(x.id) + '" data-to="' + to + '" class="' + (c || '') + '">' + t + '</button>'; };
+    function draw(d) {
+      var can = function (x) { return d.top || !x.top; }; L = d.asks; var W = L.filter(function (x) { return x.st === '대기'; }).reverse(), H = L.filter(function (x) { return x.st !== '대기'; });
+      el.querySelector('.pt-wait').innerHTML = W.length ? W.map(function (x) { return '<div class="pt-card"><div><b>' + esc(x.who) + '</b> <small>' + esc([x.team, at(x.at)].filter(Boolean).join(', ')) + '</small><p>' + esc(x.what) + '</p><small>사유: ' + esc(x.why || '적지 않음') + '</small></div>' + btn(x, '거부', '거부') + btn(x, '승인', '승인', 'primary') + '</div>'; }).join('') : '<p class="st-note">승인을 기다리는 요청이 없습니다.</p>';
+      el.querySelector('.pt-his').innerHTML = H.length ? '<table class="st-days st-wide"><thead><tr><th>요청</th><th>회원</th><th>의견서와 사유</th><th>결과</th><th>처리</th><th>내려받은 때</th><th></th></tr></thead><tbody>' + H.map(function (x) {
+        return '<tr><td>' + at(x.at) + '</td><td>' + esc(x.who || '탈퇴한 회원') + '</td><td class="t">' + esc(x.what) + (x.why ? '<br><small>' + esc(x.why) + '</small>' : '') + '</td><td>' + st(x.st === '사용' ? '승인' : x.st) + '</td><td>' + (x.by ? esc(x.by) + (x.top ? ' <small>(시스템 관리자)</small>' : '') + '<br><small>' + at(x.done) + '</small>' : '-') + '</td><td>' + (x.used ? at(x.used) : x.st === '승인' ? '아직 받지 않음' : '-') + '</td><td>' + (!can(x) ? '' : x.st === '승인' ? btn(x, '거부', '승인 취소') : x.st === '거부' ? btn(x, '승인', '승인으로 변경') : '') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="st-note">아직 처리한 요청이 없습니다.</p>';
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-to]'); if (!b) return; var x = L.filter(function (y) { return y.id === b.dataset.id; })[0]; el.querySelectorAll('button').forEach(function (i) { i.disabled = true; }); say('처리하는 중입니다.', true);
+      call({ act: 'decide', id: x.id, to: b.dataset.to, from: x.st }).then(function (d) { draw(d); say(x.who + ' 님의 요청을 ' + b.dataset.to + '했습니다.', true); }, function (r) { say(why(r)); call({ act: 'asks' }).then(draw, function () { el.querySelectorAll('button').forEach(function (i) { i.disabled = false; }); }); });
+    });
+    var live = function (e) { if (!el.isConnected) return document.removeEventListener('nlrc-asks', live); if (!el.querySelector('button:disabled')) draw(e.detail); }; document.addEventListener('nlrc-asks', live);
+    call({ act: 'asks' }).then(function (d) { draw(d); say(''); }, function (e) { say(why(e)); });
+  }
+
+  /* ---------- 시스템 관리: 업로드 포인트 ---------- */
+  var SELL = { all: '모든 회원(회사명을 가린 제목과 목차가 보임)', see: '의견서 검색이 허용된 회원만', off: '받지 않음' };
+  function admin(el) {
+    el.setAttribute('data-private', ''); var L = null;
+    var say = function (t, ok) { var m = el.querySelector('.st-err'); if (m) { m.textContent = t; m.classList.toggle('ok', !!ok); } };
+    function login(t) {
+      el.innerHTML = '<h4>업로드 포인트</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t || '') + '</div>';
+      el.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); say('불러오는 중입니다.', true); M().point({ act: 'adm' }, true, el.querySelector('input').value).then(draw, function (x) { say(why(x)); }); });
+    }
+    function act(o, done) { el.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); say('처리하는 중입니다.', true); return call(o, true).then(function (d) { draw(d); say(done, true); }, function (e) { if (e.code === 'auth') return login(e.message); el.querySelectorAll('button').forEach(function (b) { b.disabled = false; }); say(why(e)); }); }
+    function draw(d) {
+      L = d; var W = d.log.filter(function (x) { return x.st === '대기'; }), H = d.log.filter(function (x) { return x.st !== '대기'; });
+      el.innerHTML = '<h4>업로드 포인트</h4><form class="pt-set"><label>의견서 한 건 가격 <input name="price" type="number" min="1" max="1000" required value="' + d.price + '"> 포인트</label><label>구매와 다운로드 요청 <select name="sell">' + Object.keys(SELL).map(function (k) { return '<option value="' + k + '"' + (k === d.sell ? ' selected' : '') + '>' + SELL[k] + '</option>'; }).join('') + '</select></label><button type="submit">저장</button></form><div class="st-err" role="status"></div>' +
+        '<h4>적립 확인 ' + W.length + '건' + (W.length > 1 ? ' <button type="button" data-a="all">모두 확인</button>' : '') + '</h4><div class="st-sum">확인하면 포인트가 적립됩니다. 업무자료는 공개하면 저절로 적립됩니다.</div>' + (W.length ? W.slice(0, 200).map(function (x) { return '<div class="pt-card"><div><b>' + esc(x.who) + '</b> <small>' + esc(x.kind) + ', ' + at(x.at) + '</small><p>' + esc(x.what) + '</p></div><strong class="p">+' + x.pt + '</strong>' + (x.file ? '<button type="button" data-a="file" data-id="' + esc(x.id) + '">파일 받기</button>' : '') + '<button type="button" data-a="admno" data-id="' + esc(x.id) + '">반려</button><button type="button" data-a="admok" data-id="' + esc(x.id) + '" class="primary">확인</button></div>'; }).join('') : '<p class="st-note">확인할 것이 없습니다.</p>') +
+        '<h4>회원별 포인트</h4><div class="pt-mem">' + d.members.filter(function (x) { return x.bal; }).sort(function (a, b) { return b.bal - a.bal; }).map(function (x) { return '<span>' + esc(x.name) + ' <b>' + x.bal + '</b></span>'; }).join('') + '</div><h4>포인트 지급·회수</h4><div class="st-sum">지급하거나 회수한 내역과 이유는 그 회원의 「내 포인트」에도 보입니다.</div><form class="pt-adj"><select name="no" required aria-label="회원"><option value="">회원 선택</option>' + d.members.map(function (x) { return '<option value="' + esc(x.no) + '">' + esc(x.name + ' (' + x.id + ') ' + x.bal + '포인트') + '</option>'; }).join('') + '</select><input name="n" type="number" min="1" max="1000" required placeholder="포인트" aria-label="포인트"><input name="memo" maxlength="100" placeholder="이유" aria-label="이유"><button type="submit" value="1">지급</button><button type="submit" value="-1">회수</button></form>' +
+        '<h4>전체 내역</h4><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>시각</th><th>회원</th><th>구분</th><th>내용</th><th>포인트</th><th>상태</th><th></th></tr></thead><tbody>' + (H.map(function (x) { return '<tr><td>' + at(x.at) + '</td><td>' + esc(x.who || '탈퇴한 회원') + '</td><td>' + esc(x.kind) + '</td><td class="t">' + esc(x.what) + '</td><td>' + (x.pt > 0 ? '+' : '') + x.pt + '</td><td>' + st(x.st) + '</td><td>' + (x.st === '완료' && x.pt > 0 && x.kind !== '지급' ? '<button type="button" data-a="admno" data-id="' + esc(x.id) + '">적립 취소</button>' : '') + '</td></tr>'; }).join('') || '<tr><td colspan="7">아직 내역이 없습니다.</td></tr>') + '</tbody></table></div>';
+      el.querySelector('.pt-set').addEventListener('submit', function (e) { e.preventDefault(); act({ act: 'admset', price: this.price.value, sell: this.sell.value }, '저장했습니다.'); });
+      el.querySelector('.pt-adj').addEventListener('submit', function (e) { e.preventDefault(); var k = e.submitter && e.submitter.value === '-1' ? -1 : 1, s = this.no.selectedOptions[0].text.replace(/ \(.*/, ''); act({ act: 'admadj', no: this.no.value, n: k * this.n.value, memo: this.memo.value }, s + ' 님에게' + (k < 0 ? '서 ' : ' ') + this.n.value + '포인트를 ' + (k < 0 ? '회수' : '지급') + '했습니다.'); });
+    }
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]'); if (!b) return; var a = b.dataset.a, id = b.dataset.id;
+      if (a === 'all') return act({ act: 'admok', ids: L.log.filter(function (x) { return x.st === '대기'; }).slice(0, 200).map(function (x) { return x.id; }) }, '모두 확인했습니다.');
+      if (a === 'file') { b.disabled = true; return call({ act: 'admfile', id: id }, true).then(function (d) { save(d); b.disabled = false; }, function (x) { b.disabled = false; say(why(x)); }); }
+      act({ act: a, ids: [id] }, a === 'admok' ? '적립했습니다.' : '적립하지 않는 것으로 처리했습니다.');
+    });
+    el.innerHTML = '<h4>업로드 포인트</h4><div class="st-err" role="status">불러오는 중입니다.</div>'; call({ act: 'adm' }, true).then(draw, function (e) { if (e.code === 'auth') login(e.message); else say(why(e)); });
+  }
+  function save(d) {
+    var s = atob(d.data), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    var a = document.createElement('a'), url = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' })); a.href = url; a.download = d.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+
+  /* ---------- 회원사 규정 올리기(「회원사 각종 서식 및 규정」 탭 위쪽) ---------- */
+  var box = null, EXT = ['hwp', 'hwpx', 'docx', 'doc', 'pdf', 'txt', 'jpg', 'jpeg', 'png'];
+  function rule(show, w) {
+    if (!box && show && on()) {
+      box = document.createElement('div'); box.className = 'wrap'; box.id = 'ruleWrap'; box.setAttribute('data-private', '');
+      box.innerHTML = '<div class="panel pt-rulebar"><button type="button" class="primary" aria-expanded="false">회원사 규정 올리기</button><span class="sh-meta">올린 규정은 관리자만 봅니다. 관리자가 확인하면 1포인트가 적립됩니다.</span>' + chip() + '</div>' +
+        '<form class="lw-card sh-form" autocomplete="off" hidden><h2>회원사 규정 올리기</h2><div class="sh-row"><label>회사명<input name="co" maxlength="60" required></label><label>규정 이름<input name="title" maxlength="100" required placeholder="예) 취업규칙, 급여규정"></label></div><label>파일<input type="file" name="f" required accept="' + EXT.map(function (e) { return '.' + e; }).join(',') + '"><small>한글, 워드, PDF, 텍스트, 사진. 한 번에 한 개, 20MB까지</small></label><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-x>닫기</button><span class="sh-msg" role="status"></span></div></form>';
+      w.parentNode.insertBefore(box, w); var f = box.querySelector('form'), b0 = box.querySelector('button'), m = f.querySelector('.sh-msg'), go = false;
+      var say = function (t, ok) { m.textContent = t; m.className = 'sh-msg' + (ok ? ' ok' : ''); };
+      var tog = function () { f.hidden = !f.hidden; b0.setAttribute('aria-expanded', !f.hidden); }; b0.addEventListener('click', tog); f.querySelector('[data-x]').addEventListener('click', tog);
+      f.f.addEventListener('change', function () { var x = this.files[0]; if (x && !f.title.value) f.title.value = x.name.normalize('NFC').replace(/\.[^.]+$/, '').slice(0, 100); });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault(); if (go) return; var x = f.f.files[0]; if (!x) return; if (x.size > 20 * 1048576) return say('파일이 20MB를 넘습니다.');
+        go = true; say('올리는 중입니다. 창을 닫지 마세요.', true);
+        new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); }; r.readAsDataURL(x); })
+          .then(function (s) { return call({ act: 'rule', co: f.co.value, title: f.title.value, file: x.name.normalize('NFC'), data: s }); })
+          .then(function (d) { f.reset(); say('올렸습니다. ' + SAID[d.pt], true); }, function (r) { say(why(r)); }).then(function () { go = false; });
+      });
+      me().catch(function () { });
+    }
+    if (box) box.style.display = show ? 'block' : 'none';
+  }
+
+  document.addEventListener('nlrc-login', function () { if (on()) me().then(function (d) { MGR = d.mgr; if (MGR) check(); }, function () { }); });
+  window.NLRC_POINT = { on: on, chip: chip, me: me, call: call, said: function (k) { return SAID[k] || ''; }, asks: asks, admin: admin, rule: rule, toast: toast };
+})();

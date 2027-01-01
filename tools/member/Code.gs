@@ -22,7 +22,7 @@ var SHEET = '회원';
 var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분', '직급'];
 var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14, rank: 15 };
 // 직급과 직책은 본인이 고르지 않고 법인이 정한 표로 정합니다(노무사님 결정, 2027. 1. 1.). 표는 공개하지 않으므로 이 저장소에는 비워 두고, 구글에 붙여 넣는 코드에만 적습니다.
-// badge 를 적은 사람은 승인된 뒤 이름 앞에 왕관과 그 글자가 나옵니다. 이 사람은 공지사항 등록과 직책 지정만 할 수 있습니다(News.gs). 그 밖의 권한은 이 값으로 정하지 않습니다
+// badge 를 적은 사람은 승인된 뒤 이름 앞에 왕관과 그 글자가 나옵니다. 이 사람은 공지사항 등록과 직책 지정(News.gs), 의견서 다운로드 요청의 승인(Point.gs)만 할 수 있습니다. 그 밖의 권한은 이 값으로 정하지 않습니다
 // 한 번 적어 붙이면 구글 프로젝트의 스크립트 속성에도 남아, 나중에 표가 빈 코드를 붙여도 그대로 쓰입니다
 var RANK_TABLE = null;
 var TEAMLESS = ['준파트너', '파트너보', '파트너'];              // 소속팀을 비워도 되는 직급
@@ -60,6 +60,7 @@ function doPost(e) {
       case 'chat': return out_(chat_(r));                      // 채팅(Chat.gs)
       case 'opinion': return out_(opinion_(r));                // 의견서 찾기(Opinion.gs)
       case 'news': return out_(news_(r));                      // 뉴스 바와 관리자 창(News.gs)
+      case 'point': return out_(point_(r));                    // 포인트와 다운로드 승인(Point.gs)
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
     }
   } catch (err) {
@@ -115,7 +116,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? rankOf_(m.name).badge : '', news: typeof news_ === 'function', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? rankOf_(m.name).badge : '', news: typeof news_ === 'function', point: typeof point_ === 'function', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -203,8 +204,8 @@ function leave_(r) {
   var o = locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
   chatEnd_(m, true); return o;
 }
-// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs), 기능 권한(Perm.gs), 직책 지정과 이용 순위(News.gs)도 지웁니다
-function chatEnd_(m, gone) { if (gone && typeof nwOut_ === 'function') nwOut_(m); if (gone && typeof pmOut_ === 'function') pmOut_(m); if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
+// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs), 기능 권한(Perm.gs), 직책 지정과 이용 순위(News.gs)도 지우고, 포인트 기록(Point.gs)에서는 이름을 지웁니다
+function chatEnd_(m, gone) { if (gone && typeof ptOut_ === 'function') ptOut_(m); if (gone && typeof nwOut_ === 'function') nwOut_(m); if (gone && typeof pmOut_ === 'function') pmOut_(m); if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
 
 /* ---------- 시스템 관리자 계정 ---------- */
 // 시스템 관리는 한 사람의 계정에서만 열립니다(노무사님 결정, 2027. 1. 1.). 비공개 표(RANK_TABLE)에서 owner 로 적은 사람이 비밀번호를 맞게 넣고 처음 열 때

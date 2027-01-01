@@ -562,5 +562,5 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
   // tools: 「법인 의견서」 탭(opinions.js)이 함께 쓰는 파일 읽기와 글자 표시
-  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, key: key, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
+  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, key: key, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (window.NLRC_POINT) window.NLRC_POINT.rule(on, w); if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
 })();
