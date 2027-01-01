@@ -155,7 +155,8 @@
   function personal(L, s0, me) {
     var week = !!s0;
     var from = 480, to = 1140; L.forEach(function (x) { if (x.t) { from = Math.min(from, Math.floor(x.t[0] / 60) * 60); to = Math.max(to, Math.ceil(x.t[1] / 60) * 60); } });
-    var H = week ? (to - from) * 0.7 : 76, k = H / (to - from), min = week ? 24 : 19;
+    // 주간은 한 시간이 19px(노무사님 선택, 2027. 1. 1.). 낮은 칸에는 시각과 장소 한 줄만 적고 비고는 마우스를 올리면 나옵니다
+    var H = week ? (to - from) * 19 / 60 : 76, k = H / (to - from), min = week ? 18 : 19, low = function (o) { return week && o.h < 34; };
     // 월간은 하루 2~3건에 맞춰 낮게 둡니다. 하루에 5건이 넘는 날이 있으면 그 달의 칸을 모두 같은 만큼 높입니다
     if (!week) { var cnt = {}; L.forEach(function (x) { cnt[x.day] = (cnt[x.day] || 0) + 1; H = Math.max(H, cnt[x.day] * min); }); }
     // 월간은 칸이 낮아 나란히 놓으면 읽기 어려우므로, 시각 순서대로 위아래로 쌓습니다
@@ -172,11 +173,11 @@
         if (C.length && top >= end - 0.5) { put(); end = 0; }
         C.forEach(function (c) { if (c.top + c.h > top + 0.5) used.push(c.lane); }); for (var l = 0; used.indexOf(l) >= 0; l++); var o = { x: x, top: top, h: h, lane: l }; C.push(o); T.push(o); end = Math.max(end, top + h);
       }); put();
-      return '<div class="of-tl" style="height:' + H + 'px">' + T.map(function (o) { var x = o.x; return '<div class="of-bk' + (x.room ? ' room' : '') + can(x) + '" title="' + esc(tip(x)) + '" style="top:' + o.top.toFixed(1) + 'px;height:' + (o.h - 1).toFixed(1) + 'px;left:' + (100 * o.lane / o.n).toFixed(2) + '%;width:' + (100 / o.n).toFixed(2) + '%"><b>' + esc(!x.t ? x.time + ' (시각 없음)' : week ? x.time : x.time.slice(0, 5)) + '</b> ' + esc(x.place) + (week && (x.memo || x.mates) ? '<small>' + esc([x.memo, nz(x.name) === me ? x.mates : [x.name].concat(x.mates.split(/, */).filter(function (s) { return nz(s) !== me; })).join(', ')].filter(Boolean).join(' / ')) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+      return '<div class="of-tl" style="height:' + H + 'px">' + T.map(function (o) { var x = o.x; return '<div class="of-bk' + (x.room ? ' room' : '') + (low(o) ? ' low' : '') + can(x) + '" title="' + esc(tip(x)) + '" style="top:' + o.top.toFixed(1) + 'px;height:' + (o.h - 1).toFixed(1) + 'px;left:' + (100 * o.lane / o.n).toFixed(2) + '%;width:' + (100 / o.n).toFixed(2) + '%"><div style="max-height:' + Math.max(1, Math.floor((o.h - 2) / 16.2)) * 16.2 + 'px"><b>' + esc(!x.t ? x.time + ' (시각 없음)' : week ? x.time : x.time.slice(0, 5)) + '</b> ' + esc(x.place) + (week && !low(o) && (x.memo || x.mates) ? '<small>' + esc([x.memo, nz(x.name) === me ? x.mates : [x.name].concat(x.mates.split(/, */).filter(function (s) { return nz(s) !== me; })).join(', ')].filter(Boolean).join(' / ')) + '</small>' : '') + '</div></div>'; }).join('') + '</div>';
     };
     var note = L.length ? '' : '<p class="sh-meta">이 ' + (week ? '주' : '달') + '에 내 일정이 없습니다.</p>';
     if (!week) return note + '<div class="of-px"><div class="of-pm">' + days() + '<div class="of-g">' + cells(L, line) + '</div></div></div>';
-    var h = '', ax = ''; for (var i = from; i <= to; i += 60) ax += '<span style="top:' + (i - from) * k + 'px">' + hm(i) + '</span>';
+    var h = '', ax = ''; for (var i = from; i <= to; i += 120) ax += '<span' + (i === to ? ' class="end"' : '') + ' style="top:' + (i - from) * k + 'px">' + hm(i) + '</span>';
     for (i = 0; i < 7; i++) { var dd = add(s0, i); h += '<div class="of-wd' + (dd === today() ? ' today' : '') + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '"><div class="h">' + +dd.slice(8) + '일 (' + WD[i] + ')</div>' + line(L.filter(function (x) { return x.day === dd; })) + '</div>'; }
     return note + '<div class="of-px"><div class="of-pw" style="--hour:' + 60 * k + 'px"><div class="of-ax"><div style="height:' + H + 'px">' + ax + '</div></div>' + h + '</div></div>';
   }
