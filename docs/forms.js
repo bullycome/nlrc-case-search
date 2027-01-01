@@ -147,7 +147,7 @@
     w.innerHTML = (PUB ? '<div class="fm-seg" role="group" aria-label="자료 구분"><button type="button" data-act="seg" data-v="mine">회원사 자료</button><button type="button" data-act="seg" data-v="pub">공공기관 자료</button></div>' : '') + '<div id="fmMine"></div><div id="fmPub"></div>';
     seg(SEG); load();
   }
-  function seg(v) {                                           // 회원사 서류와 공개된 공공기관 규정을 따로 보여 줍니다
+  function seg(v) {                                           // 회원사 서류와 공개된 공공기관 자료를 따로 보여 줍니다
     SEG = v; $('fmMine').hidden = v !== 'mine'; $('fmPub').hidden = v !== 'pub';
     w.querySelectorAll('[data-act="seg"]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
     if (v === 'pub') PUB.mount($('fmPub'), dlg, { esc: esc, ko: ko, uniq: uniq, ymd: ymd, flat: flat, terms: terms, reOf: reOf, hl: hl, cut: cut, headOf: headOf, top: top, RE: RE, years: years, yearOf: yearOf });
