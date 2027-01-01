@@ -5,7 +5,8 @@
   var lock = document.getElementById('lock');
   if (!lock) return;
   // ▼ 장면: name 이름, img 사진(필수), mp4 영상(없으면 사진만), at 화면이 좁을 때 보여 줄 가로 위치
-  var LIST = [['법전과 서류 검토', 'law', '62%'], ['한강과 서울', 'hangang', '20%'], ['큰 나무', 'tree', '48%']].map(function (a) { return { name: a[0], img: 'login-bg/' + a[1] + '.jpg', mp4: 'login-bg/' + a[1] + '.mp4', at: a[2] }; });
+  // 이름, 파일, 좁은 화면에서 보일 가로 위치, 사진만 있으면 1(천천히 확대되는 움직임만)
+  var LIST = [['법전과 서류 검토', 'law', '62%'], ['여의도와 한강', 'yeouido', '42%', 1], ['큰 나무', 'tree', '48%']].map(function (a) { return { name: a[0], img: 'login-bg/' + a[1] + '.jpg', mp4: a[3] ? '' : 'login-bg/' + a[1] + '.mp4', at: a[2] }; });
   var STAY = 9000, con = navigator.connection || {};
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, light = still || con.saveData;
   var cur = -1, paused = still, closed = false, timer = 0, S;
