@@ -50,7 +50,7 @@
   // ---------- 공유 목록 ----------
   function load() {
     $('shList').innerHTML = '<div class="lw-card lw-empty">공유 자료를 불러오는 중입니다.</div>';
-    call({ t: 'list' }).then(function (d) { ITEMS = d.items; draw(); }).catch(function (e) {
+    return call({ t: 'list' }).then(function (d) { ITEMS = d.items; draw(); }).catch(function (e) {
       $('shList').innerHTML = '<div class="lw-card lw-empty">' + esc(e.message) + ' <button type="button" data-act="reload">다시 불러오기</button></div>';
     });
   }
@@ -64,8 +64,21 @@
     });
     $('shList').innerHTML = a.length ? '<div class="lw-hint sh-count">공유 자료 ' + a.length + '건</div>' + a.map(function (x) {
       return '<div class="lw-card sh-item"><div><h3>' + esc(x.title) + NLRC_NEW.badge(x.date) + '</h3><div class="sh-meta">' + meta(x) + '</div>' + (x.desc ? '<p>' + esc(x.desc) + '</p>' : '') + '</div>' +
-        (x.dl === false ? '<span class="sh-meta">내려받기 제한</span>' : '<button type="button" data-act="get" data-id="' + esc(x.id) + '" aria-label="' + esc(x.title) + ' 내려받기">내려받기</button>') + '</div>';
+        (x.dl === false ? '<span class="sh-meta">내려받기 제한</span>' + sendBtn(x) : '<button type="button" data-act="get" data-id="' + esc(x.id) + '" aria-label="' + esc(x.title) + ' 내려받기">내려받기</button>' + sendBtn(x)) + '</div>';
     }).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 자료가 없습니다.' : '아직 공유된 자료가 없습니다. 「자료 올리기」로 첫 자료를 올려 주세요.') + '</div>';
+  }
+  // 「공유」(send.js)로 보낼 내용과, 받은 사람이 그 자료를 찾는 길(chat.js 의 go)
+  function sendBtn(x) { return ' <button type="button" data-send="share" data-id="' + esc(x.id) + '">공유</button>'; }
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).share = function (b) {
+    var x = ITEMS.filter(function (y) { return y.id === b.dataset.id; })[0];
+    return x && { title: x.title, cite: ['업무자료 공유', x.cat, x.by, ymd(x.date)].filter(Boolean).join(', '), text: (x.desc ? x.desc + '\n\n' : '') + (x.dl === false ? '내려받기가 제한된 자료입니다.' : '「자료 보기」를 누르면 파일(' + x.ext.toUpperCase() + ' ' + size(x.size) + ')을 내려받는 화면이 열립니다.'), app: 'share|' + x.id };
+  };
+  function find(id) {
+    (ITEMS ? Promise.resolve() : load()).then(function () {
+      var x = (ITEMS || []).filter(function (y) { return y.id === id; })[0]; if (!ITEMS) return;
+      $('shCat').value = ''; $('shQ').value = x ? x.title : ''; draw();
+      if (!x) $('shList').insertAdjacentHTML('afterbegin', '<div class="lw-card lw-empty">공유받은 자료를 찾지 못했습니다. 공개가 중지되었거나 삭제된 자료입니다.</div>');
+    });
   }
   function save(b, req) {
     var t = b.textContent; b.disabled = true; b.textContent = '받는 중';
@@ -320,5 +333,5 @@
     });
   }
 
-  window.NLRC_SHARE = { call: call, isRuling: isRuling, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
+  window.NLRC_SHARE = { call: call, find: find, isRuling: isRuling, textLib: textLib, docs: docs, rulings: rulings, rev: function () { return REV; }, download: function (b, id) { save(b, { t: 'get', id: id }); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (on && !ITEMS) load(); } };
 })();

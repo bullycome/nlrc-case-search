@@ -204,7 +204,7 @@
   function what(x) { return { set: 'i', id: x.id, no: x.no, date: x.date, title: x.title, text: x.text }; }
   function card(r, n) {
     var u = r.x.u, x = u.x, s = D.sources[x.s];
-    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (x.share && x.share.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + (x.share ? '' : '<button type="button" data-chat="interp|i|' + esc(x.no || x.title) + '" data-t="' + esc(x.title) + '" data-s="' + esc(cite(x)) + '">메신저로 보내기</button>') + '</div>' +
+    var h = '<div class="gd-card" data-n="' + n + '"><h3>' + mk(x.title) + '</h3><div class="gd-src"><b>' + (esc(cite(x)) || '회시번호·날짜 표시 없음') + '</b>' + NLRC_NEW.badge(x.at) + '</div><div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (x.share && x.share.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '<button type="button" data-send="interp">공유</button></div>' +
       window.NLRC_PREC.source([['출처', s.title], ['분야', x.cat], ['실린 자료', x.src], ['공유', x.share && [x.share.by && '올린 사람 ' + x.share.by, ymd(x.at) + ' 「업무자료 공유」'].filter(Boolean).join(', ')], ['같은 회시', (x.d || []).map(function (a) { return a[0] + (a[1] ? ' (회시일 ' + ymd(a[1]) + '로 표기)' : ''); }).join(', ')], ['같은 내용의 다른 번호', (x.n || []).join(', ')]]);
     if (CF) h += CF.box(what(x));
     h += (window.NLRC_GUIDES ? window.NLRC_GUIDES.related(what(x)) : '');
@@ -247,6 +247,18 @@
     })();
   }
 
+  // 원문 주소. 국가법령정보센터와 고용노동부 누리집에서 받은 것만 있습니다(tools/interp/fetch.mjs 가 받는 주소)
+  function origin(x) {
+    if (x.share || !/^\d+$/.test(x.id)) return '';
+    if (x.s === 'e') return 'https://www.law.go.kr/LSW/expcInfoP.do?expcSeq=' + x.id;
+    if (x.s !== 'm') return '';
+    return x.src === '고용노동부 홈페이지 행정해석' ? 'https://www.moel.go.kr/info/publicdata/qnrinfo/qnrInfoView.do?qnr_uid=' + x.id : 'https://www.law.go.kr/LSW/cgmExpcInfoP.do?cgmExpcDatSeq=' + x.id + '&ofiClsCd=350101';
+  }
+  // 「공유」(send.js)로 보낼 내용
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).interp = function (b) {
+    var r = LIST[+b.closest('.gd-card').dataset.n], u = r.x.u, x = u.x;
+    return { title: x.title, cite: [cite(x), D.sources[x.s].by].filter(Boolean).join(', '), text: u.t, url: origin(x), app: x.share ? 'share|' + x.share.id : 'interp|i|' + (x.no || x.title) };
+  };
   window.NLRC_INTERP = {
     go: goTo,
     show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) start(); },

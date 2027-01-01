@@ -29,6 +29,8 @@
 .ch-m.me .ch-t{background:var(--accbg)}
 .ch-at{margin-top:2px;color:var(--muted);font-size:11.5px}
 .ch-k{display:flex;flex-direction:column;gap:3px;align-items:flex-start;white-space:normal}
+.ch-k+div{margin-top:8px}
+.ch-long{max-height:320px;overflow-y:auto}
 .ch-k:not(:first-child){margin-top:7px;padding-top:7px;border-top:1px solid var(--dot)}
 .ch-k small{color:var(--muted)}
 .ch-k button{padding:4px 11px;font-size:12.5px}
@@ -66,6 +68,4 @@
 @media (max-width:900px){#sideNav .lb .ch-nb{display:none}#sideNav .ic .ch-nb,#sideNav:hover .ic .ch-nb{display:inline-block;top:-5px;left:13px}}
 @keyframes ch-in{from{opacity:0;transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){#sideNav .ch-new{animation:none;background:#ffd3d0;color:#b71c1c}.ch-pop{animation:none}}
-[data-chat]{display:none!important}
-body.chat-on [data-chat]{display:inline-block!important}
 @media (max-width:900px){.ch{flex-direction:column;height:auto}.ch-side{flex:none;max-height:260px}.ch-main{height:calc(100vh - 170px);min-height:420px;flex:none}}

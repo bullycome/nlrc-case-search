@@ -316,5 +316,5 @@
   if (CH) CH.bind(w);
   // 모두에게 열면, 로그인하자마자 연결해 접속 표시와 「새 글」 표시가 나오게 합니다
   if (CH && ready('chat')) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); CH.start().catch(function () { }); } }, 1000); }
-  window.NLRC_OFFICE = { tabs: TABS, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: function (el) { var a = document.createElement('div'), b = document.createElement('div'); el.innerHTML = ''; el.append(a, b); lines(a); if (window.NLRC_WORK) window.NLRC_WORK.perms(b, why); } };
+  window.NLRC_OFFICE = { tabs: TABS, ready: ready, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: function (el) { var a = document.createElement('div'), b = document.createElement('div'); el.innerHTML = ''; el.append(a, b); lines(a); if (window.NLRC_WORK) window.NLRC_WORK.perms(b, why); } };
 })();
