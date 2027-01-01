@@ -255,7 +255,7 @@ function ofMove_() {
       file.moveTo(dir);
       ss.setSpreadsheetTimeZone(old.getSpreadsheetTimeZone());   // 시간대가 다르면 옮긴 시각이 달라집니다
       var blank = ss.getSheets()[0];
-      [OF_LINE, OF_DOC, OF_OUT, WK_DOC, WK_PERM].filter(function (t) { return t.book === k; }).forEach(function (t) {
+      [OF_LINE, OF_DOC, OF_OUT, WK_DOC, WK_PERM, WK_CO].filter(function (t) { return t.book === k; }).forEach(function (t) {
         var from = old.getSheetByName(t.name), h = t.head, sh;
         if (from) { sh = from.copyTo(ss); sh.setName(t.name); moved.push([t, from, sh]); return; }
         sh = ss.insertSheet(t.name); if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());

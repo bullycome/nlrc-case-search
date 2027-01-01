@@ -106,6 +106,15 @@
 #officeWrap .sh-form .of-row input::-webkit-date-and-time-value{margin:0;text-align:left}
 #officeWrap .sh-form .of-row input::-webkit-datetime-edit{padding:0}
 #officeWrap .wk-f select,#officeWrap .wk-f input{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0;line-height:normal}
+#wkRoot .wk-tab{margin-bottom:14px;background:#fff}#wkRoot .wk-tab button{padding:10px 20px;background:none;font-size:15px}#wkRoot .wk-tab button.on{background:var(--brand)}
+.wk-old{color:var(--red)}
+.wk-f .sp{flex:1}.co-g{margin:0 0 8px;color:var(--muted);font-size:13px}#coNew[hidden],.co-t tr[hidden],#coNo[hidden]{display:none}#coNew input{width:280px}
+#wkRoot .co-t{min-width:1180px;table-layout:fixed}.co-t th{position:sticky;top:0}.co-t th:first-child,.co-t td:first-child{width:200px}
+#wkRoot .co-t td{padding:4px 3px;vertical-align:middle}.co-t thead th:nth-child(3){width:180px}.co-t thead th:nth-child(2){width:455px}.co-t thead th:last-child{width:84px}
+#wkRoot .co-t input,#wkRoot .co-t select{box-sizing:border-box;width:100%;height:34px;padding:0 8px;border:1px solid transparent;border-radius:7px;background-color:#fff;font-size:13.5px;line-height:normal;text-overflow:ellipsis}
+#wkRoot .co-t select{padding-right:20px;border-color:var(--line);background-position:right 7px center}#wkRoot .co-t select.no{color:#b5b8b2}
+#wkRoot .co-t input[data-cf=co]{background:none;font-weight:700}#wkRoot .co-t input[data-cf=term],#wkRoot .co-t input[data-cf=memo],#wkRoot .co-t tr:hover input{border-color:var(--line)}
+#wkRoot .co-t input:focus,#wkRoot .co-t select:focus{border-color:var(--brand2)}#wkRoot .co-t .bad{border-color:var(--red);background-color:#fff1f0}
 #officeWrap .wk-f input[type=search]{-webkit-appearance:none;appearance:none}
 #ofOut .of-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
 #ofOut .of-wide{grid-column:span 2}
