@@ -27,6 +27,7 @@ function point_(r) {
     case 'me': ptSettle_(); return ptMe_(m);
     case 'share': pmNeed_(m, 'point', r); return ptShare_(m, r);
     case 'rule': pmNeed_(m, 'point', r); return ptRule_(m, r);
+    case 'mine': return ptMine_(m);
     case 'asks': ptMgr_(m, 'mgr.ask'); return ptAskAll_(m);
     case 'decide': ptMgr_(m, 'mgr.ask'); return ptDecide_(m, r);
     case 'rates': ptMgr_(m, 'mgr.rate'); return ptRates_(m);
@@ -101,6 +102,16 @@ function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { retur
 function ptMe_(m) {
   var R = ptRows_();
   return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
+}
+// 「내 정보」의 실적 집계와 최근 1달 취득내역. 경험치는 지금 기준으로 세고, 계급이 없는 회원(관리자, 팀장 등)에게는 주지 않습니다
+function ptMine_(m) {
+  var R = ptRows_().filter(function (x) { return x.no === m.no; }), P = ptPer_(), lv = ptLv_(m, R), sum = function (f) { return R.reduce(function (s, x) { return s + (x.st === '완료' && f(x) ? x.pt : 0); }, 0); };
+  var d = new Date(), n = d.getDate(); d.setMonth(d.getMonth() - 1); if (d.getDate() !== n) d.setDate(0); var from = iso_(d).slice(0, 10);      // 3월 31일의 한 달 전은 2월 말일
+  return { ok: true, bal: ptBal_(m.no, R), earn: ptEarn_(m.no, R), used: -sum(function (x) { return /^(읽기|다운로드)$/.test(x.kind); }), adj: sum(function (x) { return /^(지급|회수)$/.test(x.kind); }),
+    wait: R.reduce(function (s, x) { return s + (x.st === '대기' ? x.pt : 0); }, 0), exp: lv ? lv.exp : null, from: from,
+    got: R.filter(function (x) { return (ptIs_(x.kind) || x.kind === '지급') && /^(완료|대기)$/.test(x.st) && iso_(x.at).slice(0, 10) >= from; }).reverse().map(function (x) {
+      return { at: iso_(x.at), kind: x.kind, what: x.what, pt: x.pt, st: x.st, exp: lv && ptIs_(x.kind) ? Math.round(P[x.kind] * ptRatio_(x) * 10) / 10 : 0 };
+    }) };
 }
 
 /* ---------- 올리기 ---------- */
