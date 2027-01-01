@@ -22,6 +22,9 @@ var WK_WAS = { '컨설팅(인사제도)': '컨설팅', '괴롭힘/성희롱/징�
 var WK_CO = { book: 'work', name: '회원사 관리', head: ['등록번호', '등록 시각', '고친 시각', '고친 사람', '회원사', '담당자1', '담당자2', '담당자3', '담당자4', '담당자5', '계약기간', '비고', '지운 시각'] };
 // 처음 한 번 넣는 회원사 명단. 회사 이름이 있으므로 이 저장소에는 적지 않습니다. 비공개 파일에서 채워 붙여 넣습니다(한 줄에 회원사|담당자,담당자|계약기간|비고)
 var WK_CO_SEED = '';
+// 담당자로 고를 수 있는 사람. 처음 한 번 아래 이름을 시트에 넣고, 그 뒤에는 시트에서 이름을 더하거나 지우면 화면에 바로 나옵니다. 이름은 비공개 파일에서 채웁니다
+var WK_WHO = { book: 'work', name: '담당 노무사', head: ['이름'] };
+var WK_WHO_SEED = '';
 var WK_MANY = 1000;                                            // 엑셀로 한 번에 올리는 줄 수
 
 function work_(m, r) {
@@ -147,8 +150,18 @@ function wkCo_(m) {
     var t = function (y) { return y instanceof Date ? iso_(y).slice(0, 10) : String(y); }, w = x.slice(5, 10).map(t);
     w.forEach(function (n) { if (n) used[n] = 1; }); items.push({ id: String(x[0]), co: t(x[4]), who: w, term: t(x[10]), memo: t(x[11]) });
   });
-  rows_().map(view_).filter(usable_).forEach(function (x) { used[x.name] = 1; });
-  return { ok: true, items: items, names: Object.keys(used).sort() };
+  var names = wkWho_();
+  if (!names.length) { rows_().map(view_).filter(usable_).forEach(function (x) { used[x.name] = 1; }); names = Object.keys(used).sort(); }   // 명단이 없으면 회원 이름에서 고릅니다
+  return { ok: true, items: items, names: names };
+}
+function wkWho_() {
+  var p = PropertiesService.getScriptProperties(), get = function () { return ofRows_(WK_WHO).map(function (x) { return clean_(x[0], 40); }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }); };
+  if (WK_WHO_SEED && !p.getProperty('WK_WHO_SEED')) locked_(function () {
+    if (p.getProperty('WK_WHO_SEED')) return;
+    if (!get().length) { var V = WK_WHO_SEED.split(',').map(function (n) { return [txt_(n)]; }); ofSheet_(WK_WHO).getRange(2, 1, V.length, 1).setValues(V); }
+    SpreadsheetApp.flush(); p.setProperty('WK_WHO_SEED', '1');
+  });
+  return get();
 }
 // 명단을 처음 한 번만 넣습니다. 한 번 넣은 뒤에는 코드를 다시 붙여 넣어도 회원들이 고친 내용을 건드리지 않습니다
 function wkCoSeed_() {
