@@ -10,6 +10,25 @@ const REGROUP = [['취업규칙', /취업\s*규칙/], ['징계상벌', /징계|�
 const hide = s => s.replace(/(?<!\d)\d{6}(\s*-\s*)[1-8]\d{6}(?!\d)/g, '******$1*******');
 const mail = s => s.replace(/[\w.+-]+@(?=[\w-]+\.)/g, '***@');      // 협약에 붙은 공문의 담당자 이메일
 
+// 협약 끝의 서명란은 마지막 조항의 본문에 붙어 나오므로 따로 떼고, 도장과 손글씨에서 나온 글자는 뺍니다
+const JOB = /(?:위\s*원\s*장|지\s*부\s*장|지\s*회\s*장|분\s*회\s*장|원\s*장|이\s*사\s*장|사\s*장|총\s*장|관\s*장|회\s*장|소\s*장|단\s*장|본\s*부\s*장|병\s*원\s*장|대\s*표|총\s*재|행\s*장|직\s*무\s*대\s*행|교섭\s*위원)/;
+const DAY = /^(?:체결일\s*[:：]?\s*)?(?:서기\s*)?20\d\d\s*[.년]\s*(?:\d{0,2}\s*[.월]\s*){0,1}(?:\d{0,2}\s*[.일]?)?\s*$/;
+const DAYS = /^20\d\d\s*[.년]\s*\d{1,2}\s*[.월]\s*\d{1,2}\s*[.일]?\s+[가-힣]/, END = /(?:한다|있다|없다|된다|아니한다|따른다)\.?$/;
+function sign(A) {
+  return A.flatMap(a => {
+    const L = a[2].split('\n'), n = s => s.replace(/\s/g, '').length;
+    for (let i = a[1] || a[0] ? 0 : 1; i < L.length; i++) {
+      const R = L.slice(i);
+      const one = DAYS.test(L[i].trim()) && JOB.test(L[i]) && !END.test(L[i].trim()), day = DAY.test(L[i].trim());      // 날짜와 서명이 한 줄로 이어진 협약도 있습니다
+      if (!one && !(DAY.test(L[i].trim()) || JOB.test(L[i]) && n(L[i]) < 30 && !/[다요]\.?$/.test(L[i]))) continue;
+      if (!R.some(l => JOB.test(l) || day && R.length < 6 && /노동조합|노조|지부/.test(l)) || R.some(l => /(?:한다|있다|없다|된다|아니한다)\.?$|^제\s*\d+\s*조|별표|부\s*칙/.test(l.trim())) || R.reduce((s, l) => s + n(l), 0) / R.length > 32 && !one) continue;
+      const K = R.filter(l => DAY.test(l.trim()) || one || JOB.test(l) || (l.match(/[가-힣]/g) || []).length >= 6).filter(l => !/읽지 못함/.test(l));
+      return [[a[0], a[1], L.slice(0, i).join('\n').trim(), a[3], a[4]], ['', '', K.join('\n'), '서명란', '']].filter(x => x[0] || x[1] || x[2]);
+    }
+    return [a];
+  });
+}
+
 (async () => {
   const D = JSON.parse(fs.readFileSync(plan)), b = await chromium.launch(), pages = [];
   for (let i = 0; i < 4; i++) {
@@ -29,8 +48,17 @@ const mail = s => s.replace(/[\w.+-]+@(?=[\w-]+\.)/g, '***@');      // 협약에
         const R = d.files.map(f => JSON.parse(fs.readFileSync(path.join(dir, f + '.json')))); d.ocr = R.some(r => r.ocr);
         return R.flatMap(r => r.p || []).map(s => d.group === '단체협약' ? mail(hide(s)) : hide(s));
       });
-      const A = await p.evaluate(T => T.map(t => /[가-힣]/.test(t.join('')) ? NLRC_FORMS.split(t).map(a => [a.no, a.title, a.text, a.extra, a.key]) : []), T);
-      part.forEach((d, k) => { d.arts = A[k]; });
+      const A = await p.evaluate(([T, pact]) => T.map((t, n) => {
+        const A = /[가-힣]/.test(t.join('')) ? NLRC_FORMS.split(t).map(a => [a.no, a.title, a.text, a.extra, a.key]) : [];
+        // 한 파일에 협약 두 개가 이어진 것: 부칙 뒤에서 다시 제1조부터 길게 이어지면 부칙이 아니라 다음 협약의 본문입니다
+        if (pact[n]) for (let i = 0, j; i < A.length; i = j) {
+          const no = k => +(/^제(\d+)조/.exec(A[k][0]) || [0, 0])[1]; j = i + 1; if (A[i][3] !== '부칙') continue;
+          while (j < A.length && A[j][3] === '부칙' && !(no(j) && no(j) < 4 && no(j) < Math.max(...A.slice(i, j).map((_, k) => no(i + k))))) j++;
+          if (j - i >= 12 && Math.max(...A.slice(i, j).map((_, k) => no(i + k))) >= 12) for (let k = i; k < j; k++) { A[k][3] = ''; A[k][4] = NLRC_FORMS.key(A[k][1], A[k][2]); }
+        }
+        return A;
+      }), [T, part.map(d => d.group === '단체협약')]);
+      part.forEach((d, k) => { d.arts = d.group === '단체협약' ? sign(A[k]) : A[k]; });
     }
   }));
   await b.close();
