@@ -246,7 +246,7 @@
     R.find.forEach(function (x) { n[x.lv]++; });
     var cnt = function (g) { return ROWS.filter(function (w) { return w.g === g; }).length; };
     var sum = function (to, k, t, c) { return k ? '<a href="#' + to + '" data-go="' + to + '" class="' + (c || '') + '"><b>' + k + '</b>' + t + '</a>' : '<span><b>0</b>' + t + '</span>'; };
-    dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div>' + DOWN + '<button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
+    dlg.innerHTML = '<div class="ru-top"><div><h2 id="ruT">취업규칙 검토결과</h2><div class="ru-dim">' + esc(f.name) + ', ' + (R.mode === 'para' ? '조문 구분 없음' : '조문 ' + R.count + '개') + '</div></div>' + DOWN + '<button type="button" data-send="rules">공유</button><button type="button" data-act="copy">표 복사</button><button type="button" data-act="close">닫기</button></div>' +
       '<div class="ru-body" tabindex="0"><div class="ru-pad">' + (warn ? '<div class="ru-warn">' + esc(warn) + '</div>' : '') + '<div class="ru-warn" id="ruStale" hidden></div>' +
       '<div class="ru-sum' + (cnt('mine') ? ' six' : '') + '">' + (cnt('mine') ? sum('ruG_mine', cnt('mine'), '추가 지침') : '') + sum('ruG_add', cnt('add'), '신설이 필요한 조항') + sum('ruG_fix', cnt('fix'), '개정이 필요한 조항') + sum('ruL_X', n.X, '위법 소지', 'x') + sum('ruL_U', n.U, '개정법 미반영') + sum('ruL_Q', n.Q, '확인 필요') + '</div><p class="ru-dim">' + USE + '</p></div>' +
       table(ROWS, '') +
@@ -337,6 +337,14 @@
       return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = TOOL[k][0]; s.onload = function () { ok(window[TOOL[k][1]]); }; s.onerror = no; document.head.appendChild(s); });
     });
   }
+  // 「공유」(send.js)로 보낼 내용: 요약과 워드 파일
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).rules = function () {
+    var f = CUR, h = sheet(f), G = { mine: '추가 지침', add: '신설 필요', fix: '개정 필요' };
+    return { title: '취업규칙 검토결과', cite: f.name, always: true, name: ('취업규칙 검토결과_' + f.name.replace(/\.[^.]+$/, '')).normalize('NFC').slice(0, 100) + '.docx',
+      text: Object.keys(G).map(function (g) { var a = ROWS.filter(function (w) { return w.g === g; }); return a.length ? '[' + G[g] + ' ' + a.length + '건]\n' + a.map(function (w) { return '- ' + nameOf(w); }).join('\n') : ''; }).filter(Boolean).join('\n\n') + '\n\n이유, 개정안, 근거는 함께 보낸 워드 파일에 있습니다.',
+      warn: '검토한 취업규칙의 파일 이름과 조문이 그대로 전달됩니다. 회사 이름 등 알리면 안 되는 내용이 있는지 확인해 주세요.',
+      file: function () { return tool('docx').then(function (P) { return P.make(h, '취업규칙 검토결과'); }, function () { throw new Error('워드 파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }); } };
+  };
   function down(f, b, k) {
     var t = b.textContent; b.disabled = true; b.textContent = TOOL[k][2] + ' 만드는 중';
     function end(m, ms) { b.textContent = m; setTimeout(function () { b.disabled = false; b.textContent = t; }, ms); }
@@ -377,5 +385,5 @@
       setTimeout(function () { b.textContent = '표 복사'; }, 2000);
     }
   });
-  window.NLRC_RULES = { show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { closeAll(); return; } if (!$('ruForm')) draw(); } };
+  window.NLRC_RULES = { docx: function () { return tool('docx'); }, show: function (on) { w.style.display = on ? 'block' : 'none'; if (!on) { closeAll(); return; } if (!$('ruForm')) draw(); } };
 })();

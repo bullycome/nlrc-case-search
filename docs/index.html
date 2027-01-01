@@ -22,12 +22,13 @@
 <link rel="stylesheet" href="share.css?v=20261222u">
 <link rel="stylesheet" href="rules.css?v=20261225j">
 <link rel="stylesheet" href="forms.css?v=20261231p">
-<link rel="stylesheet" href="opinions.css?v=20270101p">
+<link rel="stylesheet" href="opinions.css?v=20270101s">
 <link rel="stylesheet" href="terms.css?v=20261224t">
 <link rel="stylesheet" href="member.css?v=20270101w">
 <link rel="stylesheet" href="office.css?v=20270101w">
 <link rel="stylesheet" href="work.css?v=20270101s">
-<link rel="stylesheet" href="chat.css?v=20270101m">
+<link rel="stylesheet" href="chat.css?v=20270102a">
+<link rel="stylesheet" href="send.css?v=20270102a">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
 *{box-sizing:border-box}
@@ -48,6 +49,7 @@ header .sub{color:var(--muted);font-size:calc(12.5px - 1pt)}
 select,input[type=date]{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px}
 button{padding:9px 14px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
 button:hover{background:#f5f7fb}
+dialog:focus{outline:none}:where(button):focus-visible{outline:2px solid var(--brand2);outline-offset:1px}
 button.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
 button.primary:hover{background:#08561f}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px;align-items:center}
@@ -146,7 +148,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
 #lock button{width:100%;padding:11px}
 #pwErr{color:var(--red);font-size:12.5px;min-height:18px;margin-top:8px}
 </style>
-<link rel="stylesheet" href="login-scene.css?v=20270101e">
+<link rel="stylesheet" href="login-scene.css?v=20270101f">
 </head>
 <body>
 <div id="lock"><div class="lb"><img src="logo-light.svg?v=20270101a" alt="홍익노무법인"><h2>자문업무 도우미</h2><p>홍익노무법인 구성원만 접속 가능합니다.<br>비밀번호를 입력해 주세요.</p><form id="lockForm" autocomplete="off"><input type="password" id="pw" placeholder="비밀번호"><button class="primary" type="submit" id="pwBtn">열기</button></form><div id="pwErr"></div><div class="tm-agree">「열기」를 누르면 <button type="button" class="tm-link" data-terms>이용약관</button>에 동의한 것으로 봅니다. 허락 없는 자동 수집과 AI를 통한 수집·반출·이용은 금지됩니다.</div></div></div>
@@ -622,7 +624,7 @@ function render(keep){
     '<td><div class="src" style="margin-bottom:2px">'+esc(r.top)+'</div><span class="tag cat">'+esc(catLabel(r.cat))+'</span><div class="src">'+esc(r.sub.join(', '))+(r.htypes.length?' / 괴롭힘 유형: '+esc(r.htypes.join(', ')):'')+'</div></td>'+
     '<td class="sum">'+keyMark(r.summary,q,r)+cf+'</td>'+
     '<td>'+r.disc.map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join('')+'</td>'+
-    '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a> <button type="button" data-chat="case|'+esc(r.key)+'" data-t="'+esc(r.sahang)+'" data-s="'+esc(r.comm+' '+r.caseNo)+'">메신저로 보내기</button></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
+    '<td class="ex"><b style="font-size:12.5px">'+hl(r.sahang,q)+'</b><details><summary>판정요지 전문 펼치기</summary><div class="full">'+keyMark(r.yoji,q,r)+'</div></details><a class="lnk" data-open="'+esc(r.key)+'">원문 보기 ↗</a> <button type="button" data-send="case" data-key="'+esc(r.key)+'">공유</button></td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:center;padding:40px" class="muted">조건에 맞는 사건이 없습니다.</td></tr>';
   var p='<span class="muted">'+list.length.toLocaleString()+'건 중 '+(list.length?((page-1)*PER+1).toLocaleString()+'–'+Math.min(page*PER,list.length).toLocaleString():0)+'</span> <button data-pg="1">≪</button><button data-pg="'+(page-1)+'">‹</button> <span>'+page+' / '+pages+'</span> <button data-pg="'+(page+1)+'">›</button><button data-pg="'+pages+'">≫</button> <select id="per">'+[25,50,100,200].map(function(n){return '<option'+(n===PER?' selected':'')+'>'+n+'</option>'}).join('')+'</select>건씩';
   $('pager').innerHTML=PREP&&!pair?'':p;stats(list);renderFacets();updSel();window.__pageKeys=slice.map(function(r){return r.key});
   var pb=$('pairbar');if(pair){pb.style.display='block';pb.innerHTML='초심·재심 연결 사건만 보는 중입니다 <button id="pairOff">전체 목록으로 돌아가기</button>'}else pb.style.display='none';
@@ -680,10 +682,13 @@ document.addEventListener('click',function(e){
   if(t.dataset.open){openOriginal(t.dataset.open);return}
   if(t.dataset.edit){var key=t.dataset.key,f=t.dataset.edit,cur=t.textContent;var v=prompt('회사성격 입력 (예: 공공, 민간)',cur==='확인불가'?'':cur);if(v===null)return;store.overrides[key]=store.overrides[key]||{};store.overrides[key][f]=v||'확인불가';saveStore();refreshAll();return}
 });
-function postForm(action,fields){var q=Object.keys(fields).map(function(n){return encodeURIComponent(n)+'='+encodeURIComponent(fields[n]==null?'':fields[n])}).join('&');var a=document.createElement('a');a.href=action+'?'+q;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
-function openOriginal(key){var r=BYKEY[key];if(!r)return;
-  if(r.isMain)postForm('https://nlrc.go.kr/nlrc/mainCase/judgment/detail.do',{jgmtSn:r.sn,jgmtDcsnSeCd:'65'});
-  else{var k=r.k;postForm('https://nlrc.go.kr/nlrc/mainCase/judgment/search/detail.do',{type:'brjuPoin',subType:'06',even_gubn:k.k3,comm_code:k.k1,even_numb:k.k2,resu_yeno:k.k4,midd_rscd:k.k5,r_merge_yesno:k.k6,r_rep_merge_yesno:k.k7,r_link_even_numb:k.k8||'',detail_gubn:''})}}
+function withQuery(action,fields){return action+'?'+Object.keys(fields).map(function(n){return encodeURIComponent(n)+'='+encodeURIComponent(fields[n]==null?'':fields[n])}).join('&')}
+function postForm(action,fields){var a=document.createElement('a');a.href=withQuery(action,fields);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+function originalUrl(r){if(r.isMain)return withQuery('https://nlrc.go.kr/nlrc/mainCase/judgment/detail.do',{jgmtSn:r.sn,jgmtDcsnSeCd:'65'});
+  var k=r.k;return withQuery('https://nlrc.go.kr/nlrc/mainCase/judgment/search/detail.do',{type:'brjuPoin',subType:'06',even_gubn:k.k3,comm_code:k.k1,even_numb:k.k2,resu_yeno:k.k4,midd_rscd:k.k5,r_merge_yesno:k.k6,r_rep_merge_yesno:k.k7,r_link_even_numb:k.k8||'',detail_gubn:''})}
+function openOriginal(key){var r=BYKEY[key];if(!r)return;var a=document.createElement('a');a.href=originalUrl(r);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}
+// 「공유」(send.js)로 보낼 내용
+(window.NLRC_SHARES=window.NLRC_SHARES||{}).case=function(b){var r=BYKEY[b.dataset.key];return r&&{title:r.sahang||r.caseNo,cite:r.comm+' '+r.caseNo+(r.isMain?'':', '+r.date.split('-').map(Number).join('. ')+'. 판정'),text:'판정결과: '+r.win+(r.result&&r.result!==r.win?' (사건결과: '+r.result+')':'')+'\n\n[판정사항]\n'+r.sahang+(r.yoji?'\n\n[판정요지]\n'+r.yoji:''),url:originalUrl(r)}};
 function openCho(key){var r=BYKEY[key];if(!r||!r.cho)return;postForm('https://nlrc.go.kr/nlrc/mainCase/judgment/search/detail.do',{type:'brjuPoin',subType:'06',even_gubn:r.cho.g||'JS',comm_code:r.cho.o,even_numb:r.cho.n,midd_rscd:r.cho.m||'',detail_gubn:'JR'})}
 function plain(){return {fetchedAt:store.fetchedAt,yoji:store.yoji.map(function(x){var o={g:x.g,comm:x.comm,caseNo:x.caseNo,caseNm:x.caseNm,date:x.date,result:x.result,k:x.k,sahang:x.sahang,yoji:x.yoji};if(x.cho)o.cho=x.cho;return o}),main:[],overrides:store.overrides,cfg:{}}}
 var saveT;function saveStore(){if(!KEY)return;clearTimeout(saveT);saveT=setTimeout(async function(){try{var p=plain();idbSet('store-enc',{f:p.fetchedAt,salt:EMBED_SALT,d:await encText(JSON.stringify(p),KEY)})}catch(e){}},300)}
@@ -793,40 +798,41 @@ $('genOp').onclick=function(){var list=Object.keys(SEL).filter(function(k){retur
 $('copyOp').onclick=function(){var t=$('opText');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}this.textContent='복사했습니다';var b=this;setTimeout(function(){b.textContent='문단 복사'},1500)};
 $('clearSel').onclick=function(){SEL={};render()};
 </script>
-<script src="terms.js?v=20261224t"></script>
+<script src="terms.js?v=20270101w"></script>
 <script src="new.js?v=20261225a"></script>
-<script src="issues.js?v=20270101t"></script>
+<script src="issues.js?v=20270102a"></script>
 <script src="guides-search.js?v=20270101a"></script>
 <script src="conflict.js?v=20261230a"></script>
-<script src="prec.js?v=20270101m"></script>
-<script src="interp.js?v=20270101v"></script>
+<script src="prec.js?v=20270102a"></script>
+<script src="interp.js?v=20270102a"></script>
 <script src="guides-pdf.js?v=20261225p"></script>
-<script src="guides.js?v=20270101v"></script>
-<script src="share.js?v=20270101v"></script>
+<script src="guides.js?v=20270102a"></script>
+<script src="share.js?v=20270102a"></script>
 <script src="rules-check.js?v=20270101a"></script>
 <script src="rules-model.js?v=20261227a"></script>
 <script src="rules-draft.js?v=20261227a"></script>
 <script src="rules-sample.js?v=20261225b"></script>
 <script src="rules-guide.js?v=20261225b"></script>
-<script src="rules.js?v=20261225o"></script>
+<script src="rules.js?v=20270102a"></script>
 <script src="vault.js?v=20261231c"></script>
 <script src="firms.js?v=20261231a"></script>
-<script src="pubrules.js?v=20270101t"></script>
-<script src="forms.js?v=20270101t"></script>
+<script src="pubrules.js?v=20270102b"></script>
+<script src="forms.js?v=20270102b"></script>
 <script src="opinions-toc.js?v=20270101m"></script>
 <script src="opinions-laws.js?v=20270101m"></script>
-<script src="opinions-read.js?v=20270101m"></script>
+<script src="opinions-read.js?v=20270101s"></script>
 <script src="opinions-map.js?v=20270101p"></script>
 <script src="opinions.js?v=20270101t"></script>
 <script src="bully.js?v=20270101t"></script>
-<script src="chat.js?v=20270101t"></script>
+<script src="chat.js?v=20270102a"></script>
+<script src="send.js?v=20270102a"></script>
 <script src="work.js?v=20270101t"></script>
-<script src="office.js?v=20270101w"></script>
+<script src="office.js?v=20270102a"></script>
 <script src="history.js?v=20270101v"></script>
-<script src="laws.js?v=20270101w"></script>
-<script src="stats.js?v=20270101v"></script>
-<script src="member.js?v=20270101w"></script>
-<script src="login-scene.js?v=20270101a"></script>
+<script src="laws.js?v=20270102a"></script>
+<script src="stats.js?v=20270101y"></script>
+<script src="member.js?v=20270101y"></script>
+<script src="login-scene.js?v=20270101f"></script>
 <script src="updates.js?v=20261231a"></script>
 
 </body>

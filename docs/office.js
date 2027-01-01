@@ -5,13 +5,16 @@
   'use strict';
   // ▼ true 로 바꾸면 이름 뒤 (준비중)과 관리자 비밀번호가 없어지고 회원 모두가 씁니다
   var READY = false;
+  // ▼ 먼저 모두에게 연 탭. 메신저는 노무사님 결정(2027. 1. 1.)
+  var OPEN = { chat: true };
+  function ready(m) { return READY || !!OPEN[m]; }
   // 휴가 종류는 노무사님이 정한 일곱 가지입니다(2027. 1. 1.). 전에 다른 종류로 올린 문서는 적힌 이름 그대로 보입니다
   var KINDS = ['연차휴가', '반차(오전)', '반차(오후)', '출산전후휴가', '배우자출산휴가', '경조휴가', '여름휴가'];
   var NAME = { leave: '휴가 등 신청', outing: '업무 일정', work: '업무 현황', approve: '결재/승인', chat: '메신저' }, TABS = {};
-  Object.keys(NAME).forEach(function (k) { TABS[k] = NAME[k] + (READY ? '' : ' (준비중)'); });
+  Object.keys(NAME).forEach(function (k) { TABS[k] = NAME[k] + (ready(k) ? '' : ' (준비중)'); });
   var V = window.NLRC_VAULT, CH = window.NLRC_CHAT;
   if (!CH) { delete NAME.chat; delete TABS.chat; }
-  if (!V && !READY) return;
+  if (!V && !READY) Object.keys(NAME).forEach(function (k) { if (!ready(k)) { delete NAME[k]; delete TABS[k]; } });
   var mode = '', gen = 0, ym = '', box = 'mine', team = '';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var two = function (n) { return ('0' + n).slice(-2); }, M = function () { return window.NLRC_MEMBER; };
@@ -308,10 +311,10 @@
     if (mode === 'leave') leave(); else if (mode === 'outing') outing(); else if (mode === 'approve') approve(); else if (mode === 'chat') CH.open(w);
     else if (mode === 'work' && window.NLRC_WORK) window.NLRC_WORK.open(w, { load: load, call: call, why: why, sure: sure });
   }
-  function open() { gen++; DOCS = null; if (CH) CH.hide(); w.innerHTML = ''; if (!mode) return; if (READY || V.on()) view(); else V.gate(w, NAME[mode], function () { if (mode) view(); }); }
-  if (!READY) V.onLock(function () { if (M()) M().forget(); if (CH) CH.stop(); open(); });
+  function open() { gen++; DOCS = null; if (CH) CH.hide(); w.innerHTML = ''; if (!mode) return; if (ready(mode) || V.on()) view(); else V.gate(w, NAME[mode], function () { if (mode) view(); }); }
+  if (!READY && V) V.onLock(function () { if (M()) M().forget(); if (CH && !ready('chat')) CH.stop(); if (!ready(mode)) open(); });
   if (CH) CH.bind(w);
   // 모두에게 열면, 로그인하자마자 연결해 접속 표시와 「새 글」 표시가 나오게 합니다
-  if (CH && READY) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); CH.start().catch(function () { }); } }, 1000); }
-  window.NLRC_OFFICE = { tabs: TABS, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: function (el) { var a = document.createElement('div'), b = document.createElement('div'); el.innerHTML = ''; el.append(a, b); lines(a); if (window.NLRC_WORK) window.NLRC_WORK.perms(b, why); } };
+  if (CH && ready('chat')) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); CH.start().catch(function () { }); } }, 1000); }
+  window.NLRC_OFFICE = { tabs: TABS, ready: ready, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: function (el) { var a = document.createElement('div'), b = document.createElement('div'); el.innerHTML = ''; el.append(a, b); lines(a); if (window.NLRC_WORK) window.NLRC_WORK.perms(b, why); } };
 })();

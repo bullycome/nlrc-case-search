@@ -21,8 +21,10 @@ var TRIAL_DAYS = 7;
 var SHEET = '회원';
 var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분', '직급'];
 var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14, rank: 15 };
-// 직급(필수). 준파트너부터는 소속팀을 비워도 됩니다(노무사님 결정, 2027. 1. 1.). docs/member.js 의 RANKS, TEAMLESS 와 같아야 합니다
-var RANKS = ['담당노무사', '책임노무사', '수석노무사', '준파트너', '파트너보', '파트너'], TEAMLESS = ['준파트너', '파트너보', '파트너'];
+// 직급과 직책은 본인이 고르지 않고 법인이 정한 표로 정합니다(노무사님 결정, 2027. 1. 1.). 표는 공개하지 않으므로 이 저장소에는 비워 두고, 구글에 붙여 넣는 코드에만 적습니다.
+// 한 번 적어 붙이면 구글 프로젝트의 스크립트 속성에도 남아, 나중에 표가 빈 코드를 붙여도 그대로 쓰입니다
+var RANK_TABLE = null;
+var TEAMLESS = ['준파트너', '파트너보', '파트너'];              // 소속팀을 비워도 되는 직급
 var FAIL_MAX = 10, FAIL_SEC = 600;                             // 10번 틀리면 10분 동안 로그인을 받지 않음
 var TOKEN_DAYS = 30;                                           // 브라우저를 계속 열어 두어도 이 날수가 지나면 다시 로그인
 
@@ -44,7 +46,7 @@ function doPost(e) {
   try {
     var bad = unset_(); if (bad) fail_(bad);
     switch (r.t) {
-      case 'info': return out_({ ok: true, profile: true, birth: true, rank: true });   // 화면이 이메일·직급·직책·소속팀·생일 칸을 보일지 정하는 데 씁니다
+      case 'info': return out_({ ok: true, profile: true, birth: true, rank: 'auto' });   // 화면이 이메일·소속팀·생일 칸을 보일지 정하는 데 씁니다
       case 'join': return out_(join_(r));
       case 'login': return out_(login_(r));
       case 'me': return out_(enter_(member_(r.token)));
@@ -70,14 +72,14 @@ function join_(r) {
   if (!id || !name) fail_('아이디와 이름을 적어 주세요.');
   if (r.agree !== true) fail_('이용약관과 개인정보 수집·이용에 동의해 주세요.');
   if (String(r.app || '') !== APP_PASSWORD) fail_('구성원 확인용 비밀번호가 맞지 않습니다.');
-  var f = r.mail === undefined ? null : profileOf_(r);          // 칸이 없던 옛 화면에서 가입하면 비워 둡니다
+  var f = r.mail === undefined ? null : profileOf_(r, name);          // 칸이 없던 옛 화면에서 가입하면 비워 둡니다
   var b = birthOf_(r);
   return locked_(function () {
     var a = rows_();
     if (a.some(function (x) { return String(x[C.id]) === id; })) fail_('이미 쓰고 있는 아이디입니다.');
     var now = new Date(), salt = rand_(), v = [];
     v[C.no] = rand_().slice(0, 16); v[C.id] = txt_(id); v[C.name] = txt_(name); v[C.st] = APPROVE ? '대기' : '정상';
-    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1; v[C.mail] = f ? txt_(f.mail) : ''; v[C.role] = f ? txt_(f.role) : ''; v[C.team] = f ? txt_(f.team) : ''; v[C.bd] = b ? txt_(b.d) : ''; v[C.bk] = b ? txt_(b.k) : ''; v[C.rank] = f && f.rank ? txt_(f.rank) : '';
+    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1; v[C.mail] = f ? txt_(f.mail) : ''; v[C.role] = txt_(rankOf_(name).role); v[C.team] = f ? txt_(f.team) : ''; v[C.bd] = b ? txt_(b.d) : ''; v[C.bk] = b ? txt_(b.k) : ''; v[C.rank] = txt_(rankOf_(name).rank);
     var no = v[C.no]; v[C.no] = txt_(no);
     head_(); sheet_().appendRow(v);
     return APPROVE ? { ok: true, wait: true, until: TRIAL_DAYS > 0 ? iso_(until_({ at: now })) : '' } : { ok: true };
@@ -88,7 +90,11 @@ function login_(r) {
   var id = id_(r.id), m = check_(id, derived_(r.p));
   if (m.st === '대기' && !usable_(m)) fail_(WAIT, 'wait');
   if (!usable_(m)) fail_('이용이 정지된 아이디입니다. 관리자에게 문의해 주세요.', 'stop');
-  locked_(function () { var x = byNo_(m.no); if (x) cell_(x, C.last, new Date()); });
+  locked_(function () {
+    var x = byNo_(m.no); if (!x) return;
+    cell_(x, C.last, new Date());
+    if (x.cells !== x.rank + '|' + x.role) { head_(); cell_(x, C.role, txt_(x.role)); cell_(x, C.rank, txt_(x.rank)); }   // 시트에 적힌 직급·직책도 표에 맞춥니다
+  });
   var o = enter_(m); o.token = token_(m); return o;
 }
 
@@ -107,27 +113,34 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m) }; }
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m) }; }
 
-// 이메일·직급·직책·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다
-function profileOf_(r) {
-  var f = { mail: clean_(r.mail, 100), role: clean_(r.role, 40), team: clean_(r.team, 40) };
+// 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
+function profileOf_(r, name) {
+  var f = { mail: clean_(r.mail, 100), team: clean_(r.team, 40) };
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(f.mail)) fail_('이메일 주소를 확인해 주세요.');
-  if (r.rank === undefined) { if (!f.role || !f.team) fail_('직책과 소속팀을 적어 주세요.'); return f; }   // 직급 칸이 없던 옛 화면
-  f.rank = String(r.rank || '');
-  if (RANKS.indexOf(f.rank) < 0) fail_('직급을 선택해 주세요.');
-  if (!f.team && TEAMLESS.indexOf(f.rank) < 0) fail_('소속팀을 적어 주세요.');
+  if (!f.team && !free_(name)) fail_('소속팀을 적어 주세요.');
   return f;
 }
 function profile_(r) {
-  var m = member_(r.token), f = profileOf_(r);
-  if (r.agree !== true) fail_('이메일, 직급, 직책, 소속팀의 수집·이용에 동의해 주세요.');
+  var m = member_(r.token), f = profileOf_(r, m.name);
+  if (r.agree !== true) fail_('이메일과 소속팀의 수집·이용에 동의해 주세요.');
   return locked_(function () {
-    var n = byNo_(m.no).n; head_(); sheet_().getRange(n, C.mail + 1, 1, 3).setValues([[txt_(f.mail), txt_(f.role), txt_(f.team)]]);
-    if (f.rank) sheet_().getRange(n, C.rank + 1).setValue(txt_(f.rank));
+    var n = byNo_(m.no).n; head_(); cell_({ n: n }, C.mail, txt_(f.mail)); cell_({ n: n }, C.team, txt_(f.team));
     return { ok: true, profile: f };
   });
 }
+// 이름에 맞는 직급(rank)과 직책(role). 표에 없는 이름은 '*' 줄을 따릅니다. labels 는 권한 이름을 화면에 적는 말
+var TABLE_ = null;
+function table_() {
+  if (TABLE_) return TABLE_;
+  var p = PropertiesService.getScriptProperties(), old = p.getProperty('RANK_TABLE');
+  if (!RANK_TABLE) return TABLE_ = old ? JSON.parse(old) : {};
+  var s = JSON.stringify(RANK_TABLE); if (s !== old) p.setProperty('RANK_TABLE', s);
+  return TABLE_ = RANK_TABLE;
+}
+function rankOf_(name) { var t = table_(), k = String(name || '').replace(/\s/g, ''), x = (k !== '*' && Object.prototype.hasOwnProperty.call(t, k) ? t[k] : t['*']) || {}; return { rank: x.rank || '', role: x.role || '', labels: x.labels || {} }; }
+function free_(name) { return TEAMLESS.indexOf(rankOf_(name).rank) >= 0; }
 
 /* ---------- 생일(선택 항목) ---------- */
 // 월·일과 양력·음력·음력 윤달만 받습니다. 태어난 해는 받지 않습니다. 비워 두면 null
@@ -237,7 +250,7 @@ function sheet_() {
   return sh;
 }
 function rows_() { var sh = sheet_(), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues(); }
-function view_(x, i) { return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: String(x[C.role] || ''), team: String(x[C.team] || ''), bd: String(x[C.bd] || ''), bk: String(x[C.bk] || ''), rank: String(x[C.rank] || '') }; }
+function view_(x, i) { var t = rankOf_(x[C.name]); return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: t.role, team: String(x[C.team] || ''), bd: String(x[C.bd] || ''), bk: String(x[C.bk] || ''), rank: t.rank, cells: x[C.rank] + '|' + x[C.role] }; }
 function title_(x) { return [x.rank, x.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join('/'); }  // 직급/직책
 function byNo_(no) { return rows_().map(view_).filter(function (x) { return no && x.no === no; })[0] || null; }
 function cell_(x, col, v) { sheet_().getRange(x.n, col + 1).setValue(v); }

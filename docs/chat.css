@@ -29,6 +29,8 @@
 .ch-m.me .ch-t{background:var(--accbg)}
 .ch-at{margin-top:2px;color:var(--muted);font-size:11.5px}
 .ch-k{display:flex;flex-direction:column;gap:3px;align-items:flex-start;white-space:normal}
+.ch-k+div{margin-top:8px}
+.ch-long{max-height:320px;overflow-y:auto}
 .ch-k:not(:first-child){margin-top:7px;padding-top:7px;border-top:1px solid var(--dot)}
 .ch-k small{color:var(--muted)}
 .ch-k button{padding:4px 11px;font-size:12.5px}
@@ -45,7 +47,25 @@
 .sh-form .ch-pick small{display:inline;margin:0}
 .ch-pick small{color:var(--muted)}
 #sideNav .ch-new{position:relative}
-#sideNav .ch-new::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--red)}
-[data-chat]{display:none!important}
-body.chat-on [data-chat]{display:inline-block!important}
+#sideNav .ch-new{animation:ch-blink 1.1s ease-in-out infinite}
+@keyframes ch-blink{50%{background:#ffd3d0;color:#b71c1c}}
+/* 새 메시지 팝업 */
+#chPops{position:fixed;top:14px;right:16px;z-index:1300;display:flex;flex-direction:column;gap:8px;width:330px;max-width:calc(100vw - 32px)}
+.ch-pop{position:relative;overflow:hidden;border:1px solid #d5ddd2;border-radius:16px;background:#fff;box-shadow:0 12px 34px rgba(0,0,0,.24);animation:ch-in .25s ease-out}
+.ch-pt{display:flex;align-items:center;gap:6px;padding:8px 36px 8px 12px;background:var(--brand);color:rgba(255,255,255,.85);font-size:12px;line-height:20px}
+.ch-pt b{color:#fff;font-size:13px}.ch-pt span{display:inline-flex}
+#chPops .ch-pg{display:flex;gap:10px;align-items:flex-start;width:100%;padding:12px 14px 14px;border:0;border-radius:0;background:none;text-align:left}
+#chPops .ch-pg:hover{background:#f4f6f3}
+.ch-pg i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:15px;background:#cfe5d3;color:var(--brand);font-size:17px;font-style:normal;font-weight:700}
+.ch-pg>span{flex:1;min-width:0}.ch-pg b{display:block;overflow:hidden;font-size:13.5px;text-overflow:ellipsis;white-space:nowrap}.ch-pg small{color:var(--muted);font-size:12px;font-weight:400}
+.ch-pg .ch-px1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:3px;color:#444;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.ch-pg time{flex:none;color:var(--muted);font-size:11px;line-height:20px}
+#chPops .ch-px{position:absolute;top:7px;right:8px;padding:0 6px;border:0;background:none;color:#fff;font-size:18px;line-height:22px}
+#sideNav .ch-nb{display:inline-block;box-sizing:border-box;min-width:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+#sideNav .lb .ch-nb{margin-left:7px}
+#sideNav .ic .ch-nb{position:absolute;top:-10px;left:11px;min-width:16px;padding:0 4px;font-size:10px;line-height:16px}
+#sideNav:hover .ic .ch-nb,#sideNav:has(:focus-visible) .ic .ch-nb{display:none}
+@media (max-width:900px){#sideNav .lb .ch-nb{display:none}#sideNav .ic .ch-nb,#sideNav:hover .ic .ch-nb{display:inline-block;top:-5px;left:13px}}
+@keyframes ch-in{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){#sideNav .ch-new{animation:none;background:#ffd3d0;color:#b71c1c}.ch-pop{animation:none}}
 @media (max-width:900px){.ch{flex-direction:column;height:auto}.ch-side{flex:none;max-height:260px}.ch-main{height:calc(100vh - 170px);min-height:420px;flex:none}}

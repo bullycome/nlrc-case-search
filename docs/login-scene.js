@@ -37,7 +37,7 @@
     var b = el('section', 'ls-b'), h = el('div', 'ls-bh'), c = el('div', 'ls-bc'), first = notes[0] || ups[0];
     b.setAttribute('aria-label', '공지·업데이트'); h.appendChild(el('h3', '', '공지·업데이트'));
     var more = el('button', 'ls-bo', '펼치기'); more.type = 'button'; more.setAttribute('aria-expanded', 'false'); h.appendChild(more);
-    b.appendChild(h); b.appendChild(el('p', 'ls-b1', first.text)); c.tabIndex = 0; b.appendChild(c);
+    b.appendChild(h); b.appendChild(el('p', first.date === now ? 'ls-b1 td' : 'ls-b1', first.text)); c.tabIndex = 0; b.appendChild(c);
     if (notes.length) {
       c.appendChild(el('h4', '', '공지')); var u = el('ul', 'ls-bn');
       notes.forEach(function (x) { var l = li(x); l.appendChild(el('span', '', x.text)); l.appendChild(el('time', '', day(x.date))); u.appendChild(l); }); c.appendChild(u);

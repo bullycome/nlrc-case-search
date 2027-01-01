@@ -258,12 +258,17 @@
       // 전문은 볼 때 받습니다. 받는 동안은 요지를 보여 줍니다
       if (r.tx == null && !r.bad) text(x.i).then(function (t) { r.tx = t; }, function () { r.bad = 1; }).then(function () { if (me === RUN) VIEW.redraw(n); });
       return '<div class="gd-card" data-n="' + n + '"><h3>' + (mk(x.title) || '(사건명 없음)') + '</h3><div class="gd-src"><b>' + esc(cite(x)) + '</b>' + (x.kind.split(' : ')[1] ? ' (' + esc(x.kind.split(' : ')[1]) + ')' : '') + window.NLRC_NEW.badge(x.at) + (x.date ? '' : ' · 선고일 표시 없음') + '</div>' +
-        '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button><button type="button" data-chat="interp|' + key + '|' + esc(x.no) + '" data-t="' + esc(x.title || cite(x)) + '" data-s="' + esc(cite(x)) + '">메신저로 보내기</button></div>' +
+        '<div class="gd-acts"><button type="button" data-act="src" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button><button type="button" data-send="prec-' + key + '">공유</button></div>' +
         source([['출처', origin(x)], [key === 'h' ? '분류' : '재해 유형', x.types.join(', ')], ['참조법령', x.tags.join(', ')]]) +
         (CF ? CF.box({ set: key, id: x.id, court: x.court, no: x.no, date: x.date, title: x.title, text: r.tx || '', w: CF.wOf(x.id) }) : '') +
         (r.tx != null && window.NLRC_GUIDES && key !== 'h' ? window.NLRC_GUIDES.related({ set: key, no: x.no, date: x.date, text: r.tx }) : '') +
         '<div class="gd-tx">' + (r.tx != null ? doc(r.tx, mk, true) : '<p class="gd-note" role="status">' + (r.bad ? '전문을 불러오지 못했습니다. 인터넷 연결을 확인하고 왼쪽 제목을 다시 눌러 주세요.' : '전문을 불러오는 중입니다.') + '</p>' + (x.sum ? doc(x.sum, mk, true) : '')) + '</div></div>';
     }
+    // 「공유」(send.js)로 보낼 내용. 원문 주소는 국가법령정보센터 판례만 있습니다
+    (window.NLRC_SHARES = window.NLRC_SHARES || {})['prec-' + key] = function (b) {
+      var x = LIST[+b.closest('.gd-card').dataset.n].x;
+      return text(x.i).then(function (t) { return { title: x.title || cite(x), cite: cite(x) + ' (' + origin(x) + ')', text: t, url: /^l\d+$/.test(x.id) ? 'https://www.law.go.kr/precInfoP.do?precSeq=' + x.id.slice(1) : '', app: 'interp|' + key + '|' + x.no }; }, function () { throw new Error('전문을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); });
+    };
     function none(note) { $('out').innerHTML = '<div class="lw-card lw-empty">맞는 자료가 없습니다. 말을 줄이거나 조건을 풀어 보세요.' + (note ? '<br>' + esc(note) : '') + '</div>'; }
     function check(from, a) {
       var me = RUN;

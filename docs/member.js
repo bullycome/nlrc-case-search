@@ -67,11 +67,13 @@
   // 이메일·직급·직책·소속팀(결재 알림과 결재라인에 씀). 구글 쪽 코드가 이 칸을 받을 수 있을 때만 보입니다
   var canInfo = send({ t: 'info' }).then(function (d) { return d; }, function () { return {}; });
   var PROFWHY = '결재 문서 알림과 결재라인 확인';
+  // 직급과 직책은 구글 쪽에서 정합니다(info 의 rank 가 'auto'). 아래 직급 칸은 구글 코드를 바꾸기 전까지만 쓰입니다.
   // 직급은 필수, 직책은 선택, 소속팀은 준파트너부터 선택(노무사님 결정, 2027. 1. 1.). Code.gs 의 RANKS, TEAMLESS 와 같아야 합니다
   var RANKS = ['담당노무사', '책임노무사', '수석노무사', '준파트너', '파트너보', '파트너'], TEAMLESS = ['준파트너', '파트너보', '파트너'];
-  function items(rank) { return rank ? '이메일, 직급, 직책(선택), 소속팀' : '이메일, 직책, 소속팀'; }
+  function items(rank) { return rank === 'auto' ? '이메일, 소속팀' : rank ? '이메일, 직급, 직책(선택), 소속팀' : '이메일, 직책, 소속팀'; }
   // rank 는 구글 쪽 코드가 직급을 받을 수 있는지. 못 받으면 전처럼 직책과 소속팀을 모두 적습니다
   function profile(p, rank) {
+    if (rank === 'auto') return '<label for="mbMail">이메일' + RQ + '</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '"><label for="mbTeam">소속팀' + (p.free ? ' <span>(선택)</span>' : RQ) + '</label><input id="mbTeam" type="text" autocomplete="off" maxlength="40"' + (p.free === false ? ' required' : '') + ' list="mbTeams" value="' + esc(p.team) + '"><datalist id="mbTeams"></datalist>' + (p.free === undefined ? '<small>준파트너 이상은 비워도 됩니다.</small>' : '');
     var r = p.rank || '', role = p.role || ''; if (rank && !r && RANKS.indexOf(role) >= 0) { r = role; role = ''; }   // 전에 직책 칸에 적은 직급은 직급 칸으로 옮겨 보여 줍니다
     return '<label for="mbMail">이메일' + RQ + '</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '">' + (rank ? '<label for="mbRank">직급' + RQ + '</label><select id="mbRank" required><option value="">선택</option>' + RANKS.map(function (x) { return '<option' + (x === r ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' : '') +
       '<label for="mbRole">직책' + (rank ? ' <span>(선택)</span>' : RQ) + '</label><input id="mbRole" type="text" autocomplete="organization-title" maxlength="40"' + (rank ? '' : ' required') + ' value="' + esc(role) + '">' +
@@ -81,7 +83,7 @@
     if (e.target.id !== 'mbRank') return;
     var f = e.target.form, need = TEAMLESS.indexOf(e.target.value) < 0; f.querySelector('#mbTeam').required = need; f.querySelector('label[for=mbTeam]').innerHTML = '소속팀' + (need ? RQ : ' <span>(선택)</span>');
   });
-  function profIn(v, root) { var o = { mail: v('mbMail'), role: v('mbRole'), team: v('mbTeam') }; if (root.querySelector('#mbRank')) o.rank = v('mbRank'); return o; }
+  function profIn(v, root) { var o = { mail: v('mbMail'), team: v('mbTeam') }; if (root.querySelector('#mbRole')) o.role = v('mbRole'); if (root.querySelector('#mbRank')) o.rank = v('mbRank'); return o; }
   // 생일(선택 항목. 개인정보 보호법 제16조제2항·제3항, 제22조제5항: 적지 않아도 가입되고, 동의를 따로 받습니다). 월·일만 받고 태어난 해는 받지 않습니다
   function birth(b) {
     var p = b ? b.d.split('-') : ['', ''], opt = function (n, v, u) { var h = '<option value="">' + u + '</option>'; for (var i = 1; i <= n; i++) { var s = ('0' + i).slice(-2); h += '<option value="' + s + '"' + (s === v ? ' selected' : '') + '>' + i + u + '</option>'; } return h; };
@@ -172,7 +174,7 @@
   // 이름 옆의 「직급 / 직책 / 팀」. 꼭 적어야 할 것이 비어 있으면 안내
   function pos() {
     var p = me.profile; if (!p) return '';
-    var t = [p.rank, p.role, p.team].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / '), need = !p.mail ? (p.rank === undefined ? '이메일·직책·소속팀' : '이메일·직급·소속팀') : p.rank === '' ? '직급' : '';
+    var t = [p.rank, p.role, p.team].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / '), need = p.free !== undefined ? [!p.mail && '이메일', !p.team && !p.free && '소속팀'].filter(Boolean).join('·') : !p.mail ? (p.rank === undefined ? '이메일·직책·소속팀' : '이메일·직급·소속팀') : p.rank === '' ? '직급' : '';
     return (t ? ' <em>' + esc(t) + '</em>' : '') + (need ? ' <small id="mbNeed">' + need + ' 입력 필요</small>' : '');
   }
   function pill() {
@@ -193,9 +195,9 @@
   }
   function out() { keep(''); location.reload(); }
   function info() {
-    var rk = !!me.profile && me.profile.rank !== undefined;
-    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')</p>' + (me.profile ? '<form data-f="profile"><h4>' + (rk ? '이메일·직급·직책·소속팀' : '이메일·직책·소속팀') + '</h4><p class="mb-star">' + RQ + ' 표시는 필수 항목입니다.</p>' + profile(me.profile, rk) +
-      '<div class="mb-ck"><input type="checkbox" id="mbPA" required' + (me.profile.mail && me.profile.rank !== '' ? ' checked' : '') + '><label for="mbPA">위 항목의 수집·이용에 동의합니다.' + RQ + '</label></div><p class="mb-note">목적: ' + PROFWHY + ' / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 결재 알림을 받지 못합니다.</p>' +
+    var rk = !!me.profile && (me.profile.free !== undefined ? 'auto' : me.profile.rank !== undefined);
+    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')' + (rk === 'auto' && (me.profile.rank || me.profile.role) ? '<br>' + esc([me.profile.rank && '직급: ' + me.profile.rank, me.profile.role && '직책: ' + me.profile.role].filter(Boolean).join(', ')) : '') + '</p>' + (me.profile ? '<form data-f="profile"><h4>' + (rk === 'auto' ? '이메일·소속팀' : rk ? '이메일·직급·직책·소속팀' : '이메일·직책·소속팀') + '</h4><p class="mb-star">' + RQ + ' 표시는 필수 항목입니다.</p>' + profile(me.profile, rk) +
+      '<div class="mb-ck"><input type="checkbox" id="mbPA" required' + (me.profile.mail && (rk === 'auto' || me.profile.rank !== '') ? ' checked' : '') + '><label for="mbPA">위 항목의 수집·이용에 동의합니다.' + RQ + '</label></div><p class="mb-note">목적: ' + PROFWHY + ' / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 결재 알림을 받지 못합니다.</p>' +
       '<button type="submit" class="primary">저장</button><div class="mb-msg" role="status"></div></form>' : '') +
       (me.profile && me.profile.birth !== undefined ? '<form data-f="birth"><h4>생일</h4>' + birth(me.profile.birth) + '<button type="submit" class="primary">저장</button><p class="mb-note">지우려면 월과 일을 비우고 저장하세요.</p><div class="mb-msg" role="status"></div></form>' : '') + '<form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
       '<input type="text" autocomplete="username" value="' + esc(me.id) + '" hidden>' +
@@ -231,13 +233,13 @@
   // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
   function policy() {
     var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
-    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 구성원 생일 알림</li>' +
-      '<li><b>처리 항목</b>: 이름, 이메일, 직급, 소속팀(준파트너부터는 선택), 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 직책과 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 생일을 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하면 그 권한을 기록합니다.</li>' +
-      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 생일은 본인이 지울 때까지(늦어도 탈퇴할 때까지). 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지</li>' +
-      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록에서는 올린 사람의 이름과 권한을 지웁니다. 올린 의견서는 남습니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 구성원 생일 알림, 회원끼리의 대화와 자료 전달(메신저)</li>' +
+      '<li><b>처리 항목</b>: 이름, 이메일, 소속팀(준파트너부터는 선택), 직급과 직책(본인이 적지 않고 법인이 정함), 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 생일을 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하면 그 권한을 기록합니다. 메신저를 쓰면 대화 내용, 주고받은 자료와 파일, 보낸 사람의 이름과 시각, 읽은 시각, 접속 여부를 처리하며, 회원끼리 이름, 직책, 소속팀, 접속 여부가 보입니다.</li>' +
+      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 생일은 본인이 지울 때까지(늦어도 탈퇴할 때까지). 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지. 메신저의 대화와 파일은 1개월</li>' +
+      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록에서는 올린 사람의 이름과 권한을 지웁니다. 올린 의견서는 남습니다. 메신저의 대화와 파일은 보관 기간이 지나면 날마다 지우며, 탈퇴 전에 보낸 것도 그때까지 상대방에게 보입니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
-      '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꿀 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
-      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·직급·직책·소속팀·생일·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
+      '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에, 메신저의 대화는 Firebase에, 메신저의 파일은 구글 드라이브에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꾸거나 메신저를 쓸 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
+      '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·소속팀·생일·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
       '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다.</li>' +
       '<li><b>안전성 확보 조치</b>: 비밀번호 일방향 암호화, 전송 구간 암호화, 회원 시트 비공개, 로그인 실패 횟수 제한</li>' +
       '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT) + '</li></ol><p>시행일: 2027. 1. 1.</p>';

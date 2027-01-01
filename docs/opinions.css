@@ -180,3 +180,8 @@ table.op-pt th:nth-child(n+4),table.op-pt td:nth-child(n+4){text-align:center;wi
 .op-perr{min-height:20px;margin-top:8px;font-size:13px;color:var(--acc)}
 @media (max-width:760px){.op-map{height:max(460px,calc(100dvh - 250px))}.op-panes{overflow-x:auto}.op-panes.many .op-pane{flex:0 0 86%}.op-ctl .lw-seg{margin-left:0}#opWrap .lw-top input[type=search]{flex:1 1 100%;min-width:0;width:100%}}
 @media (prefers-reduced-motion:reduce){.op-row.hit{animation:none;box-shadow:0 0 0 4px var(--brand2)}}
+/* 선택 칸: 사파리의 기본 모양은 여백과 높이를 따르지 않으므로 끄고, 옆 단추·입력 칸과 높이를 맞춥니다 */
+#opWrap select,#opDlg select{-webkit-appearance:none;appearance:none;box-sizing:border-box;padding-top:0;padding-bottom:0;padding-right:28px;line-height:normal;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f706c' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
+#opDlg .op-acts select,#opDlg .op-acts button{box-sizing:border-box;height:34px;padding-top:0;padding-bottom:0}
+#opDlg .op-ctl select{height:36px}
+#opWrap .sh-row select,#opWrap .sh-row input,#opDlg .sh-row input{box-sizing:border-box;height:42px;padding-top:0;padding-bottom:0;line-height:normal}
