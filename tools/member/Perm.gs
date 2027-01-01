@@ -11,9 +11,9 @@ var PM_SHEET = { name: '기능 권한', head: ['회원번호', '아이디', '이
 // 기능 이름. docs/perm.js 의 목록과 같아야 합니다(opinion.see, opinion.dl 은 의견서 권한 시트에 있어 여기에 없음). 점 앞이 탭입니다
 var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', 'work.coedit', 'approve', 'chat', 'chat.room', 'chat.file',
   'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.up', 'forms.send', 'opinion', 'opinion.add', 'opinion.point', 'qna', 'qna.ask', 'qna.com', 'bully',
-  'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate'];
-// 관리자가 하는 일(공지 등록, 직책 지정, 다운로드 승인, 의견서 차감·공개). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
-var PM_MGR = ['mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate'];
+  'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate', 'mgr.line'];
+// 관리자가 하는 일(공지 등록, 직책 지정, 열람 승인, 열람 기준, 결재라인). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
+var PM_MGR = ['mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate', 'mgr.line'];
 // 의견서 열람 기준(PM_OFF)은 관리자에게도 처음에는 꺼져 있습니다(노무사님 결정, 2027. 1. 1.)
 var PM_OFF = ['mgr.rate'];
 function pmMgr_(m, badge, key) { var p = pmOf_(m.no); return badge ? pmOk_(p.off, key) && (PM_OFF.indexOf(key) < 0 || p.on.indexOf(key) >= 0) : p.on.indexOf('mgr') >= 0 && p.on.indexOf(key) >= 0; }
