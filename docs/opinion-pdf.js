@@ -90,23 +90,24 @@
       while (g.measureText(cur).width > max) { var n = 1; while (g.measureText(cur.slice(0, n + 1)).width <= max) n++; out.push(cur.slice(0, n)); cur = cur.slice(n); }
     }); if (cur.trim()) out.push(cur.trimEnd()); return out;
   }
-  // d: { title, day, lines: [[글, 모양]], stamp: { who, when } }. 모양: t 제목, d 날짜, h 소제목, n 각주, r 표의 한 줄(칸 │ 칸), 그 밖은 본문
+  // d: { title, day, lines: [[글, 모양]], stamp: { who, when } }. 모양: t 제목, d 날짜, h 소제목, n 각주, r 표의 한 줄(칸 │ 칸) 또는 상자(┃ 글), 그 밖은 본문
   function text(d) {
     var S = { t: [40, 54, 800, 18], d: [22, 34, 400, 34], h: [27, 42, 700, 12], n: [20, 31, 400, 6], p: [25, 42, 400, 12] };      // 글자 크기, 줄 높이, 굵기, 아래 여백
     return build(d.title, d.stamp, async function (add) {
       var c, g, y, n = 0, open = function () { c = canvas(W, H); g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); mark(g, W, H, d.stamp); y = TOP; n++; }, shut = async function () { foot(g, W, H, d.stamp, n); await add(c); };
       open(); var A = [[d.title, 't']].concat(d.day ? [[d.day, 'd']] : [], d.lines);
-      var rows = function (R) {                                   // 표. 칸 너비는 글 길이에 맞추고, 한 쪽을 넘는 줄이 있으면 false
+      var rows = function (R) {                                   // 표. 칸 너비는 글 길이에 맞추고, 한 쪽을 넘는 줄은 나누어 그립니다
         var n = Math.max.apply(null, R.map(function (r) { return r.length; })), full = W - 2 * MX, fs = n > 6 ? 17 : 21, lh = Math.round(fs * 1.5), pad = 9, w = [], sum = 0, k; g.font = '400 ' + fs + 'px ' + FONT;
         for (k = 0; k < n; k++) { w[k] = Math.sqrt(Math.max.apply(null, R.map(function (r) { return g.measureText(r[k] || '').width; })) + 40); sum += w[k]; } w = w.map(function (v) { return v / sum * full; });
-        var H = R.map(function (r) { var c = w.map(function (v, k) { return wrap(g, r[k] || '', v - 2 * pad); }); return { c: c, h: Math.max.apply(null, c.map(function (x) { return x.length; }).concat(1)) * lh + 2 * pad }; }); if (H.some(function (r) { return r.h > BOT - TOP; })) return false;
+        var H = R.map(function (r) { var c = w.map(function (v, k) { return [].concat.apply([], (r[k] || '').split('⏎').map(function (t) { return wrap(g, t.trim(), v - 2 * pad); })); }); return { c: c, h: Math.max.apply(null, c.map(function (x) { return x.length; }).concat(1)) * lh + 2 * pad }; }), most = Math.floor((BOT - TOP - 2 * pad) / lh);
+        H = [].concat.apply([], H.map(function (r) { var m = Math.max.apply(null, r.c.map(function (x) { return x.length; }).concat(1)), o = []; if (m <= most) return [r]; for (var q = 0; q < m; q += most) o.push({ c: r.c.map(function (x) { return x.slice(q, q + most); }), h: Math.min(most, m - q) * lh + 2 * pad }); return o; }));
         return H.reduce(function (q, r) { return q.then(async function () {
           if (y + r.h > BOT) { await shut(); open(); } var x = MX; g.font = '400 ' + fs + 'px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.strokeStyle = '#777'; g.lineWidth = 1;
           r.c.forEach(function (L, k) { g.strokeRect(Math.round(x) + .5, Math.round(y) + .5, Math.round(w[k]), r.h); g.fillStyle = '#111'; L.forEach(function (t, j) { g.fillText(t, x + pad, y + pad + fs + j * lh); }); x += w[k]; }); y += r.h;
         }); }, Promise.resolve()).then(function () { y += 18; });
       };
       for (var i = 0; i < A.length; i++) {
-        if (A[i][1] === 'r') { for (var e = i, T = []; e < A.length && A[e][1] === 'r'; e++) T.push(A[e][0].split('│').map(function (c) { return c.trim(); })); var done = rows(T); if (done) { await done; i = e - 1; continue; } }
+        if (A[i][1] === 'r') { for (var e = i, T = [], box = A[i][0].charAt(0) === '┃'; e < A.length && A[e][1] === 'r' && (A[e][0].charAt(0) === '┃') === box; e++) T.push((box ? [A[e][0].slice(1)] : A[e][0].split('│')).map(function (c) { return c.trim(); })); await rows(T); i = e - 1; continue; }
         var s = S[A[i][1]] || S.p; if (A[i][1] === 'h') { if (y > TOP) y += 14; if (y + s[1] * 3 > BOT) { await shut(); open(); } }
         g.font = s[2] + ' ' + s[0] + 'px ' + FONT; var L = wrap(g, A[i][0], W - 2 * MX);
         for (var j = 0; j < L.length; j++) { if (y + s[1] > BOT) { await shut(); open(); } g.font = s[2] + ' ' + s[0] + 'px ' + FONT; g.fillStyle = '#111'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(L[j], MX, y + s[0]); y += s[1]; }

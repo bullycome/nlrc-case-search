@@ -318,10 +318,10 @@
   }
 
   // top: 첫 장 위쪽에서 따로 읽은 줄들(share-text.js 의 top). 없으면 본문 앞부분에서 찾습니다
-  // 각주는 달린 자리에 「⟦각주 1: 내용⟧」으로 들어 있습니다(share-text.js). bare 는 각주를 뺀 글입니다. 표는 한 줄에 「칸 │ 칸」으로 들어 있고, flatten 은 읽기 쉽게 칸마다 줄을 나눕니다
+  // 각주는 달린 자리에 「⟦각주 1: 내용⟧」으로 들어 있습니다(share-text.js). bare 는 각주를 뺀 글입니다. 표는 한 줄에 「칸 │ 칸」으로, 상자는 「┃ 글」로 들어 있고(칸 안의 문단은 ⏎), flatten 은 읽기 쉽게 칸마다 줄을 나눕니다
   var NOTE = /⟦(각주|미주) (\d+): ([^⟧]*)⟧/g;
   function bare(s) { return String(s).replace(NOTE, ''); }
-  function flatten(s) { return bare(s).replace(/ *│ */g, '\n'); }
+  function flatten(s) { return bare(s).replace(/ *[│┃⏎] */g, '\n'); }
   function read(pages, file, top) {                             // 목차 추천은 대분류를 고른 뒤 suggest 로 따로 합니다
     pages = pages.map(flatten); var E = ends(pages), text = pages.join('\n').normalize('NFC'), t = title(E, file), a = authors(E.head.concat(E.tail)), d = day(E, top), c = company(E, text, file);
     return { title: t, authors: a, day: d, company: c };

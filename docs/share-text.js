@@ -66,12 +66,13 @@
   }
   function xml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   // ---------- 표 ----------
-  // extract(…, true) 로 부르면 표의 한 줄을 「칸 │ 칸 │ 칸」 한 줄로 씁니다. rows: 줄마다 [{ c: 몇째 칸, t: 글 }]. 한 줄이나 한 칸짜리 표와 본문을 담은 틀(긴 칸)은 표로 보지 않고 null
+  // extract(…, true) 로 부르면 표의 한 줄을 「칸 │ 칸 │ 칸」 한 줄로, 판례나 조문을 담은 한 칸짜리 상자는 「┃ 글」 한 줄로 씁니다. 칸 안에서 바뀐 문단은 「⏎」로 적습니다
+  // rows: 줄마다 [{ c: 몇째 칸, t: 글 }]. 제목만 든 짧은 상자(40자 미만)와 본문 전체를 담은 틀(3000자 넘는 칸, 표가 든 한 칸)은 표로 보지 않고 null
   function grid(rows) {
-    var use = {}, big = false, one = function (t) { return t.replace(/[\s│]+/g, ' ').trim(); };
-    rows = rows.map(function (r) { var o = {}; r.forEach(function (x) { var t = one(x.t); if (!t) return; o[x.c] = o[x.c] ? o[x.c] + ' ' + t : t; use[x.c] = 1; if (t.length > 500) big = true; }); return o; }).filter(function (o) { return Object.keys(o).length; });
-    var C = Object.keys(use).map(Number).sort(function (a, b) { return a - b; }); if (big || rows.length < 2 || C.length < 2) return null;
-    return rows.map(function (o) { return C.map(function (c) { return o[c] || ''; }).join(' │ '); });
+    var use = {}, big = false, all = 0, inner = false, one = function (t) { return t.split('\n').map(function (l) { return l.replace(/[\s│┃⏎]+/g, ' ').trim(); }).filter(Boolean).join(' ⏎ '); };
+    rows = rows.map(function (r) { var o = {}; r.forEach(function (x) { if (/[│┃]/.test(x.t)) inner = true; var t = one(x.t); if (!t) return; o[x.c] = o[x.c] ? o[x.c] + ' ⏎ ' + t : t; use[x.c] = 1; all += t.length; if (t.length > 3000) big = true; }); return o; }).filter(function (o) { return Object.keys(o).length; });
+    var C = Object.keys(use).map(Number).sort(function (a, b) { return a - b; }); if (big || !rows.length || (rows.length < 2 || C.length < 2) && all < 40 || C.length < 2 && inner) return null;
+    return rows.map(function (o) { return C.length < 2 ? '┃ ' + o[C[0]] : C.map(function (c) { return o[c] || ''; }).join(' │ '); });
   }
   function tables(x, tag, cells) {                  // 안쪽 표부터 바꿉니다. cells(줄의 XML) → [{ c, t }]
     var end = '</' + tag + '>', from = 0;
@@ -199,12 +200,12 @@
   // PDF 에는 각주 정보가 없어 글자 크기와 자리로 찾습니다. 쪽 맨 아래의 작은 글씨 가운데 번호로 시작하는 줄이 각주이고, 같은 쪽 본문에 같은 번호가 작은 글씨로 있을 때만 떼어 냅니다. 짝이 없으면 본문 그대로 둡니다
   function pdfNotes(pages) {
     var P = pad(), H = {}, body = 0, last = null, spaced = false;
-    pages.forEach(function (I) { I.forEach(function (x) { x.h = Math.round(Math.hypot(x.transform[2], x.transform[3]) * 10) / 10; x.y = x.transform[5]; x.x = x.transform[4]; if (x.str.trim()) H[x.h] = (H[x.h] || 0) + x.str.length; if (x.hasEOL && /\s$/.test(x.str)) spaced = true; }); });
+    pages.forEach(function (I) { I.forEach(function (x) { if (x.tb) return; x.h = Math.round(Math.hypot(x.transform[2], x.transform[3]) * 10) / 10; x.y = x.transform[5]; x.x = x.transform[4]; if (x.str.trim()) H[x.h] = (H[x.h] || 0) + x.str.length; if (x.hasEOL && /\s$/.test(x.str)) spaced = true; }); });
     Object.keys(H).forEach(function (h) { if (!body || H[h] > H[body]) body = h; }); body = +body;
     var NUM = /^\s*[(（]?(\d{1,3})\s*[)）]?\s*$/;
     pages.forEach(function (I) {
       var L = [], cut = -1, k;
-      I.forEach(function (x) { if (!x.str.trim()) return; var l = L.filter(function (l) { return Math.abs(l.y - x.y) < body * .55; })[0]; if (!l) L.push(l = { y: x.y, a: [], h: 0, h1: 0 }); l.a.push(x); if (x.str.trim().length > l.h1) { l.h1 = x.str.trim().length; l.h = x.h; l.y = x.y; } });      // 줄의 글씨 크기는 가장 긴 조각의 크기
+      I.forEach(function (x) { if (x.tb) { x.y = x.transform[5]; x.x = x.transform[4]; x.h = body; } if (!x.str.trim()) return; var l = L.filter(function (l) { return Math.abs(l.y - x.y) < body * .55; })[0]; if (!l) L.push(l = { y: x.y, a: [], h: 0, h1: 0 }); l.a.push(x); if (x.str.trim().length > l.h1) { l.h1 = x.str.trim().length; l.h = x.h; l.y = x.y; } });      // 줄의 글씨 크기는 가장 긴 조각의 크기
       L.sort(function (a, b) { return a.y - b.y; });                                               // 아래 줄부터
       L.forEach(function (l) { l.a.sort(function (a, b) { return a.x - b.x; }); l.t = l.a.map(function (x) { return x.str; }).join(''); l.no = /^[\s\-–—|]*\d{1,4}(?:\s*\/\s*\d+)?[\s\-–—|]*$/.test(l.t); });
       for (k = 0; k < L.length; k++) { if (L[k].no && cut < 0) continue; if (L[k].h > body * .96) break; cut = k; }
@@ -231,7 +232,124 @@
       hit.forEach(function (o) { last = P.add('각주', o.no, o.t); last.full = right(o.l[o.l.length - 1]) > wide * .8;      /* 줄 끝까지 차 있을 때만 다음 쪽으로 이어진 것으로 봅니다 */ o.l.forEach(drop); o.ref.str = P.mark(last); });
       if (!hit.length) last = null;
     });
-    return pages.map(function (I) { return P.fill(I.filter(function (x) { return !x.gone; }).map(function (x) { return x.str + (x.hasEOL ? '\n' : ''); }).join('')); });
+    return pdfFlow(pages.map(function (I) { return I.filter(function (x) { return !x.gone; }); }), spaced).map(P.fill);
+  }
+
+  // 한컴에서 만든 PDF 처럼 한글과 숫자·부호를 글꼴마다 따로 그리면, 그린 차례로는 「제 항3」처럼 뒤섞입니다.
+  // 같은 줄에서 뒤의 조각이 앞의 조각 위로 되돌아가는 쪽이면 그리기 명령에서 글자 하나하나의 자리를 읽어 왼쪽부터 다시 늘어놓습니다
+  function mixed(I) {
+    var n = 0, p = null; I.forEach(function (x) { if (!x.str.trim()) return; var t = x.transform, h = Math.hypot(t[2], t[3]) || 1; if (p && Math.abs(p.y - t[5]) < h * .3 && t[4] < p.r - h * .5) n++; p = { y: t[5], r: t[4] + (x.width || 0) }; }); return n > 0;
+  }
+  async function pdfGlyphs(g, O) {
+    var ops = await g.getOperatorList({ annotationMode: 0 }), G = [], st = [], ctm = [1, 0, 0, 1, 0, 0], T = { f: 0, k: .001, c: 0, w: 0, z: 1, l: 0, u: 0 }, tm = ctm, x = 0, y = 0, lx = 0, ly = 0;
+    var mul = function (a, b) { return [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]]; };
+    var next = function (a, b) { x = lx += a; y = ly += b; }, save = function () { st.push([ctm, Object.assign({}, T)]); }, back = function () { var s = st.pop(); if (s) { ctm = s[0]; T = s[1]; } };
+    G.rules = [];
+    ops.fnArray.forEach(function (op, i) {
+      var a = ops.argsArray[i] || [], m;
+      if (op === O.constructPath) return rules(G.rules, a[0], a[1] && a[1][0], ctm, O);
+      if (op === O.save) save(); else if (op === O.restore || op === O.paintFormXObjectEnd) back();
+      else if (op === O.transform) ctm = mul(ctm, a); else if (op === O.paintFormXObjectBegin) { save(); if (a[0]) ctm = mul(ctm, a[0]); }
+      else if (op === O.beginText) { tm = [1, 0, 0, 1, 0, 0]; x = y = lx = ly = 0; }
+      else if (op === O.setTextMatrix) { tm = Array.from(a.length === 1 ? a[0] : a); x = y = lx = ly = 0; }
+      else if (op === O.moveText) next(a[0], a[1]); else if (op === O.setLeadingMoveText) { T.l = -a[1]; next(a[0], a[1]); } else if (op === O.nextLine) next(0, -Math.abs(T.l));
+      else if (op === O.setLeading) T.l = -a[0]; else if (op === O.setCharSpacing) T.c = a[0]; else if (op === O.setWordSpacing) T.w = a[0]; else if (op === O.setHScale) T.z = a[0] > 5 ? a[0] / 100 : a[0]; else if (op === O.setTextRise) T.u = a[0];
+      else if (op === O.setFont) { T.f = Math.abs(a[1]); T.k = .001; try { T.k = (g.commonObjs.get(a[0]).fontMatrix || [.001])[0]; } catch (e) { } if (a[1] < 0) T.f = a[1]; }
+      else if (op === O.showText) { m = mul(ctm, tm); (a[0] || []).forEach(function (c) {
+        if (typeof c === 'number') { x -= c * T.f * T.k * T.z; return; } if (!c) return; var w = (c.width || 0) * T.f * T.k * T.z, p = mul(m, [1, 0, 0, 1, x, y + T.u]);
+        G.push({ s: String(c.unicode || ''), x: p[4], y: p[5], w: w * Math.hypot(m[0], m[1]), h: Math.abs(T.f) * Math.hypot(m[2], m[3]), t: Math.abs(m[1]) > Math.abs(m[0]) * .2 }); x += w + (T.c + (c.isSpace ? T.w : 0)) * T.z; }); }
+    });
+    return G;
+  }
+  // 그린 선과 가는 네모를 가로줄 { v: 0, p: y, a, b } 과 세로줄 { v: 1, p: x, a, b } 로 모읍니다. 색칠만 한 넓은 네모와 오려 내는 틀은 뺍니다
+  function rules(R, how, d, m, O) {
+    if (!d || !d.length || how === O.endPath) return; var line = how === O.stroke || how === O.closeStroke || how === O.fillStroke || how === O.eoFillStroke || how === O.closeFillStroke || how === O.closeEOFillStroke, P = [], s = null;
+    var at = function (i) { return [m[0] * d[i] + m[2] * d[i + 1] + m[4], m[1] * d[i] + m[3] * d[i + 1] + m[5]]; };
+    for (var i = 0; i < d.length;) { var k = d[i++]; if (k === 0) { P.push(s = [at(i)]); i += 2; } else if (k === 1) { if (s) s.push(at(i)); i += 2; } else if (k === 2) { if (s) s.push(at(i + 4)); i += 6; } else if (k === 3) { if (s) s.push(at(i + 2)); i += 4; } else if (k === 4) { if (s) s.push(s[0]); } else return; }
+    var add = function (p, q) { var w = Math.abs(p[0] - q[0]), h = Math.abs(p[1] - q[1]); if (h < 1.5 && w > 3) R.push({ v: 0, p: (p[1] + q[1]) / 2, a: Math.min(p[0], q[0]), b: Math.max(p[0], q[0]) }); else if (w < 1.5 && h > 3) R.push({ v: 1, p: (p[0] + q[0]) / 2, a: Math.min(p[1], q[1]), b: Math.max(p[1], q[1]) }); };
+    P.forEach(function (s) {
+      var X = s.map(function (p) { return p[0]; }), Y = s.map(function (p) { return p[1]; }), a = Math.min.apply(null, X), b = Math.max.apply(null, X), c = Math.min.apply(null, Y), e = Math.max.apply(null, Y);
+      if (!line && b - a < 4 && e - c > 4) add([(a + b) / 2, c], [(a + b) / 2, e]); else if (!line && e - c < 4 && b - a > 4) add([a, (c + e) / 2], [b, (c + e) / 2]); else if (line) for (var k = 1; k < s.length; k++) add(s[k - 1], s[k]);
+    });
+  }
+  // 이어진 선들로 둘러싸인 표와 상자를 찾아 칸마다 글을 모읍니다 → [{ rows: 표의 줄, in: 그 안의 글자인지, top, x, r }]. 왼쪽·오른쪽 테두리가 없는 표도 가로줄 끝을 테두리로 봅니다
+  function pdfTables(G) {
+    var R = (G.rules || []).slice(0, 6000), E = 3, own = [], sets = {};
+    R.forEach(function (r, i) { own[i] = i; }); var root = function (i) { while (own[i] !== i) i = own[i] = own[own[i]]; return i; };
+    var meet = function (r, s) { return r.v === s.v ? Math.abs(r.p - s.p) < E && r.a < s.b + E && s.a < r.b + E : r.p > s.a - E && r.p < s.b + E && s.p > r.a - E && s.p < r.b + E; };
+    for (var i = 0; i < R.length; i++) for (var j = 0; j < i; j++) if (root(i) !== root(j) && meet(R[i], R[j])) own[root(i)] = root(j);
+    R.forEach(function (r, i) { var k = root(i); (sets[k] = sets[k] || []).push(r); });
+    return Object.keys(sets).map(function (k) {
+      var S = sets[k], X = [], Y = [], put = function (A, v) { if (!A.some(function (x) { return Math.abs(x - v) < E * 1.5; })) A.push(v); };
+      S.forEach(function (r) { if (r.v) put(X, r.p); else put(Y, r.p); }); S.forEach(function (r) { if (r.v) return; [r.a, r.b].forEach(function (v) { if (!X.length || v < Math.min.apply(null, X) - 12 || v > Math.max.apply(null, X) + 12) put(X, v); }); });
+      if (X.length < 2 || Y.length < 2) return null; X.sort(function (a, b) { return a - b; }); Y.sort(function (a, b) { return b - a; }); var nx = X.length - 1, ny = Y.length - 1; if (nx > 40 || ny > 200 || X[nx] - X[0] < 50 || Y[0] - Y[ny] < 10) return null;
+      var wall = function (v, p, m) { return S.some(function (r) { return r.v === v && Math.abs(r.p - p) < E * 1.5 && r.a < m && r.b > m; }); }, id = [], find = function (i) { while (id[i] !== i) i = id[i]; return i; }, r, c; for (i = 0; i < nx * ny; i++) id[i] = i;
+      for (r = 0; r < ny; r++) for (c = 0; c < nx; c++) { var my = (Y[r] + Y[r + 1]) / 2, mx = (X[c] + X[c + 1]) / 2, q = r * nx + c; if (c + 1 < nx && !wall(1, X[c + 1], my)) id[find(q + 1)] = find(q); if (r + 1 < ny && !wall(0, Y[r + 1], mx)) { var u = find(q), w = find(q + nx); if (u !== w) id[Math.max(u, w)] = Math.min(u, w); } }
+      var cells = {}, inside = function (g) { return g.x + g.w / 2 > X[0] && g.x + g.w / 2 < X[nx] && g.y + g.h * .3 < Y[0] && g.y + g.h * .3 > Y[ny]; }, n = 0;
+      G.forEach(function (g) { if (!inside(g)) return; var c = 0, r = 0; while (c < nx - 1 && g.x + g.w / 2 > X[c + 1]) c++; while (r < ny - 1 && g.y + g.h * .3 < Y[r + 1]) r++; var k = find(r * nx + c); (cells[k] = cells[k] || []).push(g); n++; });
+      if (!n) return null; var K = Object.keys(cells), rows = {};
+      if (nx * ny === 1 && n > G.length * .8 && Y[0] - Y[ny] > 400) return null;                     // 쪽 테두리
+      K.forEach(function (k) { var r = Math.floor(k / nx); (rows[r] = rows[r] || []).push({ c: k % nx, t: pdfFlow([pdfLines(cells[k])], false, true)[0] }); });
+      var g = grid(Object.keys(rows).map(Number).sort(function (a, b) { return a - b; }).map(function (r) { return rows[r]; }));
+      return g && { rows: g, top: Y[0], x: X[0], r: X[nx], area: (X[nx] - X[0]) * (Y[0] - Y[ny]), has: inside };
+    }).filter(Boolean).sort(function (a, b) { return b.area - a.area; }).filter(function (t, i, A) { return !A.slice(0, i).some(function (o) { return !o.cut && t.top <= o.top + E && t.x >= o.x - E && t.r <= o.r + E && o.has({ x: (t.x + t.r) / 2, y: t.top - 4, w: 0, h: 0 }); }); });      // 표 안의 표는 바깥 표의 칸으로 읽습니다
+  }
+  // 한 쪽의 글자를 표와 나머지로 나누어 위에서부터 늘어놓습니다
+  function pdfPage(G, T) {
+    var I = pdfLines(G.filter(function (g) { return !T.some(function (t) { return t.has(g); }); })); T.sort(function (a, b) { return b.top - a.top; }).forEach(function (t) {
+      var k = 0; while (k < I.length && !(I[k].transform[5] < t.top && (!k || I[k - 1].hasEOL))) k++; var h = 10;
+      I.splice.apply(I, [k, 0].concat(t.rows.map(function (s, i) { return { str: s, tb: true, h: h, transform: [h, 0, 0, h, t.x, t.top - 1 - i * .01], width: t.r - t.x, hasEOL: true }; })));
+    }); return I;
+  }
+  // 글자들을 줄로 묶어 pdf.js 의 글 조각과 같은 모양으로 돌려줍니다. 글씨 크기가 바뀌면(작은 각주 번호) 조각을 나눕니다
+  function pdfLines(G) {
+    var L = [], out = []; G = G.filter(function (c) { return c.s && !c.t && c.h > 0; });
+    G.forEach(function (c) { var l = null; for (var k = L.length - 1; k >= 0 && !l; k--) if (Math.abs(L[k].y - c.y) < Math.max(L[k].h, c.h) * .45) l = L[k]; if (!l) L.push(l = { y: c.y, h: c.h, a: [] }); if (c.h > l.h) { l.h = c.h; l.y = c.y; } l.a.push(c); });
+    L.sort(function (a, b) { return b.y - a.y; }).forEach(function (l) {
+      var A = l.a.sort(function (a, b) { return a.x - b.x; }).filter(function (c, i, a) { for (var k = i - 1; k >= 0 && k > i - 4; k--) if (a[k].s === c.s && Math.abs(a[k].x - c.x) < c.h * .12 && c.s.trim()) return false; return true; });      // 굵게 보이려고 겹쳐 그린 글자는 하나만
+      var gap = A.slice(1).map(function (c, i) { return (c.x - A[i].x - A[i].w) / c.h; }).sort(function (a, b) { return a - b; }), mid = Math.max(0, gap.length > 5 ? gap[gap.length >> 1] : 0), now = null, p = null;
+      if (!A.some(function (c) { return c.s.trim(); })) return;
+      A.forEach(function (c) {
+        var s = c.s.replace(/[\ufb00-\ufb06]/g, function (q) { return q.normalize('NFKC'); }), d = p ? c.x - p.x - p.w : 0, sp = p && p.s.trim() && s.trim() && d > c.h * (Math.min(mid, .3) + .17) ? d > c.h * 2.5 ? '  ' : ' ' : '';
+        if (now && Math.abs(now.h - c.h) > now.h * .12 && s.trim()) { now.str += sp; now = null; } else if (now) now.str += sp;
+        if (!now) out.push(now = { str: '', h: c.h, transform: [c.h, 0, 0, c.h, c.x, c.y], width: 0, hasEOL: false });
+        now.str += s; now.width = Math.max(now.width, c.x + c.w - now.transform[4]); p = c;
+      });
+      out[out.length - 1].hasEOL = true;
+    });
+    return out;
+  }
+  // 화면 너비에 맞춰 바뀐 줄을 문단으로 잇고 쪽 번호 줄을 뺍니다. 오른쪽 끝까지 찬 줄만 다음 줄과 잇고, 번호나 기호로 시작하는 줄과 칸이 벌어진 줄(표)은 그대로 둡니다
+  var ITEM = /^\s*(?:\d{1,2}[.)](?!\s*\d)\s*\S|[(（]\d{1,2}[)）]|[가나다라마바사아자차카타파하][.)]|[(（][가-하][)）]|[①-⑳㉠-㉻]|[-–•·∙○●◯□■▶▷◆◇※*ㅇ☞【<]\s*\S|제\s*\d+\s*(?:조(?:의\s*\d+)?\s*[(（]|[장절관편]\s))/;
+  function pdfFlow(pages, spaced, cell) {                  // cell: 표의 한 칸. 너비가 좁고 쪽 번호가 없습니다
+    var D = pages.map(function (I) {
+      var L = [], l = null, R = 0; I.forEach(function (x) {
+        if (!l) L.push(l = { t: '', x: Infinity, r: 0, y: 0, h: 0, n: 0, gap: !!x.tb }); var t = x.transform, h = Math.hypot(t[2], t[3]), n = x.str.trim().length; l.t += x.str;
+        if (n) { if (l.r && t[4] - l.r > h * 2.5 || /\S {2,}\S/.test(x.str)) l.gap = true; l.x = Math.min(l.x, t[4]); l.r = Math.max(l.r, t[4] + (x.width || 0)); if (n > l.n) { l.n = n; l.h = h; l.y = t[5]; } } if (x.hasEOL) l = null;
+      });
+      L = L.filter(function (l) { return l.t.trim(); }); var no = /^\s*[-–—|]*\s*\d{1,4}(?:\s*\/\s*\d+)?\s*[-–—|]*\s*$/;
+      if (cell) { } else if (L.length > 1 && no.test(L[L.length - 1].t)) L.pop(); else if (L.length > 1 && no.test(L[0].t)) L.shift();
+      L.forEach(function (l) { R = Math.max(R, l.r); }); var dy = L.slice(1).map(function (l, i) { return L[i].y - l.y; }).filter(function (d) { return d > 0; }).sort(function (a, b) { return a - b; });
+      L.forEach(function (l, i) { l.full = l.r > R - l.h * 1.6 && l.r - l.x > l.h * (cell ? 3 : 12); l.far = i && dy.length > 3 && L[i - 1].y - l.y > dy[dy.length >> 1] * 1.4; }); return L;
+    });
+    var W = {}; D.forEach(function (L) { L.forEach(function (l) { l.t.trim().split(/\s+/).slice(1, -1).forEach(function (w) { W[w] = 1; }); }); }); var all = Object.keys(W).join(' ');
+    // 줄 끝에서 낱말이 잘렸는지는 PDF 에 적혀 있지 않습니다. 이어 붙인 말이 다른 곳에 나오거나, 앞말이 조사나 어미로 끝나지 않으면 붙입니다
+    function glue(a, b) {
+      if (/\s$/.test(a) || /^\s/.test(b)) return ''; if (spaced) return ''; var p = /\S+$/.exec(a)[0], q = /^\S+/.exec(b)[0];
+      if (/^[.,)”’」』\]:;]/.test(q) || /[(“‘「『\[]$/.test(p)) return ''; if (/[.,:;)”’」』\]]$/.test(p)) return ' '; if (W[p + q] || p.length > 1 && all.indexOf(p + q.charAt(0)) >= 0) return '';
+      if (/^(?:은|는|이|가|을|를|의|에|에서|에게|로|으로|와|과|도|만|부터|까지|한다|하여|된다|되는|하는|있는|습니다|합니다|니다|자|조|항|호|년|월|일)[.,)”]*$/.test(q) && !W[q]) return ''; if (W[p] && W[q]) return ' ';
+      if (/^(?:이|그|저|본|각|및|등|또|또는|위|수|할|한|된|될)$/.test(p) || /^(?:이하|이상|미만|초과|이내|또는|및|대한|대하여|따른|따라|위한|있|없|되[는어면었]|않)/.test(q)) return ' ';
+      return /(?:[은는을를의에로와과도며고및한된할될인서면]|..[이가]|하여|위해|따라|대해|대한)$/.test(p) ? ' ' : W[q] ? ' ' : '';
+    }
+    function joins(a, b, over) {
+      if (!a.full || a.gap || b.gap || Math.abs(a.h - b.h) > a.h * .12 || ITEM.test(b.t) && !/[,(（및또는의]\s*$/.test(a.t)) return false; var end = /[.。][)”’」』\]]*\s*$/.test(a.t);
+      return over ? !end : !(b.far || end && b.x > a.x + a.h * .8);
+    }
+    var out = [], last = null; D.forEach(function (L, n) {
+      var P = []; L.forEach(function (l, i) { if (last && joins(last, l, !i && n)) { var w = i ? P : out[last.pg]; if (w.length) { var k = w.length - 1; w[k] += glue(w[k], l.t) + l.t; l.pg = i ? n : last.pg; if (!i) l.only = true; last = l; return; } } if (last && last.only && i === 1 && joins(last, l)) { w = out[last.pg]; w[w.length - 1] += glue(w[w.length - 1], l.t) + l.t; l.pg = last.pg; last = l; return; } P.push(l.t); l.pg = n; last = l; });
+      out.push(P);
+    });
+    return out.map(function (P) { return P.join('\n'); });
   }
   async function pdf(u, first, notes) {                    // first(글 조각들, 쪽 크기)를 주면 1쪽만 읽습니다
     var base = new URL('vendor/pdfjs/', document.baseURI).href, L, out = [], keep = [];
@@ -243,8 +361,9 @@
       var d = await task.promise;
       for (var i = 1; i <= Math.min(d.numPages, 2000); i++) {
         var g = await d.getPage(i), c = await g.getTextContent();
-        if (typeof first === 'function') { first(c.items, g.view); break; }
-        if (notes) keep.push(c.items); else out.push(c.items.map(function (x) { return x.str + (x.hasEOL ? '\n' : ''); }).join(''));
+        var I = c.items, G = mixed(I) || notes ? await pdfGlyphs(g, L.OPS) : null, T = notes && G ? pdfTables(G) : []; if (G && (T.length || mixed(I))) { var J = pdfPage(G, T), size = function (a) { return a.map(function (x) { return x.str; }).join('').replace(/[\s│┃⏎]/g, '').length; }; if (size(J) > size(I) * .9) I = J; }      // 글자가 빠졌으면 전처럼 둡니다
+        if (typeof first === 'function') { first(I, g.view); break; }
+        if (notes) keep.push(I); else out.push(I.map(function (x) { return x.str + (x.hasEOL ? '\n' : ''); }).join(''));
         g.cleanup();
       }
     } finally { task.destroy(); }
