@@ -354,7 +354,8 @@
       .then(function(r){ return r.json(); });
   }
 
-  function mount(box, pw){
+  // only: 'acl' 이면 접속 관리만, 'log' 이면 그 밖의 기록만(관리자 창의 메뉴)
+  function mount(box, pw, only){
     var namesP = loadNames(pw);
     var wrap = el('div', { 'class':'st-detail' });
     if(!LOG_URL){
@@ -362,18 +363,18 @@
       box.appendChild(wrap); return;
     }
     var bar = el('div', { 'class':'st-tabs' });
-    var views = [['live','지금 접속 중'], ['acl','접속 관리'], ['sess','접속 기록'], ['people','사람별'], ['terms','검색어 순위'], ['recent','이용 내역']];
+    var views = [['live','지금 접속 중'], ['acl','접속 관리'], ['sess','접속 기록'], ['people','사람별'], ['terms','검색어 순위'], ['recent','이용 내역']].filter(function(v){ return !only || (only === 'acl') === (v[0] === 'acl'); });
     var pane = el('div', { 'class':'st-pane' });
     var sel = el('select', { 'aria-label':'기간' });
     [[1,'최근 1일'],[7,'최근 7일'],[30,'최근 30일'],[90,'최근 90일'],[365,'최근 1년']].forEach(function(o){ var op = el('option', { value:String(o[0]) }, o[1]); if(o[0] === 30) op.selected = true; sel.appendChild(op); });
-    var cur = 'live', data = null;
+    var cur = views[0][0], data = null;
     views.forEach(function(v){
       var b = el('button', { type:'button', 'class':'st-tb' + (v[0] === cur ? ' on' : ''), 'data-v':v[0] }, v[1]);
       b.addEventListener('click', function(){ cur = v[0]; bar.querySelectorAll('.st-tb').forEach(function(x){ x.classList.toggle('on', x === b); }); draw(); });
       bar.appendChild(b);
     });
-    bar.appendChild(sel);
-    wrap.appendChild(el('h4', null, '누가·무엇을 이용했나'));
+    bar.appendChild(sel); if(only === 'acl') bar.hidden = true;
+    wrap.appendChild(el('h4', null, only === 'acl' ? '접속 차단·허용' : '누가·무엇을 이용했나'));
     wrap.appendChild(bar); wrap.appendChild(pane);
     box.appendChild(wrap);
 

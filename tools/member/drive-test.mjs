@@ -24,7 +24,7 @@ const g = { console: { ...console, error() { } }, MailApp: { getRemainingDailyQu
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 let lock = false, bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f), 'utf8');
-vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + src('Office.gs') + src('Work.gs'), g); g.setup(); g.APPROVE = false;
+vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + src('Office.gs') + src('Work.gs') + src('Perm.gs'), g); g.setup(); g.APPROVE = false;
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), of = (k, act, o = {}) => post({ t: 'office', token: T[k], act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o }), T = {};
 const derive = id => crypto.pbkdf2Sync('p', 'x' + id, 1, 32, 'sha256').toString('hex'), main = () => B[props.SHEET_ID]; main().tz = 'Asia/Seoul';
 for (const [id, name] of [['shin', '신청인'], ['il', '일차장']]) { post({ t: 'join', id, name, p: derive(id), app: APP, agree: true, mail: id + '@example.com', role: '노무사', team: '자문 1팀' }); T[id] = post({ t: 'login', id, p: derive(id) }).token; }

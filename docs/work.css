@@ -33,8 +33,6 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-x{max-height:420px;overflow:auto;margin:10px 0}
 .wk-x tr.dim td{color:var(--muted)}
 .wk-more{display:block;margin:12px auto 0}
-.wk-p select{padding:5px 6px;font-size:12.5px}
-.st-box .wk-p input{width:130px;margin:0;padding:6px 8px;font-size:12.5px;letter-spacing:normal;text-align:left}
 .wk-t td{word-break:keep-all}
 #wkBox .sh-guide{margin-bottom:12px}
 #wkLoad{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}

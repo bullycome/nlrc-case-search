@@ -113,7 +113,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m) }; }
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -201,8 +201,8 @@ function leave_(r) {
   var o = locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
   chatEnd_(m, true); return o;
 }
-// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs)도 지웁니다
-function chatEnd_(m, gone) { if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
+// 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs), 기능 권한(Perm.gs)도 지웁니다
+function chatEnd_(m, gone) { if (gone && typeof pmOut_ === 'function') pmOut_(m); if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
 
 /* ---------- 회원 관리 ---------- */
 function admin_(r) {
