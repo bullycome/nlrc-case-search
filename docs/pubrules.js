@@ -10,7 +10,7 @@
   var $ = function (id) { return document.getElementById(id); };
   function gname(i) { return NAMES[IX.groups[i]] || IX.groups[i]; }
   function gun(buf) { return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); }
-  function get(n) { return fetch('pubrules/' + n + '.gz?v=' + (IX ? IX.at + IX.pactAt : Date.now())).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { throw new Error('공공기관 자료를 불러오지 못했습니다.'); }); }
+  function get(n) { return fetch('pubrules/' + n + '.gz?v=' + (IX ? IX.v : Date.now())).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(function () { throw new Error('공공기관 자료를 불러오지 못했습니다.'); }); }
   // 압축된 채로만 기억하고 쓸 때마다 풉니다(본문을 모두 풀어 두면 수백 MB가 됩니다)
   function shard(n) { Z[n] = Z[n] || get(n).catch(function (e) { delete Z[n]; throw e; }); return Z[n].then(gun); }
 
