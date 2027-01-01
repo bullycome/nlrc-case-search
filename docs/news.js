@@ -91,14 +91,14 @@
 
   /* ---------- 관리자 창(오른쪽 위 이름을 누르면 열림) ---------- */
   function soon(t) { return function (el) { el.innerHTML = '<h4>' + t + '</h4><p class="nw-soon">개발 중입니다.</p>'; }; }
-  function open() {
+  function open(at) {
     var m = document.createElement('div'); m.className = 'st-modal on'; m.id = 'nwAdm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', '관리자');
-    var S = [['', '관리'], ['notes', '공지사항', notes], ['titles', '직책 지정', titles], ['stat', '회원 현황', soon('회원 현황')], ['work', '업무 통계', soon('업무 통계')], ['plan', '일정 관리', soon('일정 관리')], ['', '내 계정'], ['me', '내 정보']];
+    var S = [['', '관리'], ['notes', '공지사항', notes], ['titles', '직책 지정', titles], ['asks', '다운로드 승인', window.NLRC_POINT && M().me().point ? window.NLRC_POINT.asks : soon('다운로드 승인')], ['stat', '회원 현황', soon('회원 현황')], ['work', '업무 통계', soon('업무 통계')], ['plan', '일정 관리', soon('일정 관리')], ['', '내 계정'], ['me', '내 정보']];
     m.innerHTML = '<div class="st-box wide ad"><button type="button" class="st-x" aria-label="닫기">×</button><div><nav class="ad-n" aria-label="관리자 메뉴"><b>관리자</b>' + S.map(function (s) { return s[0] ? '<button type="button" data-s="' + s[0] + '">' + s[1] + '</button>' : '<span>' + s[1] + '</span>'; }).join('') + '</nav><div class="ad-p"></div></div></div>';
     var shut = function () { m.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) shut(); };
     var go = function (k) { if (k === 'me') { shut(); return M().info(); } m.querySelectorAll('.ad-n button').forEach(function (b) { if (b.dataset.s === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); var p = m.querySelector('.ad-p'), q = p.cloneNode(false); p.replaceWith(q); S.filter(function (s) { return s[0] === k; })[0][2](q); };
     m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.st-x')) return shut(); var b = e.target.closest('.ad-n button'); if (b) go(b.dataset.s); });
-    document.addEventListener('keydown', key); document.body.appendChild(m); go('notes'); m.querySelector('.ad-n button').focus();
+    document.addEventListener('keydown', key); document.body.appendChild(m); go(typeof at === 'string' ? at : 'notes'); m.querySelector('.ad-n button[aria-current]').focus();
   }
 
   document.addEventListener('nlrc-login', function () {

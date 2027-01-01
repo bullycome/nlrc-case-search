@@ -1,0 +1,22 @@
+/* 업로드 포인트, 다운로드 요청과 승인(point.js, opinions.js) */
+.pt-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px 6px 7px;border:1px solid #d9bd62;border-radius:999px;background:#fffaea;color:#5d4500;font-size:13px;white-space:nowrap}
+.pt-chip i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d9a514;color:#fff;font-size:11px;font-style:normal;font-weight:800}
+.pt-bal{padding:14px;border-radius:12px;background:#fffaea;color:#5d4500;text-align:center;font-size:14px}.pt-bal b{margin-right:5px;font-size:32px}
+.pt-rule{margin:12px 0 4px;padding-left:20px;font-size:13.5px;line-height:1.8}
+.pt-log{max-height:260px;margin:6px 0 0;padding:0;overflow:auto;list-style:none;border-top:1px solid var(--line)}.pt-log li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pt-log span{flex:1;min-width:0;overflow-wrap:anywhere}.pt-log small{display:block;color:var(--muted);font-size:12px}.pt-log strong{min-width:30px;text-align:right}
+.pt-log .p,.pt-card .p{color:var(--brand)}.pt-log .m{color:var(--red)}.pt-log .z{color:var(--muted);font-weight:400}
+.pt-st{flex:none;padding:1px 8px;border-radius:999px;font-size:12px;font-style:normal;white-space:nowrap}.pt-st.w{background:var(--warnbg);color:var(--warn)}.pt-st.g{background:var(--greenbg);color:var(--green)}.pt-st.r{background:var(--redbg);color:var(--red)}
+.pt-ask{width:440px;max-width:94vw;padding:22px 24px;border:0;border-top:4px solid #d9a514;border-radius:14px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.3)}.pt-ask::backdrop{background:rgba(15,22,40,.45)}
+.pt-ask h3{margin:0 0 12px;font-size:17px}.pt-ask h3 small{color:var(--muted);font-weight:400}.pt-ask dl{margin:0}.pt-ask dl>div{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.pt-ask dt{flex:0 0 80px;color:var(--muted)}.pt-ask dd{margin:0;overflow-wrap:anywhere}.pt-ask p{margin:12px 0 4px;color:var(--muted);font-size:13px}
+.pt-ask .b{display:flex;gap:8px;margin-top:12px}.pt-ask .b button{padding:9px 20px}.pt-ask .b [data-y=""]{margin-right:auto}.pt-ask .no{border-color:var(--red);color:var(--red)}
+#ptSay{position:fixed;inset:auto auto 60px 50%;z-index:1400;display:none;margin:0;padding:11px 20px;transform:translateX(-50%);border:0;border-radius:999px;background:#1d2b21;color:#fff;font-size:14px}#ptSay.on{display:block}
+.pt-card{display:flex;gap:8px;align-items:center;margin-bottom:8px;padding:11px 14px;border:1px solid var(--line);border-radius:11px;font-size:13.5px}.pt-card>div{flex:1;min-width:0}.pt-card p{margin:3px 0;overflow-wrap:anywhere}.pt-card small{color:var(--muted)}.pt-card button,.pt-his button,.ad-p [data-a]{flex:none;padding:5px 12px;font-size:12.5px}
+.st-box .ad-p .st-days td.t{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.pt-set,.pt-adj{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;font-size:13.5px}.pt-set select,.pt-adj select{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:13px}
+.st-box .pt-set input,.st-box .pt-adj input{width:84px;margin:0;padding:7px 9px;font-size:13px;letter-spacing:0}.st-box .pt-adj input[name=memo]{width:220px;text-align:left}
+.pt-mem{display:flex;flex-wrap:wrap;gap:6px}.pt-mem span{padding:3px 11px;border-radius:999px;background:#f1f5f0;font-size:13px}
+.pt-rulebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.pt-rulebar .pt-chip,.lw-hint .pt-chip{margin-left:auto}
+.op-gate{display:inline-flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.op-why{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.op-why input{flex:1 1 220px;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}
+.op-shop{max-width:520px;margin:34px auto;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:#fff;font-family:inherit;text-align:center}.op-shop p{margin:0 0 14px;font-size:14px;line-height:1.7}.op-shop .b{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.op-shop .b button{padding:10px 18px}
+
+@media (max-width:600px){.pt-card{flex-wrap:wrap}.pt-card>div{flex:1 1 100%}}

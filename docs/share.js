@@ -119,10 +119,11 @@
       r.onerror = function () { no(new Error('파일을 읽지 못했습니다.')); };
       r.readAsDataURL(f);
     }).then(function (data) {
-      return call({ t: 'upload', title: $('shTitle').value, desc: $('shDesc').value, by: $('shBy').value, cat: $('shNewCat').value, agree: $('shAgree').checked, file: f.name, data: data });
-    }).then(function () {
+      var P = window.NLRC_POINT, by = P && P.on();               // 회원이면 회원 저장소를 거쳐 올려, 누가 올렸는지 구글 쪽에서 확인하고 포인트를 적습니다
+      return (by ? function (o) { o.act = 'share'; return P.call(o); } : call)({ t: 'upload', title: $('shTitle').value, desc: $('shDesc').value, by: $('shBy').value, cat: $('shNewCat').value, agree: $('shAgree').checked, file: f.name, data: data });
+    }).then(function (d) {
       $('shForm').reset();
-      msg('shMsg', '접수했습니다. 관리자가 확인한 뒤 공개됩니다.', true);
+      msg('shMsg', '접수했습니다. 관리자가 확인한 뒤 공개됩니다.' + (d.pt === 'wait' ? ' 공개되면 1포인트가 적립됩니다.' : d.pt ? ' ' + window.NLRC_POINT.said(d.pt) : ''), true);
     }).catch(function (e) { msg('shMsg', e.message); }).then(function () { busy = false; $('shSend').disabled = false; });
   });
 

@@ -127,7 +127,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false, news: !!d.news }; document.body.classList.toggle('sys-off', !me.sys); window.NLRC_PERM.set(d.perm); pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false, news: !!d.news, point: !!d.point }; document.body.classList.toggle('sys-off', !me.sys); window.NLRC_PERM.set(d.perm); pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -240,10 +240,10 @@
   // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
   function policy() {
     var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
-    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 탭과 기능별 이용 권한 관리, 구성원 생일 알림, 공지사항 등록, 동의한 회원의 이용 베스트와 다음 주 생일 표시, 회원끼리의 대화와 자료 전달(메신저)</li>' +
-      '<li><b>처리 항목</b>: 이름, 이메일, 소속팀(준파트너부터는 선택), 직급과 직책(본인이 적지 않고 법인이 정함), 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 생일을 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 「법인 소식」 표시에 동의한 회원은 업무관리 탭의 날짜별 이용 시간과 기능 이용 횟수를 회원번호로 기록하고, 이용 베스트와 다음 주 생일에 이름이 다른 회원에게 보입니다(선택). 공지사항을 올리면 올린 사람의 이름과 시각을, 관리자가 직책을 지정하면 지정한 사람과 시각을 기록합니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하거나 회원별로 쓸 수 있는 탭과 기능을 정하면 그 권한을 기록합니다. 메신저를 쓰면 대화 내용, 주고받은 자료와 파일, 보낸 사람의 이름과 시각, 읽은 시각, 접속 여부를 처리하며, 회원끼리 이름, 직책, 소속팀, 접속 여부가 보입니다.</li>' +
-      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 생일은 본인이 지울 때까지(늦어도 탈퇴할 때까지). 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지. 법인 소식의 이용 시간과 기능 횟수는 40일(동의를 거두거나 탈퇴하면 바로 지움). 메신저의 대화와 파일은 1개월</li>' +
-      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록과 공지사항에서는 올린 사람의 이름을, 권한과 직책 지정, 이용 시간 기록은 그 줄을 지웁니다. 올린 의견서는 남습니다. 메신저의 대화와 파일은 보관 기간이 지나면 날마다 지우며, 탈퇴 전에 보낸 것도 그때까지 상대방에게 보입니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 탭과 기능별 이용 권한 관리, 구성원 생일 알림, 공지사항 등록, 업로드 포인트의 적립과 사용, 의견서 다운로드 요청의 승인, 동의한 회원의 이용 베스트와 다음 주 생일 표시, 회원끼리의 대화와 자료 전달(메신저)</li>' +
+      '<li><b>처리 항목</b>: 이름, 이메일, 소속팀(준파트너부터는 선택), 직급과 직책(본인이 적지 않고 법인이 정함), 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 생일을 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 「법인 소식」 표시에 동의한 회원은 업무관리 탭의 날짜별 이용 시간과 기능 이용 횟수를 회원번호로 기록하고, 이용 베스트와 다음 주 생일에 이름이 다른 회원에게 보입니다(선택). 공지사항을 올리면 올린 사람의 이름과 시각을, 관리자가 직책을 지정하면 지정한 사람과 시각을 기록합니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하거나 회원별로 쓸 수 있는 탭과 기능을 정하면 그 권한을 기록합니다. 자료·회원사 규정·의견서를 올리거나 포인트로 의견서를 구매하면 이름, 시각, 파일 이름이나 제목, 포인트를, 의견서 다운로드를 요청하면 요청한 사람의 이름과 사유, 처리한 관리자의 이름과 시각, 내려받은 시각을 기록합니다. 메신저를 쓰면 대화 내용, 주고받은 자료와 파일, 보낸 사람의 이름과 시각, 읽은 시각, 접속 여부를 처리하며, 회원끼리 이름, 직책, 소속팀, 접속 여부가 보입니다.</li>' +
+      '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 생일은 본인이 지울 때까지(늦어도 탈퇴할 때까지). 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지. 포인트 기록과 다운로드 요청에 적힌 이름과 사유는 탈퇴할 때까지. 법인 소식의 이용 시간과 기능 횟수는 40일(동의를 거두거나 탈퇴하면 바로 지움). 메신저의 대화와 파일은 1개월</li>' +
+      '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록과 공지사항에서는 올린 사람의 이름을, 포인트 기록과 다운로드 요청에서는 이름과 사유를, 권한과 직책 지정, 이용 시간 기록은 그 줄을 지웁니다. 올린 의견서는 남습니다. 메신저의 대화와 파일은 보관 기간이 지나면 날마다 지우며, 탈퇴 전에 보낸 것도 그때까지 상대방에게 보입니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
       '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에, 메신저의 대화는 Firebase에, 메신저의 파일은 구글 드라이브에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꾸거나 메신저를 쓸 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
       '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·소속팀·생일·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
@@ -256,6 +256,12 @@
   var apw = '';
   // 내부관리(office.js)가 씁니다. 로그인 표와 회원 관리 비밀번호는 이 파일 밖으로 내주지 않습니다
   function news(o) { o.t = 'news'; o.token = token(); return send(o); }                                  // 뉴스 바와 관리자 창(news.js)
+  // 포인트와 다운로드 승인(point.js). adm 이면 회원 관리 비밀번호를 함께 보냅니다
+  function point(o, adm, pw) {
+    o.t = 'point'; o.token = token(); if (!adm) return send(o);
+    var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error(''), { code: 'auth' }));
+    o.pw = p; return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
+  }
   function beacon(o) { o.t = 'news'; o.token = token(); if (navigator.sendBeacon) navigator.sendBeacon(API, new Blob([JSON.stringify(o)], { type: 'text/plain;charset=utf-8' })); }
   function office(o) { o.t = 'office'; o.token = token(); return send(o); }
   function chat(o) { o.t = 'chat'; o.token = token(); return send(o); }                                  // 채팅(chat.js)
@@ -311,6 +317,6 @@
     }
     if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { mount: mount, news: news, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { mount: mount, news: news, point: point, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();

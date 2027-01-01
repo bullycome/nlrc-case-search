@@ -20,7 +20,7 @@ const g = { console, Date, Logger: { log() { } }, MailApp: { getRemainingDailyQu
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19), newBlob: (d, t, n) => blob(d, n), gzip: b => blob(zlib.gzipSync(b.buf)), base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), base64Decode: s => sg(Buffer.from(s, 'base64')),
     computeHmacSha256Signature: (v, k) => sg(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => sg(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f), 'utf8');
-vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs') + '\n' + src('Perm.gs'), g); g.setup();
+vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs') + '\n' + src('Perm.gs') + '\n' + src('Point.gs') + '\nfunction nwCan_() { return false; }', g); g.setup(); g.ptProp_('PT_SELL', 'see');
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), op = (token, act, o = {}) => post({ t: 'opinion', token, act, ...o }), adm = (act, o = {}) => post({ t: 'opinion', pw: ADM, act, ...o });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 
@@ -85,7 +85,7 @@ try {
   await a.click('[data-nav="2"]'); await a.waitForTimeout(400); await row(a, S).click(); ok(/검색 권한이 없습니다/.test(await a.textContent('#opDlg')), '권한 없는 회원은 볼 수 없음'); await a.click('#opDlg [data-act=close]');
   ok(!seen.join().includes('가나다전자') && !seen.join().includes('영업팀장'), '권한 없는 회원에게 회사명·제목을 보내지 않음');
   const id = String(books['의견서'][1][0]);
-  ok(op(ta, 'list').items === undefined && !op(ta, 'get', { id }).ok && !op(ta, 'del', { id }).ok && !op(ta, 'edit', { id, co: 'x', title: 'x', top: ['제1조'] }).ok && !op(ta, 'members').ok && !op(ta, 'perm', { no: '1', see: true }).ok && op('', 'list').code === 'login' && op('', 'add', {}).code === 'login', '저장소가 권한 없는 요청과 로그인하지 않은 요청을 거절');
+  ok(op(ta, 'list').items === undefined && op(ta, 'get', { id }).ok && !op(ta, 'get', { id: 'x' }).ok && !op(ta, 'del', { id }).ok && !op(ta, 'edit', { id, co: 'x', title: 'x', top: ['제1조'] }).ok && !op(ta, 'members').ok && !op(ta, 'perm', { no: '1', see: true }).ok && op('', 'list').code === 'login' && op('', 'add', {}).code === 'login', '저장소가 권한 없는 요청과 로그인하지 않은 요청을 거절(본인이 올린 원본만 받음)');
   ok(post({ t: 'opinion', pw: 'no', act: 'members' }).code === 'auth' && !op(ta, 'add', { co: 'x', title: 'x', top: ['제1조'], file: 'a.pdf', data: Buffer.from('MZ....').toString('base64') }).ok && !op(ta, 'add', { co: 'x', title: 'x', top: ['제1조'], file: 'a.constructor', data: 'QUFB' }).ok, '틀린 관리자 비밀번호, 확장자와 다른 파일은 거절');
   /* 첫 장 오른쪽 위의 날짜: PDF(글 순서가 뒤에 있음)와 워드 머리글 */
   const pp = await br.newPage(); await pp.setContent(`<body style="font:16px sans-serif"><h1 style="margin-top:80px">연차휴가 사용촉진 절차 검토의견서</h1><p>주식회사 가나다전자 귀중</p><p>질의하신 내용을 다음과 같이 검토하였습니다. ${'연차휴가 사용촉진은 서면으로 하여야 합니다. '.repeat(12)}</p><p>2025. 5. 2. 공인노무사 홍길동</p><div style="position:absolute;right:20px;top:10px">2025. 4. 28.</div></body>`); const pdf = await pp.pdf({ format: 'A4' }); await pp.close();

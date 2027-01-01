@@ -10,13 +10,14 @@
 var PM_SHEET = { name: '기능 권한', head: ['회원번호', '아이디', '이름', '막은 기능', '따로 연 기능', '바꾼 시각'] };
 // 기능 이름. docs/perm.js 의 목록과 같아야 합니다(opinion.see, opinion.dl 은 의견서 권한 시트에 있어 여기에 없음). 점 앞이 탭입니다
 var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', 'work.coedit', 'approve', 'chat', 'chat.room', 'chat.file',
-  'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.send', 'opinion', 'opinion.add', 'bully',
+  'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.up', 'forms.send', 'opinion', 'opinion.add', 'opinion.buy', 'bully',
   'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send'];
 var PM_ACT = {
   office: { submit: 'leave', outs: 'outing', rooms: 'outing', outadd: 'outing.add', outedit: 'outing.add', outdel: 'outing.add', docs: 'approve', decide: 'approve',
     worklist: 'work', workadd: 'work.add', workedit: 'work.add', workdel: 'work.add', workco: 'work.co', workcoadd: 'work.coedit', workcoset: 'work.coedit', workcodel: 'work.coedit' },
   chat: { put: 'chat.file', invite: 'chat.room' },
-  opinion: { add: 'opinion.add' }
+  opinion: { add: 'opinion.add', buy: 'opinion.buy', ask: 'opinion.buy' },
+  point: { share: 'share.up', rule: 'forms.up' }
 };
 
 function pmRows_() {
