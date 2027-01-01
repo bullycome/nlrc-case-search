@@ -102,6 +102,8 @@ try {
   const s2 = await k.evaluate(() => { document.body.classList.add('send-on'); document.body.insertAdjacentHTML('beforeend', '<button data-send="guide" id="x1">공유</button><button data-send="law" id="x2">공유</button>'); return ['x1', 'x2'].map(i => getComputedStyle(document.getElementById(i)).display).join(); }); ok(s2 === 'none,inline-block', '막은 탭의 공유 단추만 숨김 ' + s2);
   const c = await open('choi', '#bully'), p2 = await open('park'); await p2.waitForSelector('#sideNav [data-mode=bully]'); ok(!/bully/.test(await tabs(c)) && /bully/.test(await tabs(p2)), '괴롭힘 판례 탭은 켠 회원에게만'); ok(/^leave,outing,work,approve,chat,interp,case,guide,law,share,forms,opinion,bully,rules,issue$/.test(await tabs(p2)), '제한이 없는 회원은 모두 보임');
   save('choi', { off: [...g.PM_KEYS] }); await c.reload(); await c.waitForSelector('#pmNone'); ok(await tabs(c) === '' && await c.locator('body > .wrap:visible').count() === 0, '모두 막으면 안내만 나옴');
+  save('kim', { off: [] }); ok(as('kim', 'office', 'workadd', { items: [W] }).ok, '다시 켜면 업무 등록'); await k.reload(); await k.waitForSelector('#sideNav [data-mode=work]'); await go(k, 'work'); await k.waitForSelector('.wk-t [data-st]');
+  save('kim', { off: ['work.add'] }); await k.reload(); await k.waitForSelector('#sideNav [data-mode=work]'); await go(k, 'work'); await k.waitForSelector('.wk-t td b'); ok(!await k.locator('.wk-t [data-st]').count() && !await vis(k, '.wk-t [data-wk=edit]'), '업무 수정을 끄면 진행상황도 못 바꿈');
 } catch (e) { ok(false, '도중에 멈춤: ' + (e.stack || e)); }
 ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));
 await br.close(); srv.close(); console.log(bad ? bad + '개 실패' : '모두 통과'); process.exit(bad ? 1 : 0);

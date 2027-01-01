@@ -281,7 +281,7 @@
     if (t.name === 'from') { var to = $('#ofLeave [name=to]'); to.min = t.value; if (!to.value || to.value < t.value) to.value = t.value; }
   });
 
-  /* ---------- 결재라인(관리자 팝업, member.js 가 회원 관리 아래에 부름) ---------- */
+  /* ---------- 결재라인(관리자 창의 「결재라인」, member.js 가 부름) ---------- */
   function lines(el) {
     var D = null;
     el.setAttribute('data-private', '');

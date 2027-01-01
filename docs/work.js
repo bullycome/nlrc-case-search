@@ -47,6 +47,9 @@
   function me() { return D.people.filter(function (p) { return p.mine; })[0] || {}; }
   function split() { return D.people.length > 1; }
   function mine(x) { var n = flat(me().name); return x.own || !!n && x.v.per.some(function (p) { return flat(p) === n; }); }
+  // 「중단」은 구글 코드가 새 버전(v 3)일 때만 고를 수 있습니다
+  function states() { return D.v >= 3 ? ['진행중', '완료', '중단'] : ['진행중', '완료']; }
+  function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
   function own() { return !split() || VIEW === 'my'; }
   function pool() { return own() ? D.items.filter(mine) : D.items; }
   function inYear(x) { return (!F.y || x.v.from.slice(0, 4) === F.y) && (!F.c || (x.v.type || NONE) === F.c); }
@@ -56,9 +59,9 @@
     var P = D.people.filter(function (p) { return !my || p.mine; }).sort(function (a, b) { return top(a) - top(b) || String(a.team).localeCompare(b.team, 'ko') || a.name.localeCompare(b.name, 'ko'); }), many = P.length > 1;
     var years = uniq(pool().map(function (x) { return x.v.from.slice(0, 4); })).reverse();
     var line = function (label, sub, a, k) {
-      var n = a.length, f = a.filter(function (x) { return x.v.st === '완료'; }).length, pc = n ? Math.round(f / n * 100) : 0;
-      var t = n ? '<b>' + pc + '%</b> 전체 ' + n + '건 중 완료 ' + f + '건, 진행중 ' + (n - f) + '건' : '<small>등록한 업무 없음</small>', tag = many ? 'button' : 'div';
-      return '<' + tag + ' class="wk-b' + (many && F.k === k ? ' on' : '') + '"' + (many ? ' type="button" data-wk="who" data-k="' + esc(k) + '" aria-pressed="' + (F.k === k) + '"' : '') + ' title="' + esc(label) + (n ? ': 완료 ' + f + '건, 진행중 ' + (n - f) + '건' : '') + '"><span>' + esc(label) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</span><span class="wk-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></span><span class="wk-n">' + t + '</span></' + tag + '>';
+      var n = a.length, f = a.filter(function (x) { return x.v.st === '완료'; }).length, z = a.filter(function (x) { return x.v.st === '중단'; }).length, pc = n > z ? Math.round(f / (n - z) * 100) : 0, sum = '완료 ' + f + '건, 진행중 ' + (n - f - z) + '건' + (z ? ', 중단 ' + z + '건' : '');
+      var t = n ? '<b>' + pc + '%</b> 전체 ' + n + '건 중 ' + sum : '<small>등록한 업무 없음</small>', tag = many ? 'button' : 'div';
+      return '<' + tag + ' class="wk-b' + (many && F.k === k ? ' on' : '') + '"' + (many ? ' type="button" data-wk="who" data-k="' + esc(k) + '" aria-pressed="' + (F.k === k) + '"' : '') + ' title="' + esc(label) + (n ? ': ' + sum : '') + '"><span>' + esc(label) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</span><span class="wk-bar" aria-hidden="true"><i style="width:' + pc + '%"></i></span><span class="wk-n">' + t + '</span></' + tag + '>';
     };
     $('#wkBars').innerHTML = '<div class="wk-f"><h2>업무 진척도</h2><select data-f="y" aria-label="착수 연도">' + '<option value="">전체 연도</option>' + years.map(function (y) { return '<option value="' + y + '"' + (y === F.y ? ' selected' : '') + '>' + y + '년 착수</option>'; }).join('') + '</select>' +
       '<select data-f="c" aria-label="진척도 유형">' + opts(TYPES.concat(NONE), F.c, '전체 유형') + '</select><small>' + (many ? '이름을 누르면 아래 목록에 그 사람의 업무만 나옵니다.' : '') + '</small></div>' +
@@ -79,16 +82,28 @@
       P.map(function (p) { return row(p.name + (p.mine ? ' (나)' : ''), p.k); }).join('') + (many ? row('전체', '', true) : '') + '</tbody></table></div>';
   }
   function list() {
-    $('#wkList').innerHTML = '<div class="wk-f"><h2>업무내역</h2><select data-f="st" aria-label="진행상황">' + opts(['진행중', '완료'], F.st, '전체 진행상황') + '</select><select data-f="t" aria-label="유형">' + opts(TYPES.concat(NONE), F.t, '전체 유형') + '</select><select data-f="s" aria-label="세분류">' + subs() + '</select><input type="search" data-f="q" value="' + esc(F.q) + '" placeholder="세부 내용, 회사명, 기관, 이름 찾기" aria-label="업무 찾기"></div><div id="wkRows"></div>'; rows();
+    $('#wkList').innerHTML = '<div class="wk-f"><h2>업무내역</h2><select data-f="st" aria-label="진행상황">' + opts(states(), F.st, '전체 진행상황') + '</select><select data-f="t" aria-label="유형">' + opts(TYPES.concat(NONE), F.t, '전체 유형') + '</select><select data-f="s" aria-label="세분류">' + subs() + '</select><input type="search" data-f="q" value="' + esc(F.q) + '" placeholder="세부 내용, 회사명, 기관, 이름 찾기" aria-label="업무 찾기"></div><span class="sh-msg" id="wkLm" role="status"></span><div id="wkRows"></div>'; rows();
   }
   function subs() { return opts(F.t ? SUBS[F.t] || [] : uniq(TYPES.reduce(function (a, t) { return a.concat(SUBS[t]); }, [])), F.s, '전체 세분류'); }
+  var ST = { '진행중': 'ing', '완료': 'done', '중단': 'stop' };
+  // 목록에서 진행상황만 바로 바꿉니다. 완료로 바꾸면 비어 있는 완료일자에 오늘을 넣고, 완료에서 다른 것으로 바꾸면 완료일자를 비웁니다
+  function turn(t) {
+    var root = $('#wkRoot'), id = t.closest('tr').dataset.id, x = D.items.filter(function (i) { return i.id === id; })[0], v = {}, d = today(), f = EDIT === x && $('#wkForm');
+    Object.keys(x.v).forEach(function (k) { if (k !== 'c1' && k !== 'c2' && k !== 'sum') v[k] = x.v[k]; }); v.st = t.value;
+    if (v.st === '완료' && !v.to) v.to = v.from > d ? v.from : d; else if (v.st === '진행중' || x.v.st === '완료' && v.st === '중단') v.to = '';
+    t.disabled = true; say('저장하는 중입니다.', true, '#wkLm');
+    A.call({ act: 'workedit', id: id, v: v }).then(function () {
+      x.v.st = v.st; x.v.to = v.to; if (root !== $('#wkRoot')) return; if (f && f.isConnected) { f.elements.st.value = v.st; f.elements.to.value = v.to; }
+      bars(); rows(); say('「' + x.v.title + '」을(를) ' + v.st + '(으)로 바꿨습니다.' + (v.st === '완료' ? ' 완료일자는 ' + day(v.to) + '입니다.' : ''), true, '#wkLm');
+    }, function (e) { if (root !== $('#wkRoot')) return; t.disabled = false; t.value = x.v.st; say(A.why(e), false, '#wkLm'); });
+  }
   function rows() {
     var q = flat(F.q), many = split(), all = pool(), name = {}; D.people.forEach(function (p) { name[p.k] = p.name; });
     var L = all.filter(function (x) { return inYear(x) && (!F.k || own() || x.k === F.k) && (!F.st || x.v.st === F.st) && (!F.t || (x.v.type || NONE) === F.t) && (!F.s || x.v.sub === F.s) && (!q || flat([x.v.title, x.v.co, x.v.org, x.v.con.join(' '), x.v.per.join(' '), x.v.memo, x.v.type, x.v.sub, name[x.k]].join(' ')).indexOf(q) >= 0); });
     $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (all.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
       '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>유형, 세분류</th><th>세부 업무 내용</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th>관리</th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
         var v = x.v;
-        return '<tr data-id="' + esc(x.id) + '"><td class="d"><b class="' + (v.st === '완료' ? 'done' : 'ing') + '">' + esc(v.st) + '</b></td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
+        return '<tr data-id="' + esc(x.id) + '"><td class="d">' + (x.edit && window.NLRC_PERM.ok('work.add') ? '<select data-st class="wk-st ' + ST[v.st] + '" aria-label="' + esc(v.title) + ' 진행상황">' + opts(states(), v.st) + '</select>' : '<b class="' + ST[v.st] + '">' + esc(v.st) + '</b>') + '</td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
           '<td class="m">' + fee(v.fee1) + '</td><td class="m">' + fee(v.fee2) + '</td><td class="m">' + fee(v.sum) + '</td><td class="pp">' + clip(v.con.join(', ')) + '</td><td class="pp">' + clip(v.per.join(', ')) + '</td><td class="mm">' + clip(v.memo) + '</td>' +
           (many ? '<td class="d">' + pair(name[x.k], x.by && x.by !== name[x.k] ? x.by + ' 고침' : '') + '</td>' : '') +
           '<td class="of-act">' + (x.edit ? '<button type="button" data-wk="edit">고치기</button>' : '') + (x.own ? ' <button type="button" class="of-del" data-wk="del">지우기</button>' : '') + '</td></tr>';
@@ -102,11 +117,11 @@
   /* ---------- 등록·고치기 ---------- */
   function form(x) {
     EDIT = x; XL = null;
-    var v = x ? x.v : { st: '진행중', from: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), to: '', sub: '', title: '', co: '', org: '', fee1: '', fee2: '', type: '', con: [], per: [me().name], memo: '' };
+    var v = x ? x.v : { st: '진행중', from: today(), to: '', sub: '', title: '', co: '', org: '', fee1: '', fee2: '', type: '', con: [], per: [me().name], memo: '' };
     var inp = function (t, n, val, more) { return '<label>' + t + '<input name="' + n + '" value="' + esc(val) + '"' + (more || '') + '></label>'; };
     var four = function (t, n, a) { return '<div class="sh-row of-row">' + [0, 1, 2, 3].map(function (i) { return inp(t + (i + 1), n, a[i] || '', ' maxlength="40"'); }).join('') + '</div>'; };
     $('#wkBox').innerHTML = '<form class="lw-card sh-form of-form wk-form" id="wkForm"><h2>' + (x ? '업무 고치기' : '업무 등록') + '</h2>' +
-      '<div class="sh-row of-row"><label>진행상황<select name="st" required>' + opts(['진행중', '완료'], v.st) + '</select></label>' + inp('착수일자', 'from', v.from, ' type="date"') + inp('완료일자', 'to', v.to, ' type="date"') +
+      '<div class="sh-row of-row"><label>진행상황<select name="st" required>' + opts(states(), v.st) + '</select></label>' + inp('착수일자', 'from', v.from, ' type="date"') + inp('완료일자', 'to', v.to, ' type="date"') +
       '<label>유형<select name="type" required>' + opts(TYPES, v.type, '선택') + '</select></label><label>세분류' + subSel(v.type, v.sub) + '</label></div>' +
       inp('세부 업무 내용', 'title', v.title, ' required maxlength="200"') + '<div class="sh-row of-row">' + inp('회사명', 'co', v.co, ' maxlength="100"') + inp('관련기관', 'org', v.org, ' maxlength="100"') + '</div>' +
       '<div class="sh-row of-row">' + inp('착수금(원)', 'fee1', v.fee1, ' type="number" min="0" step="any"') + inp('완료금(원)', 'fee2', v.fee2, ' type="number" min="0" step="any"') + '<label>총금액<input id="wkSum" readonly></label></div>' +
@@ -154,6 +169,7 @@
     var t = e.target;
     if (t.id === 'wkFile') { var f = t.files[0]; t.value = ''; if (f) read(f); return; }
     if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; MAX = STEP; if (t.dataset.f === 't') { F.s = ''; $('[data-f=s]').innerHTML = subs(); } bars(); return rows(); }
+    if (t.hasAttribute('data-st')) return turn(t);
     if (t.id === 'wkSame') return same(t);
     if (t.name === 'type') { $('#wkForm [name=sub]').outerHTML = subSel(t.value, ''); return; }
     if (t.dataset.xt) { var r = XL.rows[+t.dataset.xt].v; r.type = t.value; r.sub = ''; t.closest('tr').querySelector('[data-xs]').innerHTML = opts(SUBS[r.type] || [], '', '세분류 없음'); return; }
@@ -217,7 +233,7 @@
     v.from = date('from', '착수일자'); v.to = date('to', '완료일자'); v.fee1 = money('fee1', '착수금'); v.fee2 = money('fee2', '완료금');
     var sum = (v.fee1 >= 1 ? +v.fee1 : 0) + (v.fee2 >= 1 ? +v.fee2 : 0), xs = money('sum', '총금액'); if (xs !== '' && Math.abs(xs - sum) >= 1) extra.push('엑셀의 총금액: ' + xs.toLocaleString('ko-KR'));
     [1, 2, 3, 4].forEach(function (i) { if (t('con' + i)) v.con.push(t('con' + i)); if (t('per' + i)) v.per.push(t('per' + i)); });
-    var st = t('st').replace(/\s/g, ''); v.st = st === '완료' || st === '진행중' ? st : v.to ? '완료' : '진행중'; if (st && st !== v.st) extra.push('진행상황: ' + st);
+    var st = t('st').replace(/\s/g, ''); v.st = states().indexOf(st) >= 0 ? st : v.to ? '완료' : '진행중'; if (st && st !== v.st) extra.push('진행상황: ' + st);
     var ty = t('type'), ts = t('sub'); v.type = TYPES.filter(function (x) { return flat(x) === flat(ty); })[0] || AUTO[v.c1 + '/' + v.c2] || AUTO[v.c1] || ''; v.sub = (SUBS[v.type] || []).filter(function (x) { return flat(x) === flat(ts); })[0] || sub(v); if (ts && flat(v.sub) !== flat(ts)) extra.push('세분류: ' + ts); if (ty && flat(v.type) !== flat(ty)) extra.push('유형: ' + ty);
     v.memo = [t('memo')].concat(extra).filter(Boolean).join(' / ').slice(0, 500);
     var is = mine({ v: v });
