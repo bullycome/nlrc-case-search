@@ -145,7 +145,7 @@
   // 글자 순서가 섞이거나 표와 상자, 각주가 풀려 저장된 의견서(2027. 1. 1. 까지 올린 것)는 시스템 관리자가 탭을 열면 원본을 하나씩 다시 읽어 바꿉니다. 한 번 본 것은 이 브라우저에 적어 두고 다시 읽지 않습니다
   var PDFS = '2027-01-02T00:00:00', line = Promise.resolve();
   function reread(x) {
-    var key = 'nlrcOpRe:' + x.id, now = gen; if (!CAN.raw || !TEXT[x.id] || x.re || x.at > PDFS || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(TEXT[x.id])) return line; try { if (localStorage.getItem(key)) return line; } catch (e) { } x.re = 1;
+    var key = 'nlrcOpRe2:' + x.id, now = gen; if (!CAN.raw || !TEXT[x.id] || x.re || x.at > PDFS || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(TEXT[x.id])) return line; try { if (localStorage.getItem(key)) return line; } catch (e) { } x.re = 1;
     return line = line.then(function () {
       if (now !== gen) return; return call({ act: 'get', id: x.id }).then(function (d) { return F.extract(new Blob([F.bytes(d.data)]), x.ext, true); }).then(function (p) {
         if (now !== gen) return; var g = TEXT[x.id], n = function (a) { return a.join('').replace(/[\s│┃⏎]/g, '').length; }, done = function () { try { localStorage.setItem(key, '1'); } catch (e) { } };
