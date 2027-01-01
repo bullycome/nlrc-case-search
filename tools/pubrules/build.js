@@ -80,6 +80,6 @@ function sign(A) {
   // 두 기관 이상에 있는 조항만 고르는 칸에 보입니다. 나머지는 「직접 찾기」로 찾습니다
   // 맨 끝(분류 번호 9)은 「전체 규정·단체협약」
   const K = [...G.map(g => keys[g] || {}), ALL].map((o, i) => Object.entries(o).map(([k, s]) => [k, s.size]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).slice(0, i < G.length ? 150 : 200));
-  fs.writeFileSync(path.join(OUT, 'index.gz'), zlib.gzipSync(JSON.stringify({ at, pactAt, groups: G, orgs, notes, shards: shards.map(s => s[0]), keys: K, docs }), { level: 9 }));
+  fs.writeFileSync(path.join(OUT, 'index.gz'), zlib.gzipSync(JSON.stringify({ v: Date.now(), at, pactAt, groups: G, orgs, notes, shards: shards.map(s => s[0]), keys: K, docs }), { level: 9 }));
   console.log(docs.length, '건', orgs.length, '곳', shards.length, '묶음', docs.filter(d => d[5] < 0).length, '건 본문 없음');
 })();
