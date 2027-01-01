@@ -7,20 +7,25 @@
  *
  *  - 누가 신청했고 누가 결재하는지는 로그인 표(member_)로 확인합니다. 화면에서 보낸 이름은 믿지 않습니다(외근의 이름 칸은 예외).
  *  - 관리자 요청은 회원 관리 비밀번호(admin_)로 확인합니다.
- *  - 기록은 회원 시트와 같은 비공개 구글 시트에 「결재라인」, 「휴가 등 신청」, 「외근 등록」 시트로 저장합니다.
+ *  - 기록은 노무사님 구글 드라이브의 비공개 폴더 「내부관리 기록」에 세분류 폴더마다 구글 시트 하나로 저장합니다(OF_BOOKS).
+ *    전에 회원 시트 안에 쌓은 기록은 처음 한 번 그대로 옮기고, 원래 시트는 지우지 않고 이름 앞에 「(옮김) 」을 붙여 둡니다.
  */
 var OF_STEPS = 3;                                              // 결재는 3차까지
 var OF_YEARS = 1;                                              // 관리자가 아닌 사람이 볼 수 있는 기간(상신한 때부터, 년)
 var OF_SITE = 'https://bullycome.github.io/nlrc-case-search/#approve';
-var OF_LINE = { name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
-var OF_DOC = { name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
+var OF_LINE = { book: 'leave', name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
+var OF_DOC = { book: 'leave', name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
   '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
-var OF_OUT = { name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자', '회의실'] };
+var OF_OUT = { book: 'plan', name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자', '회의실'] };
+// 드라이브 폴더. book 은 아래 표(t.book)가 들어갈 시트 파일을 가리킵니다. 한 건마다 파일을 만들지 않고 표에 한 줄씩 쌓습니다
+var OF_DIR = '내부관리 기록';
+var OF_BOOKS = { leave: ['1_휴가 신청과 결재', '휴가 신청과 결재 기록'], plan: ['2_업무 일정', '업무 일정 기록(외근, 회의실 예약)'], work: ['3_업무 현황', '업무 현황 기록'] };
 var OF_ROOMS = ['2층 회의실', '4층 회의실'];                   // 업무 일정에서 예약하는 법인 회의실
 
 function office_(r) {
   if (/^admin/.test(r.act || '')) return ofAdmin_(r);
   var m = member_(r.token);                                    // 이 줄보다 앞에서는 아무 자료도 읽지 않습니다
+  ofReady_();
   if (/^work/.test(r.act || '')) return work_(m, r);           // 업무현황(Work.gs)
   switch (r.act) {
     case 'teams': return { ok: true, name: m.name, team: m.team, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
@@ -167,6 +172,7 @@ function ofOutDel_(m, r) {
 /* ---------- 관리자: 결재라인, 전체 문서 ---------- */
 function ofAdmin_(r) {
   var who = admin_({ pw: r.pw }).items;                        // 비밀번호가 맞지 않으면 여기서 멈춥니다
+  ofReady_();
   if (/^adminWork/.test(r.act)) return wkAdmin_(r);            // 업무현황 권한(Work.gs)
   if (r.act === 'adminDocs') return { ok: true, docs: ofDocs_().reverse().map(ofShow_) };
   if (r.act === 'adminDocDel') return locked_(function () {    // 결재 문서 지우기. 시트에서 그 줄이 없어집니다
@@ -206,11 +212,63 @@ function ofLines_() {
 /* ---------- 도우미 ---------- */
 function ofDay_(s) { s = String(s || ''); var d = new Date(s + 'T00:00:00Z'); return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : ''; }
 function ofSheet_(t) {
-  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), sh = ss.getSheetByName(t.name);
+  var ss = ofBook_(t), sh = ss.getSheetByName(t.name);
   if (!sh) { sh = ss.insertSheet(t.name); sh.getRange(1, 1, 1, t.head.length).setValues([t.head]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
 function ofRows_(t) {
-  var sh = SpreadsheetApp.openById(prop_('SHEET_ID')).getSheetByName(t.name), last = sh ? sh.getLastRow() : 0;
+  var sh = ofBook_(t).getSheetByName(t.name), last = sh ? sh.getLastRow() : 0;
   return last < 2 ? [] : sh.getRange(2, 1, last - 1, t.head.length).getValues();
+}
+
+/* ---------- 드라이브 폴더 ---------- */
+// 표가 들어 있는 시트 파일. 아직 폴더로 옮기지 않은 표는 회원 시트에서 읽고 씁니다
+function ofBook_(t) {
+  var id = t.book && PropertiesService.getScriptProperties().getProperty('OF_BOOK_' + t.book);
+  if (!id) return SpreadsheetApp.openById(prop_('SHEET_ID'));
+  try { return SpreadsheetApp.openById(id); } catch (e) { console.error(e && e.stack || e); fail_('구글 드라이브의 「' + OF_BOOKS[t.book][1] + '」 파일을 열 수 없습니다. 관리자에게 알려 주세요.'); }
+}
+function ofLeft_() { var p = PropertiesService.getScriptProperties(); return Object.keys(OF_BOOKS).filter(function (k) { return !p.getProperty('OF_BOOK_' + k); }); }
+// 폴더가 없으면 만들고 기록을 옮깁니다. 못 옮기면 지금까지처럼 회원 시트에 저장하고 10분 뒤 다시 해 봅니다
+function ofReady_() {
+  if (!ofLeft_().length) return;
+  var c = CacheService.getScriptCache(); if (c.get('OF_WAIT')) return;
+  try { locked_(function () { try { ofMove_(); } catch (e) { c.put('OF_WAIT', '1', 600); throw e; } }); } catch (e) { console.error(e && e.stack || e); }
+}
+// 편집기에서 직접 눌러 폴더를 만들고 주소를 확인할 때 씁니다. 여러 번 눌러도 됩니다
+function setupOffice() {
+  locked_(ofMove_);
+  Logger.log('내부관리 기록 폴더: ' + ofDir_().getUrl());
+}
+function ofDir_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('OF_DIR');
+  if (id) try { var o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) { }
+  var d = DriveApp.createFolder(OF_DIR); p.setProperty('OF_DIR', d.getId()); return d;
+}
+// 잠근 뒤에만 부릅니다. 새 파일의 내용이 원래 시트와 똑같은 것을 확인한 뒤에야 새 파일을 쓰기 시작합니다
+function ofMove_() {
+  var p = PropertiesService.getScriptProperties(), old = SpreadsheetApp.openById(prop_('SHEET_ID'));
+  ofLeft_().forEach(function (k) {
+    var b = OF_BOOKS[k], top = ofDir_(), it = top.getFoldersByName(b[0]), dir = it.hasNext() ? it.next() : top.createFolder(b[0]), moved = [];
+    var ss = SpreadsheetApp.create(b[1]), file = DriveApp.getFileById(ss.getId());
+    try {
+      file.moveTo(dir);
+      ss.setSpreadsheetTimeZone(old.getSpreadsheetTimeZone());   // 시간대가 다르면 옮긴 시각이 달라집니다
+      var blank = ss.getSheets()[0];
+      [OF_LINE, OF_DOC, OF_OUT, WK_DOC, WK_PERM].filter(function (t) { return t.book === k; }).forEach(function (t) {
+        var from = old.getSheetByName(t.name), h = t.head, sh;
+        if (from) { sh = from.copyTo(ss); sh.setName(t.name); moved.push([t, from, sh]); return; }
+        sh = ss.insertSheet(t.name); if (sh.getMaxColumns() < h.length) sh.insertColumnsAfter(sh.getMaxColumns(), h.length - sh.getMaxColumns());
+        sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold'); sh.setFrozenRows(1);
+      });
+      ss.deleteSheet(blank);
+      SpreadsheetApp.flush();
+      moved.forEach(function (x) {
+        var all = function (sh) { return JSON.stringify(sh.getDataRange().getValues()); };
+        if (all(x[1]) !== all(x[2])) throw new Error('옮긴 내용이 원래 시트와 다릅니다: ' + x[0].name);
+      });
+    } catch (e) { file.setTrashed(true); throw e; }               // 방금 만든 새 파일만 휴지통으로. 원래 시트는 그대로입니다
+    p.setProperty('OF_BOOK_' + k, ss.getId());
+    moved.forEach(function (x) { try { x[1].setName('(옮김) ' + x[0].name); } catch (e) { console.error(e); } });
+  });
 }

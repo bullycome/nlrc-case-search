@@ -10,8 +10,8 @@
  *  - 권한과 팀은 관리자가 정한 「업무현황 권한」 시트만 봅니다. 회원이 「내 정보」에서 적는 직책·소속팀으로는 권한이 바뀌지 않습니다. 정하지 않은 회원은 「일반」입니다.
  */
 var WK_GRADES = ['일반', '팀장', '파트너보', '준파트너', '파트너'];
-var WK_PERM = { name: '업무현황 권한', head: ['회원번호', '아이디', '이름', '권한', '팀', '바꾼 시각'] };
-var WK_DOC = { name: '업무현황', head: ['등록번호', '등록 시각', '고친 시각', '고친 사람', '회원번호', '성명', '진행상황', '착수일자', '완료일자', '업무분류1', '업무분류2', '세부 업무 내용', '회사명', '관련기관',
+var WK_PERM = { book: 'work', name: '업무현황 권한', head: ['회원번호', '아이디', '이름', '권한', '팀', '바꾼 시각'] };
+var WK_DOC = { book: 'work', name: '업무현황', head: ['등록번호', '등록 시각', '고친 시각', '고친 사람', '회원번호', '성명', '진행상황', '착수일자', '완료일자', '업무분류1', '업무분류2', '세부 업무 내용', '회사명', '관련기관',
   '착수금', '완료금', '총금액', '계약자1', '계약자2', '계약자3', '계약자4', '수행자1', '수행자2', '수행자3', '수행자4', '수행인원', '비고', '유형'] };
 // 진척도의 「현재 업무량」을 나누는 유형(노무사님이 정함). docs/work.js 의 TYPES 와 같아야 합니다
 var WK_TYPES = ['노동위원회 사건', '노동부 사건', '컨설팅(인사제도)', '규정 검토', '괴롭힘/성희롱/징계조사', '강의', '팀업무', '기타'];
@@ -44,7 +44,7 @@ function wkKey_(no) { return sign_('work:' + no).slice(0, 16); }  // 회원번�
 /* ---------- 업무 ---------- */
 // 구글의 새 시트는 26칸, 1000줄입니다. 업무현황은 그보다 넓고, 엑셀을 올리면 길어질 수 있어 모자라는 칸과 줄을 먼저 늘립니다
 function wkSheet_(more) {
-  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), h = WK_DOC.head, sh = ss.getSheetByName(WK_DOC.name) || ss.insertSheet(WK_DOC.name), c = sh.getMaxColumns(), r = sh.getMaxRows(), last = Math.max(sh.getLastRow(), 1);
+  var ss = ofBook_(WK_DOC), h = WK_DOC.head, sh = ss.getSheetByName(WK_DOC.name) || ss.insertSheet(WK_DOC.name), c = sh.getMaxColumns(), r = sh.getMaxRows(), last = Math.max(sh.getLastRow(), 1);
   if (c < h.length) sh.insertColumnsAfter(c, h.length - c);
   if (r < last + more) sh.insertRowsAfter(r, last + more - r);
   if (sh.getLastRow() < 1) { sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold'); sh.setFrozenRows(1); }
