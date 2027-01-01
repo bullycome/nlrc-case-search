@@ -14,3 +14,12 @@
 .lv-pop.pt{color:#0b7a34}.lv-pop.wait{color:#7b857d}.lv-pop.wait b{font-size:13px}.lv-pop.wait small{color:#5d655f}
 @keyframes lvUp{0%{opacity:0;transform:translate(-50%,0) scale(.6)}14%{opacity:1;transform:translate(-50%,-12px) scale(1.15)}24%{transform:translate(-50%,-16px) scale(1)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,-52px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.lv-pop{animation:lvFade 2.3s both}@keyframes lvFade{0%,70%{opacity:1}100%{opacity:0}}}
+/* 매월 줄어드는 경험치, 승급 알림 */
+.lv-cut{margin:0 0 8px;padding:8px 11px;border-left:3px solid #d9a514;background:#fff8e3;font-size:13px}
+.lv-up{width:300px;max-width:calc(100vw - 24px);padding:20px 20px 18px;border:2px solid var(--lv);border-radius:16px;background:#fff;color:var(--ink);text-align:center;box-shadow:0 0 0 6px color-mix(in srgb,var(--lv) 22%,transparent),0 16px 44px rgba(0,0,0,.3);animation:lvIn .45s cubic-bezier(.2,1.3,.4,1) both}.lv-up::backdrop{background:rgba(15,22,40,.12)}
+.lv-up .lv-halo{display:grid;place-items:center;width:132px;height:112px;margin:0 auto;background:radial-gradient(closest-side,color-mix(in srgb,var(--lv) 50%,#fff),transparent)}.lv-up p{margin:6px 0 2px;font-weight:700}.lv-up>b{display:block;font-size:24px}.lv-up>span{display:block;margin:6px 0 14px;color:var(--muted);font-size:13px}
+#mbMe.lv-glow button[data-a=info]{position:relative;border-color:#f0a800;background:#fffbe0;color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 16px 8px #ffd23f,0 0 44px 18px #ffb800;animation:lvGlow 1.1s ease-in-out infinite alternate}
+@keyframes lvIn{0%{opacity:0;transform:translateY(-14px) scale(.85)}100%{opacity:1;transform:none}}
+@keyframes lvGlow{0%{box-shadow:0 0 0 2px #fff,0 0 10px 5px #ffd23f,0 0 26px 10px #ffb800}100%{box-shadow:0 0 0 3px #fff,0 0 22px 11px #ffdf6b,0 0 60px 26px #ffb800}}
+@media (prefers-reduced-motion:reduce){.lv-up,#mbMe.lv-glow button[data-a=info]{animation:none}}
+#mbMe.lv-fix{position:fixed;z-index:1400;top:14px;right:26px}#mbMe.lv-fix [data-a=out]{display:none}

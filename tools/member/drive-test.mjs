@@ -16,7 +16,7 @@ const folder = (name, up) => { const f = { id: 'D' + ++seq, name, up, trash: fal
 const need = () => { if (noDrive) throw new Error('permission'); };
 const g = { console: { ...console, error() { } }, MailApp: { getRemainingDailyQuota: () => 100, sendEmail() { } }, Date, Logger: { log() { } }, SpreadsheetApp: { create: book, openById: id => { if (!B[id]) throw new Error('not found'); return B[id]; }, flush() { } },
   DriveApp: { createFolder: n => { need(); return folder(n, ''); }, getFolderById: id => { need(); if (!D[id]) throw new Error('none'); return D[id]; }, getFileById: id => { need(); return { moveTo: d => { B[id].dir = d.id; }, setTrashed: v => { B[id].trash = v; } }; } },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ ...props }), getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   // 이미 잠근 채 다시 잠그면 안쪽이 먼저 풀어 버리므로 오류로 봅니다
   LockService: { getScriptLock: () => ({ waitLock() { if (lock) throw new Error('nested lock'); lock = true; }, releaseLock() { lock = false; } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },

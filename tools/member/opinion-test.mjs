@@ -14,7 +14,7 @@ const blob = (d, name) => ({ name, buf: Buffer.isBuffer(d) ? d : typeof d === 's
 const file = b => { const id = 'F' + (Object.keys(files).length + 1), f = files[id] = { name: b.name, b, bin: false, getId: () => id, getBlob: () => f.b, setContent: s => { f.b = blob(s); }, setTrashed: v => { f.bin = v; }, isTrashed: () => f.bin, setName: n => { f.name = n; } }; return f; };
 const dir = { getId: () => 'D', isTrashed: () => false, createFile: file };
 const g = { console, Date, Logger: { log() { } }, MailApp: { getRemainingDailyQuota: () => 100 }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } }, DriveApp: { createFolder: () => dir, getFolderById: () => dir, getFileById: i => { if (!files[i]) throw new Error('none'); return files[i]; } },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ ...props }), getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ waitLock() { }, releaseLock() { } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19), newBlob: (d, t, n) => blob(d, n), gzip: b => blob(zlib.gzipSync(b.buf)), base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), base64Decode: s => sg(Buffer.from(s, 'base64')),
@@ -58,7 +58,7 @@ const srv = http.createServer((q, s) => {
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/#opinion`, br = await chromium.launch(), errs = [];
 const open = async (user, name, o) => {
   const c = await br.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(6000); await c.addInitScript(() => { localStorage.setItem('nlrc-updates-hide-until', '9999999999999'); localStorage.setItem('nlrcOpinionLook', 'text'); }); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
-  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
+  const p = await c.newPage(); await p.addLocatorHandler(p.locator('dialog.lv-up button'), b => b.click()); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
   if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbMail', user + '@example.com'); await p.fill('#mbTeam', '자문 1팀'); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => /가입했습니다/.test(document.querySelector('.mb-msg')?.textContent)); }
   await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('#opMap .op-page', { timeout: 20000 }); await p.waitForTimeout(300); return p;
 };

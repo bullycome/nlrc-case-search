@@ -193,11 +193,11 @@ function opName_(f, ext) { return [f.co, f.title, f.day].filter(String).join('_'
 
 /* ---------- 드라이브 폴더와 검색용 본문 ---------- */
 function opDir_() {
-  var p = PropertiesService.getScriptProperties(), id = p.getProperty('OP_DIR');
+  var p = props_(), id = p.getProperty('OP_DIR');
   if (id) try { var o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) { }
   var d = DriveApp.createFolder(OP_DIR); p.setProperty('OP_DIR', d.getId()); return d;
 }
-function opTextFile_() { var id = PropertiesService.getScriptProperties().getProperty('OP_TEXT'); return id ? DriveApp.getFileById(id) : null; }
+function opTextFile_() { var id = props_().getProperty('OP_TEXT'); return id ? DriveApp.getFileById(id) : null; }
 function opTexts_() { var f = opTextFile_(); return f ? JSON.parse(f.getBlob().getDataAsString('UTF-8') || '{}') : {}; }
 // 쪽별 글을 넣고(pages 가 null 이면 빼고) 글자 수를 돌려줍니다
 function opPut_(id, pages) {
@@ -211,7 +211,7 @@ function opPut_(id, pages) {
   Object.keys(all).forEach(function (k) { all[k].forEach(function (s) { sum += s.length; }); });
   if (pages && sum > OP_ALL) fail_('검색용 본문을 더 담을 수 없습니다. 관리자에게 알려 주세요.');
   if (f) f.setContent(JSON.stringify(all));
-  else PropertiesService.getScriptProperties().setProperty('OP_TEXT', opDir_().createFile(Utilities.newBlob(JSON.stringify(all), 'application/json', OP_TEXT)).getId());
+  else props_().setProperty('OP_TEXT', opDir_().createFile(Utilities.newBlob(JSON.stringify(all), 'application/json', OP_TEXT)).getId());
   return n;
 }
 // 확장자와 파일 앞부분이 맞는지 봅니다

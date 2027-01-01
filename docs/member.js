@@ -14,7 +14,7 @@
   var CONTACT = '편민수(010-9544-5447)';
 
   if (!API || !(OPEN || /[?&]member=test\b/.test(location.search))) return;
-  var TOKEN = 'nlrcMember', MARK = 'nlrcLogin', PATH = location.pathname.replace(/[^/]*$/, '');
+  var TOKEN = 'nlrcMember', TAB = 'nlrcTab', MARK = 'nlrcLogin', PATH = location.pathname.replace(/[^/]*$/, '');
   var lb = document.querySelector('#lock .lb'), old = document.getElementById('lockForm');
   if (!lb || !old) return;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -31,7 +31,7 @@
       return t || '';
     } catch (e) { return ''; }
   }
-  function keep(t) { try { mark(!!t); if (t) localStorage.setItem(TOKEN, t); else localStorage.removeItem(TOKEN); } catch (e) { } }
+  function keep(t) { if (!t) hold(null); try { mark(!!t); if (t) localStorage.setItem(TOKEN, t); else localStorage.removeItem(TOKEN); } catch (e) { } }
   // 한 탭에서 로그아웃하면 다른 탭도 잠급니다
   window.addEventListener('storage', function (e) { if (me && e.key === TOKEN && !e.newValue) location.reload(); });
 
@@ -67,7 +67,7 @@
     return '<label for="' + id + '">' + label + (rq ? RQ : '') + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '" required' + (type === 'text' ? ' maxlength="40"' : '') + '>' + (hint ? '<small>' + hint + '</small>' : '');
   }
   // 이메일·직급·직책·소속팀(결재 알림과 결재라인에 씀). 구글 쪽 코드가 이 칸을 받을 수 있을 때만 보입니다
-  var canInfo = send({ t: 'info' }).then(function (d) { return d; }, function () { return {}; });
+  var infoP = null; function canInfo() { return infoP || (infoP = send({ t: 'info' }).then(function (d) { return d; }, function () { infoP = null; return {}; })); }       // 회원가입 칸을 열 때만 묻습니다
   var PROFWHY = '결재 문서 알림과 결재라인 확인';
   // 직급과 직책은 구글 쪽에서 정합니다(info 의 rank 가 'auto'). 아래 직급 칸은 구글 코드를 바꾸기 전까지만 쓰입니다.
   // 직급은 필수, 직책은 선택, 소속팀은 준파트너부터 선택(노무사님 결정, 2027. 1. 1.). Code.gs 의 RANKS, TEAMLESS 와 같아야 합니다
@@ -117,8 +117,8 @@
       '</form><div class="mb-msg' + (note ? ' ok' : '') + '" role="status">' + esc(note) + '</div>' +
       (what === 'login' ? '<div class="tm-agree">비밀번호를 잊었으면 관리자에게 알려 주세요.<br>허락 없는 자동 수집과 AI를 통한 수집·반출·이용은 금지됩니다. ' + TERMS + ' · ' + PRIV + '개인정보 처리방침</button></div>' : '');
     var i = box.querySelector('input'); if (i) i.focus();
-    if (what === 'join') canInfo.then(function (d) { var e = box.querySelector('#mbBirth'); if (d.birth && e && !e.innerHTML) e.innerHTML = birth(null); });
-    if (what === 'join') canInfo.then(function (d) { var y = d.profile, e = box.querySelector('#mbProf'); if (y && e && !e.innerHTML) { e.innerHTML = profile({}, d.rank); box.querySelector('#mbItems').textContent = items(d.rank) + ', '; box.querySelector('#mbWhy').textContent = ', ' + PROFWHY; } });
+    if (what === 'join') canInfo().then(function (d) { var e = box.querySelector('#mbBirth'); if (d.birth && e && !e.innerHTML) e.innerHTML = birth(null); });
+    if (what === 'join') canInfo().then(function (d) { var y = d.profile, e = box.querySelector('#mbProf'); if (y && e && !e.innerHTML) { e.innerHTML = profile({}, d.rank); box.querySelector('#mbItems').textContent = items(d.rank) + ', '; box.querySelector('#mbWhy').textContent = ', ' + PROFWHY; } });
   }
   function msg(t, ok) { var m = box.querySelector('.mb-msg'); if (m) { m.textContent = t; m.classList.toggle('ok', !!ok); } }
 
@@ -126,16 +126,34 @@
   function gateOk() { var g = null; try { g = localStorage.getItem('nlrcGate'); } catch (e) { } return !g || g === 'ok'; }
   function whenGate() { return new Promise(function (res) { (function f() { if (gateOk()) res(); else setTimeout(f, 1000); })(); }); }
 
-  function enter(d) {
+  // 구글이 알려 준 회원 정보를 화면에 반영합니다
+  function take(d) {
+    me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false, news: !!d.news, point: !!d.point, qna: !!d.qna, lv: d.lv, give: d.give }; document.body.classList.toggle('sys-off', !me.sys);
+    window.NLRC_PERM.set(d.qna ? d.perm : { off: ((d.perm || {}).off || []).concat('qna'), on: (d.perm || {}).on }); var p = document.getElementById('mbMe'); if (p) p.remove(); pill();
+  }
+  // 로그인 답은 이 탭에만(sessionStorage) 두었다가, 새로 고칠 때 구글의 답을 기다리지 않고 화면부터 여는 데 씁니다. 탭을 닫거나 로그아웃하면 없어집니다
+  function hold(d) { try { if (d) sessionStorage.setItem(TAB, JSON.stringify({ t: token(), d: d })); else sessionStorage.removeItem(TAB); } catch (e) { } }
+  function held() { try { var x = JSON.parse(sessionStorage.getItem(TAB)); return x && x.t === token() && x.d && x.d.key ? x.d : null; } catch (e) { return null; } }
+  function enter(d, old) {                                                 // old: 앞서 받은 답으로 여는 것이면 생일과 경험치는 새 답이 온 뒤에 알립니다
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false, news: !!d.news, point: !!d.point, qna: !!d.qna, lv: d.lv, give: d.give }; document.body.classList.toggle('sys-off', !me.sys); window.NLRC_PERM.set(d.qna ? d.perm : { off: ((d.perm || {}).off || []).concat('qna'), on: (d.perm || {}).on }); pill(); grow(d); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { take(d); if (!old) { hold(d); grow(d); bday(d.bday); } document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+      hold(null);
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
   function resume() {
-    var t = token(); if (!t) return show('login');
+    var t = token(), say = ''; try { say = sessionStorage.getItem(TAB + 'Say') || ''; sessionStorage.removeItem(TAB + 'Say'); } catch (e) { }
+    if (!t) { show('login'); if (say) msg(say); return; }
     show('wait', '로그인 상태를 확인하는 중입니다.');
-    send({ t: 'me', token: t }).then(enter, function (e) { if (e.code === 'login') { keep(''); show('login', e.message); } else show('retry', e.message); });
+    var h = held(), ask = send({ t: 'me', token: t }); if (!h) return ask.then(enter, lost);
+    // 로그인이 풀렸거나 이용이 정지되었으면 바로 잠그고, 확인하지 못하면 두 번 더 묻고 잠급니다
+    enter(h, true).then(function () {
+      if (!me) return ask.then(enter, lost); var n = 0;
+      var can = function (x) { return JSON.stringify([x.perm, x.sys, x.badge, x.news, x.point, x.qna, x.key]); };
+      ask.then(ok, no); function ok(d) { hold(d); if (can(d) !== can(h)) return location.reload(); take(d); grow(d); bday(d.bday); }       // 그사이 권한이 바뀌었으면 바뀐 권한으로 다시 엽니다
+      function no(e) { if (e.code === 'login') { keep(''); try { sessionStorage.setItem(TAB + 'Say', e.message); } catch (x) { } } else if (n++ < 2) return setTimeout(function () { send({ t: 'me', token: t }).then(ok, no); }, 5000); hold(null); location.reload(); }
+    });
+    function lost(e) { if (e.code === 'login') { keep(''); show('login', e.message); } else show('retry', e.message); }
   }
 
   box.addEventListener('click', function (e) {
@@ -189,10 +207,12 @@
   // 구글이 알려 준 레벨(d.lv)과 인정된 실적의 합(d.earn)을 표시합니다. 이 브라우저에서 마지막으로 본 것보다 늘었으면 활동한 자리(at), 없으면 이름 앞에서 「+EXP」와 「+실적」이 이어서 떠오릅니다
   function grow(d, at) {
     if (d.lv === undefined || !me) return; if (d.give) me.give = d.give; var v = me.lv = d.lv, e = document.getElementById('mbLv'), L = []; if (e) e.innerHTML = lvMark(); if (!window.NLRC_LEVEL) return;
-    var k = 'nlrcExp:' + me.id, was = null, per = v ? JSON.stringify(v.per) : ''; try { was = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ e: v ? v.exp : 0, n: v ? v.n : 0, p: per, s: d.earn })); } catch (x) { } if (!was) return;
-    if (v && was.p === per && v.exp > was.e) L.push(['+EXP ' + (v.exp - was.e), v.n > was.n ? window.NLRC_LEVEL.name(v.n) + ' 승급!' : '']);      // 활동별 경험치 설정이 바뀌어 달라진 것은 띄우지 않습니다
+    var k = 'nlrcExp:' + me.id, was = null, per = v ? JSON.stringify(v.per) : '', steps = v ? JSON.stringify(v.steps) : '', all = v ? v.got === undefined ? v.exp : v.got : 0, rise = false; try { was = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ e: all, n: v ? v.n : 0, p: per, q: steps, s: d.earn })); } catch (x) { } if (!was) return;
+    // 매월 줄어든 것과 섞이지 않게 줄이기 전의 합(got)으로 견줍니다. 활동별 경험치나 계급별 기준이 바뀌어 달라진 것은 띄우지 않습니다
+    if (v && was.p === per && all > was.e) { rise = was.q === steps && was.n > 0 && v.n > was.n; L.push(['+EXP ' + (all - was.e), rise ? window.NLRC_LEVEL.name(v.n) + ' 승급!' : '']); }
     if (d.earn > was.s) L.push(['+실적 ' + (d.earn - was.s) + '건', '', 1]);
     if (L.length) window.NLRC_LEVEL.pop(at || document.getElementById('mbMe'), L);
+    if (rise) setTimeout(function () { window.NLRC_LEVEL.up(document.getElementById('mbMe'), was.n, v); }, 900);
   }
   // 확인을 기다리는 활동(업무자료, 규정, 의견서). 인정된 뒤에 오를 경험치와 실적을 흐리게 띄웁니다
   function gain(kind, at) { var x = me && me.lv && me.lv.per && me.lv.per[kind], n = me && me.give && me.give[kind], t = '확인되면 인정됩니다'; if (window.NLRC_LEVEL) window.NLRC_LEVEL.pop(at, (x ? [['+EXP ' + x, t]] : []).concat(n ? [['+실적 ' + n + '건', t, 1]] : []), true); }
@@ -261,7 +281,7 @@
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
       '<li><b>처리위탁과 국외 이전</b>: 회원 정보를 구글(Google LLC)의 구글 시트와 Apps Script에, 메신저의 대화는 Firebase에, 메신저의 파일은 구글 드라이브에 보관합니다(' + law('제28조의8', '개인정보 보호법 제28조의8') + ' 제1항제3호가목). 이전 항목은 위 처리 항목과 같고, 가입·로그인하거나 회원 정보를 바꾸거나 메신저를 쓸 때 암호화된 통신으로 미국 등 <a href="https://www.google.com/about/datacenters/locations/" target="_blank" rel="noopener">구글 데이터센터가 있는 국가</a>로 옮겨지며, 보유 기간은 위와 같습니다. 구글의 연락처는 <a href="https://policies.google.com/privacy/additional?gl=kr" target="_blank" rel="noopener">구글의 한국 거주자 추가 정보</a>에 있습니다. 이전을 원하지 않으면 가입하지 않거나 탈퇴하면 되고, 그 경우 사이트를 이용할 수 없습니다.</li>' +
       '<li><b>이용자의 권리</b>: 언제든지 열람, 정정, 삭제, 처리정지를 요구할 수 있습니다. 이메일·소속팀·생일·비밀번호 변경과 탈퇴는 「내 정보」에서 직접 할 수 있고, 나머지는 아래 문의처로 요청하면 됩니다.</li>' +
-      '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다.</li>' +
+      '<li><b>쿠키</b>: 브라우저를 닫을 때까지 로그인 상태를 이어 가는 표시로만 씁니다. 브라우저 설정에서 막을 수 있으며, 막으면 새로 고칠 때마다 다시 로그인해야 합니다. 새로 고칠 때 화면을 빨리 열기 위해 로그인 때 받은 본인의 회원 정보를 그 탭에만 두며, 탭을 닫거나 로그아웃하면 지워집니다.</li>' +
       '<li><b>안전성 확보 조치</b>: 비밀번호 일방향 암호화, 전송 구간 암호화, 회원 시트 비공개, 로그인 실패 횟수 제한</li>' +
       '<li><b>개인정보 보호 문의처</b>: ' + esc(CONTACT) + '</li></ol><p>시행일: 2027. 1. 1.</p>';
   }

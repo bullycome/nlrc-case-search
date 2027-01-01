@@ -13,7 +13,7 @@ const sh = { getLastRow: () => grid.length, appendRow: v => { grid.push([...v].m
   getRange: (r, c, nr = 1, nc = 1) => { const o = { getValues: () => grid.slice(r - 1, r - 1 + nr).map(x => x.slice(c - 1, c - 1 + nc)), setValue: v => { grid[r - 1][c - 1] = strip(v); return o; }, setValues: v => { v.forEach((x, i) => { grid[r - 1 + i] ||= []; x.forEach((y, j) => { grid[r - 1 + i][c - 1 + j] = strip(y); }); }); return o; }, setFontWeight: () => o }; return o; } };
 let made = false; const ss = { getId: () => 'S', getUrl: () => 'S', getSheetByName: () => made ? sh : null, insertSheet: () => { made = true; return sh; } };
 const g = { console, Date, Logger: { log() { } }, MailApp: { getRemainingDailyQuota: () => 100 }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ ...props }), getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ waitLock() { }, releaseLock() { } }) },
   ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },

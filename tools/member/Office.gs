@@ -237,18 +237,20 @@ function ofSheet_(t) {
   return sh;
 }
 function ofRows_(t) {
-  var sh = ofBook_(t).getSheetByName(t.name), last = sh ? sh.getLastRow() : 0;
-  return last < 2 ? [] : sh.getRange(2, 1, last - 1, t.head.length).getValues();
+  return read_(t.name, function () {
+    var sh = ofBook_(t).getSheetByName(t.name), last = sh ? sh.getLastRow() : 0;
+    return last < 2 ? [] : sh.getRange(2, 1, last - 1, t.head.length).getValues();
+  });
 }
 
 /* ---------- 드라이브 폴더 ---------- */
 // 표가 들어 있는 시트 파일. 아직 폴더로 옮기지 않은 표는 회원 시트에서 읽고 씁니다
 function ofBook_(t) {
-  var id = t.book && PropertiesService.getScriptProperties().getProperty('OF_BOOK_' + t.book);
-  if (!id) return SpreadsheetApp.openById(prop_('SHEET_ID'));
-  try { return SpreadsheetApp.openById(id); } catch (e) { console.error(e && e.stack || e); fail_('구글 드라이브의 「' + OF_BOOKS[t.book][1] + '」 파일을 열 수 없습니다. 관리자에게 알려 주세요.'); }
+  var id = t.book && props_().getProperty('OF_BOOK_' + t.book);
+  if (!id) return book_(prop_('SHEET_ID'));
+  try { return book_(id); } catch (e) { console.error(e && e.stack || e); fail_('구글 드라이브의 「' + OF_BOOKS[t.book][1] + '」 파일을 열 수 없습니다. 관리자에게 알려 주세요.'); }
 }
-function ofLeft_() { var p = PropertiesService.getScriptProperties(); return Object.keys(OF_BOOKS).filter(function (k) { return !p.getProperty('OF_BOOK_' + k); }); }
+function ofLeft_() { var p = props_(); return Object.keys(OF_BOOKS).filter(function (k) { return !p.getProperty('OF_BOOK_' + k); }); }
 // 폴더가 없으면 만들고 기록을 옮깁니다. 못 옮기면 지금까지처럼 회원 시트에 저장하고 10분 뒤 다시 해 봅니다
 function ofReady_() {
   if (!ofLeft_().length) return;
@@ -261,13 +263,13 @@ function setupOffice() {
   Logger.log('내부관리 기록 폴더: ' + ofDir_().getUrl());
 }
 function ofDir_() {
-  var p = PropertiesService.getScriptProperties(), id = p.getProperty('OF_DIR');
+  var p = props_(), id = p.getProperty('OF_DIR');
   if (id) try { var o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) { }
   var d = DriveApp.createFolder(OF_DIR); p.setProperty('OF_DIR', d.getId()); return d;
 }
 // 잠근 뒤에만 부릅니다. 새 파일의 내용이 원래 시트와 똑같은 것을 확인한 뒤에야 새 파일을 쓰기 시작합니다
 function ofMove_() {
-  var p = PropertiesService.getScriptProperties(), old = SpreadsheetApp.openById(prop_('SHEET_ID'));
+  var p = props_(), old = book_(prop_('SHEET_ID'));
   ofLeft_().forEach(function (k) {
     var b = OF_BOOKS[k], top = ofDir_(), it = top.getFoldersByName(b[0]), dir = it.hasNext() ? it.next() : top.createFolder(b[0]), moved = [];
     var ss = SpreadsheetApp.create(b[1]), file = DriveApp.getFileById(ss.getId());
