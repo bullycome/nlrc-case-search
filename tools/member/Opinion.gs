@@ -126,7 +126,7 @@ function opDel_(c, r) {
   });
 }
 function opGet_(c, r) {
-  var no = '의견서 다운로드 권한이 없습니다. 포인트를 모으거나 관리자에게 요청해 주세요.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
+  var no = '의견서 다운로드 권한이 없습니다. 업로드 실적이 있거나 관리자가 승인해야 받을 수 있습니다.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
   if (!how) fail_(no, 'perm'); if (!x) fail_('의견서를 찾을 수 없습니다.');
   var data = Utilities.base64Encode(opFile_(x).getBlob().getBytes());
   if (how === 'ok') ptSpend_(c.m, x);                          // 승인받은 1회. 파일을 읽은 뒤에 써서, 드라이브 오류로 1회를 잃지 않게 합니다

@@ -20,14 +20,14 @@
       ['law', '노동관계법령', 's', [send('law')]],
       ['share', '업무자료 공유', 's', [['share.up', '자료 올리기', '#shUp,#shForm'], ['share.dl', '내려받기', '#shareWrap [data-act=get],#interpWrap [data-act=file]'], send('share')]],
       ['forms', '회원사 각종 서식 및 규정', 'p', [['forms.up', '회원사 규정 올리기', '#ruleWrap'], send('forms', '[data-send=forms],[data-send=pub]')]],
-      ['opinion', '법인 의견서', 'g', [['opinion.add', '올리기', '#opUp,#opForm'], ['opinion.see', '검색·본문 보기', ''], ['opinion.dl', '다운로드', ''], ['opinion.point', '포인트로 읽기·다운로드, 요청', '#opDlg [data-act=use],#opDlg [data-act=ask],#opDlg [data-act=read]']]],
+      ['opinion', '법인 의견서', 'g', [['opinion.add', '올리기', '#opUp,#opForm'], ['opinion.see', '검색·본문 보기', ''], ['opinion.dl', '다운로드', ''], ['opinion.point', '업로드 실적으로 읽기·다운로드, 요청', '#opDlg [data-act=use],#opDlg [data-act=ask],#opDlg [data-act=read]']]],
       ['bully', '직장내 괴롭힘 판례', 'p', []]]],
     ['편의기능', [
       ['rules', '취업규칙 검토', 's', [['rules.dl', '검토결과 내려받기', '[data-act=pdf],[data-act=docx]'], send('rules')]],
       ['issue', '최근 노동이슈', 's', [send('issue')]]]],
     // 관리자는 처음부터 켜져 있고, 그 밖의 회원(팀장, 선임팀장 포함)은 여기서 켜야 됩니다
     ['관리자 권한', [
-      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.title', '직책 지정', ''], ['mgr.ask', '의견서 다운로드 승인', ''], ['mgr.rate', '의견서 차감·공개', '']]]]]
+      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.title', '직책 지정', ''], ['mgr.ask', '의견서 열람 승인', ''], ['mgr.rate', '의견서 열람 기준', '']]]]]
   ];
   var TABS = [], HIDE = {}; LIST.forEach(function (g) { g[1].forEach(function (t) { TABS.push(t); t[3].forEach(function (f) { HIDE[f[0]] = f[2]; }); }); });
 

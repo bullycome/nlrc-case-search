@@ -78,7 +78,7 @@ const tabs = p => p.evaluate(() => [...document.querySelectorAll('#sideNav .sn-i
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } };
 try {
   const a = await open('park'); await a.click('#stAdminBtn'); await a.fill('.st-box input', TOP); await a.click('.st-box [type=submit]'); await a.waitForSelector('.ad-n');
-  ok((await a.locator('.ad-n button').allTextContents()).join() === '회원 관리,개인별 권한,결재라인,다운로드 승인,의견서 차감·공개,업로드 포인트,접속자 통계,이용 기록,접속 차단·허용' && await a.locator('.ad-p input[type=password]').count() === 1, '관리자 창이 메뉴로 나뉨');
+  ok((await a.locator('.ad-n button').allTextContents()).join() === '회원 관리,개인별 권한,결재라인,열람 승인,의견서 열람 기준,업로드 실적,접속자 통계,이용 기록,접속 차단·허용' && await a.locator('.ad-p input[type=password]').count() === 1, '관리자 창이 메뉴로 나뉨');
   await a.fill('.ad-p input', ADM); await a.click('.ad-p [type=submit]'); await a.waitForSelector('.ad-p [data-a=stop]'); ok(!await a.locator('.pm,.of-lines').count(), '회원 관리에는 회원 목록만'); await shot(a, '1_회원_관리');
   await a.click('[data-s=perm]'); await a.waitForSelector('.pm-t'); await a.locator('.pm-l button', { hasText: '박가상' }).click(); ok(await vis(a, '.pm-n'), '결재권자의 결재 탭에 안내'); const box = k => a.locator(`.pm-m [data-k="${k}"]`);
   await a.locator('.pm-l button', { hasText: '최가상' }).click(); ok(await box('bully').isChecked() && !await box('opinion.see').isChecked() && await box('case').isChecked(), '처음 상태: 정해 둔 회원만 괴롭힘 판례가 켜져 있음');

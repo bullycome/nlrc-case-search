@@ -1,8 +1,8 @@
-/* 업로드 포인트, 다운로드 요청과 승인(point.js, opinions.js) */
-.pt-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px 6px 7px;border:1px solid #d9bd62;border-radius:999px;background:#fffaea;color:#5d4500;font-size:13px;white-space:nowrap}
-.pt-chip i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#d9a514;color:#fff;font-size:11px;font-style:normal;font-weight:800}
-.pt-bal{padding:14px;border-radius:12px;background:#fffaea;color:#5d4500;text-align:center;font-size:14px}.pt-bal b{margin-right:5px;font-size:32px}
-.pt-rule{margin:12px 0 4px;padding-left:20px;font-size:13.5px;line-height:1.8}
+/* 업로드 실적, 다운로드 요청과 승인(point.js, opinions.js) */
+.pt-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px 6px 7px;border:1px solid #cfe0d1;border-radius:999px;background:#f4f9f4;color:var(--brand);font-size:13px;white-space:nowrap}
+.pt-chip i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--brand);color:#fff;font-size:12px;font-style:normal;font-weight:800}
+.pt-bal{padding:14px;border-radius:12px;background:#f4f9f4;color:var(--brand);text-align:center;font-size:14px}.pt-bal b{margin-left:5px;font-size:32px}
+.pt-rule{width:100%;min-width:0;margin:12px 0 4px;border-collapse:collapse;font-size:13.5px}.pt-rule th,.pt-rule td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}.pt-rule th{width:118px;color:var(--muted);font-weight:400}.pt-rule small{color:var(--muted)}
 .pt-log{max-height:260px;margin:6px 0 0;padding:0;overflow:auto;list-style:none;border-top:1px solid var(--line)}.pt-log li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pt-log span{flex:1;min-width:0;overflow-wrap:anywhere}.pt-log small{display:block;color:var(--muted);font-size:12px}.pt-log strong{min-width:30px;text-align:right}
 .pt-log .p,.pt-card .p{color:var(--brand)}.pt-log .m{color:var(--red)}.pt-log .z{color:var(--muted);font-weight:400}
 .pt-st{flex:none;padding:1px 8px;border-radius:999px;font-size:12px;font-style:normal;white-space:nowrap}.pt-st.w{background:var(--warnbg);color:var(--warn)}.pt-st.g{background:var(--greenbg);color:var(--green)}.pt-st.r{background:var(--redbg);color:var(--red)}
@@ -22,5 +22,7 @@
 @media (max-width:600px){.pt-card{flex-wrap:wrap}.pt-card>div{flex:1 1 100%}}
 
 .op-gate button small{margin-left:4px;font-size:12px;opacity:.85}.op-gate button:disabled{opacity:.5}
-.pt-base{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0 14px;padding:12px 16px;border:1px solid #d9bd62;border-radius:12px;background:#fffaea;font-size:13.5px}.pt-base fieldset{display:flex;gap:12px;margin:0;padding:4px 12px 8px;border:1px solid var(--line);border-radius:10px;background:#fff}.pt-base legend{padding:0 5px;color:var(--muted);font-size:12px}.pt-base small{flex:1 1 100%;color:var(--muted)}
+.pt-base{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:10px 0 14px;padding:12px 16px;border:1px solid #cfe0d1;border-radius:12px;background:#f4f9f4;font-size:13.5px}.pt-base fieldset{display:flex;gap:12px;margin:0;padding:4px 12px 8px;border:1px solid var(--line);border-radius:10px;background:#fff}.pt-base legend{padding:0 5px;color:var(--muted);font-size:12px}.pt-base small{flex:1 1 100%;color:var(--muted)}
 .st-box .pt-rt input[type=number]{width:66px;margin:0;padding:6px 8px;font-size:13px;letter-spacing:0;text-align:center}.pt-rt input::placeholder{color:#a3a8a0}.st-box .pt-rt .pt-q{width:280px;max-width:100%;margin:0 0 8px;padding:8px 12px;font-size:13.5px;letter-spacing:0;text-align:left}.pt-rt select{max-width:190px;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;font-size:12.5px}.pt-rt :disabled{background:#f1f2ef;color:var(--muted)}.pt-rt td small{display:block;color:var(--muted)}.pt-rt tr.on td:first-child{box-shadow:inset 3px 0 0 #d9a514}
+.op-kind{display:inline-flex;gap:12px;font-size:14px}.op-kind label{display:inline-flex;gap:5px;align-items:center}.op-why .op-kind input{flex:none;width:auto}
+.pt-k{padding:1px 8px;border-radius:999px;background:#eef3ee;color:var(--brand);font-size:12px;font-style:normal}
