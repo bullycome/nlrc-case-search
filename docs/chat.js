@@ -73,9 +73,9 @@
     Object.keys(ids).forEach(function (r) {
       if (s.rooms[r]) return;
       var o = s.rooms[r] = { info: null, last: 0, seen: 0, told: first ? null : 0, off: [] }, w = function (p, f) { var ref = s.db.ref(p), g = function (v) { if (S === s && s.rooms[r] === o) { f(v.val()); side(); dot(); } }; ref.on('value', g, function () { }); o.off.push(function () { ref.off('value', g); }); };
-      w('rooms/' + r, function (v) { if (!v) return; o.info = v; ping(r); if (s.cur === r) { head(); if (!o.on) listen(r); } });
-      w('last/' + r, function (v) { o.last = v || 0; if (o.told === null) o.told = o.last; ping(r); if (s.cur === r) seen(); });
-      w('seen/' + r, function (v) { o.seen = v && v[s.me] || 0; o.all = v || {}; if (s.cur === r) list(true); });
+      w('rooms/' + r, function (v) { if (!v) return; o.info = v; count(r); if (s.cur === r) { head(); if (!o.on) listen(r); } });
+      w('last/' + r, function (v) { o.last = v || 0; if (o.told === null) o.told = o.last; count(r); if (s.cur === r) seen(); });
+      w('seen/' + r, function (v) { o.seen = v && v[s.me] || 0; o.all = v || {}; count(r); if (s.cur === r) list(true); });
     });
     side();
   }
@@ -99,28 +99,34 @@
   function fresh(r) { var o = S.rooms[r]; return o.info && o.last > o.seen && o.last >= o.info.m[S.me] && o.last > cut(); }
   function seen() { var r = S && S.cur; if (r && shown() && fresh(r)) S.db.ref('seen/' + r + '/' + S.me).set(firebase.database.ServerValue.TIMESTAMP).catch(function () { }); }
   function shown() { return !!el && el.isConnected && el.offsetParent !== null && !document.hidden; }
-  // 메뉴의 빨간 New 와 깜빡임. 새 글이 있는 대화를 모두 열어 보면 꺼집니다
+  // 메뉴에 읽지 않은 메시지 수를 붙이고 깜빡입니다. 그 대화를 열어 보면 꺼집니다
+  function many(n) { return n > 99 ? '99+' : String(n); }
   function dot() {
-    var b = document.querySelector('#sideNav [data-mode=chat]'), on = !!S && Object.keys(S.rooms).some(fresh); if (!b || on === b.classList.contains('ch-new')) return;
-    b.classList.toggle('ch-new', on); b.querySelectorAll('.ch-nb').forEach(function (n) { n.remove(); });
-    if (on) ['.ic', '.lb'].forEach(function (q) { b.querySelector(q).insertAdjacentHTML('beforeend', '<span class="sn-new ch-nb"' + (q === '.ic' ? ' aria-hidden="true"' : ' title="읽지 않은 메시지"') + '>New</span>'); });
+    var b = document.querySelector('#sideNav [data-mode=chat]'); if (!b) return;
+    var n = S ? Object.keys(S.rooms).reduce(function (t, r) { return t + (fresh(r) ? S.rooms[r].n || 0 : 0); }, 0) : 0, t = n ? many(n) : '', old = b.querySelector('.ch-nb'); if (t === (old ? old.textContent : '')) return;
+    b.classList.toggle('ch-new', !!n); b.querySelectorAll('.ch-nb').forEach(function (x) { x.remove(); });
+    if (n) ['.ic', '.lb'].forEach(function (q) { b.querySelector(q).insertAdjacentHTML('beforeend', '<span class="ch-nb"' + (q === '.ic' ? ' aria-hidden="true"' : ' title="읽지 않은 메시지 ' + t + '개"') + '>' + t + '</span>'); });
   }
-  // 새 메시지 팝업(오른쪽 위, 5초). 보고 있는 대화, 본인이 보낸 것, 초대·나가기 안내에는 뜨지 않습니다
-  function ping(r) {
-    var s = S, o = s.rooms[r]; if (!o.info || o.told === null || o.last <= o.told) return;
-    var t = o.told = o.last; if (r === s.cur && shown()) return;
-    s.db.ref('msgs/' + r).orderByChild('at').startAt(o.info.m[s.me]).limitToLast(1).once('value').then(function (v) {
-      var m = v.val(), k = m && Object.keys(m)[0], x = k && m[k];
-      if (S !== s || !x || x.at < t || x.m === s.me || x.m === '-' || k === o.pop || (r === s.cur && shown())) return;
-      o.pop = k; popup(r, x);
+  // 그 방의 읽지 않은 메시지를 셉니다(마지막 100개까지, 본인이 보낸 것과 초대·나가기 안내는 빼고). 새로 온 것이면 팝업도 띄웁니다
+  function count(r) {
+    var s = S, o = s.rooms[r], no = o.seq = (o.seq || 0) + 1; if (!o.info || o.told === null) return;
+    if (!fresh(r)) { o.n = 0; o.told = Math.max(o.told, o.last); return; }
+    s.db.ref('msgs/' + r).orderByChild('at').startAt(o.info.m[s.me]).limitToLast(100).once('value').then(function (v) {
+      if (S !== s || s.rooms[r] !== o || o.seq !== no) return;
+      var a = v.val() || {}, from = Math.max(o.seen, cut()), ks = Object.keys(a).filter(function (k) { return a[k].at > from && a[k].m !== s.me && a[k].m !== '-'; }).sort(function (x, y) { return a[x].at - a[y].at; }), k = ks[ks.length - 1];
+      o.n = fresh(r) ? ks.length : 0; side(); dot();
+      if (k && a[k].at > o.told && !(r === s.cur && shown())) popup(r, a[k], o.n);
+      o.told = Math.max(o.told, o.last);
     }).catch(function () { });
   }
-  function popup(r, x) {
+  // 새 메시지 팝업(오른쪽 위, 5초). 보고 있는 대화에는 뜨지 않습니다
+  var ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 4C6.9 4 3 7.1 3 11c0 2.4 1.5 4.5 3.9 5.8L6 20.5l4.2-2.7c.6.1 1.2.1 1.8.1 5.1 0 9-3.1 9-7S17.1 4 12 4z" fill="#fff"/></svg>';
+  function popup(r, x, n) {
     var w = document.getElementById('chPops'); if (!w) { w = document.createElement('div'); w.id = 'chPops'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
     var t = (x.x || (x.l ? '자료: ' + x.l.t : x.f ? '파일: ' + x.f.n : '')).replace(/\s+/g, ' '), old = w.querySelector('[data-pop="' + r + '"]'), d = document.createElement('div'), left = 5000, at = 0, timer = 0;
     if (old) old.remove(); while (w.children.length > 2) w.firstChild.remove();                          // 같은 방은 마지막 것만, 모두 세 개까지
     d.className = 'ch-pop'; d.dataset.pop = r;
-    d.innerHTML = '<button type="button" class="ch-pg"><b>' + esc(x.n) + (info(r).t === 'g' ? ' <small>' + esc(title(r)) + '</small>' : '') + '</b><span>' + esc(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</span></button><button type="button" class="ch-px" aria-label="닫기">×</button>';
+    d.innerHTML = '<div class="ch-pt"><span>' + ICON + '</span><b>메신저</b>새 메시지' + (n > 1 ? ' ' + many(n) + '개' : '') + '</div><button type="button" class="ch-pg"><i aria-hidden="true">' + esc(Array.from(x.n)[0] || '') + '</i><span><b>' + esc(x.n) + (info(r).t === 'g' ? ' <small>' + esc(title(r)) + '</small>' : '') + '</b><span class="ch-px1">' + esc(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</span></span><time>' + clock(x.at) + '</time></button><button type="button" class="ch-px" aria-label="닫기">×</button>';
     // 다른 창을 보고 있거나 팝업에 마우스를 올린 동안은 시간을 세지 않습니다
     var go = function () { if (!timer && !document.hidden) { at = Date.now(); timer = setTimeout(off, left); } }, wait = function () { if (timer) { clearTimeout(timer); timer = 0; left = Math.max(1500, left - (Date.now() - at)); } };
     var vis = function () { if (document.hidden) wait(); else go(); }, off = function () { clearTimeout(timer); document.removeEventListener('visibilitychange', vis); d.remove(); };
@@ -153,7 +159,7 @@
     var ps = Object.keys(S.people).filter(function (k) { return k !== S.me; }).sort(function (x, y) { return !!S.on[y] - !!S.on[x] || (S.people[x].n < S.people[y].n ? -1 : 1); });
     b.innerHTML = '<h3>대화방</h3>' + (rs.map(function (r) {
       var o = S.rooms[r], i = o.info;
-      return '<button type="button" class="ch-r' + (S.cur === r ? ' on' : '') + '" data-room="' + r + '"><b>' + esc(title(r)) + '</b>' + (i.t === 'g' ? '<small>' + Object.keys(i.m).length + '명</small>' : '') + (fresh(r) ? '<i>새 글</i>' : '') + (o.last > cut() ? '<time>' + (day(o.last) === day(now()) ? clock(o.last) : day(o.last).slice(6)) + '</time>' : '') + '</button>';
+      return '<button type="button" class="ch-r' + (S.cur === r ? ' on' : '') + '" data-room="' + r + '"><b>' + esc(title(r)) + '</b>' + (i.t === 'g' ? '<small>' + Object.keys(i.m).length + '명</small>' : '') + (fresh(r) && o.n ? '<i title="읽지 않은 메시지">' + many(o.n) + '</i>' : '') + (o.last > cut() ? '<time>' + (day(o.last) === day(now()) ? clock(o.last) : day(o.last).slice(6)) + '</time>' : '') + '</button>';
     }).join('') || '<p class="sh-meta">아직 대화방이 없습니다. 아래에서 이름을 누르면 1:1 대화가 열립니다.</p>') +
       '<h3>회원 <small>접속 중 ' + ps.filter(function (k) { return S.on[k]; }).length + '명</small></h3>' + (ps.map(function (k) {
         return '<button type="button" class="ch-p" data-one="' + k + '"><span class="ch-on' + (S.on[k] ? ' y' : '') + '"></span><b>' + esc(S.people[k].n) + '</b><small>' + esc([S.people[k].t, S.people[k].r].filter(Boolean).join(' ')) + (S.on[k] ? ' · 접속 중' : '') + '</small></button>';
