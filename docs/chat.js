@@ -120,7 +120,7 @@
     }).catch(function () { });
   }
   // 새 메시지 팝업(오른쪽 위, 5초). 보고 있는 대화에는 뜨지 않습니다
-  var ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 4C6.9 4 3 7.1 3 11c0 2.4 1.5 4.5 3.9 5.8L6 20.5l4.2-2.7c.6.1 1.2.1 1.8.1 5.1 0 9-3.1 9-7S17.1 4 12 4z" fill="#fff"/></svg>';
+  var ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 4C6.9 4 3 7.1 3 11c0 2.4 1.5 4.5 3.9 5.8L6 20.5l4.2-2.7c.6.1 1.2.1 1.8.1 5.1 0 9-3.1 9-7S17.1 4 12 4z" fill="currentColor"/></svg>';
   function popup(r, x, n) {
     var w = document.getElementById('chPops'); if (!w) { w = document.createElement('div'); w.id = 'chPops'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
     var t = ((x.l ? '자료: ' + x.l.t + ' ' : '') + (x.x || '') || (x.f ? '파일: ' + x.f.n : '')).replace(/\s+/g, ' '), old = w.querySelector('[data-pop="' + r + '"]'), d = document.createElement('div'), left = 5000, at = 0, timer = 0;
