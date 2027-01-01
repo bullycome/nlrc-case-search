@@ -29,9 +29,12 @@
 .ls-bc ul{margin:0;padding:0;list-style:none}.ls-bc li{display:flex;gap:8px;padding:2.5px 0;letter-spacing:-.2px}
 .ls-bc time{flex:0 0 46px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ls-bn li{justify-content:space-between;font-weight:600}.ls-bn time{font-weight:400;text-align:right}
-/* 글은 공지 칸 바로 위에 */
+/* 오늘(한국시간) 올라온 항목 */
+.ls-bc li.td{margin:0 -10px;padding-left:10px;padding-right:10px;background:#e8f2ff;font-weight:700}.ls-bc li.td time{color:var(--ink);font-weight:700}
+.ls-bc li.td:not(.td + .td){border-radius:8px 8px 0 0;padding-top:5px}.ls-bc li.td:not(:has(+ .td)){border-radius:0 0 8px 8px;padding-bottom:5px;margin-bottom:3px}.ls-bc li.td:not(.td + .td):not(:has(+ .td)){border-radius:8px}
+/* 글은 공지 칸 위 빈 곳의 가운데쯤에(칸에서 20~120px 위) */
 @media (min-width:901px){
-  .ls-hb .ls-t{top:auto;bottom:calc(62px + min(var(--lbh,480px),100vh - 84px) + 20px)}.ls-hb .ls-t b{font-size:clamp(34px,3.8vw,56px)}.ls-hb .ls-t span:last-child{display:none}
+  .ls-hb .ls-t{top:auto;bottom:calc(62px + min(var(--lbh,480px),100vh - 84px) + clamp(20px,(100vh - 162px - min(var(--lbh,480px),100vh - 84px))*.5,120px))}.ls-hb .ls-t b{font-size:clamp(34px,3.8vw,56px)}.ls-hb .ls-t span:last-child{display:none}
 }
 @media (min-width:901px) and (max-height:690px){.ls-hb .ls-t{bottom:calc(62px + min(var(--lbh,480px),100vh - 84px) + 10px)}.ls-hb .ls-t b{font-size:30px;margin:0}.ls-hb .ls-t span{font-size:15px}}
 @media (min-width:901px) and (max-height:630px){.ls-hb .ls-t{display:none}}
