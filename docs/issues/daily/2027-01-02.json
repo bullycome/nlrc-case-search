@@ -1,0 +1,338 @@
+{
+ "date": "2027-01-02",
+ "from": "2027-01-01T01:50:19+09:00",
+ "to": "2027-01-02T01:50:22+09:00",
+ "checkedAt": "2027-01-02T01:50:22+09:00",
+ "boards": {
+  "report": "보도자료",
+  "explain": "설명자료(언론보도 대응)",
+  "policy": "정책자료",
+  "notice": "공지사항",
+  "lawmaking": "입법·행정예고",
+  "revision": "최근 제·개정 법령",
+  "instruction": "훈령·예규·고시"
+ },
+ "moel": {
+  "report": [
+   {
+    "title": "20207년 고용노동부 장관 신년사",
+    "date": "2027-01-01",
+    "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20512",
+    "views": 701,
+    "viewsAt": "2027-01-02T01:50:22+09:00",
+    "summary": "김영훈 장관은 2027년 신년사에서 정년연장은 더 이상 미룰 수 없는 과제라며 임금체계·노동시간·직무 재설계와 범정부 ‘상생고용 추진단’을 언급했다. 5인 미만 사업장 근로기준법 적용은 단계적으로 추진하고, 「일하는 사람 기본법」 제정과 임금구분지급제 안착·퇴직급여 사외적립 의무화를 추진하겠다고 밝혔다."
+   }
+  ],
+  "explain": [],
+  "policy": [],
+  "notice": [],
+  "lawmaking": [],
+  "revision": [],
+  "instruction": []
+ },
+ "news": {
+  "scanned": 169,
+  "topics": [
+   {
+    "title": "김영훈 장관 신년사: 정년연장·5인 미만 근로기준법 단계 적용",
+    "summary": "김영훈 고용노동부 장관이 신년사에서 정년연장을 더 이상 미룰 수 없는 과제라고 했고, 5인 미만 사업장 근로기준법 적용을 단계적으로 추진하겠다고 밝혔다.",
+    "outlets": 10,
+    "articles": [
+     {
+      "title": "김영훈 노동장관 “정년 연장, 더 이상 미룰 수 없는 과제”",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBBZW1Cbnd5d1h3OEZXeTBJWjJIT0NPYXljclBUY2JkOXBJeEdUWTdic0VKVUgzX3o1aE1QcnIwZ1JBSDN1ZVpITUFVd2dMZTFKb01PektDdXE2anM?oc=5",
+      "pubDate": "2027-01-01T16:04:00+09:00"
+     },
+     {
+      "title": "김영훈 “정년연장, 더 이상 미룰 수 없는 과제”",
+      "press": "한겨레",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5lMTJhaGx0d2tYUXhiZWltNmFlc2lWaXBrUGg5SlR5d2VVcW11NWpCNnhUWTZGVWlMQTM4dUdtRFo2ZGZXdmQzYjhoNkstSlFIUUNNQUYwNjNxN2kyNUR1MXJxaEc?oc=5",
+      "pubDate": "2027-01-01T10:18:00+09:00"
+     },
+     {
+      "title": "김영훈 노동 “정년 연장 미룰 수 없는 과제…미래 세대 상생방안 마련“",
+      "press": "동아일보",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBSY1FYTlZGSDVQbW1pWlNSTEk1a1ZzNkhXYWZJQjJ4NDNHYUNJbUNnZU90TFJSUXVDc3hyeXVydmVqSWUtblNPZHdKSlJvU0pjLWxjYVUzMmJSNVdMQUdtVURzRTVPc1VkdFRVY2k4djY3ZVJVbFHSAWZBVV95cUxNcWdmVHlFVVRTdElnWFp6Yi1WVThHc0xhOTdGOGVWWDZGR2dEWWQzT2ktaU41RVltYjlEUmpOeUl3T1dBcnZuTVJ4c0N1d0tsc0lSVEhtWWhUU2s1ZUlMNHpSa1Z1NUE?oc=5",
+      "pubDate": "2027-01-01T15:02:00+09:00"
+     },
+     {
+      "title": "김영훈 노동장관 \"정년 연장 더 미룰 수 없는 과제, 상생 고용 방안 마련\"",
+      "press": "한국일보",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1rQzdaX0lta203em1kVGx1RE81cnV2ZjI0UlVKM0dJR2pBcXVVTzV4MlNoWVNscFFOQ2VTNGFuTGlqdWtuVUs0R214bEpfWGp5TWRWc29pN2Jyc2xlc2ZlWXV0Zzlwd0szSzZNLXNVY1M2RjDSAXNBVV95cUxNa0M3Wl9JbWttN3ptZFRsdURPNXJ1dmYyNFJVSjNHSUdqQXF1VU81eDJTaFlTbHBRTkNlUzRhbkxpanVrblVLNEdteGxKX1hqeU1kVnNvaTdicnNsZXNmZVl1dGc5cHdLM0s2TS1zVWNTNkYw?oc=5",
+      "pubDate": "2027-01-01T09:48:00+09:00"
+     },
+     {
+      "title": "김영훈 노동장관 “정년 연장 미룰 수 없다…산재 사망 계속 줄일 것”",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFB0SUhXcldYT21vRlVuV0IzYjV6NmVhVkx4YmJXMXFzYzZRRlJ5cEJuSHRpXzEwU3hyd3VGV3V5SDVlTUt5dWFkVVQyRng2RktHXy1lLUdGX2_SAVdBVV95cUxQZWNDU0RrSzNZb2QzLXZ2UkZqQWxhYV9lUHlaQkxrWFVTMldjOHFXMnBQVEVnWmpjWTktZEZjWjJsWXNMLXZLQ3BMV054czd1X1VLTU9RWXM?oc=5",
+      "pubDate": "2027-01-01T16:10:29+09:00"
+     },
+     {
+      "title": "김영훈 “정년연장 더 못 미뤄…세대 상생 고용 추진” [신년사]",
+      "press": "데일리안",
+      "url": "https://news.google.com/rss/articles/CBMijAJBVV95cUxQb09qalFMZjNaT3NwWGM5RkpHQ1BKQ2VVQTI4UkRETGhBMGkzV2lhOXBTV3Q2RXVMaEtFMmNJQmJ5RVU2VmloTmFpcXRDYURBWXIxTFhmaVFudTFIT1dDb2U3aFZSNmtOZjk5aUhfRHU0QkM0Y2dWa0ZmNkQ4S05yVmR0RmJ1dUF3bHk5ZTd2SlhWWm9fNFFwOWdnYzJZc0xUaF8wbnFadmJ5cS12V09acC1WbzlxMkdIYnQ1YmJRSVpRUEI0WjJIQTVUeDZmRHZ1ZEpReVhULWw4eU9lMUo3VUlzeFVOakhLZjFtMlJCTWM3cHI0MFRGTjkta0hvdTIzOUQ2ZTd6MFEtQld3?oc=5",
+      "pubDate": "2027-01-01T11:14:00+09:00"
+     },
+     {
+      "title": "노동장관 “5인 미만 근로기준법 적용 추진”…노동계 화두는 ‘AI와 양극화 해소’",
+      "press": "경향신문",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1NOG9vbHNUMkN2YUxQazllV1ExTDFZUXowWEdNUUhGUkpmYWc3VG5MOVJsUmxYWDdaall5Q1lKYXhTS0UxNE9GYzJELTE2aG05VWF6cGJBcEZXUdIBX0FVX3lxTE9VeWl5ZHBuX0l2T01ib3VPc0tpdTF5eDF2M3JHN3VSWG1vZXBnR0ZHQXcwZk9ZejFEVzRfZFFFanVXSllUUDJjNnFlazdFSmpYYTdUTndGV1N1NkdUYXhF?oc=5",
+      "pubDate": "2027-01-01T10:34:00+09:00"
+     },
+     {
+      "title": "고용장관 \"5인 미만 사업장 근기법 단계 적용\"…소상공인 지원 병행",
+      "press": "동행일보",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9NMXpPNzhFS3F0QmNHaDV1S2tEaXZkVERGMUxHNnBucnlLOWExT0ptRjFsYUZpUmc5dWdURVZMTGoya2tfblc5U2JxSXFoQktDZzJSY0s3X0pITmx6bC1aaWpQQWlKNnZX?oc=5",
+      "pubDate": "2027-01-01T12:38:00+09:00"
+     },
+     {
+      "title": "김영훈 장관 “정년 연장 미룰 수 없어”…상생 고용 추진단·임금체계 재설계",
+      "press": "공감신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBpTkRXSDg4eTRlOWJ5M19mTmlTNUdmMVNxTTA4VEhmdk41RWo4X1FEWll5OFA5c3ZidFVlRkZOZ1JTYThVblV3bGRzcGhhTDVXb0JhXzdhUVNlbG1KVy1MVWhaWlhvcVVF?oc=5",
+      "pubDate": "2027-01-01T08:16:04+09:00"
+     },
+     {
+      "title": "[2027 신년사] 김영훈 노동장관 “일터가 AI로 바뀌어도 일의 중심은 사람”",
+      "press": "Chosunbiz",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPcjd5cHM0ZEtFSHF5UENxX0stVTlxV1VCN05qeHRXWVd2TnlKNkhObjM4ZjM5eVFNbXMxLWEtZkU0djZjYnlUR3RPMW9oUDNZd19NX1BuVXBSSU1iNEpFak1jcXNXR0l0UldiMm92Tm4xajJqcW01NnEwSk9RZVZ6dnVUVGlsZ3pCdVHSAZ4BQVVfeXFMTWo5UW95eUNwdXI4T0t6YndkSExIa1hIMndNTFVmVjJ5OWN0c0EyUzItdW5DZ0kxUHhuQzhXak53dEJCclJpa3A3S2ZyQzF1NHhaY3luemJGU3N0cVQ5RFBMRWZWNEF0SmhCX3dYZWp1cWM1UExKMmpuZmlkZVdLc3dIS2tkXzl2YzBjZEdmbFFzR2ZGRHl4aXlpNUVLM3c?oc=5",
+      "pubDate": "2027-01-01T06:03:18+09:00"
+     }
+    ],
+    "related": [
+     "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20512"
+    ]
+   },
+   {
+    "title": "최저임금 1만700원 시행, 고용보험 '월 80만원' 기준 적용",
+    "summary": "1월 1일부터 최저임금이 시간당 1만700원으로 올랐고, 월 80만원 이상 벌면 고용보험에 가입하는 기준이 적용됐다. 구직·산재·출산급여도 인상됐다고 보도됐다.",
+    "outlets": 10,
+    "articles": [
+     {
+      "title": "오늘부터 최저임금 1만700원…바뀌는 직장 풍경",
+      "press": "한국경제",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1BY3hidnB2Wlg2Rkxya182QkwxbEpsNHFyeXplTE9LaEg1MzhVVXJuQWllNW9WaEZyd0ZvSmdBc3poZktGSTFaNnh2SXNKRGxtUWpjTERtVHVwdw?oc=5",
+      "pubDate": "2027-01-01T06:00:07+09:00"
+     },
+     {
+      "title": "최저임금 1만700원 시대…구직·산재·출산급여 줄줄이 인상",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFAyWW9TeUtEZGMzMmZvN2g2dTFWU1o1bXFPTEdWOTJBNjRsLV9KaHJja013eGRlRDFqeWkwd3FfaW41SDdTWnJBNlNHNlNTUHpySUN3VlU2Tk1MeDZsMW0wbtIBeEFVX3lxTE9SZlFhLVFoWmI5dFN0S2c2UHdZZS1hLTFDMkVjSEhTOU81OEU1bUdNbHhSdjJQRTJHR21wQTZhRGQxM1VXb0FVbzVjMElRNUF6SHE5cFAyZHc0OUptREhJQlBGYnA1WmdJanlldnViRzUxVHB1V1VySA?oc=5",
+      "pubDate": "2027-01-01T09:01:00+09:00"
+     },
+     {
+      "title": "2027년 최저임금 1만700원…구직·산재·출산급여도 인상",
+      "press": "세계일보",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBBMFRtQldmT3Ffb0pOWHcxVV8zWTU1WlYzVWtZa0llczdrNDh2VzdPZGNmZ043Wi1lSEZ1Zzg0d1BueDJ3Qy1DWFBpY1BpaEhObFdNdkNKeEnSAVdBVV95cUxOcTBzX1dYN1ltRUhNV3RkVzdaMG5VbVR3Y2ZQWXZBS3FlMkpnQ2Z6Tk5RVTRwUVY5WDJtSzY5djYxNTg3cmV2ckhjMXB4eDdBZkdWMjNPWkU?oc=5",
+      "pubDate": "2027-01-01T14:49:16+09:00"
+     },
+     {
+      "title": "1월부터 최저임금 1만700원…고용보험은 '월 80만원' 기준",
+      "press": "데일리 이코노미",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9IREFIaFpUMHNWb2xDZGhaSDJnbkhtZWdCUUxRbDI0MDRjanlTTEpjRC04RXpyWXJJRXJFYk04dFNUbXZRd2NGOVR3WUxyZnFYcU9ieVdWeXRiRzh6aDl6ODExSDMycE1nX1I0?oc=5",
+      "pubDate": "2027-01-01T07:01:00+09:00"
+     },
+     {
+      "title": "2027년 일터가 달라진다…반차는 권리가 되고, 월 80만원이면 고용보험",
+      "press": "머스트 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFA3alBxVUtvY2VyMlVQN3VCZjUxYlF5cDQzOHRIZzUxcVFId3JEa1BsTDFjaWhKNmt3RjBJYXFSNzZRTHU5cHZOV1RzZ0wxcUhsWlNlTnBB?oc=5",
+      "pubDate": "2027-01-01T12:48:55+09:00"
+     },
+     {
+      "title": "고용보험 가입 소득 기준 개편…월 80만원 넘으면 가입",
+      "press": "기독일보",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9IMjg4UWlIemx2anE0amVVQ0RQMUlRcmxlSVptb2FTWFJkUmdLbjJtcXdUT29SdWo2d0llUm9EOVVBeWpRVFBsUmZCYV9najZDQ3pwcTRETdIBXEFVX3lxTE8zeHhYckt4UHVoWmpTb2NnSmZUZHltMEN4X3NyOEpVYTFSMXNnNXphV0NobS1QSDNheWlvVGQ2dnRyOTZOcHZUVkNDcDVRZ2p6LUZ5Y3NHaW8wOFl4?oc=5",
+      "pubDate": "2027-01-01T10:36:17+09:00"
+     },
+     {
+      "title": "월 80만 원 알바도 고용보험…청년 구직촉진수당 월 65만 원",
+      "press": "CBC뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE5DcVdpQkVKeFJNZmJUSUs1QjF3Qjc4cE9MTl9pVHNZQnVNSDZncGxHUDZwaldOUkc1X0VXTGlhM2hnYkVwcnhqRk4wdW80TWFFbm1SMzdNYktkaUpza1B1RTR2VEdsekpJ?oc=5",
+      "pubDate": "2027-01-01T12:17:41+09:00"
+     },
+     {
+      "title": "2027년 최저임금 10,700원… 월 223만 6,300원, 3.7% 올랐다",
+      "press": "이뉴스코리아",
+      "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE92TGp2RlkyX0NPc3NwQW5OdUhxYkl1UnU4TnN2N1NkOWpIUXpMRUYxbDJqamFlU0NqWlNFYjNDem55VzF5bWhhUnpCb053dlE?oc=5",
+      "pubDate": "2027-01-01T08:43:00+09:00"
+     },
+     {
+      "title": "[고용·노동] 최저임금 1만700원 시대 개막…근로자 소득 개선 기대 속 소상공인 부담 가중",
+      "press": "전국뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9Vd01xdGlid1hsTEhCamRraEdkNVlFN3JUUmdhZGFGTUNiWUtEY0dQZDVGSW9teGsyeWVtcnllX0pJeVFiNEJCTWpHN1pGQlNWdGkxSXE1TmdvUUVKMFZHMEFpYjdCcjlSMWMyNGthWWs?oc=5",
+      "pubDate": "2027-01-01T11:36:29+09:00"
+     },
+     {
+      "title": "월 80만원 벌면 고용보험 가입… 건설·조선 하청 임금 따로 지급",
+      "press": "아시아경제",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5ha3pfT3V3OW9ERlB0ZkZDTlVNNXhVZFRrQW5ZTW02ZHk4ZXN2VmtuQkZxdmxVMGExMzJMUW9QSEc1Y3JRcU5oeUl3WGNuVlNUbklibWJpNmdRZkhoOEtKMA?oc=5",
+      "pubDate": "2027-01-01T20:10:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "공공기관 지방이전에 금융경제기관 노조 공동 대응",
+    "summary": "한은·예보 등 6개 기관 노조가 2차 공공기관 지방이전에 반발해 공동투쟁을 선언했고, 한국문화관광연구원 노조도 쟁의를 거론했다.",
+    "outlets": 5,
+    "articles": [
+     {
+      "title": "[현장] 예보·한은 등 6개 노조 '공동투쟁' 선언…금융경제 연대 결사체 구성 논의 [2차 공공기관 지방이전]",
+      "press": "한국금융신문",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBQNWNIMWtic3Z3cXhiclB6UnpuakdxZzRXZUpLMERjYWdZdW11bFRyWTZzWHlHZlJnMkRHbGdSWUMwd0R5N3BlV2QtQkdkNTQtd0hGRTlwSmJvOV84X2dISXNGT05XaWhpWUdOMVM1STJXZWo4NUhCcmVVekE?oc=5",
+      "pubDate": "2027-01-01T15:58:12+09:00"
+     },
+     {
+      "title": "한은·예보 등 6개 기관 노조, 지방이전 철회 촉구",
+      "press": "팩트인뉴스",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE91MkxvU3E1akNhaVZ6SG02TG04bmRzXzZjc1N1WnkzcE1QRGJNb3BCWkU3ckl0ZGxNdmhHaVVUb1RLOEVXY1ltcGoyTk5ta0xMZTg5WVhaSC1nRzRNbEh2M25ZY05kTGMxekRnOGY4S1rSAXRBVV95cUxNOHdiZk5TOU1ZUFA0cmxpbEJrdXRYY3ZQRmYxV2hrQkRXQUNycldhMWptUVEyU2RBTTNXUm91aUhKMFJ0Yk1Gd2dDVWswOG5KYUtWamNXSURxZDlXc0FTWUw4NTM4eHF5YlphYWYxQ0F4LUxUbw?oc=5",
+      "pubDate": "2027-01-01T11:26:54+09:00"
+     },
+     {
+      "title": "지방 이전 반발에 금융경제기관 노조 연대 확대..한은·예보 등 6곳 공동 대응",
+      "press": "한국정경신문",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE83cjdScnotbTJiYmdKNzlUTzV6UVVyb3FOS0ZNdDlHUVVpNmlFUUhybHA4OUpCZUc3dDJqbVdzRDZhMGUtM29PTVlxcXEzYXNoUXc?oc=5",
+      "pubDate": "2027-01-01T11:23:47+09:00"
+     },
+     {
+      "title": "해 넘긴 공공기관 지방이전 갈등…새해에도 정부·노조 대치",
+      "press": "한경매거진",
+      "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE55bDlBdWp1QVc4RHdYZFRJLWJiWXRwdFU1WDZneUg1VEpZSXhxVXFzbTVEZVNadGViSzhoVExUMHZmR3Z3dHpjVlF1R1RERXhkNUdrUWVsblhQMTJZcUhxelVyZ21xTDhna1IxUA?oc=5",
+      "pubDate": "2027-01-01T09:51:00+09:00"
+     },
+     {
+      "title": "한국문화관광연구원 노조 “왜 우리만 제주? 쟁의 불사할 것”",
+      "press": "KBS 뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9pZlhCOG5mMktuNVFfa1FjemJsOUJoOEI5VUNUeWFOZTJXdjZDR3lteWJvWkFyTXdmdlUzc1h1U2g1aGdjLTN1am45UkRRY2pqei0tdnlGcC1FaXR6Vk9VTGN0WEQtZw?oc=5",
+      "pubDate": "2027-01-01T07:56:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "정규직 전환 지원·퇴직연금 '푸른씨앗' 대상 확대",
+    "summary": "청년 정규직 전환 지원이 100인 기업까지 넓어져 1인당 최대 720만원을 지원하고, 퇴직연금 '푸른씨앗'은 100인 미만 기업으로 확대된다고 보도됐다.",
+    "outlets": 4,
+    "articles": [
+     {
+      "title": "퇴직연금 '푸른씨앗' 100인 미만 기업으로 확대… 비정규직 청년 정규직 전환 지원",
+      "press": "아시아경제",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9SeDg5cFQ0U1hNODExRklmb0JqZEhITVBUQjEwdjE3Q0xUdEU5NE0xZ0FxZ0tJTGY5cEthOGJsLTcxWGpkV3RfTTRHWVlCYzRydnhGZVpBWmpJU1JVMEZ0YQ?oc=5",
+      "pubDate": "2027-01-01T20:40:00+09:00"
+     },
+     {
+      "title": "100인 기업도 청년 정규직 전환 시 1인당 최대 720만원",
+      "press": "제주교통복지신문",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBqUzJFYk1hVUxMR2MwRm9GcDEwYXljMGJ0Q3F0WENfRXQ0b3NTNkRhS2Mtek5xTWhQVG1MQXFwUGpTVGxyTlNTNGw1U0JKTG04WG0wMThlWEY2bWNOUW1kaw?oc=5",
+      "pubDate": "2027-01-01T12:21:50+09:00"
+     },
+     {
+      "title": "직원 100명 기업도 정규직 전환 시 최대 720만 원 지원",
+      "press": "국제뉴스",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1jOWVOS2RudUZqejl6czQxU2Z1VC1lWTJxQXlEWU1vQjFDVS1zUnZoNFlGYkpOSlV2bTlWZWNUWlFIY21ieUtVN3NZTFhlLXI4S3JxNkJPMnRMVmpwTG1lRFY3UnVVTmRhRklWV2lB?oc=5",
+      "pubDate": "2027-01-01T11:57:02+09:00"
+     },
+     {
+      "title": "정규직 전환 지원금, 1월 1일부터 30인 이상 기업도…청년 1명당 월 최대 60만 원",
+      "press": "얼리어답터뉴스",
+      "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBEa0I4UUNMUDBPNnhMX185Y3VqQkpwTkhqZXZ6N29qZ0JlbmIwaVEtSzgwY1dsSURyb3lvTFdGRU9PY0F5c2ctRlRB?oc=5",
+      "pubDate": "2027-01-01T10:02:54+09:00"
+     }
+    ]
+   },
+   {
+    "title": "삼성전자 DX노조 집회 등 새해 노사관계 긴장",
+    "summary": "삼성전자 DX 직원들이 새해 첫 주말부터 노조 집회에 나섰고, 정년연장·성과급 갈등이 해를 넘겼다고 보도됐다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "삼성전자 DX 직원들, 새해 첫 주말부터 노조 집회···강경투쟁 돌입",
+      "press": "시사저널e",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9JTE04b1Bib0ZfV29DSzZ4U09PWGxJTFpkSTZ3NHZQb19lRkpqYldjbll6YTBCY2dYSTJGcVpkREg5eVdsRlNFUXh1SkxkU2JaZy1YR1Ytdnc4N2YtS3VWb3c2SjdENHRNWERlSDlRZVc2Z9IBdkFVX3lxTE81NTdEZ0h6VVpkS2xuV1FXYjJhY3hLQ3AzNW1hQzlBenJRUGdNQkoyelR4QTVlR3BHemRfMk1RLVdNMXppQk1RZHNtSW5tbEI3dWpVTUtDZGZERzlEM3N3Z0l1Vm9tVGYyNnhmdEZiUUFwcGY1cGc?oc=5",
+      "pubDate": "2027-01-01T09:00:00+09:00"
+     },
+     {
+      "title": "`사상 초유` CES까지 번지는 노사 갈등… 삼성 DX노조 원정행에 `글로벌 리스크` 우려",
+      "press": "디지털데일리",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1HTm9DeEpsY0dxOUo1eXBnN2ctUkE5dzljQy1WMnBYbDdnR2ZxdDlLdUpaaFVxQnpMWFNIMnJHTXktM0xGZS1tN01GN0JnX1VxTFBJSXZoQ2c5RDgzSUJVM1lHNDM?oc=5",
+      "pubDate": "2027-01-01T17:00:00+09:00"
+     },
+     {
+      "title": "해 넘긴 정년연장·성과급 갈등…새해 노사관계 '긴장 고조'",
+      "press": "뉴스1",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE13SmJXby1UVHU4ME1GeUJmMnQxLTY2ejBPV0oyVURIZGhCX01KS3dvV1RrOXM0T01lY3BGbDM4QmVrRFMtc3VnTVN1LWV5Rkw2b19xRA?oc=5",
+      "pubDate": "2027-01-01T07:00:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "'안전일터 포상금' 시행: 산재 위험 신고하면 최대 500만원",
+    "summary": "일터 위험이나 산재 은폐를 신고하면 최대 500만원을 주는 안전일터 포상금 세부 기준이 마련됐다고 보도됐다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "산재 위험 국민이 감시...신고하면 포상금",
+      "press": "YTN",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFA2SHR4dUxscFJkWWFiMXYzTWFfTWltN2dQXzM2Zzd4eng1SHZ4U085QkZLa2M5TU1fQ3ZtekRId09hYWRoVmdRNGh0TFdFbHhBc29xdjBsYnRkUXdsQWc?oc=5",
+      "pubDate": "2027-01-01T05:25:00+09:00"
+     },
+     {
+      "title": "고용노동부, 일터 위험 신고하면 최대 500만 원…‘안전일터 포상금’ 세부 기준 확정 수순",
+      "press": "의회신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4xazh6MWZBaUJwOHBENjN3NFl1cUwwR3JZX0pod0pDRV9EZ1RlMUw2UkwxUGZ5WmF2QkRSWFNUNVZMdXN1RW9PdzlkdzFVNVBDQmVtZmlSUWFwaVNQWmR3NDBwaWhIb1lr0gFsQVVfeXFMTnZsejlTRTNESHkxODdQbjAyMGp4YTdJel9jSFR0MElZQVRuazI1cHhreGpPTmVwOFdkVEl2eGMtZ19hQXhnZng2RmxsTE9VYUNDdUdDb2Z5eDlxMmVoeVpQY3NTbWRJQkdEM3kx?oc=5",
+      "pubDate": "2027-01-01T13:27:20+09:00"
+     },
+     {
+      "title": "산재 은폐 신고에 500만 원, 신고자는 누가 지키나",
+      "press": "한국안전신문",
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1ETjJNVzhLeTNfenZpalFWZmVweHdJSmlDZDVSUi1Pd0xzSDhVaWZGcE9BcTdCQXhTeVZxYVBXSVBQOHptZ0tGd3VYMXlVWWExRktkdWFaTUJvLWo5UzJseFhZNV9iLTA3?oc=5",
+      "pubDate": "2027-01-01T16:52:34+09:00"
+     }
+    ]
+   },
+   {
+    "title": "조선업 하청 임금 '임금구분지급제' 적용",
+    "summary": "새해부터 조선업에도 원청이 하청 임금 지급을 확인하는 임금구분지급제가 적용된다고 보도됐다.",
+    "outlets": 2,
+    "articles": [
+     {
+      "title": "\"원청이 하청 임금 지급 확인\"...새해부터 조선업도 '임금구분지급제' 적용",
+      "press": "청년일보",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1UdlJlQTVBYWlDcE5NdmZJWU1wc1VPdlhaellCZ3BSbnBCd2dyYVhRaDNxbUloQlZzazhPOUlBa1lRQWxpMXRqa0xabmR6cm01ZXRZLTBfTXpVeXNfaERlZGtDOVVUbXoySnc?oc=5",
+      "pubDate": "2027-01-01T08:00:01+09:00"
+     },
+     {
+      "title": "월 80만원 벌면 고용보험 가입… 건설·조선 하청 임금 따로 지급",
+      "press": "아시아경제",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5ha3pfT3V3OW9ERlB0ZkZDTlVNNXhVZFRrQW5ZTW02ZHk4ZXN2VmtuQkZxdmxVMGExMzJMUW9QSEc1Y3JRcU5oeUl3WGNuVlNUbklibWJpNmdRZkhoOEtKMA?oc=5",
+      "pubDate": "2027-01-01T20:10:00+09:00"
+     }
+    ]
+   },
+   {
+    "title": "노동계·경사노위 신년사",
+    "summary": "양경수 민주노총 위원장은 신년사에서 불평등·양극화 극복을 말했고, 김지형 경사노위원장은 시민과 함께하는 '한국형 사회적 대화'를 밝혔다.",
+    "outlets": 3,
+    "articles": [
+     {
+      "title": "양경수 민주노총 위원장 \"노동자 대투쟁 40주년, 불평등·양극화 극복\"[신년사]",
+      "press": "뉴시스",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9fX09GQmVfMEUybTh1VzdIYlM5VlNLVWVKOHRGZFlKb1F0Mmw4em9FNThrakhUaHNlYzd1QkR1eElIbFB2VmlhSE51OVBrckpZaDMtd1lUbEVfUE5TcHM1eNIBeEFVX3lxTFBnTWpHRzVkQnQ3bGV1ZEJic2FDNlc5V0ZyUlNoNVJyVlNtZU1RRjJSdnpWeDNmRjlwb0dhOHdJZHJXN3BTeE9KZkd0QUQ0dHR0Vng1Q1dyQzR3Nl9pNmJLaFdzWFRfY1lZY0RFTkxQRno3X2pfS0o5SA?oc=5",
+      "pubDate": "2027-01-01T11:24:49+09:00"
+     },
+     {
+      "title": "양경수 민주노총 위원장 “노동자대투쟁 40년, 불평등과 양극화 극복에 나서자”",
+      "press": "민중의소리",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE93RjRVc2JqMzRjOHlwVWY1VnQ2WnNrbG9oT2JlMWNYbFRZYTkwcGoydlBScGhZN0NhT2FpZW1VZ0UzS2h0M3JCRVk2VQ?oc=5",
+      "pubDate": "2027-01-01T11:45:09+09:00"
+     },
+     {
+      "title": "김지형 경사노위원장 \"의제 발굴부터 시민과 함께…'한국형 사회적 대화' 만들겠다\" [신년사]",
+      "press": "이로운넷",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE90M1BzSmJwY3kyWnlDQXdyUnF1YWRhVXh0LW0tT0JsVUZ3azVQSEF5MDItNG85akZ6YXJ6TWNNNEJ6cGJOYnVkN1FxUi1wMWQ0LW9rVXVCWkdYTW5PVjZVRndLSEgwRVE?oc=5",
+      "pubDate": "2027-01-01T09:20:00+09:00"
+     }
+    ]
+   }
+  ]
+ },
+ "failed": []
+}
