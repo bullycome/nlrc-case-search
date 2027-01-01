@@ -136,7 +136,7 @@
       m.innerHTML = '<form id="chNew" class="sh-form"><h2>단체 채팅방 만들기</h2><label>채팅방 이름<input name="name" maxlength="40" required></label><b class="ch-l">초대할 회원</b>' + pick(Object.keys(S.people).filter(function (k) { return k !== S.me; })) + '<div class="sh-acts"><button type="submit" class="primary">만들기</button><button type="button" data-ch="cancel">취소</button><span class="sh-msg" id="chMsg" role="status"></span></div></form>';
       return m.querySelector('input').focus();
     }
-    if (!S.cur) { m.innerHTML = (share ? banner() : '') + '<div class="lw-empty">' + (share ? '보낼 대화방이나 회원을 골라 주세요.' : '대화방이나 회원을 골라 주세요.') + '<br><small>대화와 파일은 ' + S.months + '개월 동안 보관한 뒤 지웁니다.</small></div>'; return; }
+    if (!S.cur) { m.innerHTML = (share ? banner() : '') + '<div class="lw-empty">' + (share ? '보낼 대화방이나 회원을 선택해 주세요.' : '대화방이나 회원을 선택해 주세요.') + '<br><small>대화와 파일은 ' + S.months + '개월 동안 보관한 뒤 지웁니다.</small></div>'; return; }
     m.innerHTML = '<div class="ch-h" id="chHead"></div><div id="chForm"></div><div class="ch-list" id="chList" tabindex="0" aria-label="대화 내용" aria-live="polite"></div>' +
       '<form id="chSend" class="ch-send-f"><div id="chShare">' + banner() + '</div><textarea rows="2" maxlength="2000" aria-label="메시지" placeholder="메시지 (Enter로 보내기, Shift+Enter로 줄 바꾸기)"></textarea><div class="sh-acts"><button type="submit" class="primary">보내기</button><button type="button" data-ch="file">파일</button><button type="button" data-ch="link">링크</button><input type="file" id="chFile" multiple hidden><span class="sh-msg" id="chMsg" role="status"></span></div></form>';
     head(); list(); m.querySelector('textarea').focus();
@@ -244,7 +244,7 @@
     var ks = Array.prototype.map.call(f.querySelectorAll('.ch-pick input:checked'), function (x) { return x.value; }), b = f.querySelector('[type=submit]');
     if (f.id === 'chSend') { var t = f.querySelector('textarea'), v = t.value.trim(); t.value = ''; send(v); }
     else if (f.id === 'chLink') { share = { t: f.elements.t.value.trim(), s: '', u: f.elements.u.value.trim() }; form = ''; $('#chForm').innerHTML = ''; $('#chShare').innerHTML = banner(); $('#chSend textarea').focus(); }
-    else if (!ks.length) say('초대할 회원을 골라 주세요.');
+    else if (!ks.length) say('초대할 회원을 선택해 주세요.');
     else if (f.id === 'chNew') make({ group: true, name: f.elements.name.value, to: ks }, b);
     else { var s = S; b.disabled = true; call('invite', { id: S.cur, to: ks }).then(function () { if (S === s) { form = ''; if ($('#chForm')) $('#chForm').innerHTML = ''; say('초대했습니다.', true); } }, function (x) { b.disabled = false; say(why(x)); }); }
   }

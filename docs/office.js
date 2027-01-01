@@ -48,8 +48,8 @@
       w.innerHTML = '<form class="lw-card sh-form of-form" id="ofLeave"><h2>휴가 등 신청</h2>' +
         (TEAMS.length ? '' : '<div class="sh-guide">아직 등록된 팀이 없습니다. 오른쪽 아래 「관리자」의 「결재라인」에서 팀과 결재권자를 먼저 등록해야 상신할 수 있습니다.</div>') +
         '<div class="sh-row of-row"><label>성명<input name="name" value="' + esc(d.name) + '" readonly><small>로그인한 회원의 이름입니다.</small></label>' +
-        '<label>소속팀<select name="team" required><option value="">고르기</option>' + TEAMS.map(function (t) { return '<option' + (t.team === team ? ' selected' : '') + '>' + esc(t.team) + '</option>'; }).join('') + '</select></label>' +
-        '<label>휴가 종류<select name="kind" required><option value="">고르기</option>' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '<option value="*">기타(직접 적기)</option></select></label>' +
+        '<label>소속팀<select name="team" required><option value="">선택</option>' + TEAMS.map(function (t) { return '<option' + (t.team === team ? ' selected' : '') + '>' + esc(t.team) + '</option>'; }).join('') + '</select></label>' +
+        '<label>휴가 종류<select name="kind" required><option value="">선택</option>' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '<option value="*">기타(직접 적기)</option></select></label>' +
         '<label id="ofEtc" hidden>종류 적기<input name="etc" maxlength="40"></label></div>' +
         '<div class="sh-row of-row"><label>휴가 시작일<input type="date" name="from" required></label><label>휴가 종료일<input type="date" name="to" required></label></div>' +
         '<label>기타(사유 등)<textarea name="memo" rows="2" maxlength="500" placeholder="필요한 경우에만 적습니다."></textarea></label>' +
@@ -81,7 +81,7 @@
   function span(t) { var m = /^\D*(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return null; var s = +m[1] * 60 + +m[2], e = +m[3] * 60 + +m[4]; return e > s && e <= 1440 ? [s, e] : null; }
   function outing() {
     ym = ym || today().slice(0, 7); wk = wk || today(); editing = ''; BOOK = null;
-    var me = M() && M().me(), times = function (a, b) { var h = '<option value="">고르기</option>'; for (var i = a; i <= b; i += 30) h += '<option>' + hm(i) + '</option>'; return h; };
+    var me = M() && M().me(), times = function (a, b) { var h = '<option value="">선택</option>'; for (var i = a; i <= b; i += 30) h += '<option>' + hm(i) + '</option>'; return h; };
     w.innerHTML = '<form class="lw-card sh-form of-form" id="ofOut"><h2 id="ofOutH">일정 등록</h2><div class="sh-row of-row"><label id="ofCat" hidden>구분<select name="cat"><option value="">외근</option><option value="room">회의실 예약</option></select></label>' +
       '<label>날짜<input type="date" name="day" value="' + today() + '" required></label><label>이름<input name="name" maxlength="40" value="' + esc(me ? me.name : '') + '" required></label>' +
       '<label id="ofPlace">외근지<input name="place" maxlength="100" required></label><label id="ofRoomL" hidden>회의실<select name="room"></select></label></div>' +
@@ -103,7 +103,7 @@
     if (!BOOK.items) return;
     var hit = clash(E.room.value), other = ROOMS.filter(function (r) { return r !== E.room.value && !clash(r); });
     el.className = 'of-room' + (hit ? ' clash' : '');
-    el.innerHTML = (hit ? '<b>' + esc(E.room.value) + '은 ' + esc(hit.time) + '에 이미 예약되어 있습니다(' + esc(hit.name) + '). 다른 시간대를 골라 주세요.</b><div>09:00~18:00 중 비어 있는 시간: ' + (free(E.room.value).join(', ') || '없음') + (other.length ? '<br>고르신 시간에 ' + esc(other.join(', ')) + '은 비어 있습니다.' : '') + '</div>' : '') +
+    el.innerHTML = (hit ? '<b>' + esc(E.room.value) + '은 ' + esc(hit.time) + '에 이미 예약되어 있습니다(' + esc(hit.name) + '). 다른 시간대를 선택해 주세요.</b><div>09:00~18:00 중 비어 있는 시간: ' + (free(E.room.value).join(', ') || '없음') + (other.length ? '<br>선택하신 시간에 ' + esc(other.join(', ')) + '은 비어 있습니다.' : '') + '</div>' : '') +
       '<div class="of-book">' + day(d) + ' 예약 현황 ' + ROOMS.map(function (r) { var a = booked(r); return '<span><b>' + esc(r) + '</b> ' + (a.length ? a.map(function (x) { return esc(x.time + ' ' + x.name); }).join(', ') : '예약 없음') + '</span>'; }).join('') + '</div>';
   }
   function booked(room) { return (BOOK && BOOK.items || []).filter(function (x) { return x.room === room && x.id !== editing; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }); }
@@ -156,10 +156,19 @@
   function personal(L, s0, me) {
     var week = !!s0;
     var from = 480, to = 1140; L.forEach(function (x) { if (x.t) { from = Math.min(from, Math.floor(x.t[0] / 60) * 60); to = Math.max(to, Math.ceil(x.t[1] / 60) * 60); } });
-    var H = week ? (to - from) * 0.7 : 150, k = H / (to - from), min = week ? 24 : 19;
+    var H = week ? (to - from) * 0.7 : 76, k = H / (to - from), min = week ? 24 : 19;
+    // 월간은 하루 2~3건에 맞춰 낮게 둡니다. 하루에 5건이 넘는 날이 있으면 그 달의 칸을 모두 같은 만큼 높입니다
+    if (!week) { var cnt = {}; L.forEach(function (x) { cnt[x.day] = (cnt[x.day] || 0) + 1; H = Math.max(H, cnt[x.day] * min); }); }
+    // 월간은 칸이 낮아 나란히 놓으면 읽기 어려우므로, 시각 순서대로 위아래로 쌓습니다
+    var stack = function (a) {
+      var T = a.map(function (x) { var t = x.t || [from, from]; return { x: x, top: Math.min((t[0] - from) * k, H - min), h: Math.max((t[1] - t[0]) * k, min), lane: 0, n: 1 }; }), i;
+      for (i = 1; i < T.length; i++) T[i].top = Math.max(T[i].top, T[i - 1].top + min);
+      for (i = T.length - 1; i >= 0; i--) T[i].top = Math.min(T[i].top, (i < T.length - 1 ? T[i + 1].top : H) - min);
+      T.forEach(function (o, j) { o.h = Math.min(o.h, (j < T.length - 1 ? T[j + 1].top : H) - o.top); }); return T;
+    };
     var line = function (a) {
       var T = [], end = 0, C = [], put = function () { var n = Math.max.apply(0, [0].concat(C.map(function (c) { return c.lane; }))) + 1; C.forEach(function (c) { c.n = n; }); C = []; };
-      a.forEach(function (x) {
+      if (!week) T = stack(a); else a.forEach(function (x) {
         var t = x.t || [from, from], h = Math.max((t[1] - t[0]) * k, min), top = Math.min((t[0] - from) * k, H - h), used = [];
         if (C.length && top >= end - 0.5) { put(); end = 0; }
         C.forEach(function (c) { if (c.top + c.h > top + 0.5) used.push(c.lane); }); for (var l = 0; used.indexOf(l) >= 0; l++); var o = { x: x, top: top, h: h, lane: l }; C.push(o); T.push(o); end = Math.max(end, top + h);
@@ -182,13 +191,13 @@
     E.cat.value = x && x.room ? 'room' : ''; if (x && x.room) E.room.value = x.room; E.place.value = x && !x.room ? x.place : ''; E.memo.value = x ? x.memo : '';
     [['ts', t && hm(t[0])], ['te', t && hm(t[1])]].forEach(function (p) { if (p[1] && !Array.prototype.some.call(E[p[0]].options, function (o) { return o.value === p[1]; })) E[p[0]].add(new Option(p[1])); E[p[0]].value = p[1] || ''; });
     E.withck.checked = !!(x && x.mates); E.mates.disabled = !E.withck.checked; E.mates.value = x ? x.mates : ''; slot();
-    if (x) { say('#ofMsg', t ? '' : '전에 「' + x.time + '」으로 적은 일정입니다. 시작 시각과 종료 시각을 골라 주세요.'); f.scrollIntoView({ block: 'center' }); (x.room ? E.memo : E.place).focus({ preventScroll: true }); }
+    if (x) { say('#ofMsg', t ? '' : '전에 「' + x.time + '」으로 적은 일정입니다. 시작 시각과 종료 시각을 선택해 주세요.'); f.scrollIntoView({ block: 'center' }); (x.room ? E.memo : E.place).focus({ preventScroll: true }); }
   }
   function outadd(f) {
     var id = editing, E = f.elements, room = E.cat.value === 'room' ? E.room.value : '', b = f.querySelector('[type=submit]'), o = { act: id ? 'outedit' : 'outadd', id: id, day: E.day.value, name: E.name.value, place: room || E.place.value, room: room, time: E.ts.value + '~' + E.te.value, memo: E.memo.value, mates: E.withck.checked ? E.mates.value : '' };
     if (E.te.value <= E.ts.value) { say('#ofMsg', '종료 시각은 시작 시각보다 늦어야 합니다.'); return E.te.focus(); }
     if (E.withck.checked && !o.mates.trim()) { say('#ofMsg', (room ? '참석자' : '동행자') + ' 이름을 적어 주세요.'); return E.mates.focus(); }
-    if (room && clash(room)) { slot(); return say('#ofMsg', '이미 예약된 시간입니다. 다른 시간대를 골라 주세요.'); }
+    if (room && clash(room)) { slot(); return say('#ofMsg', '이미 예약된 시간입니다. 다른 시간대를 선택해 주세요.'); }
     b.disabled = true; say('#ofMsg', id ? '고치는 중입니다.' : '등록하는 중입니다.', true);
     call(o).then(function () {
       if (!f.isConnected) return;
@@ -278,7 +287,7 @@
     function row(x) {
       return '<tr data-old="' + esc(x.team) + '"><td><input class="st-nm" maxlength="40" aria-label="팀 이름" placeholder="' + (x.team ? '' : '새 팀 이름') + '" value="' + esc(x.team) + '"></td>' + [0, 1, 2].map(function (i) {
         var s = x.steps[i], gone = s && !D.members.some(function (m) { return m.no === s.no; });
-        return '<td><select aria-label="' + (i + 1) + '차 결재권자"><option value="">' + (i ? '없음' : '고르기') + '</option>' + (gone ? '<option value="' + esc(s.no) + '" selected>' + esc(s.name) + ' (회원 아님)</option>' : '') + D.members.map(function (m) { return '<option value="' + esc(m.no) + '"' + (s && s.no === m.no ? ' selected' : '') + '>' + esc(m.name) + ' (' + esc(m.id) + (m.mail ? '' : ', 이메일 없음') + ')</option>'; }).join('') + '</select></td>';
+        return '<td><select aria-label="' + (i + 1) + '차 결재권자"><option value="">' + (i ? '없음' : '선택') + '</option>' + (gone ? '<option value="' + esc(s.no) + '" selected>' + esc(s.name) + ' (회원 아님)</option>' : '') + D.members.map(function (m) { return '<option value="' + esc(m.no) + '"' + (s && s.no === m.no ? ' selected' : '') + '>' + esc(m.name) + ' (' + esc(m.id) + (m.mail ? '' : ', 이메일 없음') + ')</option>'; }).join('') + '</select></td>';
       }).join('') + '<td class="st-act"><button type="button" data-l="save">' + (x.team ? '저장' : '추가') + '</button>' + (x.team ? '<button type="button" data-l="del">삭제</button>' : '') + '</td></tr>';
     }
     function draw() {
@@ -289,7 +298,7 @@
       var tr = b.closest('tr'), old = tr.dataset.old, s = Array.prototype.map.call(tr.querySelectorAll('select'), function (x) { return x.value; }), err = el.querySelector('.st-err');
       if (b.dataset.l === 'del') { if (sure(b, '정말 삭제')) go({ act: 'adminDel', old: old }); return; }
       if (!tr.querySelector('input').value.trim()) { err.textContent = '팀 이름을 적어 주세요.'; return; }
-      if (!s[0] || (s[2] && !s[1])) { err.textContent = '결재권자는 1차부터 차례로 골라 주세요.'; return; }
+      if (!s[0] || (s[2] && !s[1])) { err.textContent = '결재권자는 1차부터 차례로 선택해 주세요.'; return; }
       go({ act: 'adminSave', old: old, team: tr.querySelector('input').value, nos: s.filter(Boolean) });
     };
     el.innerHTML = '<h4>결재라인</h4><div class="st-err">불러오는 중입니다.</div>'; go({ act: 'adminLines' });

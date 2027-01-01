@@ -97,7 +97,7 @@
     var four = function (t, n, a) { return '<div class="sh-row of-row">' + [0, 1, 2, 3].map(function (i) { return inp(t + (i + 1), n, a[i] || '', ' maxlength="40"'); }).join('') + '</div>'; };
     $('#wkBox').innerHTML = '<form class="lw-card sh-form of-form wk-form" id="wkForm"><h2>' + (x ? '업무 고치기' : '업무 등록') + '</h2>' +
       '<div class="sh-row of-row"><label>진행상황<select name="st" required>' + opts(['진행중', '완료'], v.st) + '</select></label>' + inp('착수일자', 'from', v.from, ' type="date"') + inp('완료일자', 'to', v.to, ' type="date"') +
-      '<label>유형<select name="type" required>' + opts(TYPES, v.type, '고르기') + '</select></label><label>업무분류1<select name="c1">' + opts(Object.keys(CATS), v.c1, '고르기') + '</select></label><label>업무분류2<select name="c2">' + opts(CATS[v.c1] || [], v.c2, '고르기') + '</select></label></div>' +
+      '<label>유형<select name="type" required>' + opts(TYPES, v.type, '선택') + '</select></label><label>업무분류1<select name="c1">' + opts(Object.keys(CATS), v.c1, '선택') + '</select></label><label>업무분류2<select name="c2">' + opts(CATS[v.c1] || [], v.c2, '선택') + '</select></label></div>' +
       inp('세부 업무 내용', 'title', v.title, ' required maxlength="200"') + '<div class="sh-row of-row">' + inp('회사명', 'co', v.co, ' maxlength="100"') + inp('관련기관', 'org', v.org, ' maxlength="100"') + '</div>' +
       '<div class="sh-row of-row">' + inp('착수금(원)', 'fee1', v.fee1, ' type="number" min="0" step="any"') + inp('완료금(원)', 'fee2', v.fee2, ' type="number" min="0" step="any"') + '<label>총금액<input id="wkSum" readonly><small>착수금과 완료금을 더합니다. 0.1처럼 1보다 작은 수는 비율(10%)로 보고 더하지 않습니다.</small></label></div>' +
       four('계약자', 'con', v.con) + four('수행자', 'per', v.per) + '<label>비고<textarea name="memo" rows="2" maxlength="500">' + esc(v.memo) + '</textarea></label>' +
@@ -135,7 +135,7 @@
     var t = e.target;
     if (t.id === 'wkFile') { var f = t.files[0]; t.value = ''; if (f) read(f); return; }
     if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; MAX = STEP; bars(); return rows(); }
-    if (t.name === 'c1') { $('#wkForm [name=c2]').innerHTML = opts(CATS[t.value] || [], '', '고르기'); return; }
+    if (t.name === 'c1') { $('#wkForm [name=c2]').innerHTML = opts(CATS[t.value] || [], '', '선택'); return; }
     if (t.dataset.xt) { XL.rows[+t.dataset.xt].v.type = t.value; return; }
     if (t.dataset.x) { XL.rows[+t.dataset.x].on = t.checked; return count(); }
     if (t.id === 'wkSheet') { XL.at = +t.value; XL.rows = XL.sheets[XL.at].rows; preview(); }
@@ -204,15 +204,15 @@
   }
   function preview() {
     var R = XL.rows, mine = R.filter(function (r) { return r.mine; }).length;
-    $('#wkBox').innerHTML = '<div class="lw-card"><div class="wk-f"><h2 style="margin:0;font-size:17px">엑셀에서 올릴 업무 고르기</h2>' + (XL.sheets.length > 1 ? '<select id="wkSheet" aria-label="시트">' + XL.sheets.map(function (s, i) { return '<option value="' + i + '"' + (i === XL.at ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.rows.length + '건)</option>'; }).join('') + '</select>' : '') + '</div>' +
-      '<div class="sh-guide">고른 업무는 모두 내 업무로 올라갑니다. ' + (mine ? '수행자에 내 이름이 있는 ' + mine + '건을 미리 골랐습니다.' : '수행자에 내 이름이 있는 업무가 없어 아무것도 고르지 않았습니다.') + ' 이미 올린 것과 착수일자, 분류, 세부 내용, 회사명, 관련기관이 모두 같으면 건너뜁니다. 유형은 업무분류로 분명한 것(노동위, 노동청, HR, 조사, 강의)만 미리 골랐습니다. 비어 있는 줄은 골라 주세요. 비워 두면 「유형 없음」으로 올라가고 나중에 고칠 수 있습니다.' + (R.some(function (r) { return r.moved; }) ? ' 날짜나 금액으로 읽히지 않는 글, 합계와 다른 총금액은 비고에 옮겨 적었습니다.' : '') + '</div>' +
-      '<div class="wk-f"><button type="button" data-wk="xmine">내 이름만</button><button type="button" data-wk="xall">모두 고르기</button><button type="button" data-wk="xnone">모두 빼기</button></div>' +
+    $('#wkBox').innerHTML = '<div class="lw-card"><div class="wk-f"><h2 style="margin:0;font-size:17px">엑셀에서 올릴 업무 선택</h2>' + (XL.sheets.length > 1 ? '<select id="wkSheet" aria-label="시트">' + XL.sheets.map(function (s, i) { return '<option value="' + i + '"' + (i === XL.at ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.rows.length + '건)</option>'; }).join('') + '</select>' : '') + '</div>' +
+      '<div class="sh-guide">선택한 업무는 모두 내 업무로 올라갑니다. ' + (mine ? '수행자에 내 이름이 있는 ' + mine + '건을 미리 선택했습니다.' : '수행자에 내 이름이 있는 업무가 없어 아무것도 선택하지 않았습니다.') + ' 이미 올린 것과 착수일자, 분류, 세부 내용, 회사명, 관련기관이 모두 같으면 건너뜁니다. 유형은 업무분류로 분명한 것(노동위, 노동청, HR, 조사, 강의)만 미리 선택했습니다. 비어 있는 줄은 선택해 주세요. 비워 두면 「유형 없음」으로 올라가고 나중에 고칠 수 있습니다.' + (R.some(function (r) { return r.moved; }) ? ' 날짜나 금액으로 읽히지 않는 글, 합계와 다른 총금액은 비고에 옮겨 적었습니다.' : '') + '</div>' +
+      '<div class="wk-f"><button type="button" data-wk="xmine">내 이름만</button><button type="button" data-wk="xall">모두 선택</button><button type="button" data-wk="xnone">모두 빼기</button></div>' +
       '<div class="wk-x"><table class="of-t"><thead><tr><th></th><th>엑셀 줄</th><th>진행상황</th><th>착수일자</th><th>유형</th><th>분류</th><th>세부 업무 내용</th><th>회사명</th><th>총금액</th><th>수행자</th><th>비고</th></tr></thead><tbody>' + R.map(function (r, i) {
-        var v = r.v; return '<tr><td><input type="checkbox" data-x="' + i + '"' + (r.on ? ' checked' : '') + ' aria-label="' + r.n + '번째 줄 고르기"></td><td>' + r.n + '</td><td class="of-s">' + esc(v.st) + '</td><td class="of-s">' + day(v.from) + '</td><td><select data-xt="' + i + '" aria-label="' + r.n + '번째 줄 유형">' + opts(TYPES, v.type, NONE) + '</select></td><td>' + esc([v.c1, v.c2].filter(Boolean).join(', ')) + '</td><td>' + esc(v.title) + '</td><td>' + esc(v.co) + '</td><td class="of-s">' + (v.fee1 === '' && v.fee2 === '' ? '' : fee([v.fee1, v.fee2].reduce(function (s, x) { return s + (x >= 1 ? +x : 0); }, 0))) + '</td><td>' + esc(v.per.join(', ')) + '</td><td><div class="of-note">' + esc(v.memo) + '</div></td></tr>';
+        var v = r.v; return '<tr><td><input type="checkbox" data-x="' + i + '"' + (r.on ? ' checked' : '') + ' aria-label="' + r.n + '번째 줄 선택"></td><td>' + r.n + '</td><td class="of-s">' + esc(v.st) + '</td><td class="of-s">' + day(v.from) + '</td><td><select data-xt="' + i + '" aria-label="' + r.n + '번째 줄 유형">' + opts(TYPES, v.type, NONE) + '</select></td><td>' + esc([v.c1, v.c2].filter(Boolean).join(', ')) + '</td><td>' + esc(v.title) + '</td><td>' + esc(v.co) + '</td><td class="of-s">' + (v.fee1 === '' && v.fee2 === '' ? '' : fee([v.fee1, v.fee2].reduce(function (s, x) { return s + (x >= 1 ? +x : 0); }, 0))) + '</td><td>' + esc(v.per.join(', ')) + '</td><td><div class="of-note">' + esc(v.memo) + '</div></td></tr>';
       }).join('') + '</tbody></table></div><div class="sh-acts"><button type="button" class="primary" data-wk="xsend"></button><button type="button" data-wk="close">닫기</button><span class="sh-msg" id="wkXm" role="status"></span></div></div>';
     count(); $('#wkBox').scrollIntoView({ block: 'nearest' });
   }
-  function count() { var n = XL.rows.filter(function (r) { return r.on; }).length, b = $('[data-wk=xsend]'); b.textContent = '고른 ' + n + '건 올리기'; b.disabled = !n; }
+  function count() { var n = XL.rows.filter(function (r) { return r.on; }).length, b = $('[data-wk=xsend]'); b.textContent = '선택한 ' + n + '건 올리기'; b.disabled = !n; }
   function upload(b) {
     var L = XL.rows.filter(function (r) { return r.on; }).map(function (r) { return r.v; }), root = $('#wkRoot'), add = 0, skip = 0; if (!L.length) return;
     busy = true; b.disabled = true; $('#wkBox').querySelectorAll('input,select').forEach(function (i) { i.disabled = true; });
@@ -233,7 +233,7 @@
     var go = function (o, msg) {
       return M.officeAdmin(o).then(function (d) {
         L = d.members;
-        el.innerHTML = T + '<div class="st-sum">일반은 본인 업무만, 팀장은 본인과 같은 팀 「일반」 회원의 업무를 보고 고칩니다. 파트너보, 준파트너, 파트너는 모두의 업무를 보고 본인 것만 고칩니다. 회원이 「내 정보」에서 직책을 바꿔도 이 권한은 바뀌지 않습니다. 「저장 전」은 「내 정보」의 직책과 소속팀을 보고 골라 둔 값이며, 저장하기 전에는 일반으로 봅니다.</div>' +
+        el.innerHTML = T + '<div class="st-sum">일반은 본인 업무만, 팀장은 본인과 같은 팀 「일반」 회원의 업무를 보고 고칩니다. 파트너보, 준파트너, 파트너는 모두의 업무를 보고 본인 것만 고칩니다. 회원이 「내 정보」에서 직책을 바꿔도 이 권한은 바뀌지 않습니다. 「저장 전」은 「내 정보」의 직책과 소속팀을 보고 선택해 둔 값이며, 저장하기 전에는 일반으로 봅니다.</div>' +
           '<div class="st-pane"><table class="st-days st-wide wk-p"><thead><tr><th>이름</th><th>내 정보의 직책, 소속팀</th><th>권한</th><th>팀</th><th></th></tr></thead><tbody>' + L.map(function (x) {
             return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + ' (' + esc(x.id) + ')' + (x.st === '정상' ? '' : ' <small>' + esc(x.st) + '</small>') + '</td><td>' + esc([x.role, x.own].filter(Boolean).join(', ')) + '</td><td><select aria-label="' + esc(x.name) + ' 권한">' + opts(d.grades, x.set ? x.grade : guess(x.role)) + '</select></td><td><input maxlength="40" value="' + esc(x.set ? x.team : x.own) + '" aria-label="' + esc(x.name) + ' 팀"></td><td>' + (x.set ? '' : '<small>저장 전</small>') + '</td></tr>';
           }).join('') + '</tbody></table></div><button type="button" class="primary" data-p="save">권한 모두 저장</button><div class="st-err" role="status">' + esc(msg || '') + '</div>';

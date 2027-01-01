@@ -81,7 +81,7 @@
   function birthIn(root) {
     var v = function (i) { return root.querySelector('#' + i).value; }, m = v('mbBM'), d = v('mbBD'), ag = root.querySelector('#mbBA').checked;
     if (!m && !d) return { birth: null };
-    if (!m || !d) throw new Error('생일의 월과 일을 모두 골라 주세요.');
+    if (!m || !d) throw new Error('생일의 월과 일을 모두 선택해 주세요.');
     if (!ag) throw new Error('생일을 적으려면 생일 수집·이용에 동의해 주세요. 원하지 않으면 생일을 비워 두세요.');
     return { birth: { d: m + '-' + d, k: v('mbBK') }, birthAgree: true };
   }

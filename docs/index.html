@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="opinions.css?v=20270101p">
 <link rel="stylesheet" href="terms.css?v=20261224t">
 <link rel="stylesheet" href="member.css?v=20261231d">
-<link rel="stylesheet" href="office.css?v=20270101s">
+<link rel="stylesheet" href="office.css?v=20270101t">
 <link rel="stylesheet" href="work.css?v=20270101s">
 <link rel="stylesheet" href="chat.css?v=20270101m">
 <style>
@@ -170,7 +170,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
   </div>
   <div class="opbox">
     <div class="opl"><button class="primary" id="genOp">의견서 문장 만들기</button><div class="cnt">체크한 사건 <b id="selN">0</b>건</div><button class="lnkbtn" id="clearSel">체크 모두 해제</button></div>
-    <div class="opr"><textarea id="opText" placeholder="표 왼쪽 체크박스로 인용할 사건을 고른 뒤 [의견서 문장 만들기]를 누르면 의견서에 넣을 문단이 이곳에 만들어집니다. 만들어진 문단은 여기서 바로 고칠 수 있습니다."></textarea>
+    <div class="opr"><textarea id="opText" placeholder="표 왼쪽 체크박스로 인용할 사건을 선택한 뒤 [의견서 문장 만들기]를 누르면 의견서에 넣을 문단이 이곳에 만들어집니다. 만들어진 문단은 여기서 바로 고칠 수 있습니다."></textarea>
     <div class="opt2"><button id="copyOp">문단 복사</button></div></div>
   </div>
   <div class="tabs" id="tabs"></div>
@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
   · <b>대상</b>: 노동위원회 홈페이지 「주요사례 &gt; 판정·결정요지」에 게시된 2014. 1. 1. 이후 판정·결정입니다(부당해고 등 구제신청, 부당노동행위, 차별시정, 교섭창구 단일화, 교섭단위 결정, 공정대표 의무위반). 판정요지가 게시되지 않은 사건은 넣지 않았습니다.<br>
   · <b>거대분류</b>: 개별 노동분쟁(부당해고·징계·인사발령 등 구제신청), 집단 노동분쟁(부당노동행위, 공정대표의무 위반, 교섭창구 단일화·교섭단위 결정은 '기타'), 차별(기간제·단시간·파견 근로자 차별시정)로 나눕니다. 부당해고와 부당노동행위를 함께 신청한 사건은 개별 노동분쟁에 둡니다. 차별 사건은 원문에 파견, 단시간, 기간제(계약직 포함) 순서로 먼저 나오는 고용형태로 대분류를 정하고, 고용형태가 나오지 않는 남녀고용평등법상 성차별·직장 내 성희롱 시정 사건은 차별의 '기타'에 둡니다.<br>
   · <b>대분류(개별 노동분쟁)</b>: 판정사항에 징계 관련 표현(징계, 정직, 감봉, 견책, 해임, 파면, 강등)이 있으면 징계, 대기발령·전보·직책해제(보직해임, 직위해제 포함)가 있으면 인사발령, 사직·권고사직·합의해지가 있으면 합의퇴직, 그 밖의 해고·면직은 통상해고로 나눕니다. 기간만료·갱신거절, 정년 후 재고용, 고용승계, 채용내정 취소, 본채용 거부, 구제이익·당사자적격·제척기간 같은 요건 판단만 있는 사건(해고의 정당성까지 판단한 사건은 제외)은 '기타'로 따로 둡니다.<br>
-  · <b>세부 사유</b>: 판정요지 가운데 징계사유·해고사유가 적힌 문장의 낱말로 정합니다(예: 무단결근 → 근태, 법인카드 사적 사용 → 횡령, 멱살 → 폭행). 한 사건에 여러 사유가 붙을 수 있고, 체크박스를 여러 개 고르면 고른 사유를 모두 가진 사건만 남습니다. 괴롭힘·성희롱은 근로자가 행위자로 징계받은 경우만 표시합니다.<br>
+  · <b>세부 사유</b>: 판정요지 가운데 징계사유·해고사유가 적힌 문장의 낱말로 정합니다(예: 무단결근 → 근태, 법인카드 사적 사용 → 횡령, 멱살 → 폭행). 한 사건에 여러 사유가 붙을 수 있고, 체크박스를 여러 개 선택하면 선택한 사유를 모두 가진 사건만 남습니다. 괴롭힘·성희롱은 근로자가 행위자로 징계받은 경우만 표시합니다.<br>
   · <b>전보 세분</b>: 판정사항과 판정요지 앞부분의 낱말로 나눕니다. 직무·업무 내용·직종 변경과 전직은 '직무 변경', 휴직 뒤 복직하면서 한 전보는 '휴직후 복직 시', 근무지·지점·지역·출퇴근 거리가 나오면 '장소 이동', 부서·소속·팀 변경이 나오면 '부서 이동'입니다. 한 사건에 둘 이상 붙을 수 있고, 어느 낱말도 없으면 '전보(기타)'로 둡니다.<br>
   · <b>판정결과</b>: 인정(전부인정·일부인정)은 근로자 측 승소라 빨간색, 기각·각하는 사용자 측 승소라 초록색으로 표시합니다. 재심의 '초심유지·초심취소'는 연결된 초심 사건의 결과를 보고 정합니다(초심유지면 초심 결과 그대로, 초심취소면 반대 결과). 초심 사건이 이 DB에 없으면 판정사항의 '부당'(인정)·'정당'(기각) 문언으로 정합니다.<br>
   · <b>주요 내용</b>: 판정요지에서 사유가 적힌 문장을 1~2개 옮겼습니다. 판단의 근거가 되는 부분은 문장 첫머리부터 '~한 점 등을 고려하면', '~하므로'까지 통째로 노란색으로 칠했습니다. 괴롭힘·성희롱 사건의 구체적 발언과 행위, 원하청 교섭 사건의 사용자성·교섭 의제는 파란 글자로 표시합니다. 검색어는 주황색입니다.<br>
@@ -192,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
   · <b>원하청 교섭(노란봉투법)</b>: 부당노동행위와 집단 기타 사건 가운데 원청·원사업주·도급인·하청·수급인이라는 말과 교섭·사용자성이라는 말이 함께 나오는 사건입니다.<br>
   · <b>초심·재심 연결</b>: 재심 사건에는 [초심 사건 보기], 초심 사건에는 [재심 사건 보기] 버튼이 있습니다. 누르면 두 사건만 표에 띄웁니다. 초심 사건이 이 DB에 없으면 [초심 원문]으로 노동위원회 화면을 엽니다.<br>
   · <b>회사성격</b>: 노동위원회는 당사자를 ○○○로 익명 공개합니다. 원문에 공단·지방자치단체·공무직 같은 표현(공공) 또는 주식회사·병원 같은 표현(민간)이 있을 때만 '(추정)'으로 적고, 셀을 눌러 고칠 수 있습니다.<br>
-  · <b>의견서 문장</b>: 한 문장에 한 사건만 씁니다. 주요 내용 전체를 판정요지 원문에서 옮기되 '가.'·'①' 같은 항목 기호와 '○○ 여부' 소제목만 떼어 내고, 사건마다 결론(예: 견책의 징계가 정당하다고 판정)을 붙입니다. 인정 사건과 기각·각하 사건은 문단을 나누고, 문단 끝에 판정결과·징계사유·판정사항 문언을 바탕으로 한 경향 문장을 붙입니다. 경향 문장은 미리 마련한 문안에서 골라 쓰는 방식이므로 사용 전에 검토해 주십시오.<br>
+  · <b>의견서 문장</b>: 한 문장에 한 사건만 씁니다. 주요 내용 전체를 판정요지 원문에서 옮기되 '가.'·'①' 같은 항목 기호와 '○○ 여부' 소제목만 떼어 내고, 사건마다 결론(예: 견책의 징계가 정당하다고 판정)을 붙입니다. 인정 사건과 기각·각하 사건은 문단을 나누고, 문단 끝에 판정결과·징계사유·판정사항 문언을 바탕으로 한 경향 문장을 붙입니다. 경향 문장은 미리 마련한 문안에서 선택해 쓰는 방식이므로 사용 전에 검토해 주십시오.<br>
   · 모든 분류는 원문 낱말에 따른 자동 분류라 틀릴 수 있습니다. 자문이나 인용 전에는 [원문 보기]로 노동위원회 원문을 확인하시기 바랍니다.</details>
 </div>
 <footer id="foot"></footer>
@@ -788,21 +788,21 @@ function makeOpinion(list){
       paras.push(sents.join(' ').replace(/\.\./g,'.'));prev=true})});
   return paras.join('\n\n')}
 $('genOp').onclick=function(){var list=Object.keys(SEL).filter(function(k){return SEL[k]&&BYKEY[k]}).map(function(k){return BYKEY[k]});
-  if(!list.length){alert('표 왼쪽 체크박스로 인용할 사건을 먼저 골라 주세요.');return}
+  if(!list.length){alert('표 왼쪽 체크박스로 인용할 사건을 먼저 선택해 주세요.');return}
   $('opText').value=makeOpinion(list);$('opText').scrollTop=0;$('opText').focus()};
 $('copyOp').onclick=function(){var t=$('opText');t.select();try{navigator.clipboard.writeText(t.value)}catch(e){document.execCommand('copy')}this.textContent='복사했습니다';var b=this;setTimeout(function(){b.textContent='문단 복사'},1500)};
 $('clearSel').onclick=function(){SEL={};render()};
 </script>
 <script src="terms.js?v=20261224t"></script>
 <script src="new.js?v=20261225a"></script>
-<script src="issues.js?v=20261231"></script>
+<script src="issues.js?v=20270101t"></script>
 <script src="guides-search.js?v=20270101a"></script>
 <script src="conflict.js?v=20261230a"></script>
 <script src="prec.js?v=20270101m"></script>
 <script src="interp.js?v=20270101m"></script>
 <script src="guides-pdf.js?v=20261225p"></script>
 <script src="guides.js?v=20261231b"></script>
-<script src="share.js?v=20261231y"></script>
+<script src="share.js?v=20270101t"></script>
 <script src="rules-check.js?v=20270101a"></script>
 <script src="rules-model.js?v=20261227a"></script>
 <script src="rules-draft.js?v=20261227a"></script>
@@ -811,21 +811,21 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="rules.js?v=20261225o"></script>
 <script src="vault.js?v=20261231c"></script>
 <script src="firms.js?v=20261231a"></script>
-<script src="pubrules.js?v=20261231c"></script>
-<script src="forms.js?v=20270101m"></script>
+<script src="pubrules.js?v=20270101t"></script>
+<script src="forms.js?v=20270101t"></script>
 <script src="opinions-toc.js?v=20270101m"></script>
 <script src="opinions-laws.js?v=20270101m"></script>
 <script src="opinions-read.js?v=20270101m"></script>
 <script src="opinions-map.js?v=20270101p"></script>
-<script src="opinions.js?v=20270101m"></script>
-<script src="bully.js?v=20261231d"></script>
-<script src="chat.js?v=20270101m"></script>
-<script src="work.js?v=20270101s"></script>
-<script src="office.js?v=20270101r"></script>
+<script src="opinions.js?v=20270101t"></script>
+<script src="bully.js?v=20270101t"></script>
+<script src="chat.js?v=20270101t"></script>
+<script src="work.js?v=20270101t"></script>
+<script src="office.js?v=20270101t"></script>
 <script src="history.js?v=20261228b"></script>
 <script src="laws.js?v=20270101n"></script>
 <script src="stats.js?v=20270101r"></script>
-<script src="member.js?v=20261231l"></script>
+<script src="member.js?v=20270101t"></script>
 <script src="login-scene.js?v=20261231e"></script>
 <script src="updates.js?v=20261231a"></script>
 

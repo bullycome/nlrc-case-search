@@ -358,7 +358,7 @@
       FIRM = d;
       if (!d.rows.length) { box.textContent = '근로복지공단과 국민연금공단 공개 자료에서 이 회사를 찾지 못해 비워 두었습니다. 위 버튼으로 네이버에서 확인해 주세요.'; return; }
       if (d.rows.length === 1) return fill(0);
-      box.innerHTML = '이름이 같은 사업장이 ' + d.rows.length + '곳입니다. 맞는 곳을 고르면 채워집니다.<div class="fm-firms">' + d.rows.slice(0, 200).map(function (f, i) { return '<button type="button" data-act="firm" data-i="' + i + '">' + esc([f.name, f.addr, f.n.toLocaleString('ko-KR') + '명', f.biz].filter(Boolean).join(' · ')) + '</button>'; }).join('') + '</div>' + (d.rows.length > 200 ? '인원이 많은 200곳만 보입니다.' : '');
+      box.innerHTML = '이름이 같은 사업장이 ' + d.rows.length + '곳입니다. 맞는 곳을 선택하면 채워집니다.<div class="fm-firms">' + d.rows.slice(0, 200).map(function (f, i) { return '<button type="button" data-act="firm" data-i="' + i + '">' + esc([f.name, f.addr, f.n.toLocaleString('ko-KR') + '명', f.biz].filter(Boolean).join(' · ')) + '</button>'; }).join('') + '</div>' + (d.rows.length > 200 ? '인원이 많은 200곳만 보입니다.' : '');
     }).catch(function (e) { if (q === FQ && $('fmFirm')) box.textContent = e.message + ' 위 버튼으로 네이버에서 확인해 주세요.'; });
   }
   function on(d) { var m = /^(\d{4})-(\d{2})$/.exec(d); return m ? m[1] + '. ' + +m[2] + '.' : ymd(d); }      // 국민연금공단 자료는 달까지만 있습니다
@@ -385,7 +385,7 @@
     if (busy) return;
     var co = $('fmNewCo').value.normalize('NFC').trim(), todo = PICK.filter(function (p) { return !p.done; }), n = 0, bad = 0;
     if (!co) return say($('fmMsg'), '회사명을 적어 주세요.');
-    if (!todo.length) return say($('fmMsg'), '파일을 골라 주세요.');
+    if (!todo.length) return say($('fmMsg'), '파일을 선택해 주세요.');
     $('fmPick').querySelectorAll('[data-f]').forEach(function (i) { PICK[+i.closest('[data-i]').dataset.i][i.dataset.f] = i.value; });
     busy = true; w.querySelector('#fmForm button[type=submit]').disabled = true;
     say($('fmMsg'), '올릴 준비를 하는 중입니다.', true);
@@ -483,7 +483,7 @@
     if (CMP.size && !Z[CMP.size]) CMP.size = '';
     if (CMP.year && !D.some(function (x) { return yearOf(x) === CMP.year; })) CMP.year = '';
     $('cmYear').innerHTML = years(D, CMP.year);
-    $('cmBiz').innerHTML = '<legend>업종 <small>고르지 않으면 모든 업종</small></legend>' + b.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"' + (CMP.biz.indexOf(k) >= 0 ? ' checked' : '') + '>' + esc(k) + ' (' + n(B[k]) + '개사)</label>'; }).join('');
+    $('cmBiz').innerHTML = '<legend>업종 <small>선택하지 않으면 모든 업종</small></legend>' + b.map(function (k) { return '<label><input type="checkbox" value="' + esc(k) + '"' + (CMP.biz.indexOf(k) >= 0 ? ' checked' : '') + '>' + esc(k) + ' (' + n(B[k]) + '개사)</label>'; }).join('');
     $('cmSize').innerHTML = '<option value="">모든 인원</option>' + SIZES.map(function (z) { return z[0]; }).concat(NONE).filter(function (z) { return Z[z]; }).map(function (z) { return o(z, z, Z[z], CMP.size); }).join('');
   }
   function pool() { return ITEMS.filter(function (x) { return x.len && (!CMP.kind || x.kind === CMP.kind) && fits(x); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || (a.at < b.at ? 1 : -1); }); }
@@ -531,7 +531,7 @@
       cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + (byOcr(x) ? '<br>스캔본에서 읽은 글(원본 확인)' : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
-    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '고른 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
+    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '선택한 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
       (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.nm + ' ' + x.tt); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
   }
 

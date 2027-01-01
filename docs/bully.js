@@ -244,7 +244,7 @@
   // ---------- 열기와 잠그기 ----------
   function say(t, again) { w.innerHTML = '<div class="lw-card lw-empty">' + esc(t) + (again ? ' <button type="button" data-bl="reload">다시 불러오기</button>' : '') + '</div>'; }
   function picker(first) {
-    var h = '<div class="panel"><b>' + (first ? '판례 엑셀을 한 번만 골라 주세요' : '엑셀 바꾸기') + '</b><p class="muted" style="margin:4px 0 10px">' + (first ? '고르면 바로 저장되고, 다음부터는 비밀번호만 넣으면 열립니다.' : '고르면 지금 내용이 새 엑셀 내용으로 바뀝니다.') + ' 비공개 구글 드라이브에만 저장됩니다.</p><input type="file" id="blFile" accept=".xlsx" aria-label="판례 엑셀"> <span class="sh-msg" id="blMsg" role="status"></span></div>';
+    var h = '<div class="panel"><b>' + (first ? '판례 엑셀을 한 번만 선택해 주세요' : '엑셀 바꾸기') + '</b><p class="muted" style="margin:4px 0 10px">' + (first ? '선택하면 바로 저장되고, 다음부터는 비밀번호만 넣으면 열립니다.' : '선택하면 지금 내용이 새 엑셀 내용으로 바뀝니다.') + ' 비공개 구글 드라이브에만 저장됩니다.</p><input type="file" id="blFile" accept=".xlsx" aria-label="판례 엑셀"> <span class="sh-msg" id="blMsg" role="status"></span></div>';
     if (first) w.innerHTML = h; else $('blUp').innerHTML = $('blUp').innerHTML ? '' : h;
   }
   async function save(f) {

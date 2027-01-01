@@ -7,7 +7,7 @@
   'use strict';
   var F = window.NLRC_FORMS && window.NLRC_FORMS.tools, R = window.NLRC_OPREAD, M = window.NLRC_OPMAP;
   if (!F || !R || !M) return;
-  var TYPES = ['대기업', '중견기업', '중소기업', '외국계 기업', '공공기관', '지방공기업·출자출연기관', '국가·지방자치단체', '학교·교육기관', '병원·의료기관', '비영리법인·단체', '기타'], NOTYPE = '성격을 고르지 않음';
+  var TYPES = ['대기업', '중견기업', '중소기업', '외국계 기업', '공공기관', '지방공기업·출자출연기관', '국가·지방자치단체', '학교·교육기관', '병원·의료기관', '비영리법인·단체', '기타'], NOTYPE = '성격을 선택하지 않음';
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'doc', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024, ETC = R.ETC, TOPS = 3, LAWS = ['근로기준법', '노동조합법', '기간제/파견법', '기타 법령'], LAW = 0;      // LAWS 의 번호는 opinions-map.js 의 책 번호와 같습니다.
   var MB = function () { return window.NLRC_MEMBER; }, CAN = {}, ADM = false, gen = 0;      // CAN: { see, dl, admin } 구글 쪽이 알려 준 권한
   var ITEMS = null, TEXT = {}, UP = [], busy = false, TYPE = '', map = null, pmap = null, VIEW = null, PICK = null;
@@ -105,7 +105,7 @@
       '<div class="op-ctl"><select id="opType2" aria-label="회사 성격">' + typeOpts() + '</select><span class="sh-meta">의견서 ' + D.length + '건' + (many ? '. 탭을 누르면 초록 줄이 있는 칸이 바뀝니다' : '') + '</span>' +
       (D.length > 1 ? '<div class="lw-seg" role="group" aria-label="나란히 보기">' + [1, 2, 3].filter(function (n) { return n <= D.length; }).map(function (n) { return '<button type="button" data-act="cols" data-n="' + n + '" class="' + (VIEW.show.length === n ? 'on' : '') + '" aria-pressed="' + (VIEW.show.length === n) + '">' + (n === 1 ? '한 건씩' : n + '건 나란히') + '</button>'; }).join('') + '</div>' : '') + '</div>' +
       (D.length ? '<div class="op-tabs" role="group" aria-label="의견서">' + D.map(function (x) { var p = VIEW.show.indexOf(x.id); return '<button type="button" class="op-tab' + (p >= 0 ? ' open' : '') + (p === VIEW.pane ? ' on' : '') + '" data-act="tab" data-id="' + esc(x.id) + '" aria-pressed="' + (p >= 0) + '" title="' + esc(x.title + '\n' + brief(x)) + '"><span>' + esc(x.title) + '</span><small>' + esc(x.co + (x.day ? ' · ' + ymd(x.day) : '')) + '</small></button>'; }).join('') + '</div>' +
-        '<div class="op-panes' + (many ? ' many' : '') + '">' + VIEW.show.map(pane).join('') + '</div>' : '<div class="fm-bd"><div class="lw-empty">' + (TYPE ? '고른 회사 성격의 의견서가 없습니다.' : '이 목차에 넣은 의견서가 아직 없습니다. 첫 화면의 「의견서 올리기」로 등록할 수 있습니다.') + '</div></div>'));
+        '<div class="op-panes' + (many ? ' many' : '') + '">' + VIEW.show.map(pane).join('') + '</div>' : '<div class="fm-bd"><div class="lw-empty">' + (TYPE ? '선택한 회사 성격의 의견서가 없습니다.' : '이 목차에 넣은 의견서가 아직 없습니다. 첫 화면의 「의견서 올리기」로 등록할 수 있습니다.') + '</div></div>'));
     if (!CAN.see) return;
     $('opType2').addEventListener('change', function () { TYPE = this.value; tell(); paint(); });
     VIEW.show.forEach(function (s) { renote(get(s)); });
@@ -146,7 +146,7 @@
   function pane(id, i) {
     var x = get(id), f = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v || '적지 않음') + '</dd></div>'; };
     return '<section class="op-pane' + (i === VIEW.pane ? ' on' : '') + '" data-pane="' + i + '" data-id="' + esc(id) + '"><div class="op-hd"><h3>' + esc(x.title) + '</h3><dl class="op-facts">' + f('작성자', x.by) + f('날짜', ymd(x.day)) + f('회사', x.co) + f('올린 사람', x.who) + '</dl>' +
-      '<div class="op-acts"><label>회사 성격 ' + (x.own ? '<select data-type="' + esc(id) + '">' + opts(TYPES, x.type, '고르지 않음') + '</select>' : '<b>' + esc(x.type || '고르지 않음') + '</b>') + '</label>' + (CAN.dl ? '<button type="button" data-act="down">다운로드</button>' : '<span class="sh-meta">다운로드는 관리자가 허용한 회원만 됩니다</span>') + (x.own ? '<button type="button" data-act="edit" aria-expanded="' + (VIEW.edit === id) + '">관리</button>' : '') + '<span class="sh-msg" role="status"></span></div>' + (VIEW.edit === id ? editor(x) : '') + '</div>' +
+      '<div class="op-acts"><label>회사 성격 ' + (x.own ? '<select data-type="' + esc(id) + '">' + opts(TYPES, x.type, '선택하지 않음') + '</select>' : '<b>' + esc(x.type || '선택하지 않음') + '</b>') + '</label>' + (CAN.dl ? '<button type="button" data-act="down">다운로드</button>' : '<span class="sh-meta">다운로드는 관리자가 허용한 회원만 됩니다</span>') + (x.own ? '<button type="button" data-act="edit" aria-expanded="' + (VIEW.edit === id) + '">관리</button>' : '') + '<span class="sh-msg" role="status"></span></div>' + (VIEW.edit === id ? editor(x) : '') + '</div>' +
       '<div class="op-doc" tabindex="0" aria-label="' + esc(x.title) + ' 본문">' + (F.byOcr(TEXT[id]) ? '<div class="fm-warn">스캔본에서 읽은 글입니다. 인용할 때는 원본을 확인해 주세요.</div>' : '') + doc(x) + '</div></section>';
   }
   function editor(x) {
@@ -179,7 +179,7 @@
   /* ---------- 팝업: 목차 고르기 ---------- */
   function choose(sel, done, first) {
     PICK = { sel: sel.slice(), done: done };
-    pdl.innerHTML = head('opPT', '목차 고르기', '의견서를 넣을 자리를 누르세요. ' + TOPS + '곳까지 고를 수 있습니다') + '<div class="op-ctl"><input type="search" id="opPQ" placeholder="목차 찾기: 예) 징계, 제60조" aria-label="목차 찾기"></div><div class="op-sel" id="opPF" hidden></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="plaw" data-n="' + i + '">' + t + '</button>'; }).join('') + '</div><div id="opPMap"></div><div class="op-pf"><span class="t" id="opPS" role="status"></span><button type="button" data-act="pclose">취소</button><button type="button" class="primary" data-act="pdone">이 목차에 넣기</button></div>';
+    pdl.innerHTML = head('opPT', '목차 선택', '의견서를 넣을 자리를 누르세요. ' + TOPS + '곳까지 선택할 수 있습니다') + '<div class="op-ctl"><input type="search" id="opPQ" placeholder="목차 찾기: 예) 징계, 제60조" aria-label="목차 찾기"></div><div class="op-sel" id="opPF" hidden></div><div class="op-laws" role="group" aria-label="법령">' + LAWS.map(function (t, i) { return '<button type="button" data-act="plaw" data-n="' + i + '">' + t + '</button>'; }).join('') + '</div><div id="opPMap"></div><div class="op-pf"><span class="t" id="opPS" role="status"></span><button type="button" data-act="pclose">취소</button><button type="button" class="primary" data-act="pdone">이 목차에 넣기</button></div>';
     pdl.showModal();
     shelf(sel.length ? M.info[sel[0]].book : first);
     $('opPQ').addEventListener('input', function () { var q = one(this.value), T = q ? tocHits(q) : [], f = $('opPF'); f.hidden = !q; f.innerHTML = T.length ? '<div class="op-toc">' + T.slice(0, 14).map(function (id) { return '<button type="button" data-act="pgo" data-id="' + esc(id) + '">' + esc(M.label(id)) + '</button>'; }).join('') + '</div>' : '맞는 목차가 없습니다.'; });
@@ -192,17 +192,17 @@
   function toggle(id) {
     var i = PICK.sel.indexOf(id), full = i < 0 && PICK.sel.length >= TOPS;
     if (i >= 0) PICK.sel.splice(i, 1); else if (!full) PICK.sel.push(id);
-    picked(full ? TOPS + '곳까지만 고를 수 있습니다. 고른 목차를 한 번 더 누르면 빠집니다. ' : '');
+    picked(full ? TOPS + '곳까지만 선택할 수 있습니다. 선택한 목차를 한 번 더 누르면 빠집니다. ' : '');
   }
-  function picked(note) { $('opPS').textContent = (note || '') + (PICK.sel.length ? '고른 목차: ' + PICK.sel.map(M.label).join(', ') : '아직 고른 목차가 없습니다.'); pdl.querySelector('[data-act=pdone]').disabled = !PICK.sel.length; pmap.refresh(); }
+  function picked(note) { $('opPS').textContent = (note || '') + (PICK.sel.length ? '선택한 목차: ' + PICK.sel.map(M.label).join(', ') : '아직 선택한 목차가 없습니다.'); pdl.querySelector('[data-act=pdone]').disabled = !PICK.sel.length; pmap.refresh(); }
 
   /* ---------- 올리기 ---------- */
   function ext(n) { return (/\.([a-z0-9]+)$/i.exec(n) || ['', ''])[1].toLowerCase(); }
   function form() {
     var f = $('opForm'), on = !f.innerHTML; if (!on && busy) return; $('opUp').setAttribute('aria-expanded', on);
     if (!on) { f.innerHTML = ''; UP = []; return; }
-    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>의견서 올리기</h2><p>제목, 회사명, 작성자, 날짜를 의견서에서 읽어 채우고 대분류를 고르면 들어갈 목차를 추천합니다. 올리기 전에 확인해 주세요. 올린 의견서는 관리자가 검색을 허용한 회원에게만 보입니다.</p>' +
-      '<label class="op-drop" id="opDrop"><input type="file" id="opFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><b>파일을 여기에 놓거나 눌러서 고르세요</b><small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트, 사진(jpg·png). 여러 개를 함께 고를 수 있고 파일마다 20MB까지입니다. 스캔본은 이 컴퓨터 안에서 글자를 읽습니다. 옛 워드(doc)는 글자를 읽지 못해 직접 적어야 합니다.</small></label>' +
+    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>의견서 올리기</h2><p>제목, 회사명, 작성자, 날짜를 의견서에서 읽어 채우고 대분류를 선택하면 들어갈 목차를 추천합니다. 올리기 전에 확인해 주세요. 올린 의견서는 관리자가 검색을 허용한 회원에게만 보입니다.</p>' +
+      '<label class="op-drop" id="opDrop"><input type="file" id="opFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><b>파일을 여기에 놓거나 눌러서 선택하세요</b><small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트, 사진(jpg·png). 여러 개를 함께 선택할 수 있고 파일마다 20MB까지입니다. 스캔본은 이 컴퓨터 안에서 글자를 읽습니다. 옛 워드(doc)는 글자를 읽지 못해 직접 적어야 합니다.</small></label>' +
       '<div id="opList"></div><div class="sh-acts" style="margin-top:12px"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="opMsg" role="status"></span></div></form>';
     var d = $('opDrop'); $('opFile').addEventListener('change', function () { add(this.files); this.value = ''; });
     ['dragenter', 'dragover'].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.classList.add('over'); }); });
@@ -242,7 +242,7 @@
     p.notes = [(N.length ? N.join(', ') + ' 읽었습니다.' : ''), miss.length ? '찾지 못한 값: ' + miss.join(', ') + '. 직접 적어 주세요.' : ''].filter(Boolean);
     if (p.scan) p.notes.unshift('스캔본에서 글자를 읽어 잘못 읽은 글자가 있을 수 있습니다.');
     p.asked = true; advise(p);
-    if (p.co && !p.hand.type) { var t = await typeOf(p.co); if (t && !p.type && !p.hand.type) { p.type = t[0]; p.notes.push('회사 성격은 ' + t[1] + ' 「' + t[0] + '」으로 골랐습니다.'); } }
+    if (p.co && !p.hand.type) { var t = await typeOf(p.co); if (t && !p.type && !p.hand.type) { p.type = t[0]; p.notes.push('회사 성격은 ' + t[1] + ' 「' + t[0] + '」으로 선택했습니다.'); } }
     card(p);
   }
   // 대분류를 고르면 그 법령의 목차에서 추천합니다. 저절로 넣었던 추천은 바꾸고, 직접 고른 목차는 그대로 둡니다
@@ -270,16 +270,16 @@
     var o = p.no || p.done;
     return '<div class="op-up' + (p.done ? ' done' : '') + '" data-u="' + i + '"><div class="sh-meta">' + esc(p.name) + ' · ' + size(p.f.size) + ' <span class="op-st sh-msg' + (p.bad ? '' : ' ok') + '" role="status">' + esc(p.st) + '</span>' + (p.done || busy ? '' : ' <button type="button" class="fm-sm" data-act="drop">빼기</button>') + '</div>' + (o ? '' :
       '<div class="fm-hint">' + esc(p.notes.join(' ')) + '</div><label>제목<input data-f="title" maxlength="100" value="' + esc(p.title) + '"></label>' +
-      '<div class="sh-row"><label>회사명<input data-f="co" maxlength="60" value="' + esc(p.co) + '"></label><label>회사 성격(선택)<select data-f="type">' + opts(TYPES, p.type, '고르지 않음') + '</select></label><label>작성자(여러 명은 쉼표로)<input data-f="by" maxlength="120" value="' + esc(p.by) + '"></label><label>날짜<input type="date" data-f="day" value="' + esc(p.day) + '"></label></div>' +
-      '<div class="op-place"><div class="op-big"><b>대분류</b><div class="lw-seg" role="group" aria-label="대분류">' + LAWS.map(function (t, n) { return '<button type="button" data-act="big" data-n="' + n + '" class="' + (p.law === n ? 'on' : '') + '" aria-pressed="' + (p.law === n) + '">' + t + '</button>'; }).join('') + '</div></div><b>들어갈 목차</b>' + (p.reading ? ' <span class="sh-meta">의견서를 읽고 추천합니다.</span>' : p.law < 0 ? ' <span class="sh-meta">대분류를 고르면 그 법령의 목차에서 추천합니다.</span>' : p.sug.length ? ' <span class="sh-meta">추천 순서입니다. 눌러서 넣거나 뺄 수 있습니다.</span>' : p.asked ? ' <span class="sh-meta">추천할 목차를 찾지 못했습니다. 직접 골라 주세요.</span>' : '') +
-      '<ul>' + p.sug.map(function (s) { return li(p, s.id, s.why); }).join('') + p.top.filter(function (t) { return !p.sug.some(function (s) { return s.id === t; }); }).map(function (t) { return li(p, t, '직접 고름'); }).join('') + '</ul><button type="button" data-act="choose">목차에서 직접 고르기</button></div>') + '</div>';
+      '<div class="sh-row"><label>회사명<input data-f="co" maxlength="60" value="' + esc(p.co) + '"></label><label>회사 성격(선택)<select data-f="type">' + opts(TYPES, p.type, '선택하지 않음') + '</select></label><label>작성자(여러 명은 쉼표로)<input data-f="by" maxlength="120" value="' + esc(p.by) + '"></label><label>날짜<input type="date" data-f="day" value="' + esc(p.day) + '"></label></div>' +
+      '<div class="op-place"><div class="op-big"><b>대분류</b><div class="lw-seg" role="group" aria-label="대분류">' + LAWS.map(function (t, n) { return '<button type="button" data-act="big" data-n="' + n + '" class="' + (p.law === n ? 'on' : '') + '" aria-pressed="' + (p.law === n) + '">' + t + '</button>'; }).join('') + '</div></div><b>들어갈 목차</b>' + (p.reading ? ' <span class="sh-meta">의견서를 읽고 추천합니다.</span>' : p.law < 0 ? ' <span class="sh-meta">대분류를 선택하면 그 법령의 목차에서 추천합니다.</span>' : p.sug.length ? ' <span class="sh-meta">추천 순서입니다. 눌러서 넣거나 뺄 수 있습니다.</span>' : p.asked ? ' <span class="sh-meta">추천할 목차를 찾지 못했습니다. 직접 선택해 주세요.</span>' : '') +
+      '<ul>' + p.sug.map(function (s) { return li(p, s.id, s.why); }).join('') + p.top.filter(function (t) { return !p.sug.some(function (s) { return s.id === t; }); }).map(function (t) { return li(p, t, '직접 고름'); }).join('') + '</ul><button type="button" data-act="choose">목차에서 직접 선택</button></div>') + '</div>';
   }
   function li(p, id, why) { return '<li><button type="button" data-act="sug" data-id="' + esc(id) + '" aria-pressed="' + (p.top.indexOf(id) >= 0) + '">' + (p.top.indexOf(id) >= 0 ? '✓ ' : '') + esc(M.label(id)) + '</button><small>' + esc(why) + '</small></li>'; }
   function b64(file) { return F.b64(file); }
   async function send(e) {
     e.preventDefault(); if (busy) return;
     var todo = UP.filter(function (p) { return !p.done && !p.no; }), n = 0, bad = 0, m = $('opMsg');
-    if (!todo.length) return say(m, '올릴 파일을 골라 주세요.');
+    if (!todo.length) return say(m, '올릴 파일을 선택해 주세요.');
     if (todo.some(function (p) { return p.reading; })) { say(m, '의견서를 읽는 중입니다. 다 읽은 뒤 채워진 값을 확인하고 올려 주세요.'); return; }
     var lack = todo.filter(function (p) { var a = []; if (!one(p.title)) a.push('제목'); if (!one(p.co)) a.push('회사명'); if (!p.top.length) a.push(p.law < 0 ? '대분류' : '목차'); p.bad = a.length > 0; p.st = a.length ? a.join(', ') + ' 칸을 채워 주세요.' : ''; stat(p); return a.length; });
     if (lack.length) { say(m, lack.length + '건에 빈칸이 있습니다. 파일별 안내를 확인해 주세요.'); var c = elOf(lack[0]); if (c) c.scrollIntoView({ block: 'center' }); return; }
