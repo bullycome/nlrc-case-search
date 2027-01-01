@@ -134,6 +134,11 @@ try {
   ok(await a.locator('.wk-t th').evaluateAll(e => e.every(x => getComputedStyle(x).textAlign === 'center' && x.textContent.trim()) && e.at(-1).textContent === '관리'), '목록 제목은 가운데 정렬이고 빈 제목이 없음');
   ok(!await a.locator('#wkRoot', { hasText: '내 권한은' }).count(), '일반에게는 권한 안내가 안 보임'); await shot(a, '4_일반_화면');
   for (const [q, n] of [[c, '최팀장'], [p, '정파트']]) { await go(q, 'work'); await q.click('[data-wk=new]'); await q.fill('[name=title]', n + ' 업무'); await q.selectOption('[name=type]', '강의'); await q.click('#wkForm [type=submit]'); await text(q, '등록했습니다'); }
+  // 내 업무와 전체 업무
+  ok(!await a.locator('[data-wk=view]').count() && await c.locator('[data-wk=view][aria-pressed=true]').innerText() === '내 업무' && await c.locator('.wk-t tbody tr').count() === 1 && await c.locator('.wk-b').count() === 1 && await cells(c) === '최팀장 (나) 0 0 0 0 0 1 0 0 1', '처음에는 내 업무만, 볼 수 있는 사람이 본인뿐이면 나누지 않음');
+  await a.locator('.wk-t tr', { hasText: '인사노무 자문' }).locator('[data-wk=edit]').click(); await a.locator('[name=per]').nth(1).fill('최 팀장'); await a.click('#wkForm [type=submit]'); await text(a, '고쳤습니다'); await go(c, 'leave'); await go(c, 'work'); await c.waitForSelector('.wk-t'); ok(await c.locator('.wk-t tbody tr').count() === 2 && await text(c, '전체 2건 중 완료 0건') && await c.locator('.wk-t tr', { hasText: '인사노무 자문' }).locator('td', { hasText: '김일반' }).count() > 0, '남이 올렸어도 수행자에 내 이름이 있으면 내 업무'); await shot(c, '5a_팀장_내_업무');
+  await a.locator('.wk-t tr', { hasText: '인사노무 자문' }).locator('[data-wk=edit]').click(); await a.locator('[name=per]').nth(1).fill(''); await a.click('#wkForm [type=submit]'); await text(a, '고쳤습니다');
+  for (const q of [c, p]) { await q.click('[data-wk=view][data-k=all]'); }
   ok(await c.locator('.wk-t tbody tr').count() === 5 && await c.locator('[data-wk=edit]').count() === 5 && await c.locator('[data-wk=del]').count() === 1 && await c.locator('.wk-b').count() === 3, '팀장 화면: 팀원 업무와 진척도, 고치기는 되고 지우기는 본인 것만'); 
   ok(await cells(c) === '최팀장 (나) 0 0 0 0 0 1 0 0 1|김일반 0 0 0 1 0 0 1 0 2|전체 0 0 0 1 0 1 1 0 3', '팀장은 팀원의 업무량과 합계도 봄');
   await c.locator('.wk-b', { hasText: '김일반' }).click(); ok(await c.locator('.wk-t tbody tr').count() === 4, '이름을 누르면 그 사람 업무만'); await shot(c, '5_팀장_화면');
