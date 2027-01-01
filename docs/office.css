@@ -106,6 +106,7 @@
 #officeWrap .sh-form .of-row input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;line-height:40px;text-align:center}
 #officeWrap .sh-form .of-row input::-webkit-date-and-time-value{margin:0;line-height:40px;text-align:center}
 #officeWrap .sh-form .of-row input::-webkit-datetime-edit{padding:0;line-height:40px;text-align:center}
+#wkRoot .wk-same{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:2px 0 8px;font-size:13.5px;font-weight:400;cursor:pointer}#wkRoot .wk-same input{width:16px;height:16px;margin:0;accent-color:var(--brand)}
 #officeWrap .wk-f select,#officeWrap .wk-f input{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0;line-height:normal}
 #wkRoot .wk-tab{margin-bottom:14px;background:#fff}#wkRoot .wk-tab button{padding:10px 20px;background:none;font-size:15px}#wkRoot .wk-tab button.on{background:var(--brand)}
 .wk-old{color:var(--red)}
