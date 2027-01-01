@@ -462,6 +462,23 @@
     if (a === 'sug') { p.auto = ''; var i = p.top.indexOf(b.dataset.id); if (i >= 0) p.top.splice(i, 1); else if (p.top.length < TOPS) p.top.push(b.dataset.id); else { p.bad = true; p.st = '목차는 ' + TOPS + '곳까지 넣을 수 있습니다.'; } return card(p); }
     if (a === 'choose') choose(p.top, function (s) { p.top = s; p.auto = ''; if (p.law < 0) { p.law = R.bookOf(s[0]); advise(p); } p.bad = false; p.st = ''; card(p); }, p.law < 0 ? 0 : p.law);
   });
+  // 본문 복사: 화면의 너비와 여백이 따라가면 한글에서 줄이 좁게 끊기므로, 문단과 표만 남겨 클립보드에 넣습니다
+  dlg.addEventListener('copy', function (e) {
+    var S = getSelection(); if (!S.rangeCount || S.isCollapsed || !e.clipboardData) return; var r = S.getRangeAt(0), n = r.commonAncestorContainer, H = [], T = [], h = '', t = '', rows = null;
+    if (n.nodeType === 3) n = n.parentNode; if (!n.closest('.op-doc') || n.closest('.op-pgs')) return;
+    var one = function (x) { return x.textContent.replace(/\s+/g, ' ').trim(); }, end = function () { if (t.trim()) { H.push('<p style="margin:0">' + h.trim() + '</p>'); T.push(t.trim()); } h = t = ''; }, shut = function () { if (rows) { H.push('<table border="1" cellspacing="0" style="border-collapse:collapse">' + rows.map(function (c) { return '<tr>' + c.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'); T.push(rows.map(function (c) { return c.join('\t'); }).join('\n')); rows = null; } };
+    (function walk(p) {
+      [].forEach.call(p.childNodes, function (c) {
+        if (c.nodeType === 3) { var v = c.nodeValue.replace(/\s+/g, ' '); if (v.trim()) shut(); t += v; h += esc(v); return; } if (c.nodeType !== 1 && c.nodeType !== 11) return;
+        if (c.tagName === 'SUMMARY' || (c.tagName === 'DETAILS' && !c.open)) return;
+        if (c.tagName === 'TR' || c.tagName === 'TD') { end(); var L = c.tagName === 'TR' ? [].map.call(c.children, one) : [one(c)]; if (c.tagName === 'TD' && rows) rows[rows.length - 1] = rows[rows.length - 1].concat(L); else (rows = rows || []).push(L); return; }
+        if (c.tagName === 'P') { shut(); end(); walk(c); if (c.classList.contains('h') || c.classList.contains('q')) h = '<b>' + h.trim() + '</b>'; if (t.trim()) { H.push('<p style="margin:0' + (c.classList.contains('r') ? ';text-align:right' : c.classList.contains('c') ? ';text-align:center' : '') + '">' + h.trim() + '</p>'); T.push(t.trim()); } h = t = ''; return; }
+        walk(c); if (c.tagName === 'TABLE') shut();
+      });
+    })(r.cloneContents());
+    shut(); var solo = !H.length; if (solo) { H = [h]; T = [t]; } else end(); if (!T.join('').trim()) return;
+    e.preventDefault(); e.clipboardData.setData('text/plain', T.join('\n')); e.clipboardData.setData('text/html', H.join(''));
+  });
   dlg.addEventListener('scroll', untip, true); dlg.addEventListener('close', untip); window.addEventListener('resize', untip);
   dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip) { e.preventDefault(); var b = tip.b; untip(); b.focus(); } });
   dlg.addEventListener('click', function (e) {
