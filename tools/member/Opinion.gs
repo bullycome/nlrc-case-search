@@ -77,8 +77,10 @@ function opDocs_() {
 function opShow_(x, c) { return { id: x.id, at: iso_(x.at), who: x.who, co: x.co, type: x.type, title: x.title, by: x.author, day: x.day, top: x.top, orig: x.orig, ext: x.ext, size: x.size, len: x.len, own: opOwn_(x, c), copy: !!x.copy }; }
 function opOwn_(x, c) { return c.admin || !!(c.see && c.m && x.by === c.m.no); }
 function opFind_(id) { var x = opDocs_().filter(function (y) { return id && y.id === id; })[0]; if (!x) fail_('의견서를 찾을 수 없습니다.'); return x; }
+// 원본 파일을 받는 사람은 시스템 관리자뿐입니다(노무사님 결정, 2027. 1. 1.)
+function opRaw_(c) { return c.admin || !!c.m && typeof nwOwn_ === 'function' && nwOwn_(c.m); }
 function opList_(c) {
-  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin, copy: true }, D = opDocs_();
+  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin, copy: true, raw: opRaw_(c) }, D = opDocs_();
   if (c.m && !c.dl) o.pt = ptInfo_(c.m, c.see, D);
   if (!c.see) { if (o.pt && o.pt.open) o.items = ptShop_(D, c.m); return o; }
   o.items = D.reverse().map(function (x) { return opShow_(x, c); });
@@ -142,8 +144,8 @@ function opCopy_(c, r) {
 function opGet_(c, r) {
   var no = '의견서 다운로드 권한이 없습니다. 업로드 실적이 있거나 관리자가 승인해야 받을 수 있습니다.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
   if (!how) fail_(no, 'perm'); if (!x) fail_('의견서를 찾을 수 없습니다.');
-  // 다운로드 권한이 있거나 올린 본인은 원본, 그 밖의 회원은 받은 사람과 시각을 찍은 PDF 로 받습니다. 원본 파일은 보내지 않습니다
-  if (how !== 'dl' && how !== 'own') { var o = opStamp_(c, x); o.once = how === 'ok'; if (o.once) ptSpend_(c.m, x); return o; }
+  // 시스템 관리자가 아니면 다운로드 권한이 있는 회원과 올린 본인도 받은 사람과 시각을 찍은 PDF 로 받습니다
+  if (!opRaw_(c)) { var o = opStamp_(c, x); o.once = how === 'ok'; if (o.once) ptSpend_(c.m, x); return o; }
   var data = Utilities.base64Encode(opFile_(x).getBlob().getBytes());
   return { ok: true, name: x.orig, data: data };
 }

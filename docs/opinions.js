@@ -10,7 +10,7 @@
   if (!F || !R || !M) return;
   var TYPES = ['대기업', '중견기업', '중소기업', '외국계 기업', '공공기관', '지방공기업·출자출연기관', '국가·지방자치단체', '학교·교육기관', '병원·의료기관', '비영리법인·단체', '기타'], NOTYPE = '성격을 선택하지 않음';
   var EXTS = ['hwp', 'hwpx', 'docx', 'pdf', 'txt', 'doc', 'jpg', 'jpeg', 'png'], MAX = 20 * 1024 * 1024, ETC = R.ETC, TOPS = 3, LAWS = ['근로기준법', '노동조합법', '기간제/파견법', '기타 법령'], LAW = 0;      // LAWS 의 번호는 opinions-map.js 의 책 번호와 같습니다.
-  var MB = function () { return window.NLRC_MEMBER; }, CAN = {}, ADM = false, gen = 0;      // CAN: { see, dl, admin } 구글 쪽이 알려 준 권한
+  var MB = function () { return window.NLRC_MEMBER; }, CAN = {}, ADM = false, gen = 0;      // CAN: { see, dl, admin, raw } 구글 쪽이 알려 준 권한. raw 는 원본을 받는 시스템 관리자
   var ITEMS = null, TEXT = {}, UP = [], busy = false, TYPE = '', map = null, pmap = null, VIEW = null, PICK = null;
   var PT = function () { return window.NLRC_POINT; };             // point.js 는 이 파일보다 뒤에 불러옵니다
   var $ = function (id) { return document.getElementById(id); }, esc = F.esc, ymd = F.ymd, size = F.size;
@@ -41,7 +41,7 @@
     w.innerHTML = '<div class="lw-card lw-empty">의견서 목록을 불러오는 중입니다.</div>';
     return call({ act: 'list' }).then(function (d) {
       return (d.z ? new Response(new Blob([F.bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
-        if (g !== gen) return; CAN = { see: d.see, dl: d.dl, admin: d.admin, copy: d.copy, pt: d.pt, shop: !d.see && !!d.items }; TEXT = T; ITEMS = (d.items || []).map(dress).map(dated); frame(); wait();
+        if (g !== gen) return; CAN = { see: d.see, dl: d.dl, admin: d.admin, copy: d.copy, raw: d.raw, pt: d.pt, shop: !d.see && !!d.items }; TEXT = T; ITEMS = (d.items || []).map(dress).map(dated); frame(); wait();
       });
     }).catch(function (e) { if (g !== gen) return; if (e.code === 'auth') ADM = false; w.innerHTML = '<div class="lw-card lw-empty">' + esc(why(e)) + ' <button type="button" data-act="reload">다시 불러오기</button></div>'; });
   }
@@ -122,7 +122,7 @@
     return !/[가-힣A-Za-z0-9]/.test(t.replace(/^[^\d]*노무법인[가-힣A-Za-z()]{0,12}?(?=$|(?:대표|담당)?(?:공인)?노무사)/, '').replace(/공인노무사|노무사|대표|담당|책임|수석|선임|파트너|[(（]?(?:인|印|서명)[)）]/g, ''));
   }
   function doc(x) {
-    var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 원본을 다운로드해 확인해 주세요.</div>';
+    var g = TEXT[x.id]; if (!g) return '<div class="lw-empty">글자를 읽지 못한 파일입니다. 다운로드해 확인해 주세요.</div>';
     var W = g.join('\n').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).reduce(function (a, l) { if (a.length && !R.bare(l).trim()) a[a.length - 1] += l; else a.push(l); return a; }, []), L = W.map(function (l) { return R.bare(l).trim(); }), n = R.start(L), E = R.ending(L), Q = R.questions(L);
     if (x.by) L.forEach(function (l, i) { if (i >= n && E[i] && E[i].charAt(0) === 'c' && W[i].search(R.NOTE) < 0 && signed(l, x.by)) L[i] = ''; });
     // 표지·수신·목차는 접어 두고 본문부터 보여 줍니다. 본문이 시작하는 곳을 못 찾으면 처음부터 보여 줍니다
@@ -141,10 +141,10 @@
     e.classList.toggle('below', !up); e.style.left = x + 'px'; e.style.top = (up ? r.top - h - 10 : r.bottom + 10) + 'px'; e.lastChild.style.left = Math.max(12, Math.min(wd - 24, r.left + r.width / 2 - x - 6)) + 'px';
     tip = { b: b, el: e };
   }
-  // 각주 표시를 넣기 전에 올린 의견서는 저장된 글에 각주 자리가 없습니다. 다운로드가 허용된 회원이 열면 원본을 다시 읽어 표시합니다(저장된 글은 그대로)
+  // 각주 표시를 넣기 전에 올린 의견서는 저장된 글에 각주 자리가 없습니다. 시스템 관리자가 열면 원본을 다시 읽어 표시합니다(저장된 글은 그대로)
   var SINCE = '2027-01-01T01:00:00';
   function renote(x) {
-    var g = TEXT[x.id], now = gen; if (!CAN.dl || !g || x.re || x.at > SINCE || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(g) || g.join('').indexOf('⟦') >= 0) return; x.re = 1;
+    var g = TEXT[x.id], now = gen; if (!CAN.raw || !g || x.re || x.at > SINCE || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(g) || g.join('').indexOf('⟦') >= 0) return; x.re = 1;
     call({ act: 'get', id: x.id }).then(function (d) { return F.extract(new Blob([F.bytes(d.data)]), x.ext, true); }).then(function (p) {
       if (now !== gen || p.join('').search(R.NOTE) < 0) return; TEXT[x.id] = p;
       dlg.querySelectorAll('.op-pane').forEach(function (s) { if (s.dataset.id !== x.id) return; var o = s.querySelector('.op-doc'), y = o.scrollTop; o.innerHTML = doc(x); o.scrollTop = y; });
@@ -161,11 +161,11 @@
   function free(x) { var c = cost(x); return CAN.shop && x.len && !TEXT[x.id] && CAN.pt.cost && (CAN.pt.rd[x.id] || (c && !c[0] && can())); }      // 실적을 더 쓰지 않아도 되면 열 때 바로 본문을 가져옵니다
   function gate(x) {
     var p = CAN.pt, s = p && p.st[x.id], c = cost(x), b = function (a, t, k, d) { return '<button type="button" data-act="' + a + '"' + (k ? ' class="' + k + '"' : '') + (d ? ' disabled' : '') + '>' + t + '</button>'; }, note = function (t) { return '<span class="sh-meta">' + t + '</span>'; };
-    if (CAN.dl) return b('down', '다운로드'); if (!p) return note('다운로드는 관리자가 허용한 회원만 됩니다');
+    if (CAN.dl) return b('down', '다운로드') + (CAN.raw === false ? note('이름이 찍힌 PDF로 받습니다') : ''); if (!p) return note('다운로드는 관리자가 허용한 회원만 됩니다');
     if (!p.cost) return note('구글 코드를 새 버전으로 배포하면 쓸 수 있습니다');
     var go = can() && c, rd = CAN.shop && x.len && !TEXT[x.id] && go ? b('read', pts('읽기', c[0]), p.bal >= c[0] ? 'primary' : '', p.bal < c[0]) : '';
     var rs = rd && p.rs ? p.rs[x.id] : '', tag = rs === 'wait' ? '<span class="pt-st w">읽기 승인 대기 중</span>' : rs === 'no' ? '<span class="pt-st r">읽기 요청 거부됨</span>' : '', rq = function () { return kinds(x).length ? b('ask', '요청하기') : ''; };
-    if (s === 'own' || s === 'paid') return rd + b('down', '다운로드') + note(s === 'own' ? '본인이 올린 의견서' : '이미 받은 의견서');
+    if (s === 'own' || s === 'paid') return rd + b('down', '다운로드') + note((s === 'own' ? '본인이 올린 의견서' : '이미 받은 의견서') + ', 이름이 찍힌 PDF로 받습니다');
     if (s === 'ok') return rd + b('down', '다운로드(1회)', 'primary') + rq() + tag + note('관리자가 승인했습니다. 이름이 찍힌 PDF로 한 번만 받을 수 있습니다');
     if (!go) return note(s === 'wait' ? '승인을 기다리는 중입니다' : !c ? '관리자가 공개하지 않은 의견서입니다' : '다운로드는 관리자가 허용한 회원만 됩니다');
     return rd + b('use', pts('다운로드', c[1]), p.bal >= c[1] ? 'primary' : '', p.bal < c[1]) + rq() + tag + (s === 'wait' ? '<span class="pt-st w">다운로드 승인 대기 중</span>' : s === 'no' ? '<span class="pt-st r">다운로드 요청 거부됨</span>' : '') + note('내 업로드 실적 ' + p.bal + '건' + (p.bal < (rd ? Math.min(c[0], c[1]) : c[1]) ? ', 모자라면 관리자에게 요청해 주세요' : ''));
@@ -231,7 +231,7 @@
   function keep(id, r) { return F.b64(r.blob).then(function (s) { return call({ act: 'copy', id: id, data: s }); }); }
   function copyRow(x) {                                        // 관리 칸
     if (!CAN.copy || /^(jpe?g|png)$/.test(x.ext)) return ''; var b = function (k, t) { return '<button type="button" data-act="cp" data-k="' + k + '">' + t + '</button>'; };
-    return '<div class="op-lay"><b>서식 PDF</b> <span>' + (x.copy ? '있음. 실적이나 승인으로 받는 회원은 이 모양으로 받습니다.' : '없음. 실적이나 승인으로 받는 회원은 글만 옮긴 PDF로 받습니다.' + (/^docx?$/.test(x.ext) ? ' ' + LACK : '')) + '</span><div>' + (x.copy ? b('see', '미리 보기') : '') + (window.NLRC_OPCOPY.auto(x.ext) ? b('auto', x.copy ? '다시 만들기' : '원본으로 만들기') : '') + '<label class="op-pick">PDF 첨부<input type="file" accept=".pdf" data-cpf></label>' + (x.copy ? b('off', '지우기') : '') + '<span class="sh-msg" role="status"></span></div></div>';
+    return '<div class="op-lay"><b>서식 PDF</b> <span>' + (x.copy ? '있음. 회원은 이 모양의 PDF로 받습니다.' : '없음. 회원은 글만 옮긴 PDF로 받습니다.' + (/^docx?$/.test(x.ext) ? ' ' + LACK : '')) + '</span><div>' + (x.copy ? b('see', '미리 보기') : '') + (CAN.raw && window.NLRC_OPCOPY.auto(x.ext) ? b('auto', x.copy ? '다시 만들기' : '원본으로 만들기') : '') + '<label class="op-pick">PDF 첨부<input type="file" accept=".pdf" data-cpf></label>' + (x.copy ? b('off', '지우기') : '') + '<span class="sh-msg" role="status"></span></div></div>';
   }
   async function copyAct(k, x, p, file) {
     var m = p.querySelector('.op-lay .sh-msg'), g = gen, step = function (i, n) { say(m, n + '쪽 가운데 ' + i + '쪽을 만드는 중입니다.', true); }, done = function (v) { if (g !== gen) return; x.copy = v; tell(); if (dlg.open) paint(); };
@@ -256,7 +256,7 @@
   function layable(p) { return p.lay || !p.nolay && window.NLRC_OPCOPY.auto(ext(p.name)) && !p.scan; }
   function layRow(p) {
     var x = ext(p.name); if (!CAN.copy || p.reading || /^(jpe?g|png)$/.test(x)) return ''; var on = layable(p), b = function (a, t) { return '<button type="button" data-act="' + a + '">' + t + '</button>'; };
-    return '<div class="op-lay"><b>서식 PDF</b> <span class="sh-meta">' + (p.lay ? '첨부한 「' + esc(p.lay.name.normalize('NFC')) + '」로 만듭니다.' : p.nolay ? '만들지 않습니다.' : on ? '올릴 때 원본 모양 그대로 회사명만 가려 만듭니다. 실적이나 승인으로 받는 회원에게 이 PDF를 보냅니다.' : p.scan ? '스캔본은 회사명을 가릴 수 없어 만들지 않습니다.' : /^docx?$/.test(x) ? LACK : 'PDF를 첨부하면 모양 그대로 보냅니다.') + '</span><div>' + (on ? b('laysee', '미리 보기') : '') + '<label class="op-pick">' + (p.lay ? '다른 PDF 첨부' : 'PDF 첨부') + '<input type="file" accept=".pdf" data-layf></label>' + (on ? b('layoff', p.lay ? '첨부 빼기' : '만들지 않기') : p.nolay ? b('layon', '다시 만들기') : '') + '</div></div>';
+    return '<div class="op-lay"><b>서식 PDF</b> <span class="sh-meta">' + (p.lay ? '첨부한 「' + esc(p.lay.name.normalize('NFC')) + '」로 만듭니다.' : p.nolay ? '만들지 않습니다.' : on ? '올릴 때 원본 모양 그대로 회사명만 가려 만듭니다. 시스템 관리자가 아닌 회원에게는 원본 대신 이 PDF를 보냅니다.' : p.scan ? '스캔본은 회사명을 가릴 수 없어 만들지 않습니다.' : /^docx?$/.test(x) ? LACK : 'PDF를 첨부하면 모양 그대로 보냅니다.') + '</span><div>' + (on ? b('laysee', '미리 보기') : '') + '<label class="op-pick">' + (p.lay ? '다른 PDF 첨부' : 'PDF 첨부') + '<input type="file" accept=".pdf" data-layf></label>' + (on ? b('layoff', p.lay ? '첨부 빼기' : '만들지 않기') : p.nolay ? b('layon', '다시 만들기') : '') + '</div></div>';
   }
   async function layMake(p, o) { return mkCopy(await bytesOf(p.lay || p.f), p.lay ? 'pdf' : ext(p.name), one(p.co), o); }
   function laySee(p, b) {
