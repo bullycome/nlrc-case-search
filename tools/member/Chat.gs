@@ -100,7 +100,7 @@ function chQuit_(m, r) {
   var me = chKey_(m.no);
   return locked_(function () {
     var room = chMine_(r.id, me);
-    if (room.t !== 'g') fail_('1:1 대화는 나갈 수 없습니다.');
+    if (room.t !== 'g') { chCall_('patch', '/rooms/' + r.id + '/m', JSON.parse('{"' + me + '": {".sv": "timestamp"}}')); return { ok: true }; }   // 1:1 은 들어온 시각만 새로 적어 그 전의 대화를 못 보게 함
     chLeave_(r.id, room, me, m.name);
     return { ok: true };
   });
