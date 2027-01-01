@@ -153,7 +153,7 @@
   var lib = null;
   function textLib() {
     return lib || (lib = new Promise(function (ok, no) {
-      var s = document.createElement('script'); s.src = 'share-text.js?v=20270103m';
+      var s = document.createElement('script'); s.src = 'share-text.js?v=20270103o';
       s.onload = function () { ok(window.NLRC_TEXT); };
       s.onerror = function () { lib = null; s.remove(); no(new Error('본문 추출 도구를 불러오지 못했습니다.')); };
       document.head.appendChild(s);
