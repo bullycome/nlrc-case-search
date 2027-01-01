@@ -65,7 +65,7 @@ function wkList_(m) {
   });
   var people = Object.keys(who).filter(function (no) { return who[no].can.see; }).map(function (no) { return who[no].v; });
   var used = {}; items.forEach(function (x) { used[x.k] = 1; });
-  return { ok: true, grade: me.grade, team: me.team, people: people.filter(function (p) { return !p.gone || used[p.k]; }), items: items };
+  return { ok: true, grade: rankOf_(m.name).labels[me.grade] || me.grade, team: me.team, people: people.filter(function (p) { return !p.gone || used[p.k]; }), items: items };
 }
 function wkShow_(x) {
   var s = x.slice(6).map(function (y) { return y instanceof Date ? iso_(y).slice(0, 10) : y === '' || y == null ? '' : typeof y === 'number' ? y : String(y); }), nm = function (a) { return a.filter(String); };
