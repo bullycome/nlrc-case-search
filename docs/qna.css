@@ -1,0 +1,17 @@
+/* 왼쪽 탭 「질문/답변」(qna.js). 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다 */
+#qnaWrap{display:none}
+.qn-hint{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.qn-it{display:flex;gap:16px;align-items:center;width:100%;margin-bottom:10px;text-align:left;font-weight:400;cursor:pointer}.qn-it:hover{border-color:var(--brand2);background:#fbfdfb}
+.qn-it .l{flex:1;min-width:0}.qn-it strong{display:block;font-size:15.5px;overflow-wrap:anywhere}.qn-it .s{display:block;margin:4px 0 7px;overflow:hidden;color:#4a4f4a;font-size:13.5px;text-overflow:ellipsis;white-space:nowrap}
+.qn-it .c{flex:none;width:74px;padding:7px 4px;border-radius:10px;background:#eef5ee;color:var(--brand);font-size:12px;line-height:1.45;text-align:center}.qn-it .c b{display:block;font-size:17px}.qn-it .c small{display:block;color:var(--muted)}.qn-it .c.w{background:var(--warnbg);color:var(--warn)}
+.qn-who{white-space:nowrap}.qn-who b{margin-right:4px;color:var(--ink);font-size:13.5px}
+.qn-t{padding:1px 8px;border-radius:999px;background:#eef3ee;color:var(--brand);font-size:12px;font-style:normal;font-weight:400;white-space:nowrap}.qn-t.k{background:#ece9f5;color:#54408f}.qn-t.n{background:var(--redbg);color:var(--red)}
+.qn-nav{display:flex;gap:12px;align-items:center;margin-bottom:10px}.qn-say{color:var(--red);font-size:13px}
+.qn-q h2{margin:0 0 8px;font-size:19px;overflow-wrap:anywhere}.qn-q .h,.qn-c .h{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.qn-q .t{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.qn-q .t,.qn-c .t{font-size:14.5px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.qn-c .t{margin-top:7px}.qn-q .t a,.qn-c .t a{color:var(--acc)}
+.qn-q .a,.qn-c .a{display:flex;gap:6px;margin-left:auto}.qn-q .a button,.qn-c .a button{padding:3px 10px;font-size:12px}
+.qn-h{margin:18px 2px 8px;font-size:15px}.qn-h small{margin-left:6px;color:var(--muted);font-weight:400}
+.qn-g{margin-bottom:10px;padding:0;overflow:hidden}.qn-c{padding:13px 18px}.qn-c+.qn-c{border-top:1px solid var(--line)}.qn-c.p{background:#f9f8fd}.qn-c.r{padding-left:44px}.qn-re{padding:12px 18px 14px 44px;border-top:1px solid var(--line)}.qn-ed{margin-top:10px}
+.qn-pv{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.sh-form .qn-pv label{display:flex;flex:1 1 240px;gap:9px;align-items:flex-start;margin:0;padding:10px 13px;border:1px solid var(--line);border-radius:10px;font-weight:400;cursor:pointer}.sh-form .qn-pv input{flex:none;width:auto;margin:4px 0 0}.qn-pv label:has(:checked){border-color:var(--brand);background:var(--accbg)}
+#sideNav .ic{position:relative}.qn-dot:not(.t){position:absolute;top:-3px;right:-4px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#d8342b}.qn-dot.t{padding:1px 7px;border-radius:999px;background:#d8342b;color:#fff;font-size:11px;font-weight:700}
+@media (max-width:640px){#qnaWrap .lw-top input[type=search]{flex:1 1 100%;min-width:0;width:100%}#qnaWrap .lw-seg{max-width:100%;overflow-x:auto}#qnaWrap .lw-seg button{flex:none;padding:7px 10px}.qn-c.r,.qn-re{padding-left:26px}.qn-it{gap:10px;padding:13px 14px}.qn-it .c{width:60px}}

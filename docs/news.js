@@ -3,7 +3,7 @@
  * 이용 시간과 기능 횟수는 동의한 회원만 세어 보냅니다. 업무관리 탭(WORK)을 보며 조작한 시간만 셉니다. */
 (function () {
   'use strict';
-  var WORK = ['interp', 'case', 'guide', 'law', 'share', 'forms', 'opinion', 'bully'], TICK = 15, IDLE = 5 * 60e3, SEND = 5 * 60e3, PX = 70;   // PX: 1초에 흐르는 거리
+  var WORK = ['interp', 'case', 'guide', 'law', 'share', 'forms', 'opinion', 'qna', 'bully'], TICK = 15, IDLE = 5 * 60e3, SEND = 5 * 60e3, PX = 70;   // PX: 1초에 흐르는 거리
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var M = function () { return window.NLRC_MEMBER; }, D = null, ART = [], bar = null, sec = 0, n = 0, act = Date.now(), last = '', timers = false;
   var md = function (s) { return +s.slice(5, 7) + '월 ' + +s.slice(8, 10) + '일(' + '일월화수목금토'[new Date(s + 'T00:00:00Z').getUTCDay()] + ')'; };

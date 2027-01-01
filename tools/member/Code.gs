@@ -61,6 +61,7 @@ function doPost(e) {
       case 'opinion': return out_(opinion_(r));                // 의견서 찾기(Opinion.gs)
       case 'news': return out_(news_(r));                      // 뉴스 바와 관리자 창(News.gs)
       case 'point': return out_(point_(r));                    // 포인트와 다운로드 승인(Point.gs)
+      case 'qna': return out_(qna_(r));                        // 질문 탭(Qna.gs)
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
     }
   } catch (err) {
@@ -116,7 +117,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', point: typeof point_ === 'function', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', point: typeof point_ === 'function', qna: typeof qna_ === 'function', lv: typeof ptLv_ === 'function' ? ptLv_(m) : undefined, profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -205,7 +206,7 @@ function leave_(r) {
   chatEnd_(m, true); return o;
 }
 // 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs), 기능 권한(Perm.gs), 직책 지정과 이용 순위(News.gs)도 지우고, 포인트 기록(Point.gs)에서는 이름을 지웁니다
-function chatEnd_(m, gone) { if (gone && typeof ptOut_ === 'function') ptOut_(m); if (gone && typeof nwOut_ === 'function') nwOut_(m); if (gone && typeof pmOut_ === 'function') pmOut_(m); if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
+function chatEnd_(m, gone) { if (gone && typeof qnOut_ === 'function') qnOut_(m); if (gone && typeof ptOut_ === 'function') ptOut_(m); if (gone && typeof nwOut_ === 'function') nwOut_(m); if (gone && typeof pmOut_ === 'function') pmOut_(m); if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
 
 /* ---------- 시스템 관리자 계정 ---------- */
 // 시스템 관리는 한 사람의 계정에서만 열립니다(노무사님 결정, 2027. 1. 1.). 비공개 표(RANK_TABLE)에서 owner 로 적은 사람이 비밀번호를 맞게 넣고 처음 열 때

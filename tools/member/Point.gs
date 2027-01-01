@@ -13,7 +13,7 @@
  */
 var PT_LOG = { name: '포인트 기록', head: ['기록번호', '시각', '회원번호', '이름', '구분', '포인트', '상태', '내용', '자료번호', '파일 확인값', '확장자', '크기(바이트)', '파일ID', '처리 시각'] };
 var PT_ASK = { name: '의견서 다운로드 요청', head: ['요청번호', '요청 시각', '회원번호', '이름', '등록번호', '의견서', '사유', '상태', '처리한 사람', '처리 시각', '내려받은 시각', '시스템 관리자 결정', '종류'] };
-var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3 }, PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
+var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3, '답변': 1, '조언': 0.5 }, PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
 // 의견서마다(등록번호 * 는 모든 의견서의 기준) 시스템 관리자의 줄과 관리자의 줄을 따로 둡니다. 빈칸은 정하지 않음
 var PT_SET = { name: '의견서 차감 기준', head: ['등록번호', '정한 쪽', '공개', '읽기', '다운로드', '팀장·선임팀장 읽기', '팀장·선임팀장 다운로드', '바꾼 사람', '바꾼 시각'] };
 var PT_RATE = ['Y', 0.5, 2, 0, 1], PT_LEAD = ['팀장', '선임팀장'];                                    // 처음 값(노무사님 결정, 2027. 1. 1.)
@@ -52,9 +52,17 @@ function ptSt_(x, st) { var sh = ofSheet_(PT_LOG); sh.getRange(x.n, 7).setValue(
 function ptHash_(b) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b)); }
 function ptDup_(hash) { return ptRows_().some(function (x) { return x.hash === hash && x.st !== '취소'; }); }
 function ptMany_(m) { var t = Date.now() - 86400000; if (ptRows_().filter(function (x) { return x.no === m.no && /^(자료|규정)$/.test(x.kind) && x.at >= t; }).length >= PT_DAY) fail_('하루에 올릴 수 있는 수를 넘었습니다. 내일 다시 올려 주세요.'); }
+// 레벨. 활동으로 인정받은 실적(PT_GIVE 의 구분)의 합에 10을 곱한 경험치로 정합니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
+var PT_STEP = [0, 30, 70, 120, 180, 260, 360, 480, 620, 800, 1000, 1250, 1550, 1900, 2300, 2800, 3400, 4000];      // 레벨마다 필요한 경험치. docs/level.js 의 계급장 수와 같아야 합니다
+function ptLevel_(e) { return PT_STEP.filter(function (x) { return e >= x; }).length; }
+function ptExps_(R) { var E = {}; (R || ptRows_()).forEach(function (x) { if (x.no && PT_GIVE[x.kind] && x.st === '완료') E[x.no] = (E[x.no] || 0) + x.pt * 10; }); return E; }
+// 계급장과 레벨은 관리자, 시스템 관리자, 팀장, 선임팀장이 아닌 회원에게만 둡니다(노무사님 결정, 2027. 1. 1.). 경험치는 계속 쌓여 직책이 바뀌면 그때의 레벨이 나옵니다
+function ptRanked_(x) { return !!x && PT_LEAD.indexOf(x.role) < 0 && (typeof nwBadge_ !== 'function' || !nwBadge_(x.no, x.name) && !nwTopNo_(x.no, x.name)); }
+function ptLvs_(R) { var E = ptExps_(R), Y = {}; rows_().map(view_).forEach(function (x) { Y[x.no] = ptRanked_(x); }); return function (no) { return no && Y[no] ? ptLevel_(E[no] || 0) : 0; }; }
+function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0 }; }
 function ptMe_(m) {
   var R = ptRows_();
-  return { ok: true, bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
+  return { ok: true, lv: ptLv_(m, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
 }
 
 /* ---------- 올리기 ---------- */

@@ -1,0 +1,10 @@
+/* 레벨 계급장(level.js). 짙은 바탕에 도형만 올립니다 */
+.lv-m{display:inline-block;flex:none;width:29px;height:19px;margin:0 5px 0 0;border-radius:4px;vertical-align:-4px;background:#2f4a37;color:#f3e6b8;font-style:normal}
+.lv-m svg{display:block;width:100%;height:100%;fill:currentColor}.lv-m .c{fill:#2f4a37}
+.lv-m.lv-b{color:#f2c94c}.lv-m.lv-c{background:#26394f;color:#e6edf5}.lv-m.lv-d{background:#4a2f2a;color:#f5d58a}.lv-m.lv-d .c{fill:#4a2f2a}.lv-m.lv-e{background:#1c1c22;color:#ffd24a}
+.lv-m.big{width:68px;height:44px;margin:0;border-radius:8px}
+.lv-box{margin:12px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#f8faf7}
+.lv-top{display:flex;gap:14px;align-items:center}.lv-top b{display:block;font-size:19px}.lv-top span{color:var(--muted);font-size:13px}
+.lv-bar{height:8px;margin-top:12px;border-radius:99px;background:#e1e8df;overflow:hidden}.lv-bar i{display:block;height:100%;border-radius:99px;background:var(--brand2)}
+.lv-box .mb-note{margin:9px 0 6px}.lv-box summary{width:max-content;font-size:13px;cursor:pointer;color:var(--brand)}
+.lv-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:9px}.lv-all span{padding:5px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);font-size:12.5px;white-space:nowrap}.lv-all .on{border-color:var(--brand);color:var(--ink);font-weight:700}
