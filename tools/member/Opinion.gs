@@ -16,7 +16,7 @@ var OP_MAX = 20 * 1024 * 1024, OP_ONE = 400000, OP_ALL = 12000000, OP_TOPS = 3; 
 function opinion_(r) {
   // 이 부분보다 앞에서는 아무 자료도 읽지 않습니다
   var c = { admin: false, see: false, dl: false, m: null };
-  if (r.pw) { admin_({ pw: r.pw }); c.admin = c.see = c.dl = true; if (r.act === 'add') c.m = member_(r.token); }
+  if (r.pw) { admin_({ pw: r.pw, token: r.token }); c.admin = c.see = c.dl = true; if (r.act === 'add') c.m = member_(r.token); }
   else { c.m = member_(r.token); pmNeed_(c.m, 'opinion', r); var p = opPermOf_(c.m.no); c.see = p.see; c.dl = p.see && p.dl; }
   switch (r.act) {
     case 'list': return opList_(c);

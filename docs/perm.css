@@ -1,4 +1,4 @@
-/* 관리자 창의 왼쪽 메뉴와 개인별 권한(perm.js), 막힌 탭 안내 */
+/* 시스템 관리 창의 왼쪽 메뉴와 개인별 권한(perm.js), 막힌 탭 안내 */
 #pmSay{position:fixed;left:50%;top:76px;z-index:280;transform:translateX(-50%);padding:11px 20px;border-radius:10px;background:#26312a;color:#fff;font-size:14px;visibility:hidden;opacity:0;transition:opacity .2s}
 #pmSay.on{visibility:visible;opacity:1}
 #pmNone{max-width:520px;margin:90px auto;text-align:center}

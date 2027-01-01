@@ -11,7 +11,7 @@ const mk = grid => ({ getLastRow: () => grid.length, appendRow: v => { grid.push
   getRange: (r, c, nr = 1, nc = 1) => { const o = { getValues: () => grid.slice(r - 1, r - 1 + nr).map(x => Array.from({ length: nc }, (_, i) => x[c - 1 + i] ?? '')), setValue: v => { grid[r - 1][c - 1] = strip(v); return o; }, setValues: v => { v.forEach((x, i) => { grid[r - 1 + i] ||= []; x.forEach((y, j) => { grid[r - 1 + i][c - 1 + j] = strip(y); }); }); return o; }, setFontWeight: () => o }; return o; } });
 const ss = { getId: () => 'S', getUrl: () => 'S', getSheetByName: n => books[n] ? mk(books[n]) : null, insertSheet: n => { books[n] = []; return mk(books[n]); } };
 const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail() { } }, Date, Logger: { log() { } }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
+  PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ waitLock() { if (lock) throw new Error('nested lock'); lock = true; }, releaseLock() { lock = false; } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, base64Encode: b => Buffer.from(b).toString('base64'), gzip: b => ({ getBytes: () => zlib.gzipSync(Buffer.from(b.d)) }), newBlob: d => ({ d }), formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
@@ -101,6 +101,27 @@ try {
   await go(k, 'opinion'); await k.waitForSelector('#opUp'); ok(await vis(k, '#opUp'), '의견서 올리기는 그대로');
   const s2 = await k.evaluate(() => { document.body.classList.add('send-on'); document.body.insertAdjacentHTML('beforeend', '<button data-send="guide" id="x1">공유</button><button data-send="law" id="x2">공유</button>'); return ['x1', 'x2'].map(i => getComputedStyle(document.getElementById(i)).display).join(); }); ok(s2 === 'none,inline-block', '막은 탭의 공유 단추만 숨김 ' + s2);
   const c = await open('choi', '#bully'), p2 = await open('park'); await p2.waitForSelector('#sideNav [data-mode=bully]'); ok(!/bully/.test(await tabs(c)) && /bully/.test(await tabs(p2)), '괴롭힘 판례 탭은 켠 회원에게만'); ok(/^leave,outing,work,approve,chat,interp,case,guide,law,share,forms,opinion,bully,rules,issue$/.test(await tabs(p2)), '제한이 없는 회원은 모두 보임');
+  const rowOf = id => books['회원'].find(r => r[1] === id), enter = id => post({ t: 'me', token: T[id] });
+  const gold = async x => { g.RANK_TABLE = { '김가상': { rank: '파트너', role: '가상직책 / 가상직책둘', badge: '관리자' } }; g.TABLE_ = null; await x.reload(); await x.waitForSelector('#mbMe'); await x.waitForTimeout(500); };
+  await gold(k); ok(/관리자김가상 님/.test(await k.textContent('#mbMe .mb-gold')) && !await p2.locator('.mb-gold').count(), '표에 적은 회원만 왕관 표시'); await shot(k, '6_왕관');
+  const ph = await open('kim', '#interp', { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); ok(await vis(ph, '#mbMe [data-a=out]') && await ph.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '휴대폰에서도 넘치지 않음'); await shot(ph, '6_왕관_휴대폰');
+  ok(as('kim', 'office', 'adminPerm').code === 'auth' || !as('kim', 'office', 'adminPerm').ok, '왕관이 있어도 비밀번호 없이는 시스템 관리 요청을 거절');
+  /* 시스템 관리자 계정: 박가상을 주인으로 정함 */
+  post({ t: 'join', id: 'fake', name: '박가상', p: dv('fake'), app: APP, agree: true, mail: 'f@example.com', team: '자문 2팀' }); T.fake = post({ t: 'login', id: 'fake', p: dv('fake') }).token; rowOf('fake')[3] = '대기';
+  const table = t => { g.RANK_TABLE = t; g.TABLE_ = null; }, sys = (k, o = {}) => post({ t: 'admin', token: T[k], pw: ADM, ...o }); table({ '김가상': { rank: '파트너', badge: '관리자' }, '박가상': { rank: '파트너', owner: true } });
+  ok(!enter('kim').sys && !enter('fake').sys && enter('park').sys, '정해진 사람에게만 단추, 승인 전 같은 이름 계정은 아님');
+  ok(!sys('kim').ok && !sys('fake').ok && !post({ t: 'admin', pw: ADM }).ok && !as('kim', 'office', 'adminPerm', { pw: ADM }).ok && !as('kim', 'office', 'adminDocs', { pw: ADM }).ok && !as('kim', 'opinion', 'list', { pw: ADM }).ok && !props.SYS_OWNER, '비밀번호를 알아도 다른 계정은 거절(왕관 계정 포함)');
+  for (let i = 0; i < 12; i++) sys('kim', { pw: 'x' }); ok(!sys('park', { pw: 'x' }).ok && !props.SYS_OWNER && sys('park').ok && props.SYS_OWNER === num.park, '시스템 관리자도 비밀번호가 맞아야 하고, 다른 계정이 여러 번 틀려도 잠기지 않음');
+  rowOf('fake')[3] = '정상'; ok(!enter('fake').sys && !sys('fake').ok && as('park', 'office', 'adminPerm', { pw: ADM }).ok && as('park', 'opinion', 'list', { pw: ADM }).admin, '고정된 뒤에는 승인된 같은 이름 계정도 거절');
+  ok(!sys('park', { act: 'stop', no: num.park }).ok && !sys('park', { act: 'del', no: num.park }).ok && rowOf('park')[3] === '정상', '본인 계정은 정지·삭제하지 못함');
+  g.resetOwner(); ok(enter('fake').sys && sys('fake').ok && !sys('park').ok, '고정을 풀면 다시 정함'); g.resetOwner(); sys('park');
+  const again = async x => { await x.reload(); await x.waitForSelector('#mbMe'); await x.waitForTimeout(500); };
+  await again(k); await again(p2); ok(!await vis(k, '#stAdminBtn') && await vis(p2, '#stAdminBtn'), '단추는 시스템 관리자 화면에만'); await shot(p2, '7_시스템_관리');
+  await p2.click('#stAdminBtn'); await p2.fill('.st-box input', TOP); await p2.click('.st-box [type=submit]'); await p2.waitForSelector('.ad-n'); await p2.fill('.ad-p input', ADM); await p2.click('.ad-p [type=submit]'); await p2.waitForSelector('.ad-p [data-a=stop]'); await p2.click('[data-s=lines]'); await p2.waitForSelector('.of-lines'); await p2.click('[data-s=perm]'); await p2.waitForSelector('.pm-t'); ok(true, '시스템 관리자는 세 화면을 모두 엶');
+  const out = await br.newPage(); await out.goto(base); await out.waitForSelector('#mbForm'); ok(!await vis(out, '#stAdminBtn'), '로그인 전에는 단추가 없음');
+  table({ '김가상': { rank: '책임노무사', role: '팀장' }, '박가상': { rank: '책임노무사', role: '선임팀장', owner: true } }); await again(k); await again(p2); ok(/^팀장김가상 님 책임노무사 \/ 자문 1팀$/.test((await k.textContent('#mbMe [data-a=info]')).trim()) && await p2.locator('.mb-md.two').count() === 1, '팀장과 선임팀장 메달 구분'); await shot(k, '8_팀장'); await shot(p2, '8_선임팀장');
+  table({ '김가상': { rank: '파트너', badge: '관리자' }, '박가상': { owner: true } }); rowOf('kim')[3] = '대기'; ok(!enter('kim').badge, '승인 전에는 왕관이 없음'); rowOf('kim')[3] = '정상'; ok(enter('kim').badge === '관리자', '승인되면 왕관');
+  table(null); delete props.RANK_TABLE; g.resetOwner();
   save('choi', { off: [...g.PM_KEYS] }); await c.reload(); await c.waitForSelector('#pmNone'); ok(await tabs(c) === '' && await c.locator('body > .wrap:visible').count() === 0, '모두 막으면 안내만 나옴');
   save('kim', { off: [] }); ok(as('kim', 'office', 'workadd', { items: [W] }).ok, '다시 켜면 업무 등록'); await k.reload(); await k.waitForSelector('#sideNav [data-mode=work]'); await go(k, 'work'); await k.waitForSelector('.wk-t [data-st]');
   save('kim', { off: ['work.add'] }); await k.reload(); await k.waitForSelector('#sideNav [data-mode=work]'); await go(k, 'work'); await k.waitForSelector('.wk-t td b'); ok(!await k.locator('.wk-t [data-st]').count() && !await vis(k, '.wk-t [data-wk=edit]'), '업무 수정을 끄면 진행상황도 못 바꿈');

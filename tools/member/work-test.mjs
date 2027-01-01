@@ -107,7 +107,7 @@ try {
   const a = await open('u1', '김일반'), c = await open('u2', '최팀장'), p = await open('u3', '정파트');
   g.RANK_TABLE = { '김일반': { role: '노무사' }, '최팀장': { role: '팀장' }, '정파트': { role: '파트너보' } }; vm.runInContext('TABLE_ = null', g);
   await go(a, 'work'); ok(await text(a, '아직 등록한 업무가 없습니다') && await a.locator('.wk-b').count() === 1, '처음 화면');
-  // 관리자 창
+  // 시스템 관리 창
   const mount = async q => { await q.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:30px;z-index:999;max-height:none"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); }); await q.fill('#tst input', ADM); await q.click('#tst [type=submit]'); await q.waitForSelector('.pm-l button'); };
   await mount(p); const grade = async (n, gr, team) => { await p.locator('.pm-l button', { hasText: n }).click(); const was = await p.inputValue('.pm [data-g]'); await p.selectOption('.pm [data-g]', gr); await p.fill('.pm [data-t]', team); await p.click('[data-p=save]'); await p.locator('.pm-e', { hasText: n + ' 님의 권한을 저장했습니다' }).waitFor(); return was; };
   ok([await grade('김일반', '일반', '자문1팀'), await grade('최팀장', '팀장', '자문 1팀'), await grade('정파트', '파트너보', '자문 1팀')].join() === ',,' && books['업무현황 권한'].length === 4 && await p.locator('.of-lines').count() === 1, '처음에는 정하지 않은 상태이고, 정하면 저장됨. 결재라인도 그대로'); await shot(p, '1_권한_관리'); await p.evaluate(() => document.getElementById('tst').remove());
@@ -136,7 +136,8 @@ try {
   const cells = async q => (await q.locator('.wk-l tbody tr').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()).join('|');
   ok(await cells(a) === '김일반 (나) 0 0 0 1 0 0 1 0 2', '현재 업무량: 진행중인 것만 유형별로 셈'); await a.click('[data-wk=cell][data-t=팀업무]'); ok(await a.locator('.wk-t tbody tr').count() === 1 && await text(a, '취업규칙 개정') && await a.locator('[data-f=t]').inputValue() === '팀업무', '숫자를 누르면 그 업무만'); await a.click('[data-wk=cell][data-t=팀업무]'); ok(await a.locator('.wk-t tbody tr').count() === 4, '다시 누르면 풀림');
   { const H = async q => q.evaluate(() => ({ r: [...new Set([...document.querySelectorAll('.wk-t tbody tr')].map(x => Math.round(x.offsetHeight)))], f: [...new Set([...document.querySelectorAll('.wk-f select,.wk-f input')].map(x => x.offsetHeight))] })); await a.locator('.wk-t tr', { hasText: '예방교육' }).locator('[data-wk=edit]').click(); await a.fill('[name=memo]', '긴 비고 '.repeat(40)); await a.click('#wkForm [type=submit]'); await text(a, '고쳤습니다'); const h = await H(a); ok(h.r.length === 1 && h.f.join() === '38', '목록의 줄 높이와 위쪽 칸 높이가 모두 같음 ' + JSON.stringify(h)); }
-  ok(await a.locator('.wk-t th').evaluateAll(e => e.every(x => getComputedStyle(x).textAlign === 'center' && x.textContent.trim()) && e.at(-1).textContent === '관리'), '목록 제목은 가운데 정렬이고 빈 제목이 없음');
+  // 저장 뒤 목록을 다시 그리는 도중이면 기다립니다
+  ok(await a.waitForFunction(() => { const e = [...document.querySelectorAll('.wk-t th')]; return e.length && e.every(x => getComputedStyle(x).textAlign === 'center' && x.textContent.trim()) && e.at(-1).textContent === '관리'; }).then(() => true, () => false), '목록 제목은 가운데 정렬이고 빈 제목이 없음');
   ok(!await a.locator('#wkRoot', { hasText: '내 권한은' }).count(), '일반에게는 권한 안내가 안 보임'); await shot(a, '4_일반_화면');
   for (const [q, n] of [[c, '최팀장'], [p, '정파트']]) { await go(q, 'work'); await q.click('[data-wk=new]'); await q.fill('[name=title]', n + ' 업무'); await q.selectOption('[name=type]', '강의'); await q.click('#wkForm [type=submit]'); await text(q, '등록했습니다'); }
   // 내 업무와 전체 업무

@@ -172,7 +172,7 @@ function ofOutDel_(m, r) {
 
 /* ---------- 관리자: 결재라인, 전체 문서 ---------- */
 function ofAdmin_(r) {
-  var who = admin_({ pw: r.pw }).items;                        // 비밀번호가 맞지 않으면 여기서 멈춥니다
+  var who = admin_({ pw: r.pw, token: r.token }).items;                        // 비밀번호가 맞지 않으면 여기서 멈춥니다
   ofReady_();
   if (/^adminWork/.test(r.act)) return wkAdmin_(r);            // 업무현황 권한(Work.gs)
   if (/^adminPerm/.test(r.act)) return pmAdmin_(r);            // 회원별 기능 권한(Perm.gs)

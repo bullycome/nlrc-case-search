@@ -52,6 +52,7 @@
   }
 
   /* ---------- 첫 화면 ---------- */
+  document.body.classList.add('sys-off');                                 // 「시스템 관리」 단추는 시스템 관리자 계정으로 로그인한 뒤에만 나옵니다
   lb.querySelector('p').hidden = true; old.hidden = true;
   var agree = lb.querySelector('.tm-agree'), err0 = document.getElementById('pwErr'); if (agree) agree.hidden = true; if (err0) err0.hidden = true;
   var box = document.createElement('div'); box.id = 'mbBox'; lb.appendChild(box);
@@ -126,7 +127,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; window.NLRC_PERM.set(d.perm); pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false }; document.body.classList.toggle('sys-off', !me.sys); window.NLRC_PERM.set(d.perm); pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -174,13 +175,18 @@
   // 이름 옆의 「직급 / 직책 / 팀」. 꼭 적어야 할 것이 비어 있으면 안내
   function pos() {
     var p = me.profile; if (!p) return '';
-    var t = [p.rank, p.role, p.team].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / '), need = p.free !== undefined ? [!p.mail && '이메일', !p.team && !p.free && '소속팀'].filter(Boolean).join('·') : !p.mail ? (p.rank === undefined ? '이메일·직책·소속팀' : '이메일·직급·소속팀') : p.rank === '' ? '직급' : '';
+    var t = [p.rank, medal() ? '' : p.role, p.team].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / '), need = p.free !== undefined ? [!p.mail && '이메일', !p.team && !p.free && '소속팀'].filter(Boolean).join('·') : !p.mail ? (p.rank === undefined ? '이메일·직책·소속팀' : '이메일·직급·소속팀') : p.rank === '' ? '직급' : '';
     return (t ? ' <em>' + esc(t) + '</em>' : '') + (need ? ' <small id="mbNeed">' + need + ' 입력 필요</small>' : '');
   }
+  // 왕관 표시(구글 코드의 비공개 표에서 정함). 보이기만 하고 권한과는 관계가 없습니다
+  var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2.6 7.6l4.9 4.1L12 4.2l4.5 7.5 4.9-4.1-1.9 10.2h-15zM4.5 19.2h15v2h-15z"/><circle cx="2.6" cy="6.6" r="1.5"/><circle cx="12" cy="3.2" r="1.6"/><circle cx="21.4" cy="6.6" r="1.5"/></svg>';
+  // 팀장·선임팀장은 메달. 직책은 법인이 정한 표에서 오고, 승인 전에는 붙이지 않습니다
+  function medal() { var r = (me.profile || {}).role; return !me.badge && !me.until && (r === '팀장' || r === '선임팀장') ? r : ''; }
+  var MEDAL = function (two) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5.5 2h4.6l3 7H8.6zM18.5 2h-4.6l-3 7h4.5z"/><circle cx="12" cy="15" r="7" fill="currentColor"/>' + (two ? '<circle cx="12" cy="15" r="5.2" fill="none" stroke="#fff" stroke-width="1.1"/>' : '') + '<path fill="#fff" d="M12 11.2l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z"/></svg>'; };
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
-    s.innerHTML = '<button type="button" data-a="info">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '<span id="mbPos">' + pos() + '</span></button><button type="button" data-a="out">로그아웃</button>';
+    s.innerHTML = '<button type="button" data-a="info"' + (me.badge ? ' class="mb-gold"' : medal() ? ' class="mb-has"' : '') + '>' + (me.badge ? '<i class="mb-ad">' + CROWN + esc(me.badge) + '</i>' : '') + (medal() ? '<i class="mb-md' + (medal() === '팀장' ? '' : ' two') + '">' + MEDAL(medal() !== '팀장') + medal() + '</i>' : '') + '<span class="mb-nm">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '<span id="mbPos">' + pos() + '</span></span></button><button type="button" data-a="out">로그아웃</button>';
     s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else info(); });
     h.appendChild(s);
   }
@@ -258,10 +264,10 @@
   }
   function officeAdmin(o, pw) {
     var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error(''), { code: 'auth' }));
-    o.t = 'office'; o.pw = p;
+    o.t = 'office'; o.token = token(); o.pw = p;
     return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
   }
-  // part: 관리자 창의 메뉴(members 회원 관리, perm 개인별 권한, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
+  // part: 시스템 관리 창의 메뉴(members 회원 관리, perm 개인별 권한, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
   function mount(parent, part) {
     var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
     var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true;   // 결재라인(office.js)
@@ -274,7 +280,7 @@
     }
     function act(o) {
       if (!apw) return login('비밀번호를 다시 넣어 주세요.');
-      o.t = 'admin'; o.pw = apw; var m = w.querySelector('.st-err'); if (m) m.textContent = '불러오는 중입니다.';
+      o.t = 'admin'; o.token = token(); o.pw = apw; var m = w.querySelector('.st-err'); if (m) m.textContent = '불러오는 중입니다.';
       return send(o).then(draw, function (e) { if (e.code === 'auth') { apw = ''; login(e.message); } else if (m) m.textContent = e.message; });
     }
     function draw(d) {

@@ -22,6 +22,7 @@ var SHEET = '회원';
 var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분', '직급'];
 var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14, rank: 15 };
 // 직급과 직책은 본인이 고르지 않고 법인이 정한 표로 정합니다(노무사님 결정, 2027. 1. 1.). 표는 공개하지 않으므로 이 저장소에는 비워 두고, 구글에 붙여 넣는 코드에만 적습니다.
+// badge 를 적은 사람은 승인된 뒤 이름 앞에 왕관과 그 글자가 나옵니다. 보이기만 할 뿐이고 어떤 권한도 이 값으로 정하지 않습니다
 // 한 번 적어 붙이면 구글 프로젝트의 스크립트 속성에도 남아, 나중에 표가 빈 코드를 붙여도 그대로 쓰입니다
 var RANK_TABLE = null;
 var TEAMLESS = ['준파트너', '파트너보', '파트너'];              // 소속팀을 비워도 되는 직급
@@ -113,7 +114,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? rankOf_(m.name).badge : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -139,7 +140,7 @@ function table_() {
   var s = JSON.stringify(RANK_TABLE); if (s !== old) p.setProperty('RANK_TABLE', s);
   return TABLE_ = RANK_TABLE;
 }
-function rankOf_(name) { var t = table_(), k = String(name || '').replace(/\s/g, ''), x = (k !== '*' && Object.prototype.hasOwnProperty.call(t, k) ? t[k] : t['*']) || {}; return { rank: x.rank || '', role: x.role || '', labels: x.labels || {} }; }
+function rankOf_(name) { var t = table_(), k = String(name || '').replace(/\s/g, ''), x = (k !== '*' && Object.prototype.hasOwnProperty.call(t, k) ? t[k] : t['*']) || {}; return { rank: x.rank || '', role: x.role || '', labels: x.labels || {}, badge: x.badge || '', owner: x.owner === true }; }
 function free_(name) { return TEAMLESS.indexOf(rankOf_(name).rank) >= 0; }
 
 /* ---------- 생일(선택 항목) ---------- */
@@ -204,15 +205,35 @@ function leave_(r) {
 // 채팅 코드(Chat.gs)가 있으면 그 회원의 열려 있는 채팅을 끊습니다. 탈퇴·삭제면 의견서 권한과 올린 사람 이름(Opinion.gs), 업무현황 권한(Work.gs), 기능 권한(Perm.gs)도 지웁니다
 function chatEnd_(m, gone) { if (gone && typeof pmOut_ === 'function') pmOut_(m); if (gone && typeof wkOut_ === 'function') wkOut_(m); if (gone && typeof opOut_ === 'function') opOut_(m); if (typeof chatOut_ === 'function') chatOut_(m, gone); }
 
+/* ---------- 시스템 관리자 계정 ---------- */
+// 시스템 관리는 한 사람의 계정에서만 열립니다(노무사님 결정, 2027. 1. 1.). 비공개 표(RANK_TABLE)에서 owner 로 적은 사람이 비밀번호를 맞게 넣고 처음 열 때
+// 그 계정의 회원번호가 스크립트 속성 SYS_OWNER 에 적히고, 그 뒤로는 이름이 같아도 다른 계정은 열 수 없습니다. 표에 owner 가 없으면 비밀번호만 확인합니다
+function ownerNo_() { return PropertiesService.getScriptProperties().getProperty('SYS_OWNER') || ''; }
+function ownerSet_() { var t = table_(); return !!ownerNo_() || Object.keys(t).some(function (k) { return t[k].owner === true; }); }
+function sys_(m) {
+  if (!ownerSet_()) return true;
+  var no = ownerNo_(); if (no === m.no) return true;
+  if (no && byNo_(no)) return false;                                // 정해진 계정이 지워졌으면 다시 이름으로 찾습니다
+  if (!rankOf_(m.name).owner) return false;
+  var k = function (s) { return String(s).replace(/\s/g, ''); };
+  return m.st === '정상' || rows_().map(view_).filter(function (x) { return k(x.name) === k(m.name); }).length === 1;
+}
+// 계정을 잃어버렸을 때 Apps Script 편집기에서 직접 실행합니다. 고정된 계정이 풀리고, 표에 owner 로 적은 이름의 계정으로 다시 열면 그 계정으로 고정됩니다
+function resetOwner() { PropertiesService.getScriptProperties().deleteProperty('SYS_OWNER'); Logger.log('시스템 관리자 계정 고정을 풀었습니다. 새 계정으로 로그인해 「시스템 관리」를 여세요.'); }
+
 /* ---------- 회원 관리 ---------- */
 function admin_(r) {
+  var own = ownerSet_(), m = own ? member_(r.token) : null;          // 비밀번호를 보기 전에 계정부터 확인합니다
+  if (own && !sys_(m)) fail_('시스템 관리는 정해진 시스템 관리자 계정으로 로그인해야 열 수 있습니다.', 'auth');
   var c = CacheService.getScriptCache(), n = Number(c.get('admin')) || 0;
   if (n >= FAIL_MAX) fail_('비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤 다시 해 주세요.', 'auth');
   if (String(r.pw || '') !== ADMIN_PASSWORD) { c.put('admin', String(n + 1), FAIL_SEC); fail_('회원 관리 비밀번호가 맞지 않습니다.', 'auth'); }
   c.remove('admin');
+  if (own && ownerNo_() !== m.no) PropertiesService.getScriptProperties().setProperty('SYS_OWNER', m.no);   // 처음 연 계정으로 고정
   var hit = null;
   if (r.act && r.act !== 'list') locked_(function () {
     var x = hit = byNo_(String(r.no || '')); if (!x) fail_('회원을 찾을 수 없습니다.');
+    if (own && x.no === m.no && (r.act === 'stop' || r.act === 'del')) fail_('시스템 관리자 본인의 계정은 정지하거나 삭제할 수 없습니다.');
     if (r.act === 'ok') cell_(x, C.st, '정상');
     else if (r.act === 'stop') cell_(x, C.st, '정지');
     else if (r.act === 'del') sheet_().deleteRow(x.n);
