@@ -403,9 +403,9 @@
         if (d.item) ITEMS.unshift(dress(d.item)); if (d.item && p.pages.length) TEXT[d.item.id] = p.pages;
         var lay = '';
         if (d.id && CAN.copy && layable(p)) try { p.st = '올렸습니다. 서식 PDF를 만드는 중입니다'; stat(p); await keep(d.id, await layMake(p)); if (d.item) d.item.copy = true; lay = ' 서식 PDF도 만들었습니다.'; } catch (err) { lay = ' 서식 PDF는 만들지 못했습니다. ' + err.message + (CAN.see ? ' 의견서의 「관리」에서 다시 할 수 있습니다.' : ''); } if (g !== gen) return;
-        p.done = true; n++; p.st = '「' + v.top.map(M.label).join(', ') + '」에 넣었습니다.' + (d.pt && PT() ? ' ' + PT().said(d.pt) : '') + lay; if (d.pt === 'wait') up = p;
+        p.done = true; n++; p.st = '「' + v.top.map(M.label).join(', ') + '」에 넣었습니다.' + (d.pt && PT() ? ' ' + PT().said(d.pt, '의견서') : '') + lay; if (d.pt === 'wait') up = p;
       } catch (err) { if (g !== gen) return; p.bad = true; bad++; p.st = why(err); }
-      cards(); if (up) { window.NLRC_MEMBER.gain('의견서', 3, elOf(up)); up = null; }
+      cards(); if (up) { window.NLRC_MEMBER.gain('의견서', elOf(up)); up = null; }
     }
     busy = false; w.querySelector('#opForm [type=submit]').disabled = false; cards();
     say(m, n + '건을 올렸습니다.' + (bad ? ' ' + bad + '건은 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad); tell();
