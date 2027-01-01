@@ -75,9 +75,9 @@ function wkShow_(x) {
 function wkVals_(v) {
   v = v || {};
   var st = String(v.st || ''), title = clean_(v.title, 200), d = function (s, t) { if (!s) return ''; var y = ofDay_(s); if (!y) fail_(t + '를 확인해 주세요.'); return y; };
-  if (st !== '진행중' && st !== '완료') fail_('진행상황을 골라 주세요.');
+  if (st !== '진행중' && st !== '완료') fail_('진행상황을 선택해 주세요.');
   if (!title) fail_('세부 업무 내용을 적어 주세요.');
-  var type = String(v.type || ''); if (type && WK_TYPES.indexOf(type) < 0) fail_('유형을 골라 주세요.');
+  var type = String(v.type || ''); if (type && WK_TYPES.indexOf(type) < 0) fail_('유형을 선택해 주세요.');
   var from = d(v.from, '착수일자'), to = d(v.to, '완료일자'), f1 = wkFee_(v.fee1), f2 = wkFee_(v.fee2);
   var four = function (a) { a = (Array.isArray(a) ? a : []).map(function (s) { return clean_(s, 40); }).filter(String).slice(0, 4); while (a.length < 4) a.push(''); return a; }, per = four(v.per);
   // 1보다 작은 금액은 성공보수 비율(0.1 = 10%)이라 총금액에 더하지 않습니다
@@ -127,7 +127,7 @@ function wkAdmin_(r) {
     var P = wkPerms_(), sh = ofSheet_(WK_PERM);
     (Array.isArray(r.items) ? r.items : []).forEach(function (i) {
       var x = all.filter(function (y) { return y.no === i.no; })[0]; if (!x) fail_('회원을 찾을 수 없습니다. 새로 고쳐 확인해 주세요.');
-      if (WK_GRADES.indexOf(i.grade) < 0) fail_('권한을 골라 주세요.');
+      if (WK_GRADES.indexOf(i.grade) < 0) fail_('권한을 선택해 주세요.');
       var v = [txt_(x.no), txt_(x.id), txt_(x.name), i.grade, txt_(clean_(i.team, 40)), new Date()];
       if (P[x.no]) sh.getRange(P[x.no].n, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
     });

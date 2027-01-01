@@ -82,7 +82,7 @@ function opVals_(r) {
     top: (Array.isArray(r.top) ? r.top : []).map(function (t) { return clean_(t, 40).replace(/\|/g, ''); }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).slice(0, OP_TOPS) };
   if (!f.co) fail_('회사명을 적어 주세요.');
   if (!f.title) fail_('제목을 적어 주세요.');
-  if (!f.top.length) fail_('목차를 골라 주세요.');
+  if (!f.top.length) fail_('목차를 선택해 주세요.');
   return f;
 }
 function opAdd_(c, r) {

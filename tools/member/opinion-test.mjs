@@ -80,7 +80,7 @@ try {
   ok(await a.locator('.op-up').nth(1).locator('[data-act=sug][aria-pressed=true]').textContent() === '✓ ' + S + ' 징계해고' && /추천할 목차를 찾지 못했습니다/.test(await a.locator('.op-up').nth(3).textContent()), '목차 추천, 근거가 없으면 추천하지 않음');
   await a.click('#opForm [type=submit]'); ok(/1건에 빈칸/.test(await a.textContent('#opMsg')), '빈칸이 있으면 올리지 않음');
   const n = a.locator('.op-up').nth(3); await n.locator('[data-f=co]').fill('다라상사'); await n.locator('[data-act=choose]').click(); await a.fill('#opPQ', '사용 촉진'); await a.click('#opPF button >> nth=0'); await a.waitForTimeout(400); await a.locator('#opPMap .op-row[data-id="제60조"]').click(); await shot(a, '3_목차_고르기');
-  ok(await a.textContent('#opPS') === '고른 목차: 제61조 연차 유급휴가의 사용 촉진, 제60조 연차 유급휴가', '목차 창에서 직접 고름'); await a.click('[data-act=pdone]');
+  ok(await a.textContent('#opPS') === '선택한 목차: 제61조 연차 유급휴가의 사용 촉진, 제60조 연차 유급휴가', '목차 창에서 직접 고름'); await a.click('[data-act=pdone]');
   ok(/^4건을 올렸습니다/.test(await send(a)) && books['의견서'].length === 5 && books['의견서'][1][4] === '김올림', '권한 없는 회원도 올릴 수 있음'); await a.click('#opForm [data-act=up]');
   await a.click('[data-nav="2"]'); await a.waitForTimeout(400); await row(a, S).click(); ok(/검색 권한이 없습니다/.test(await a.textContent('#opDlg')), '권한 없는 회원은 볼 수 없음'); await a.click('#opDlg [data-act=close]');
   ok(!seen.join().includes('가나다전자') && !seen.join().includes('영업팀장'), '권한 없는 회원에게 회사명·제목을 보내지 않음');
@@ -90,7 +90,7 @@ try {
   /* 첫 장 오른쪽 위의 날짜: PDF(글 순서가 뒤에 있음)와 워드 머리글 */
   const pp = await br.newPage(); await pp.setContent(`<body style="font:16px sans-serif"><h1 style="margin-top:80px">연차휴가 사용촉진 절차 검토의견서</h1><p>주식회사 가나다전자 귀중</p><p>질의하신 내용을 다음과 같이 검토하였습니다. ${'연차휴가 사용촉진은 서면으로 하여야 합니다. '.repeat(12)}</p><p>2025. 5. 2. 공인노무사 홍길동</p><div style="position:absolute;right:20px;top:10px">2025. 4. 28.</div></body>`); const pdf = await pp.pdf({ format: 'A4' }); await pp.close();
   await upload(a, [{ name: '위쪽날짜.pdf', mimeType: 'application/pdf', buffer: pdf }, { name: '머리글날짜.docx', mimeType: 'application/octet-stream', buffer: HEADDOC }], -1);
-  ok(!await a.locator('.op-place [data-act=sug]').count() && /대분류를 고르면/.test(await a.locator('.op-place').first().textContent()) && !/스캔본/.test(await a.locator('.op-up').nth(0).locator('.fm-hint').textContent()), '대분류를 고르기 전에는 추천하지 않음');
+  ok(!await a.locator('.op-place [data-act=sug]').count() && /대분류를 선택하면/.test(await a.locator('.op-place').first().textContent()) && !/스캔본/.test(await a.locator('.op-up').nth(0).locator('.fm-hint').textContent()), '대분류를 고르기 전에는 추천하지 않음');
   const dv = [await vals(a, 0), await vals(a, 1)].map(v => v.split('|').pop()); ok(dv.join() === '2025-04-28,2025-06-17' && /첫 장 위쪽의/.test(await a.locator('.op-up').nth(0).textContent()), '첫 장 오른쪽 위 날짜를 PDF와 워드 머리글에서 읽음 ' + dv); await shot(a, '15_위쪽_날짜'); await a.click('#opForm [data-act=up]');
   /* 대분류를 고르면 그 법령에서 추천 */
   await upload(a, [F('교섭.docx', ['교섭창구 단일화와 불법파견 검토의견서', '수신: 가상물류 주식회사', '노동조합법 제29조의2에 따른 교섭창구 단일화 절차를 본다. 교섭대표노동조합 교섭요구', '파견법 제6조의2에 따른 직접고용 의무를 본다. 불법파견 불법파견'])], -1);

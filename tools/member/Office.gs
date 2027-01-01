@@ -39,7 +39,7 @@ function office_(r) {
 /* ---------- 휴가 등 신청 ---------- */
 function ofSubmit_(m, r) {
   var team = clean_(r.team, 40), kind = clean_(r.kind, 40), from = ofDay_(r.from), to = ofDay_(r.to);
-  if (!team) fail_('소속팀을 골라 주세요.');
+  if (!team) fail_('소속팀을 선택해 주세요.');
   if (!kind) fail_('휴가 종류를 적어 주세요.');
   if (!from || !to) fail_('휴가기간을 적어 주세요.');
   if (to < from) fail_('휴가 종료일이 시작일보다 빠릅니다.');
@@ -124,7 +124,7 @@ function ofBooked_(day) {
 function ofRoomFree_(v, id) {
   var p = v.map(function (s) { return s.slice(1); }), day = p[0], room = p[6], t = p[3].split('~'); if (!room) return;   // 앞의 ' 를 뗌
   var hit = ofBooked_(day).filter(function (x) { var y = x.time.split('~'); return x.id !== id && x.room === room && t[0] < y[1] && y[0] < t[1]; })[0];
-  if (hit) fail_(room + '은 ' + hit.time + '에 이미 예약되어 있습니다(' + hit.name + '). 다른 시간대를 골라 주세요.', 'busy');
+  if (hit) fail_(room + '은 ' + hit.time + '에 이미 예약되어 있습니다(' + hit.name + '). 다른 시간대를 선택해 주세요.', 'busy');
 }
 // 날짜부터 회의실까지 시트에 적을 값. 등록과 수정이 같이 씁니다
 function ofOutVals_(r) {
@@ -132,8 +132,8 @@ function ofOutVals_(r) {
   if (!day) fail_('날짜를 적어 주세요.');
   if (!name) fail_('이름을 적어 주세요.');
   if (!place) fail_('외근지를 적어 주세요.');
-  if (room && OF_ROOMS.indexOf(room) < 0) fail_('회의실을 골라 주세요.');
-  if (!/^([01]\d|2[0-3]):[0-5]\d~(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(time)) fail_('시작 시각과 종료 시각을 골라 주세요. 고르는 칸이 보이지 않으면 화면을 새로 고쳐 주세요.');
+  if (room && OF_ROOMS.indexOf(room) < 0) fail_('회의실을 선택해 주세요.');
+  if (!/^([01]\d|2[0-3]):[0-5]\d~(([01]\d|2[0-3]):[0-5]\d|24:00)$/.test(time)) fail_('시작 시각과 종료 시각을 선택해 주세요. 선택하는 칸이 보이지 않으면 화면을 새로 고쳐 주세요.');
   if (t[0] >= t[1]) fail_('종료 시각은 시작 시각보다 늦어야 합니다.');
   var mates = clean_(r.mates, 200).split(/[,，、]/).map(function (s) { return s.trim(); }).filter(function (s, i, a) { return s && s !== name && a.indexOf(s) === i; }).join(', ');
   return [day, name, place, time, clean_(r.memo, 200), mates, room].map(txt_);
@@ -182,7 +182,7 @@ function ofLineSave_(r, who) {
   var team = clean_(r.team, 40), v = [txt_(team)];
   if (!team) fail_('팀 이름을 적어 주세요.');
   var nos = (Array.isArray(r.nos) ? r.nos : []).slice(0, OF_STEPS).filter(String);
-  if (!nos.length) fail_('1차 결재권자를 골라 주세요.');
+  if (!nos.length) fail_('1차 결재권자를 선택해 주세요.');
   nos.forEach(function (no) {
     var a = who.filter(function (x) { return x.no === no && x.st !== '정지'; })[0]; if (!a) fail_('결재권자를 회원 목록에서 찾을 수 없습니다.');
     v.push(txt_(a.no), txt_(a.name));

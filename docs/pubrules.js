@@ -122,9 +122,9 @@
     var mi = $('pbMin') && $('pbMin').value; if (mi) CMP.mins = [mi]; CMP.year = $('pbYear') ? $('pbYear').value : '';
     if (t && !key) { var o = named(t); if (o >= 0) CMP.orgs = [o]; }
     dlg.className = 'wide';
-    dlg.innerHTML = H.top('각사별 비교', '공공기관 규정의 같은 조항을 기관별로 나란히 봅니다') + '<div class="fm-ctl"><label>분류<select id="pcG"><option value="' + IX.groups.length + '"' + (CMP.g === IX.groups.length ? ' selected' : '') + '>전체 규정</option>' + groups(CMP.g) + '</select></label><label>조항<select id="pcKey"></select></label><label>연도<select id="pcYear"></select></label><label>직접 찾기<input type="search" id="pcWord" placeholder="예) 경조금"></label><label>기관 고르기<input type="search" id="pcOrg" list="pbOrgs2" placeholder="기관명을 넣으면 그 기관만 비교"></label><datalist id="pbOrgs2">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist></div>' +
-      '<fieldset class="fm-biz" id="pcType"><legend>기관유형 <small>고르지 않으면 모든 유형</small></legend>' + types().map(function (t) { return '<label><input type="checkbox" value="' + H.esc(t) + '"' + (CMP.types.indexOf(t) >= 0 ? ' checked' : '') + '>' + H.esc(t) + '</label>'; }).join('') + '</fieldset>' +
-      '<fieldset class="fm-biz" id="pcMin"><legend>주무부처 <small>고르지 않으면 모든 부처</small></legend>' + mins().map(function (m) { return '<label><input type="checkbox" value="' + H.esc(m[0]) + '"' + (CMP.mins.indexOf(m[0]) >= 0 ? ' checked' : '') + '>' + H.esc(m[0]) + ' (' + m[1] + '곳)</label>'; }).join('') + '</fieldset><div class="fm-chips" id="pcOrgs"></div><div class="fm-bd" id="pcBody"></div>';
+    dlg.innerHTML = H.top('각사별 비교', '공공기관 규정의 같은 조항을 기관별로 나란히 봅니다') + '<div class="fm-ctl"><label>분류<select id="pcG"><option value="' + IX.groups.length + '"' + (CMP.g === IX.groups.length ? ' selected' : '') + '>전체 규정</option>' + groups(CMP.g) + '</select></label><label>조항<select id="pcKey"></select></label><label>연도<select id="pcYear"></select></label><label>직접 찾기<input type="search" id="pcWord" placeholder="예) 경조금"></label><label>기관 선택<input type="search" id="pcOrg" list="pbOrgs2" placeholder="기관명을 넣으면 그 기관만 비교"></label><datalist id="pbOrgs2">' + IX.orgs.map(function (o) { return '<option value="' + H.esc(o[0]) + '">'; }).join('') + '</datalist></div>' +
+      '<fieldset class="fm-biz" id="pcType"><legend>기관유형 <small>선택하지 않으면 모든 유형</small></legend>' + types().map(function (t) { return '<label><input type="checkbox" value="' + H.esc(t) + '"' + (CMP.types.indexOf(t) >= 0 ? ' checked' : '') + '>' + H.esc(t) + '</label>'; }).join('') + '</fieldset>' +
+      '<fieldset class="fm-biz" id="pcMin"><legend>주무부처 <small>선택하지 않으면 모든 부처</small></legend>' + mins().map(function (m) { return '<label><input type="checkbox" value="' + H.esc(m[0]) + '"' + (CMP.mins.indexOf(m[0]) >= 0 ? ' checked' : '') + '>' + H.esc(m[0]) + ' (' + m[1] + '곳)</label>'; }).join('') + '</fieldset><div class="fm-chips" id="pcOrgs"></div><div class="fm-bd" id="pcBody"></div>';
     $('pcG').addEventListener('change', function () { CMP.g = +this.value; yrs(); keys(); show(); });
     $('pcYear').addEventListener('change', function () { CMP.year = this.value; show(); });
     $('pcMin').addEventListener('change', function () { CMP.mins = [].map.call(this.querySelectorAll('input:checked'), function (c) { return c.value; }); show(); });
@@ -169,7 +169,7 @@
       COLS = COLS.concat(loose); M.shown = 0;                 // 제목이 같은 조항을 앞에, 본문에만 나오는 조항을 뒤에
       var a = COLS.length - loose.length;
       $('pcBody').innerHTML = COLS.length ? '<div class="lw-hint pb-sum">제목이 같은 조항이 있는 규정 ' + a.toLocaleString('ko-KR') + '건' + (loose.length ? ', 본문에 관련 문구가 있는 규정 ' + loose.length.toLocaleString('ko-KR') + '건' : '') + (none ? ', 찾지 못한 규정 ' + none.toLocaleString('ko-KR') + '건' : '') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div><div class="fm-cols" id="pcCols"></div>' :
-        '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 기관을 바꿔 보세요.' : '고른 조건에 맞는 규정이 없습니다.') + '</div>';
+        '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 기관을 바꿔 보세요.' : '선택한 조건에 맞는 규정이 없습니다.') + '</div>';
       if (COLS.length) cols(re);
     }).catch(function (e) { if (c === CS && $('pcBody')) $('pcBody').innerHTML = '<div class="lw-empty">' + H.esc(e.message) + '</div>'; });
   }

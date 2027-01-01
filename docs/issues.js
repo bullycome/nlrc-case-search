@@ -17,7 +17,7 @@
   w.innerHTML =
     '<div class="panel is-top">' +
     '<div class="lw-seg" id="isSeg"><button type="button" data-v="day" class="on">금일 노동이슈</button><button type="button" data-v="week">금주 주요 노동이슈</button><button type="button" data-v="policy">주요 정책 동향</button></div>' +
-    '<select id="isPick" title="날짜 고르기"></select>' +
+    '<select id="isPick" title="날짜 선택"></select>' +
     '<span class="is-sched" id="isSched">매일 02시 갱신</span>' +
     '</div>' +
     '<div id="isMain"><div class="lw-card lw-empty">불러오는 중입니다.</div></div>';
@@ -106,7 +106,7 @@
         return '<div class="is-topic"><div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + '</div>' +
           '<div class="s">' + esc(t.summary) + '</div>' + articles(t.articles) +
           (t.related && t.related.length ? '<div class="is-rel">관련 고용노동부 자료: ' + t.related.map(function (u) { return link(u, '원문'); }).join(', ') + '</div>' : '') + '</div>';
-      }).join('') : '<div class="lw-empty">이 기간에 고른 기사가 없습니다.</div>') + '</section>';
+      }).join('') : '<div class="lw-empty">이 기간에 선택한 기사가 없습니다.</div>') + '</section>';
     h += moelBlock(BNAME.policy, m.policy, false, d.checkedAt);
     h += moelBlock(BNAME.lawmaking, m.lawmaking, false, d.checkedAt);
     var law = ['revision', 'instruction'].filter(function (k) { return m[k] && m[k].length; });

@@ -63,10 +63,10 @@ function chUid_(idt) {
 /* ---------- 방 ---------- */
 function chRoom_(m, r) {
   var me = chKey_(m.no), to = chPeople_(r.to, me), now = Date.now(), up = {}, id, name = clean_(r.name, 40);
-  if (!to.length) fail_('대화할 사람을 골라 주세요.');
+  if (!to.length) fail_('대화할 사람을 선택해 주세요.');
   return locked_(function () {
     if (r.group !== true) {
-      if (to.length !== 1) fail_('1:1 대화는 한 사람만 고를 수 있습니다.');
+      if (to.length !== 1) fail_('1:1 대화는 한 사람만 선택할 수 있습니다.');
       id = 'd' + sign_('chat-room:' + [me, to[0].k].sort().join()).slice(0, 24);      // 두 사람의 방은 늘 하나
       if (chCall_('get', '/rooms/' + id)) return { ok: true, id: id };
       up['rooms/' + id] = { t: 'd', by: me, at: now, m: chIn_([me, to[0].k], now) };
@@ -88,7 +88,7 @@ function chInvite_(m, r) {
     var room = chMine_(r.id, me), now = Date.now(), up = {};
     if (room.t !== 'g') fail_('1:1 대화에는 초대할 수 없습니다. 단체 채팅방을 만들어 주세요.');
     var to = chPeople_(r.to, me).filter(function (x) { return !room.m[x.k]; });
-    if (!to.length) fail_('초대할 사람을 골라 주세요.');
+    if (!to.length) fail_('초대할 사람을 선택해 주세요.');
     if (Object.keys(room.m).length + to.length > CH_PEOPLE) fail_('한 방에는 ' + CH_PEOPLE + '명까지 들어갈 수 있습니다.');
     to.forEach(function (x) { up['rooms/' + r.id + '/m/' + x.k] = now; up['mine/' + x.k + '/' + r.id] = now; });   // 들어온 때부터의 대화만 보입니다
     chNote_(up, r.id, now, m.name + ' 님이 ' + to.map(function (x) { return x.n; }).join(', ') + ' 님을 초대했습니다.');

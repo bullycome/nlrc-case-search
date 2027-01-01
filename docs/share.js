@@ -94,7 +94,7 @@
     e.preventDefault();
     if (busy) return;
     var f = $('shFile').files[0], ext = f ? (/\.([a-z0-9]+)$/i.exec(f.name) || ['', ''])[1].toLowerCase() : '';
-    if (!f) return msg('shMsg', '파일을 골라 주세요.');
+    if (!f) return msg('shMsg', '파일을 선택해 주세요.');
     if (EXTS.indexOf(ext) < 0) return msg('shMsg', '올릴 수 없는 파일 형식입니다.');
     if (f.size > MAX) return msg('shMsg', '파일이 20MB를 넘습니다.');
     if (!f.size) return msg('shMsg', '빈 파일입니다.');

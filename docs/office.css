@@ -79,7 +79,7 @@
 .of-bk small{display:block;color:var(--muted);font-size:11.5px}
 .of-bk.can{cursor:pointer}
 .of-bk.can:hover{background:#c9e6cf}
-.of-pm .of-bk{font-size:11.5px}
+.of-pm .of-bk{padding-top:0;font-size:11.5px;line-height:18px;white-space:nowrap;text-overflow:ellipsis}
 .of-pw{display:grid;grid-template-columns:48px repeat(7,minmax(0,1fr));border:1px solid var(--line)}
 .of-wd{display:flex;flex-direction:column;border-left:1px solid var(--line)}
 .of-wd .h{padding:6px;border-bottom:1px solid var(--line);background:#f4f6f3;font-size:12.5px;font-weight:700;text-align:center}
