@@ -49,8 +49,12 @@
     return o;
   }
 
-  async function build(title, s, each) {                        // each(add): 쪽 그림을 차례로 add(canvas, 사진인지)
-    var f = new Pdf(), N = notice(s), codes = {}, n = 0, L = [], kids = [], root = f.id(), pages = f.id(), font = f.id();
+  function colored(c) {                                         // 색이 있는 쪽인지(띄엄띄엄 봅니다)
+    var d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, n = 0; for (var i = 0; i < d.length; i += 28) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 40 && ++n > 60) return true; return false;
+  }
+
+  async function build(title, s, each) {                        // each(add): 쪽 그림을 차례로 add(canvas, 사진인지). s 가 없으면 이용 조건도 넣지 않습니다(서식 PDF 보관용)
+    var f = new Pdf(), N = s ? notice(s) : [' '], codes = {}, n = 0, L = [], kids = [], root = f.id(), pages = f.id(), font = f.id();
     N.forEach(function (t) { var l = ''; t.split(' ').forEach(function (w) { if ((l + w).length > 78) { L.push(l); l = ''; } l += w + ' '; }); L.push(l); });
     L.join('').split('').forEach(function (c) { if (!codes[c]) codes[c] = ++n; });
     var text = 'BT /F 6 Tf 3 Tr 8 TL 40 ' + (PH - 20) + ' Td ' + L.map(function (l) { return '<' + l.split('').map(function (c) { return codes[c].toString(16).padStart(4, '0'); }).join('') + '> Tj T*'; }).join('\n') + ' ET\n';
@@ -71,8 +75,9 @@
     f.obj(uni, '<< /Length @ >>', enc.encode('/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n' + m + 'endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend'));
     f.obj(font, '<< /Type /Font /Subtype /Type0 /BaseFont /AAAAAA+Blank /Encoding /Identity-H /DescendantFonts [' + cf + ' 0 R] /ToUnicode ' + uni + ' 0 R >>');
     var terms = xml(N.join('\n')), alt = function (t) { return '<rdf:Alt><rdf:li xml:lang="x-default">' + t + '</rdf:li></rdf:Alt>'; };
+    if (!s) terms = '';
     f.obj(meta, '<< /Type /Metadata /Subtype /XML /Length @ >>', enc.encode('<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:tdm="http://www.w3.org/ns/tdmrep/"><dc:title>' + alt(xml(title)) + '</dc:title><dc:rights>' + alt(terms) + '</dc:rights><xmpRights:Marked>True</xmpRights:Marked><xmpRights:UsageTerms>' + alt(terms) + '</xmpRights:UsageTerms><tdm:reservation>1</tdm:reservation></rdf:Description></rdf:RDF></x:xmpmeta>\n<?xpacket end="r"?>'));
-    f.obj(info, '<< /Title <FEFF' + hex(title) + '> /Subject <FEFF' + hex(N[0] + ' ' + N[1]) + '> >>');
+    f.obj(info, '<< /Title <FEFF' + hex(title) + '> /Subject <FEFF' + hex(s ? N[0] + ' ' + N[1] : '') + '> >>');
     f.obj(pages, '<< /Type /Pages /Count ' + kids.length + ' /Kids [' + kids.map(function (k) { return k + ' 0 R'; }).join(' ') + '] >>');
     f.obj(root, '<< /Type /Catalog /Pages ' + pages + ' 0 R /Metadata ' + meta + ' 0 R /Lang (ko-KR) >>');
     return f.end(root, info);
@@ -100,9 +105,10 @@
       await shut();
     });
   }
-  // 글자를 읽지 못한 스캔본과 사진: 원본 그림 위에 찍습니다. src 는 ocr.js 의 NLRC_PICTURES
+  // 서식 PDF, 글자를 읽지 못한 스캔본, 사진: 쪽 그림 위에 찍고, 받은 사람 줄은 원본을 가리지 않게 쪽 아래에 덧붙입니다. src 는 ocr.js 의 NLRC_PICTURES
   function photo(d, src) {
-    return build(d.title, d.stamp, async function (add) { try { for (var i = 0; i < src.n; i++) { var c = await src.get(i), g = c.getContext('2d'); mark(g, c.width, c.height, d.stamp); foot(g, c.width, c.height, d.stamp, i + 1); await add(c, true); } } finally { src.end(); } });
+    return build(d.title, d.stamp, async function (add) { try { for (var i = 0; i < src.n; i++) { var p = await src.get(i), c = canvas(p.width, p.height + Math.round(104 * p.width / W)), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(p, 0, 0); p.width = p.height = 0; mark(g, c.width, c.height, d.stamp); foot(g, c.width, c.height, d.stamp, i + 1); await add(c, colored(c)); } } finally { src.end(); } });
   }
-  window.NLRC_OPPDF = { text: text, photo: photo };
+  function copy(src) { return build('의견서', null, async function (add) { try { for (var i = 0; i < src.n; i++) { var c = await src.get(i); await add(c, colored(c)); } } finally { src.end(); } }); }
+  window.NLRC_OPPDF = { text: text, photo: photo, copy: copy };
 })();
