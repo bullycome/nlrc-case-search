@@ -16,6 +16,7 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--brand2)}
 .wk-n{font-variant-numeric:tabular-nums}
 .wk-t{min-width:1080px}
+.of-t.wk-t th{text-align:center;vertical-align:middle}
 .wk-t .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wk-t .d{white-space:nowrap}
 .wk-t th,.wk-t td{padding:7px 8px}
