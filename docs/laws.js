@@ -72,7 +72,7 @@
     opinion: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg>',
     rules: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.3 2.3 4.7-4.8"/></svg>'
   };
-  // 앱 이름은 모든 탭에서 같고, 지금 보는 화면 이름(h1)은 그 아래 작은 글씨(#modeName)로 나옵니다.
+  // 위쪽에는 앱 이름이 작게, 그 아래 지금 보는 화면 이름(h1, #modeName)이 크게 나옵니다.
   // 브라우저 탭 이름은 어느 화면에서나 같습니다.
   var TAB_TITLE = '홍익 업무도우미';
   var MODES = { case: { label: '노동위원회 판정례', h1: '노동위원회 판정례' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
