@@ -114,6 +114,7 @@
 #wkRoot .co-t input,#wkRoot .co-t select{box-sizing:border-box;width:100%;height:34px;padding:0 8px;border:1px solid transparent;border-radius:7px;background-color:#fff;font-size:13.5px;line-height:normal;text-overflow:ellipsis}
 #wkRoot .co-t select{padding-right:20px;border-color:var(--line);background-position:right 7px center}#wkRoot .co-t select.no{color:#b5b8b2}
 #wkRoot .co-t input[data-cf=co]{background:none;font-weight:700}#wkRoot .co-t input[data-cf=term],#wkRoot .co-t input[data-cf=memo],#wkRoot .co-t tr:hover input{border-color:var(--line)}
+#wkRoot .co-t input.soon{background-color:#ffdcd9;border-color:#f2b5b0}.co-k{padding:1px 6px;border-radius:5px;background:#ffdcd9;color:#333}
 #wkRoot .co-t input:focus,#wkRoot .co-t select:focus{border-color:var(--brand2)}#wkRoot .co-t .bad{border-color:var(--red);background-color:#fff1f0}
 #officeWrap .wk-f input[type=search]{-webkit-appearance:none;appearance:none}
 #ofOut .of-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
