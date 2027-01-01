@@ -20,7 +20,7 @@ const g = { console, Date, Logger: { log() { } }, MailApp: { getRemainingDailyQu
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19), newBlob: (d, t, n) => blob(d, n), gzip: b => blob(zlib.gzipSync(b.buf)), base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), base64Decode: s => sg(Buffer.from(s, 'base64')),
     computeHmacSha256Signature: (v, k) => sg(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => sg(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f), 'utf8');
-vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs') + '\n' + src('Perm.gs') + '\n' + src('Point.gs') + '\nfunction nwCan_() { return false; }', g); g.setup();
+vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs') + '\n' + src('Perm.gs') + '\n' + src('Point.gs') + '\nfunction nwCan_() { return false; }', g); g.setup(); g.ptProp_('PT_SELL', 'see');
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), op = (token, act, o = {}) => post({ t: 'opinion', token, act, ...o }), adm = (act, o = {}) => post({ t: 'opinion', pw: ADM, act, ...o });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 

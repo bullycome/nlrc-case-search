@@ -187,7 +187,7 @@
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
     s.innerHTML = '<button type="button" data-a="info"' + (me.badge ? ' class="mb-gold"' : medal() ? ' class="mb-has"' : '') + '>' + (me.badge ? '<i class="mb-ad">' + CROWN + esc(me.badge) + '</i>' : '') + (medal() ? '<i class="mb-md' + (medal() === '팀장' ? '' : ' two') + '">' + MEDAL(medal() !== '팀장') + medal() + '</i>' : '') + '<span class="mb-nm">' + esc(me.name) + ' 님' + (me.until ? ' <small>승인 전, ' + when(me.until) + '까지</small>' : '') + '<span id="mbPos">' + pos() + '</span></span></button><button type="button" data-a="out">로그아웃</button>';
-    s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else if (me.badge && window.NLRC_NEWS && window.NLRC_NEWS.mgr()) window.NLRC_NEWS.open(); else info(); });   // 왕관이 있는 회원은 관리자 창(news.js)
+    s.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'out') out(); else if (window.NLRC_NEWS && window.NLRC_NEWS.mgr()) window.NLRC_NEWS.open(); else info(); });   // 관리자와 시스템 관리자는 관리자 창(news.js)
     h.appendChild(s);
   }
   // 오늘 생일인 구성원 알림. 이 브라우저에서 하루에 한 번만 띄웁니다

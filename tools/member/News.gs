@@ -4,15 +4,17 @@
  * Code.gs, Office.gs 와 같은 Apps Script 프로젝트에 넣습니다. 시트는 처음 쓸 때 저절로 생깁니다.
  *
  *  - 공지사항 등록과 직책 지정은 비공개 표(RANK_TABLE)에 badge 를 적은 관리자와 시스템 관리자(owner)만 합니다. 누구인지는 로그인 표로 확인합니다.
+ *  - 시스템 관리자가 정한 직책은 「직책 지정(시스템 관리)」 시트에 따로 두고 언제나 먼저 씁니다. 관리자는 그 회원의 직책을 바꿀 수 없고, 관리자를 정하거나 푸는 일은 시스템 관리자만 합니다.
  *    관리자가 할 수 있는 일은 이 둘과 의견서 다운로드 요청의 승인(Point.gs)뿐입니다. 회원 관리, 기능 권한, 의견서 관리, 업무현황의 조회 범위는 시스템 관리에서만 바꿉니다.
  *  - 이용 순위는 동의한 회원만 셉니다. 동의하지 않은 회원의 이용량은 화면도 보내지 않고 여기에도 적지 않습니다.
  *  - 다음 주 생일도 이 동의를 한 회원만 나옵니다. 오늘 생일은 생일을 적을 때 받은 동의에 들어 있습니다.
  */
 var NW_NOTE = { name: '공지사항', head: ['번호', '내용', '등록한 회원번호', '등록한 사람', '등록 시각', '마지막 날'] };
 var NW_TITLE = { name: '직책 지정', head: ['회원번호', '아이디', '이름', '직책', '지정한 사람', '지정 시각'] };
+var NW_TOP = { name: '직책 지정(시스템 관리)', head: ['회원번호', '아이디', '이름', '직책', '지정한 사람', '지정 시각'] };   // 시스템 관리자가 정한 것
 var NW_AGREE = { name: '뉴스 바 동의', head: ['회원번호', '동의', '정한 시각'] };
 var NW_USE = { name: '이용 순위', head: ['날짜', '회원번호', '초', '기능 횟수'] };
-var NW_TITLES = ['담당노무사', '팀장', '선임팀장'];
+var NW_TITLES = ['담당노무사', '팀장', '선임팀장'], NW_MGR = '관리자';
 var NW_KEEP = 40, NW_MAX = 20;                                   // 이용량 보관 일수, 한꺼번에 올릴 수 있는 공지 수
 
 function news_(r) {
@@ -22,9 +24,9 @@ function news_(r) {
     case 'use': nwUse_(m, r); break;
     case 'agree': nwAgree_(m, r.on === true); break;
     case 'noteadd': nwMgr_(m); nwNoteAdd_(m, r); break;
-    case 'notedel': nwMgr_(m); nwNoteDel_(r); break;
-    case 'titles': nwMgr_(m); return { ok: true, titles: NW_TITLES, members: nwMembers_() };
-    case 'titleset': nwMgr_(m); nwTitleSet_(m, r); return { ok: true, titles: NW_TITLES, members: nwMembers_() };
+    case 'notedel': nwMgr_(m); nwNoteDel_(m, r); break;
+    case 'titles': nwMgr_(m); return nwTitles_(m);
+    case 'titleset': nwMgr_(m); nwTitleSet_(m, r); return nwTitles_(m);
     default: fail_('알 수 없는 요청입니다.');
   }
   return nwShow_(m);
@@ -36,20 +38,21 @@ function nwMonday_(day) { return nwAdd_(day, -((new Date(day + 'T00:00:00Z').get
 function nwDay_(v) { return v instanceof Date ? iso_(v).slice(0, 10) : String(v || ''); }
 
 /* ---------- 관리자 ---------- */
-function nwCan_(m) { return m.st === '정상' && (!!rankOf_(m.name).badge || (ownerSet_() && sys_(m))); }
+function nwOwn_(m) { return m.st === '정상' && ownerSet_() && sys_(m); }                       // 시스템 관리자
+function nwCan_(m) { return m.st === '정상' && (!!nwBadge_(m.no, m.name) || nwOwn_(m)); }
 function nwMgr_(m) { if (!nwCan_(m)) fail_('관리자만 할 수 있습니다.', 'perm'); }
 
 /* ---------- 뉴스 바 ---------- */
 function nwShow_(m) {
   var day = nwToday_(), A = nwAgreed_(), all = rows_().map(view_).filter(usable_), mon = nwAdd_(nwMonday_(day), 7), next = [];
   for (var i = 0; i < 7; i++) { var d = nwAdd_(mon, i); all.forEach(function (x) { if (x.bd && A[x.no] === 'Y' && isBday_(x.bd, x.bk, d)) next.push({ day: d, name: x.name }); }); }
-  return { ok: true, day: day, mgr: nwCan_(m), agree: A[m.no] || '', notes: nwNotes_(day), best: nwBest_(day, all, A),
+  return { ok: true, day: day, mgr: nwCan_(m), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) x.lock = true; delete x.top; return x; }), best: nwBest_(day, all, A),
     bday: all.filter(function (x) { return x.bd && isBday_(x.bd, x.bk, day); }).map(function (x) { return x.name; }), next: next };
 }
 
 /* ---------- 공지사항 ---------- */
 function nwNotes_(day) {
-  return ofRows_(NW_NOTE).map(function (x) { return { id: String(x[0]), text: String(x[1]), by: String(x[3]), at: iso_(x[4]), until: nwDay_(x[5]) }; })
+  return ofRows_(NW_NOTE).map(function (x) { return { id: String(x[0]), text: String(x[1]), by: String(x[3]), at: iso_(x[4]), until: nwDay_(x[5]), top: nwTopNo_(String(x[2]), x[3]) }; })
     .filter(function (x) { return x.id && (!x.until || x.until >= day); }).reverse();
 }
 function nwNoteAdd_(m, r) {
@@ -62,43 +65,57 @@ function nwNoteAdd_(m, r) {
     ofSheet_(NW_NOTE).appendRow([txt_(Utilities.getUuid()), txt_(t), txt_(m.no), txt_(m.name), new Date(), txt_(u)]);
   });
 }
-function nwNoteDel_(r) {
+function nwNoteDel_(m, r) {
   locked_(function () {
-    var i = ofRows_(NW_NOTE).map(function (x) { return String(x[0]); }).indexOf(String(r.id || '-'));
+    var R = ofRows_(NW_NOTE), i = R.map(function (x) { return String(x[0]); }).indexOf(String(r.id || '-'));
     if (i < 0) fail_('이미 지운 공지입니다.');
+    if (nwTopNo_(String(R[i][2]), R[i][3]) && !nwOwn_(m)) fail_('이 공지는 지울 수 없습니다.');      // 시스템 관리자의 공지는 본인만 지웁니다
     ofSheet_(NW_NOTE).deleteRow(i + 2);
   });
 }
 
 /* ---------- 직책 지정 ---------- */
 // 이름 옆의 직급·직책과 메달에만 쓰입니다. 업무현황의 조회 범위 같은 권한은 바뀌지 않습니다
-var NW_MAP = null;
+var NW_MAP = null, NW_TOPS = null;
+// 시스템 관리자의 계정인지
+function nwTopNo_(no, name) { return (!!no && ownerNo_() === no) || rankOf_(name).owner; }
+function nwTops_() { if (!NW_TOPS) { NW_TOPS = {}; ofRows_(NW_TOP).forEach(function (x) { NW_TOPS[String(x[0])] = String(x[3]); }); } return NW_TOPS; }
+// 이름 앞의 왕관. 시스템 관리자가 정한 것이 있으면 표보다 먼저 씁니다
+function nwBadge_(no, name) { var v = nwTops_()[no]; return v === NW_MGR ? NW_MGR : v ? '' : rankOf_(name).badge; }
 function nwTitleMap_() { if (!NW_MAP) { NW_MAP = {}; ofRows_(NW_TITLE).forEach(function (x) { NW_MAP[String(x[0])] = String(x[3]); }); } return NW_MAP; }
 // 준파트너부터와 관리자, 시스템 관리자의 직책은 비공개 표로만 정합니다
 function nwFixed_(name) { var t = rankOf_(name); return TEAMLESS.indexOf(t.rank) >= 0 || !!t.badge || t.owner; }
 // view_ 가 회원마다 부릅니다. 지정한 직책이 있으면 표보다 먼저 씁니다
 function nwRank_(no, name) {
-  var t = rankOf_(name), v = nwTitleMap_()[no]; if (!v || NW_TITLES.indexOf(v) < 0 || nwFixed_(name)) return t;
+  var t = rankOf_(name), v = nwTops_()[no], top = NW_TITLES.indexOf(v) >= 0;                     // 시스템 관리자의 지정이 먼저, 없으면 관리자의 지정, 그것도 없으면 표
+  if (!top) { v = nwTitleMap_()[no]; if (!v || NW_TITLES.indexOf(v) < 0 || nwFixed_(name)) return t; }
+  if (TEAMLESS.indexOf(t.rank) >= 0) return { rank: t.rank, role: v === NW_TITLES[0] ? '' : v };   // 준파트너부터는 직급을 그대로 두고 직책만 붙이거나 뗍니다
   if (v === NW_TITLES[0]) return { rank: v, role: '' };
   if (t.role === v) return t;
   var T = table_(), k = Object.keys(T).filter(function (n) { return T[n].role === v; })[0];      // 직급은 표에서 같은 직책인 사람의 것을 따릅니다
   return { rank: k ? T[k].rank || '' : t.rank, role: v };
 }
-function nwMembers_() {
+function nwTitles_(m) { var own = nwOwn_(m); return { ok: true, own: own, titles: own ? NW_TITLES.concat(NW_MGR) : NW_TITLES, members: nwMembers_(own) }; }
+function nwMembers_(own) {
+  var T = nwTops_(), L = nwTitleMap_();
   return rows_().map(view_).filter(function (x) { return x.st === '정상'; }).map(function (x) {
-    return { no: x.no, id: x.id, name: x.name, team: x.team, now: title_(x), title: NW_TITLES.indexOf(x.role) >= 0 ? x.role : NW_TITLES[0], fixed: nwFixed_(x.name) };
+    var b = nwBadge_(x.no, x.name), o = { no: x.no, id: x.id, name: x.name, team: x.team, now: title_(x) + (b ? ' (' + b + ')' : ''), title: NW_TITLES.indexOf(x.role) >= 0 ? x.role : NW_TITLES[0], fixed: nwFixed_(x.name) || !!b || !!T[x.no] };
+    if (own) { o.title = T[x.no] || ''; o.fixed = nwTopNo_(x.no, x.name); o.by = T[x.no] ? 'top' : L[x.no] && !nwFixed_(x.name) ? 'mgr' : ''; }
+    return o;
   }).sort(function (a, b) { return a.fixed - b.fixed || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
 }
 function nwTitleSet_(m, r) {
-  var x = byNo_(String(r.no || '')), v = String(r.title || '');
+  var x = byNo_(String(r.no || '')), v = String(r.title || ''), own = nwOwn_(m);
   if (!x || x.st !== '정상') fail_('회원을 찾을 수 없습니다.');
-  if (NW_TITLES.indexOf(v) < 0) fail_('직책을 선택해 주세요.');
-  if (nwFixed_(x.name)) fail_('이 회원의 직책은 여기서 바꿀 수 없습니다.');
+  if (NW_TITLES.indexOf(v) < 0 && !(own && (!v || v === NW_MGR))) fail_('직책을 선택해 주세요.');
+  if (own ? nwTopNo_(x.no, x.name) : nwFixed_(x.name) || nwBadge_(x.no, x.name)) fail_('이 회원의 직책은 여기서 바꿀 수 없습니다.');
   locked_(function () {
-    var i = ofRows_(NW_TITLE).map(function (y) { return String(y[0]); }).indexOf(x.no), sh = ofSheet_(NW_TITLE), o = [txt_(x.no), txt_(x.id), txt_(x.name), txt_(v), txt_(m.name), new Date()];
+    if (!own && ofRows_(NW_TOP).some(function (y) { return String(y[0]) === x.no; })) fail_('이 회원의 직책은 여기서 바꿀 수 없습니다.');   // 시스템 관리자가 정한 회원. 잠근 뒤에 다시 읽어 확인합니다
+    if (own && !v) return nwWipe_(NW_TOP, 0, x.no);                // 지정을 거두면 관리자의 지정이나 표로 돌아갑니다
+    var t = own ? NW_TOP : NW_TITLE, i = ofRows_(t).map(function (y) { return String(y[0]); }).indexOf(x.no), sh = ofSheet_(t), o = [txt_(x.no), txt_(x.id), txt_(x.name), txt_(v), txt_(m.name), new Date()];
     if (i < 0) sh.appendRow(o); else sh.getRange(i + 2, 1, 1, o.length).setValues([o]);
   });
-  NW_MAP = null;
+  NW_MAP = NW_TOPS = null;
 }
 
 /* ---------- 이용 순위 ---------- */
@@ -139,7 +156,7 @@ function nwBest_(day, all, A) {
 // 탈퇴하거나 삭제된 회원의 기록을 지웁니다(Code.gs 가 부름). 올린 공지는 남고 등록한 사람 이름만 지웁니다
 function nwOut_(m) {
   locked_(function () {
-    nwWipe_(NW_TITLE, 0, m.no); nwWipe_(NW_AGREE, 0, m.no); nwWipe_(NW_USE, 1, m.no);
+    nwWipe_(NW_TITLE, 0, m.no); nwWipe_(NW_TOP, 0, m.no); nwWipe_(NW_AGREE, 0, m.no); nwWipe_(NW_USE, 1, m.no);
     ofRows_(NW_NOTE).forEach(function (x, i) { if (String(x[2]) === m.no) ofSheet_(NW_NOTE).getRange(i + 2, 3, 1, 2).setValues([['', '']]); });
   });
 }

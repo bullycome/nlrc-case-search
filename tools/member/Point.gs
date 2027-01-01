@@ -165,7 +165,7 @@ function ptSpend_(m, x) {
 /* ---------- 요청 승인(관리자와 시스템 관리자) ---------- */
 // 왕관 이름과 똑같은 이름으로 가입한 사람이 승인 상태로 둘 이상이면, 누구인지 가려질 때까지 시스템 관리자만 처리합니다
 function ptCan_(m) {
-  if (!nwCan_(m)) return false; if (ownerSet_() && sys_(m)) return true;
+  if (!nwCan_(m)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR) return true;   // 시스템 관리자가 회원번호로 정한 관리자
   var k = function (s) { return String(s).replace(/\s/g, ''); };
   return rows_().map(view_).filter(function (x) { return x.st === '정상' && k(x.name) === k(m.name); }).length === 1;
 }
