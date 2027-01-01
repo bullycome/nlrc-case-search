@@ -29,6 +29,7 @@
   window.NLRC_BOARD = function (all, cut) {
     if (closed || lock.querySelector('.ls-b')) return;
     var it = all.filter(function (x) { return x && x.text && x.date && !SKIP.test(x.text); }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), li = function (x) { return el('li', x.date === now ? 'td' : ''); };   // 오늘(한국시간) 항목은 강조
     var from = new Date(Date.parse(cut) - (NOTICE - 7) * 864e5).toISOString().slice(0, 10);
     var notes = it.filter(function (x) { return x.type === '안내' && x.date >= from; }), rest = it.filter(function (x) { return x.type !== '안내'; });
     var ups = rest.filter(function (x) { return x.date >= cut; }); if (!ups.length) ups = rest.slice(0, 10);
@@ -39,11 +40,11 @@
     b.appendChild(h); b.appendChild(el('p', 'ls-b1', first.text)); c.tabIndex = 0; b.appendChild(c);
     if (notes.length) {
       c.appendChild(el('h4', '', '공지')); var u = el('ul', 'ls-bn');
-      notes.forEach(function (x) { var l = el('li'); l.appendChild(el('span', '', x.text)); l.appendChild(el('time', '', day(x.date))); u.appendChild(l); }); c.appendChild(u);
+      notes.forEach(function (x) { var l = li(x); l.appendChild(el('span', '', x.text)); l.appendChild(el('time', '', day(x.date))); u.appendChild(l); }); c.appendChild(u);
     }
     if (ups.length) {
       c.appendChild(el('h4', '', '업데이트')); var last = '', dl = el('ul', 'ls-bu');
-      ups.forEach(function (x) { var l = el('li'); l.appendChild(el('time', '', x.date === last ? '' : day(x.date))); last = x.date; l.appendChild(el('span', '', (x.type === '강조' ? '「' + x.text + '」 오픈' : x.text))); dl.appendChild(l); }); c.appendChild(dl);
+      ups.forEach(function (x) { var l = li(x); l.appendChild(el('time', '', x.date === last ? '' : day(x.date))); last = x.date; l.appendChild(el('span', '', (x.type === '강조' ? '「' + x.text + '」 오픈' : x.text))); dl.appendChild(l); }); c.appendChild(dl);
     }
     b.addEventListener('click', function (e) {              // 휴대폰에서는 접혀 있고, 누르면 펼쳐집니다
       if (e.target !== more && (b.classList.contains('open') || getComputedStyle(more).display === 'none')) return;
