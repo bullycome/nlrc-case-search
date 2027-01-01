@@ -242,7 +242,7 @@
       if (R !== $('#wkRoot')) return;
       CO = d; CO.q = ''; line = Promise.resolve(); CO.items.sort(order);
       w.innerHTML = '<div id="wkRoot">' + head('co') + '<div class="lw-card wk-sec"><div class="wk-f"><h2>회원사 관리(자문)</h2><small id="coN"></small><span class="sp"></span><input type="search" id="coQ" placeholder="회원사, 담당자 찾기" aria-label="회원사 찾기"><button type="button" class="primary" data-co="new">회원사 추가</button></div>' +
-        '<p class="co-g">칸을 바꾸면 바로 저장됩니다. 로그인한 회원은 누구나 고칠 수 있고, 같은 칸을 여러 명이 고치면 마지막 내용이 남습니다.</p><form id="coNew" class="wk-f" hidden><input name="co" maxlength="100" placeholder="회원사 이름" aria-label="새 회원사 이름" required><button type="submit" class="primary">추가</button><button type="button" data-co="close">닫기</button></form><span class="sh-msg" id="coMsg" role="status"></span>' +
+        '<p class="co-g">칸을 바꾸면 바로 저장됩니다. 로그인한 회원은 누구나 고칠 수 있고, 같은 칸을 여러 명이 고치면 마지막 내용이 남습니다. 계약기간이 <span class="co-k">연한 빨강</span>이면 2개월 안에 만료되거나 이미 만료된 곳입니다.</p><form id="coNew" class="wk-f" hidden><input name="co" maxlength="100" placeholder="회원사 이름" aria-label="새 회원사 이름" required><button type="submit" class="primary">추가</button><button type="button" data-co="close">닫기</button></form><span class="sh-msg" id="coMsg" role="status"></span>' +
         '<div class="of-scroll"><table class="of-t co-t"><thead><tr><th>회원사</th><th colspan="5">담당자(최대 5명)</th><th>계약기간</th><th>비고</th><th></th></tr></thead><tbody></tbody></table></div><div class="lw-empty" id="coNo" hidden>조건에 맞는 회원사가 없습니다.</div></div></div>';
       var r = $('#wkRoot'); coRows();
       r.addEventListener('input', function (e) { if (e.target.id === 'coQ') { CO.q = e.target.value; coHide(); } });
@@ -260,11 +260,19 @@
       });
     }).catch(function (e) { if (R === $('#wkRoot')) R.lastChild.innerHTML = /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 회원사 명단이 나옵니다.' : esc(A.why(e)) + ' <button type="button" data-wk="tab" data-k="again">다시 불러오기</button>'; });
   }
+  // 계약이 2개월 안에 끝나거나 이미 끝났으면 계약기간 칸을 연한 빨강으로 칠합니다. 기간이 둘이면(/ 로 나눔) 하나라도 그러면 칠합니다
+  function soon(s) {
+    var n = new Date(Date.now() + 9 * 3600e3), e = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 3, 0)), two = function (x) { return ('0' + x).slice(-2); }; if (n.getUTCDate() < e.getUTCDate()) e.setUTCDate(n.getUTCDate());
+    return String(s || '').split('/').some(function (p) {
+      var m = /(\d{4}|\d{2})\s*[.-]\s*(\d{1,2})\s*[.-]\s*(\d{1,2})\D*$/.exec(p.split(/~|\s-(?:\s|$)|-(?=\s*\d{2,4}\s*\.\s*\d+\s*\.\s*\d)/).pop());
+      return !!m && (m[1].length === 2 ? '20' : '') + m[1] + '-' + two(m[2]) + '-' + two(m[3]) <= e.toISOString().slice(0, 10);
+    });
+  }
   function at(id) { return CO.items.filter(function (x) { return x.id === id; })[0]; }
   function coRows() {
     var names = CO.names;                                     // 정해 둔 차례대로 나옵니다
     $('.co-t tbody').innerHTML = CO.items.map(function (x) {
-      var inp = function (f, v, t, n) { return '<td class="co-' + f + '"><input data-cf="' + f + '" value="' + esc(v) + '" title="' + esc(v) + '" maxlength="' + n + '" aria-label="' + esc(x.co) + ' ' + t + '"></td>'; };
+      var inp = function (f, v, t, n) { return '<td class="co-' + f + '"><input data-cf="' + f + '"' + (f === 'term' && soon(v) ? ' class="soon"' : '') + ' value="' + esc(v) + '" title="' + esc(v) + '" maxlength="' + n + '" aria-label="' + esc(x.co) + ' ' + t + '"></td>'; };
       return '<tr data-id="' + esc(x.id) + '">' + inp('co', x.co, '회원사 이름', 100) + x.who.map(function (n, i) { return '<td class="co-w"><select data-cf="who' + i + '" class="' + (n ? '' : 'no') + '" aria-label="' + esc(x.co) + ' 담당자 ' + (i + 1) + '">' + opts(names, n, '-') + '</select></td>'; }).join('') + inp('term', x.term, '계약기간', 60) + inp('memo', x.memo, '비고', 500) + '<td class="of-act"><button type="button" class="of-del" data-co="del">지우기</button></td></tr>';
     }).join(''); coHide();
   }
@@ -276,7 +284,7 @@
   function keep(t) {
     var r = $('#wkRoot'), x = at(t.closest('tr').dataset.id), f = t.dataset.cf, v = t.value.trim(), no = t.no = (t.no || 0) + 1;
     if (f === 'co' && !v) { t.value = x.co; return say('회원사 이름은 비울 수 없습니다.', false, '#coMsg'); }
-    if (t.tagName === 'SELECT') t.classList.toggle('no', !v); else t.title = v;
+    if (t.tagName === 'SELECT') t.classList.toggle('no', !v); else t.title = v; if (f === 'term') t.classList.toggle('soon', soon(v));
     say('저장하는 중입니다.', true, '#coMsg');
     line = line.then(function () { return A.call({ act: 'workcoset', id: x.id, f: f, v: v }); }).then(function (d) {
       if (/^who/.test(f)) x.who[+f.slice(3)] = d.v; else x[f] = d.v; if (r !== $('#wkRoot') || no !== t.no) return; t.classList.remove('bad'); say('「' + x.co + '」을(를) 저장했습니다.', true, '#coMsg');
