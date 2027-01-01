@@ -53,7 +53,8 @@ function ptHash_(b) { return hex_(Utilities.computeDigest(Utilities.DigestAlgori
 function ptDup_(hash) { return ptRows_().some(function (x) { return x.hash === hash && x.st !== '취소'; }); }
 function ptMany_(m) { var t = Date.now() - 86400000; if (ptRows_().filter(function (x) { return x.no === m.no && /^(자료|규정)$/.test(x.kind) && x.at >= t; }).length >= PT_DAY) fail_('하루에 올릴 수 있는 수를 넘었습니다. 내일 다시 올려 주세요.'); }
 // 레벨. 인정받은 활동마다 정한 경험치(PT_ACTS, 시스템 관리자가 바꿈)를 더해 정합니다. 따로 저장하지 않으므로 값을 바꾸면 지난 활동에도 적용됩니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
-var PT_STEP = [0, 30, 70, 120, 180, 260, 360, 480, 620, 800, 1000, 1250, 1550, 1900, 2300, 2800, 3400, 4000];      // 레벨마다 필요한 경험치. docs/level.js 의 계급장 수와 같아야 합니다
+// 계급마다 필요한 경험치. 아이언부터 다이아몬드까지 네 단계씩(IV, III, II, I), 그 뒤로 마스터, 그랜드마스터, 챌린저. docs/level.js 의 단계 수와 같아야 합니다
+var PT_STEP = [0, 10, 20, 30, 40, 60, 80, 100, 120, 150, 180, 210, 240, 290, 340, 390, 440, 510, 580, 650, 720, 820, 920, 1020, 1120, 1270, 1420, 1570, 1800, 2600, 4000];
 function ptLevel_(e) { return PT_STEP.filter(function (x) { return e >= x; }).length; }
 // 활동마다 실적(p, 건)과 경험치(x)의 수치, 켜짐 여부(po, xo). 시스템 관리자가 한 표에서 바꿉니다(PT_ACTS). 실적은 그때의 값이 기록에 남고, 경험치는 늘 지금 값으로 셉니다
 var PT_BASE = { '자료': { p: 1, po: true, x: 10, xo: true }, '규정': { p: 1, po: true, x: 10, xo: true }, '의견서': { p: 3, po: true, x: 30, xo: true }, '답변': { p: 1, po: true, x: 10, xo: true }, '조언': { p: 0.5, po: true, x: 5, xo: true }, '질문': { p: 0.5, po: false, x: 5, xo: false } }, PT_CAP = 3;
@@ -92,9 +93,9 @@ function ptNow_(m, kind, what, doc, kinds) {
   ptPut_(m, kind, a.po ? t : 0, '완료', what, { doc: doc, r: t / w }); return a.po ? t : 0;
 }
 // 계급장과 레벨은 관리자, 시스템 관리자, 팀장, 선임팀장이 아닌 회원에게만 둡니다(노무사님 결정, 2027. 1. 1.). 경험치는 계속 쌓여 직책이 바뀌면 그때의 레벨이 나옵니다
-function ptRanked_(x) { return !!x && PT_LEAD.indexOf(x.role) < 0 && (typeof nwBadge_ !== 'function' || !nwBadge_(x.no, x.name) && !nwTopNo_(x.no, x.name)); }
+function ptRanked_(x) { return !!x && PT_LEAD.indexOf(x.role) < 0 && (typeof nwBadge_ === 'function' ? !nwBadge_(x.no, x.name) && !nwTopNo_(x.no, x.name) : !rankOf_(x.name).badge && !rankOf_(x.name).owner); }
 function ptLvs_(R) { var E = ptExps_(R), Y = {}; rows_().map(view_).forEach(function (x) { Y[x.no] = ptRanked_(x); }); return function (no) { return no && Y[no] ? ptLevel_(E[no] || 0) : 0; }; }
-function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0, per: ptPer_() }; }
+function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0, per: ptPer_(), steps: PT_STEP }; }
 // 활동으로 인정받은 실적의 합(쓴 것과 부여·회수는 빼고). 화면이 「+실적」을 띄우는 데 씁니다
 function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && ptIs_(x.kind) && x.st === '완료' ? x.pt : 0); }, 0); }
 function ptMe_(m) {

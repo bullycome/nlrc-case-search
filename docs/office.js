@@ -282,28 +282,30 @@
   });
 
   /* ---------- 결재라인(시스템 관리 창의 「결재라인」, member.js 가 부름) ---------- */
-  function lines(el) {
-    var D = null;
+  // ask 를 주면 관리자 창(관리자가 자기 로그인으로 설정), 없으면 시스템 코딩 창
+  function lines(el, ask) {
+    var D = null, T = ask ? '결재권자 설정' : '결재라인', A = ask ? { list: 'lines', save: 'lineset', del: 'linedel' } : { list: 'adminLines', save: 'adminSave', del: 'adminDel' };
     el.setAttribute('data-private', '');
-    function go(o) { var m = el.querySelector('.st-err'); if (m) m.textContent = '처리하는 중입니다.'; return M().officeAdmin(o).then(function (d) { D = d; draw(); }, function (e) { if (D) el.querySelector('.st-err').textContent = why(e); else el.innerHTML = '<h4>결재라인</h4><div class="st-err">' + esc(why(e)) + '</div>'; }); }
+    function go(o) { var m = el.querySelector('.st-err'); if (m) m.textContent = '처리하는 중입니다.'; return (ask || M().officeAdmin)(o).then(function (d) { D = d; draw(); }, function (e) { if (D) el.querySelector('.st-err').textContent = why(e); else el.innerHTML = '<h4>' + T + '</h4><div class="st-err">' + esc(/알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 쓸 수 있습니다.' : e.message) + '</div>'; }); }
     function row(x) {
-      return '<tr data-old="' + esc(x.team) + '"><td><input class="st-nm" maxlength="40" aria-label="팀 이름" placeholder="' + (x.team ? '' : '새 팀 이름') + '" value="' + esc(x.team) + '"></td>' + [0, 1, 2].map(function (i) {
+      var no = ask && x.fix, dis = no ? ' disabled' : '';
+      return '<tr data-old="' + esc(x.team) + '"><td><input' + dis + ' class="st-nm" maxlength="40" aria-label="팀 이름" placeholder="' + (x.team ? '' : '새 팀 이름') + '" value="' + esc(x.team) + '"></td>' + [0, 1, 2].map(function (i) {
         var s = x.steps[i], gone = s && !D.members.some(function (m) { return m.no === s.no; });
-        return '<td><select aria-label="' + (i + 1) + '차 결재권자"><option value="">' + (i ? '없음' : '선택') + '</option>' + (gone ? '<option value="' + esc(s.no) + '" selected>' + esc(s.name) + ' (회원 아님)</option>' : '') + D.members.map(function (m) { return '<option value="' + esc(m.no) + '"' + (s && s.no === m.no ? ' selected' : '') + '>' + esc(m.name) + ' (' + esc(m.id) + (m.mail ? '' : ', 이메일 없음') + ')</option>'; }).join('') + '</select></td>';
-      }).join('') + '<td class="st-act"><button type="button" data-l="save">' + (x.team ? '저장' : '추가') + '</button>' + (x.team ? '<button type="button" data-l="del">삭제</button>' : '') + '</td></tr>';
+        return '<td><select' + dis + ' aria-label="' + (i + 1) + '차 결재권자"><option value="">' + (i ? '없음' : '선택') + '</option>' + (gone ? '<option value="' + esc(s.no) + '" selected>' + esc(s.name) + ' (회원 아님)</option>' : '') + D.members.map(function (m) { return '<option value="' + esc(m.no) + '"' + (s && s.no === m.no ? ' selected' : '') + '>' + esc(m.name) + ' (' + esc(m.id) + (m.mail ? '' : ', 이메일 없음') + ')</option>'; }).join('') + '</select></td>';
+      }).join('') + (D.own === undefined ? '' : ask ? '' : '<td><label class="of-fix"><input type="checkbox"' + (x.fix ? ' checked' : '') + '>고정</label></td>') + (D.own === undefined ? '' : '<td class="of-by">' + (x.by ? esc(x.by) + '<small>' + esc(time(x.at)) + '</small>' : '-') + '</td>') + (no ? '<td><small>시스템 관리자가 고정함</small></td></tr>' : '<td class="st-act"><button type="button" data-l="save">' + (x.team ? '저장' : '추가') + '</button>' + (x.team ? '<button type="button" data-l="del">삭제</button>' : '') + '</td></tr>');
     }
     function draw() {
-      el.innerHTML = '<h4>결재라인</h4><div class="st-sum">팀마다 1차부터 3차까지 결재권자를 정합니다. 바꾼 라인은 그 뒤에 올린 문서부터 적용됩니다. 차례가 된 결재권자에게 이메일로 알리며, 이메일이 없는 회원은 본인이 「내 정보」에서 적어야 합니다.</div><div class="st-pane"><table class="st-days st-wide of-lines"><thead><tr><th>팀</th><th>1차</th><th>2차</th><th>3차</th><th></th></tr></thead><tbody>' + D.lines.concat([{ team: '', steps: [] }]).map(row).join('') + '</tbody></table></div><div class="st-err" role="status"></div>';
+      el.innerHTML = '<h4>' + T + '</h4><div class="st-sum">팀마다 1차부터 3차까지 결재권자를 정합니다. 바꾼 라인은 그 뒤에 올린 문서부터 적용됩니다. 차례가 된 결재권자에게 이메일로 알리며, 이메일이 없는 회원은 본인이 「내 정보」에서 적어야 합니다.' + (ask || D.own === undefined ? '' : ' 관리자도 관리자 창에서 바꿀 수 있습니다. 「고정」을 체크하고 저장한 팀은 관리자가 바꾸거나 지우지 못합니다.') + '</div><div class="st-pane"><table class="st-days st-wide of-lines"><thead><tr><th>팀</th><th>1차</th><th>2차</th><th>3차</th>' + (D.own === undefined ? '' : (ask ? '' : '<th>고정</th>') + '<th>바꾼 사람</th>') + '<th></th></tr></thead><tbody>' + D.lines.concat([{ team: '', steps: [] }]).map(row).join('') + '</tbody></table></div><div class="st-err" role="status"></div>';
     }
     el.onclick = function (e) {
       var b = e.target.closest('[data-l]'); if (!b) return;
       var tr = b.closest('tr'), old = tr.dataset.old, s = Array.prototype.map.call(tr.querySelectorAll('select'), function (x) { return x.value; }), err = el.querySelector('.st-err');
-      if (b.dataset.l === 'del') { if (sure(b, '정말 삭제')) go({ act: 'adminDel', old: old }); return; }
+      if (b.dataset.l === 'del') { if (sure(b, '정말 삭제')) go({ act: A.del, old: old }); return; }
       if (!tr.querySelector('input').value.trim()) { err.textContent = '팀 이름을 적어 주세요.'; return; }
       if (!s[0] || (s[2] && !s[1])) { err.textContent = '결재권자는 1차부터 차례로 선택해 주세요.'; return; }
-      go({ act: 'adminSave', old: old, team: tr.querySelector('input').value, nos: s.filter(Boolean) });
+      var fx = tr.querySelector('.of-fix input'), o = { act: A.save, old: old, team: tr.querySelector('input').value, nos: s.filter(Boolean) }; if (fx) o.fix = fx.checked; go(o);
     };
-    el.innerHTML = '<h4>결재라인</h4><div class="st-err">불러오는 중입니다.</div>'; go({ act: 'adminLines' });
+    el.innerHTML = '<h4>' + T + '</h4><div class="st-err">불러오는 중입니다.</div>'; go({ act: A.list });
   }
 
   /* ---------- 열기와 잠그기 ---------- */

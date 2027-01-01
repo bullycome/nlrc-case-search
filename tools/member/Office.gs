@@ -13,7 +13,7 @@
 var OF_STEPS = 3;                                              // 결재는 3차까지
 var OF_YEARS = 1;                                              // 관리자가 아닌 사람이 볼 수 있는 기간(상신한 때부터, 년)
 var OF_SITE = 'https://bullycome.github.io/nlrc-case-search/#approve';
-var OF_LINE = { book: 'leave', name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자'] };
+var OF_LINE = { book: 'leave', name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자', '고정', '바꾼 사람', '바꾼 시각'] };
 var OF_DOC = { book: 'leave', name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
   '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
 var OF_OUT = { book: 'plan', name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자', '회의실'] };
@@ -27,6 +27,7 @@ function office_(r) {
   var m = member_(r.token);                                    // 이 줄보다 앞에서는 아무 자료도 읽지 않습니다
   ofReady_();
   pmNeed_(m, 'office', r);                                     // 관리자가 막은 기능(Perm.gs)
+  if (/^line/.test(r.act || '')) return ofMgrLine_(m, r);      // 관리자가 하는 결재권자 설정
   if (/^work/.test(r.act || '')) return work_(m, r);           // 업무현황(Work.gs)
   switch (r.act) {
     case 'teams': return { ok: true, name: m.name, team: m.team, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
@@ -181,23 +182,38 @@ function ofAdmin_(r) {
     var d = ofDocs_().filter(function (x) { return r.id && x.id === r.id; })[0]; if (!d) fail_('이미 지워졌거나 없는 문서입니다.');
     ofSheet_(OF_DOC).deleteRow(d.n); return { ok: true };
   });
-  if (r.act === 'adminSave') ofLineSave_(r, who);
-  else if (r.act === 'adminDel') locked_(function () { ofSheet_(OF_LINE).deleteRow(ofLineAt_(r.old).n); });
+  if (r.act === 'adminSave') ofLineSave_(r, who, '시스템 관리자', true);
+  else if (r.act === 'adminDel') ofLineDel_(r, true);
   else if (r.act !== 'adminLines') fail_('알 수 없는 요청입니다.');
-  return { ok: true, lines: ofLines_().map(function (x) { return { team: x.team, steps: x.steps }; }), members: who.filter(function (x) { return x.st !== '정지'; }).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: !!x.mail }; }) };
+  return ofLineView_(who, true);
 }
-function ofLineSave_(r, who) {
+// 관리자가 자기 로그인으로 하는 결재권자 설정(Perm.gs 의 mgr.line). 시스템 관리자가 고정한 팀은 바꾸지 못합니다
+function ofMgrLine_(m, r) {
+  if (typeof nwMgr_ !== 'function') fail_('알 수 없는 요청입니다.'); nwMgr_(m, 'mgr.line');
+  var who = rows_().map(view_), own = nwOwn_(m);
+  if (r.act === 'lineset') ofLineSave_({ old: r.old, team: r.team, nos: r.nos }, who, m.name, own);
+  else if (r.act === 'linedel') ofLineDel_(r, own);
+  else if (r.act !== 'lines') fail_('알 수 없는 요청입니다.');
+  return ofLineView_(who, false);
+}
+function ofLineDel_(r, own) { locked_(function () { var x = ofLineAt_(r.old); ofLineFree_(x, own); ofSheet_(OF_LINE).deleteRow(x.n); }); }
+function ofLineFree_(x, own) { if (x && x.fix && !own) fail_('시스템 관리자가 고정한 팀이라 바꿀 수 없습니다.'); }
+function ofLineView_(who, own) {
+  return { ok: true, lines: ofLines_().map(function (x) { return { team: x.team, steps: x.steps, fix: x.fix, by: x.by, at: x.at }; }), own: own, members: who.filter(function (x) { return x.st !== '정지' && (own || x.st === '정상'); }).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: !!x.mail }; }) };
+}
+function ofLineSave_(r, who, by, own) {
   var team = clean_(r.team, 40), v = [txt_(team)];
   if (!team) fail_('팀 이름을 적어 주세요.');
   var nos = (Array.isArray(r.nos) ? r.nos : []).slice(0, OF_STEPS).filter(String);
   if (!nos.length) fail_('1차 결재권자를 선택해 주세요.');
   nos.forEach(function (no) {
-    var a = who.filter(function (x) { return x.no === no && x.st !== '정지'; })[0]; if (!a) fail_('결재권자를 회원 목록에서 찾을 수 없습니다.');
+    var a = who.filter(function (x) { return x.no === no && x.st !== '정지' && (own || x.st === '정상'); })[0]; if (!a) fail_('결재권자를 회원 목록에서 찾을 수 없습니다.');
     v.push(txt_(a.no), txt_(a.name));
   });
-  while (v.length < OF_LINE.head.length) v.push('');
+  while (v.length < OF_LINE.head.length - 3) v.push('');
   locked_(function () {
-    var old = r.old ? ofLineAt_(r.old) : null;
+    var old = r.old ? ofLineAt_(r.old) : null; ofLineFree_(old, own);
+    v.push((typeof r.fix === 'boolean' ? own && r.fix : !!old && old.fix) ? 'Y' : '', txt_(by), new Date());      // 고정은 시스템 관리자만 바꿉니다
     if (ofLines_().some(function (x) { return x.team === team && (!old || x.n !== old.n); })) fail_('이미 있는 팀 이름입니다.');
     var sh = ofSheet_(OF_LINE);
     if (old) sh.getRange(old.n, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
@@ -207,7 +223,7 @@ function ofLineAt_(team) { var x = ofLines_().filter(function (y) { return y.tea
 function ofLines_() {
   return ofRows_(OF_LINE).map(function (x, i) {
     var s = []; for (var k = 0; k < OF_STEPS; k++) if (x[1 + k * 2]) s.push({ no: String(x[1 + k * 2]), name: String(x[2 + k * 2]) });
-    return { n: i + 2, team: String(x[0]), steps: s };
+    return { n: i + 2, team: String(x[0]), steps: s, fix: x[7] === 'Y', by: String(x[8] || ''), at: x[9] instanceof Date ? iso_(x[9]) : '' };
   });
 }
 

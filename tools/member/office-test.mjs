@@ -96,7 +96,7 @@ try {
   // 관리자 팝업의 결재라인
   await a.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:30px;z-index:999;max-height:none"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); });
   await a.fill('#tst input', ADM); await a.click('#tst [type=submit]'); await a.waitForSelector('.of-lines tbody tr');
-  const nr = a.locator('.of-lines tbody tr').last(); await nr.locator('input').fill('자문1팀'); await nr.locator('select').nth(0).selectOption({ label: '박일차 (u2)' }); await nr.locator('select').nth(1).selectOption({ label: '최이차 (u3)' }); await nr.locator('[data-l=save]').click();
+  const nr = a.locator('.of-lines tbody tr').last(); await nr.locator('.st-nm').fill('자문1팀'); await nr.locator('select').nth(0).selectOption({ label: '박일차 (u2)' }); await nr.locator('select').nth(1).selectOption({ label: '최이차 (u3)' }); await nr.locator('[data-l=save]').click();
   await a.waitForFunction(() => document.querySelectorAll('.of-lines tbody tr').length === 2); ok(true, '시스템 관리 창에서 결재라인 등록'); await shot(a, '2_결재라인_관리'); await a.evaluate(() => document.getElementById('tst').remove());
   await go(a, 'work'); ok(await text(a, '업무 진척도'), '업무현황이 열림(자세한 점검은 work-test.mjs)'); await go(a, 'leave'); await a.waitForSelector('#ofLeave'); ok(await a.locator('[name=team]').inputValue() === '자문1팀', '회원 정보의 소속팀을 미리 골라 둠'); ok(await text(a, '1차 박일차 → 2차 최이차'), '팀을 고르면 결재라인 표시');
   await a.selectOption('[name=kind]', '연차휴가'); await a.fill('[name=from]', '2027-01-11'); await a.fill('[name=to]', '2027-01-12'); await a.fill('[name=memo]', '가족 행사 참석'); await shot(a, '3_휴가_신청'); await a.click('#ofLeave [type=submit]'); ok(await text(a, '신청했습니다. 1차 결재권자 박일차'), '상신');

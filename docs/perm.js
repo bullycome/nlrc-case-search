@@ -28,7 +28,7 @@
       ['issue', '최근 노동이슈', 's', [send('issue')]]]],
     // 관리자는 처음부터 켜져 있고, 그 밖의 회원(팀장, 선임팀장 포함)은 여기서 켜야 됩니다
     ['관리자 권한', [
-      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.title', '직책 지정', ''], ['mgr.ask', '의견서 열람 승인', ''], ['mgr.rate', '의견서 열람 기준', '']]]]]
+      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.title', '직책 지정', ''], ['mgr.ask', '의견서 열람 승인', ''], ['mgr.line', '결재권자 설정', ''], ['mgr.rate', '의견서 열람 기준', '']]]]]
   ];
   var TABS = [], HIDE = {}; LIST.forEach(function (g) { g[1].forEach(function (t) { TABS.push(t); t[3].forEach(function (f) { HIDE[f[0]] = f[2]; }); }); });
 

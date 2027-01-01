@@ -189,7 +189,7 @@
   function grow(d, at) {
     if (d.lv === undefined || !me) return; if (d.give) me.give = d.give; var v = me.lv = d.lv, e = document.getElementById('mbLv'), L = []; if (e) e.innerHTML = lvMark(); if (!window.NLRC_LEVEL) return;
     var k = 'nlrcExp:' + me.id, was = null, per = v ? JSON.stringify(v.per) : ''; try { was = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ e: v ? v.exp : 0, n: v ? v.n : 0, p: per, s: d.earn })); } catch (x) { } if (!was) return;
-    if (v && was.p === per && v.exp > was.e) L.push(['+EXP ' + (v.exp - was.e), v.n > was.n ? '레벨 ' + v.n + '(으)로 올랐습니다!' : '']);      // 활동별 경험치 설정이 바뀌어 달라진 것은 띄우지 않습니다
+    if (v && was.p === per && v.exp > was.e) L.push(['+EXP ' + (v.exp - was.e), v.n > was.n ? window.NLRC_LEVEL.name(v.n) + ' 승급!' : '']);      // 활동별 경험치 설정이 바뀌어 달라진 것은 띄우지 않습니다
     if (d.earn > was.s) L.push(['+실적 ' + (d.earn - was.s) + '건', '', 1]);
     if (L.length) window.NLRC_LEVEL.pop(at || document.getElementById('mbMe'), L);
   }
