@@ -80,7 +80,7 @@ function wkList_(m) {
   });
   var people = Object.keys(who).filter(function (no) { return who[no].can.see; }).map(function (no) { return who[no].v; });
   var used = {}; items.forEach(function (x) { used[x.k] = 1; });
-  return { ok: true, grade: rankOf_(m.name).labels[me.grade] || me.grade, team: me.team, v: 2, people: people.filter(function (p) { return !p.gone || used[p.k]; }), items: items };
+  return { ok: true, grade: rankOf_(m.name).labels[me.grade] || me.grade, team: me.team, v: 3, people: people.filter(function (p) { return !p.gone || used[p.k]; }), items: items };
 }
 // 세분류 칸이 없는 옛 시트도 읽습니다(있는 칸까지만 읽음)
 function wkRows_() {
@@ -95,7 +95,7 @@ function wkShow_(x) {
 function wkVals_(v) {
   v = v || {};
   var st = String(v.st || ''), title = clean_(v.title, 200), d = function (s, t) { if (!s) return ''; var y = ofDay_(s); if (!y) fail_(t + '를 확인해 주세요.'); return y; };
-  if (st !== '진행중' && st !== '완료') fail_('진행상황을 선택해 주세요.');
+  if (['진행중', '완료', '중단'].indexOf(st) < 0) fail_('진행상황을 선택해 주세요.');
   if (!title) fail_('세부 업무 내용을 적어 주세요.');
   var type = String(v.type || ''); type = WK_WAS[type] || type; if (type && WK_TYPES.indexOf(type) < 0) fail_('유형을 선택해 주세요.');
   var from = d(v.from, '착수일자'), to = d(v.to, '완료일자'), f1 = wkFee_(v.fee1), f2 = wkFee_(v.fee2);
