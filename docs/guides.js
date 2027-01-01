@@ -290,7 +290,7 @@
     var same = t.all && pt === 1 && !u.o && !(u.a || []).length;          // 이미 전문이 다 보이면 「전체 보기」를 두지 않습니다
     var h = '<div class="gd-card" data-n="' + n + '"><h3>' + head(r) + '</h3><div class="gd-src">' + (d.shared ? '<span class="gd-sh">이용자 공유</span> ' : '') + '<b>' + esc(m.cite || m.doc) + '</b>' + isNew(d) +
       (u.path && !d.shared && u.title.indexOf(u.path) < 0 ? '<br>' + esc(u.path) + (r.h.t !== u.title ? ' > ' + esc(u.title) : '') : r.h.t !== u.title ? '<br>' + esc(u.title) : '') + '</div>' +
-      '<div class="gd-acts">' + (same ? '' : '<button type="button" data-act="open">전체 보기</button>') + '<button type="button" data-act="src">원본 자료 보기</button><button type="button" data-act="from" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
+      '<div class="gd-acts">' + (same ? '' : '<button type="button" data-act="open">전체 보기</button>') + '<button type="button" data-act="src">원본 자료 보기</button><button type="button" data-act="from" aria-expanded="false">원문출처</button><button type="button" data-act="copy">원문·출처 복사</button><button type="button" data-send="guide">공유</button>' + (d.shared && d.dl ? '<button type="button" data-act="file">원본 내려받기</button>' : '') + '</div>' +
       window.NLRC_PREC.source([['자료', d.title], [d.shared ? '올린 사람' : '낸 곳', d.by], ['분야', d.cat], ['종류', d.kind + (d.sort ? ' · ' + d.sort : '')], [d.shared ? '공유일' : '발행', d.shared ? ymd(d.at) : ymd(d.date) || '표시 없음'], ['위치', where(d, u)]]);
     if (CF) h += CF.box(what(r.x));
     h += '<div class="gd-tx cut">' + t.h + '</div>';
@@ -526,8 +526,20 @@
     (function f() { var b = ON && $('gdQ'); if (!b) { if (n++ < 200) setTimeout(f, 150); return; } b.value = q; run(true); })();
   }
 
+  // 「공유」(send.js)로 보낼 내용과, 받은 사람이 그 자리를 여는 길(chat.js 의 go)
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).guide = function (b) {
+    var r = R.list[+b.closest('.gd-card').dataset.n], u = r.x.u, d = r.x.d;
+    return { title: u.title || d.title, cite: source(d, u), text: (u.q ? '답변내용\n' : '') + whole(d, u).map(function (x) { return x.t; }).join('\n') + (u.o ? '\n\n(스캔본을 문자인식한 글이라 오탈자가 있을 수 있습니다. 인용할 때는 원본을 확인하세요.)' : ''), app: d.shared ? 'share|' + d.shared : 'guide|' + d.id + '|' + (u.p || 0) + '|' + u.title.slice(0, 150) };
+  };
+  function openAt(id, p, title) {
+    return data().then(function () {
+      var d = BASE.filter(function (x) { return x.id === id; })[0]; if (!d) throw new Error('자료를 찾지 못했습니다. 새로고침(F5) 후 다시 열어 주세요.');
+      var U = d.units.filter(function (x) { return (x.p || 0) === p; }), u = U.filter(function (x) { return x.title.slice(0, 150) === title; })[0] || d.units.filter(function (x) { return x.title.slice(0, 150) === title; })[0] || U[0] || d.units[0];
+      original({ x: { d: d, u: u } });
+    });
+  }
   window.NLRC_GUIDES = {
-    related: related, search: search,
+    related: related, search: search, at: openAt,
     show: function (on) { ON = on; w.style.display = on ? 'block' : 'none'; if (on) { open(); addShared(); } }
   };
 })();

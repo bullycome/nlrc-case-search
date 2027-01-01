@@ -455,9 +455,16 @@
     return h.split(/(<[^>]+>)/).map(function (p) { return p.charAt(0) === '<' ? p : p.replace(re, '<mark>$1</mark>'); }).join('');
   }
   function artUrl(d, a) { return d.admRulSeq ? d.url : LAWURL + encodeURIComponent(d.name) + '/' + encodeURIComponent(a.no); }
+  // 「공유」(send.js)로 보낼 내용: 조문 하나, 또는 법령 이름과 시행일
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).law = function (b) {
+    return loadDoc(b.dataset.d).then(function (d) {
+      var a = b.dataset.a && d.articles.filter(function (x) { return x.k === b.dataset.a; })[0], n = a && '「' + d.name + '」 ' + a.no + (a.title ? '(' + a.title + ')' : '');
+      return a ? { title: n, cite: d.head, text: a.text, url: artUrl(d, a), app: '#law=' + d.id + '&a=' + a.k } : { title: d.name, cite: d.head, text: '', url: d.url, app: '#law=' + d.id };
+    });
+  };
   function artHtml(d, a, terms, hit) {
     return '<div class="lw-art' + (hit ? ' hit' : '') + '" id="lwA-' + esc(a.k) + '"><div class="h"><b>' + esc(a.no) + (a.title ? '(' + esc(a.title) + ')' : '') + '</b>' +
-      '<span class="tools"><button type="button" data-copy="' + esc(a.k) + '">복사</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
+      '<span class="tools"><button type="button" data-copy="' + esc(a.k) + '">복사</button><button type="button" data-send="law" data-d="' + esc(d.id) + '" data-a="' + esc(a.k) + '">공유</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
       '<div class="tx">' + fmt(a.text, terms, d, a) + '</div>' + noticeHtml(d, a) + '</div>';
   }
   // 이 조문에 따라 고용노동부가 누리집에 공고하는 자료(국가법령정보센터 행정규칙에 없는 것)
@@ -513,7 +520,7 @@
     return loadDoc(id).then(function (d) {
       var chs = [], seen = {};
       d.articles.forEach(function (a) { var c = a.ch.split(' > ')[0]; if (c && !seen[c]) { seen[c] = 1; chs.push([c, a.k]); } });
-      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span> <button type="button" data-chat="#law=' + esc(id) + '" data-t="' + esc(d.name) + '" data-s="' + esc(d.head) + '">메신저로 보내기</button></div>' +
+      var h = '<div class="lw-card"><div class="lw-title"><h2>' + esc(d.name) + newOf([id]) + '</h2><span class="hd">' + esc(d.head) + '</span> <button type="button" data-send="law" data-d="' + esc(id) + '">공유</button></div>' +
         '<div class="lw-meta">조문 ' + d.articles.length + '개 · <a href="' + esc(d.url) + '" target="_blank" rel="noopener">국가법령정보센터 원문</a> · 받은 날 ' + esc(d.fetchedAt) + '</div>' +
         // 본문이 첨부파일(PDF·HWP)로만 올라온 행정규칙(예: 최저임금 고시): 받은 글은 담당 부서 한 줄뿐이라 원문 첨부파일을 보라고 알립니다.
         (/폐지\]\s*$/.test(d.head || '') ? '<div class="lw-notice lw-repeal"><b>폐지 고시</b> 이 고시는 다른 고시를 폐지하는 고시입니다. 시행일(' + esc((d.head.match(/시행\s*([\d.\s]+?)\.?\]/) || ['', ''])[1]) + '.)부터 폐지 대상 고시는 효력을 잃습니다.</div>' : '') +
@@ -608,7 +615,7 @@
         var a = d.articles.filter(function (x) { return x.k === t.k; })[0];
         if (!a) return '<div class="pa"><div class="ph">「' + esc(d.name) + '」 ' + esc(t.no) + '</div><div class="pn">현행 본문에서 이 조문을 찾지 못했습니다(삭제되었거나 번호가 바뀌었을 수 있습니다). <a href="' + esc(LAWURL + encodeURIComponent(d.name) + '/' + encodeURIComponent(t.no)) + '" target="_blank" rel="noopener">국가법령정보센터에서 보기</a></div></div>';
         return '<div class="pa"><div class="ph">「' + esc(d.name) + '」 ' + esc(a.no) + (a.title ? '(' + esc(a.title) + ')' : '') +
-          '<span class="tools"><button type="button" data-open="' + esc(d.id) + '" data-art="' + esc(a.k) + '">조문 보기</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
+          '<span class="tools"><button type="button" data-open="' + esc(d.id) + '" data-art="' + esc(a.k) + '">조문 보기</button><button type="button" data-send="law" data-d="' + esc(d.id) + '" data-a="' + esc(a.k) + '">공유</button><a href="' + esc(artUrl(d, a)) + '" target="_blank" rel="noopener">원문</a></span></div>' +
           '<div class="tx">' + fmt(a.text, null, d, a) + '</div></div>';
       });
     })).then(function (hs) {

@@ -117,7 +117,7 @@
   }
   function popup(r, x) {
     var w = document.getElementById('chPops'); if (!w) { w = document.createElement('div'); w.id = 'chPops'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
-    var t = (x.x || (x.l ? '자료: ' + x.l.t : x.f ? '파일: ' + x.f.n : '')).replace(/\s+/g, ' '), old = w.querySelector('[data-pop="' + r + '"]'), d = document.createElement('div'), left = 5000, at = 0, timer = 0;
+    var t = ((x.l ? '자료: ' + x.l.t + ' ' : '') + (x.x || '') || (x.f ? '파일: ' + x.f.n : '')).replace(/\s+/g, ' '), old = w.querySelector('[data-pop="' + r + '"]'), d = document.createElement('div'), left = 5000, at = 0, timer = 0;
     if (old) old.remove(); while (w.children.length > 2) w.firstChild.remove();                          // 같은 방은 마지막 것만, 모두 세 개까지
     d.className = 'ch-pop'; d.dataset.pop = r;
     d.innerHTML = '<button type="button" class="ch-pg"><b>' + esc(x.n) + (info(r).t === 'g' ? ' <small>' + esc(title(r)) + '</small>' : '') + '</b><span>' + esc(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</span></button><button type="button" class="ch-px" aria-label="닫기">×</button>';
@@ -189,7 +189,7 @@
       var x = S.msgs[k], d = day(x.at), h = d !== d0 ? '<div class="ch-day">' + d + '</div>' : ''; d0 = d;
       if (x.m === '-') return h + '<div class="ch-n">' + esc(x.x) + '</div>';
       var mineM = x.m === S.me, un = mineM ? others.filter(function (p) { return !(o.all && o.all[p] >= x.at) && o.info.m[p] <= x.at; }).length : 0;
-      return h + '<div class="ch-m' + (mineM ? ' me' : '') + '">' + (mineM ? '' : '<b>' + esc(x.n) + '</b>') + '<div class="ch-t">' + (x.x ? '<div>' + text(x.x) + '</div>' : '') + (x.l ? '<div class="ch-k"><b>' + esc(x.l.t) + '</b>' + (x.l.s ? '<small>' + esc(x.l.s) + '</small>' : '') + '<button type="button" data-go="' + esc(x.l.u) + '">자료 보기</button></div>' : '') +
+      return h + '<div class="ch-m' + (mineM ? ' me' : '') + '">' + (mineM ? '' : '<b>' + esc(x.n) + '</b>') + '<div class="ch-t">' + (x.l ? '<div class="ch-k"><b>' + esc(x.l.t) + '</b>' + (x.l.s ? '<small>' + esc(x.l.s) + '</small>' : '') + '<button type="button" data-go="' + esc(x.l.u) + '">자료 보기</button></div>' : '') + (x.x ? '<div' + (x.x.length > 600 ? ' class="ch-long" tabindex="0"' : '') + '>' + text(x.x) + '</div>' : '') +
         (x.f ? '<div class="ch-k"><b>' + esc(x.f.n) + '</b><small>' + size(x.f.s) + '</small><button type="button" data-get="' + k + '">내려받기</button></div>' : '') + '</div><small class="ch-at">' + clock(x.at) + (un ? ' · 안 읽음 ' + un : '') + '</small></div>';
     }).join('') || '<div class="lw-empty">아직 대화가 없습니다.</div>';
     b.scrollTop = low || !keep ? b.scrollHeight : pos;
@@ -225,26 +225,47 @@
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' })); a.download = d.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
     }).catch(function (e) { say(why(e)); }).then(function () { b.disabled = false; b.textContent = t; });
   }
-  // 자료 주소: 'interp|묶음|번호', 'case|사건', '#law=...', 'https://...' 만 엽니다
+  // 자료 주소: 'interp|묶음|번호', 'guide|자료|쪽|제목', 'share|자료', 'case|사건', '#law=...', '#issue=...', 'https://...' 만 엽니다
   function go(u) {
     var p = u.split('|');
     if (p[0] === 'interp' && window.NLRC_INTERP) { location.hash = '#interp'; NLRC_INTERP.go(p[1], p.slice(2).join('|')); }
+    else if (p[0] === 'guide' && window.NLRC_GUIDES) NLRC_GUIDES.at(p[1], +p[2], p.slice(3).join('|')).catch(function (e) { say(e.message); });
+    else if (p[0] === 'share' && window.NLRC_SHARE) { location.hash = '#share'; NLRC_SHARE.find(p[1]); }
     else if (p[0] === 'case' && window.openOriginal) window.openOriginal(p.slice(1).join('|'));
-    else if (/^#law=[\w&=.-]+$/.test(u)) location.hash = u;
+    else if (/^#(law|issue)=[\w&=:.-]+$/.test(u)) location.hash = u;
     else if (/^https?:\/\//.test(u)) window.open(u, '_blank', 'noopener');
   }
   function link() {
     var f = $('#chForm'); form = 'link';
-    f.innerHTML = '<form id="chLink" class="ch-inv"><div class="sh-row"><label>제목<input name="t" maxlength="200" required></label><label>주소<input name="u" type="url" maxlength="500" pattern="https?://.+" placeholder="https://" required></label></div><div class="sh-acts"><button type="submit" class="primary">넣기</button><button type="button" data-ch="cancel">취소</button><span class="sh-meta">판정례, 판례, 행정해석, 법령은 그 화면의 「메신저로 보내기」로도 넣을 수 있습니다.</span></div></form>';
+    f.innerHTML = '<form id="chLink" class="ch-inv"><div class="sh-row"><label>제목<input name="t" maxlength="200" required></label><label>주소<input name="u" type="url" maxlength="500" pattern="https?://.+" placeholder="https://" required></label></div><div class="sh-acts"><button type="submit" class="primary">넣기</button><button type="button" data-ch="cancel">취소</button><span class="sh-meta">사이트의 자료는 그 화면의 「공유」로 내용과 함께 보낼 수 있습니다.</span></div></form>';
     f.querySelector('input').focus();
   }
-  // 다른 탭의 「메신저로 보내기」 단추(data-chat = 자료 주소, data-t = 제목, data-s = 사건번호 등). 메신저에 연결된 동안에만 보입니다
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-chat]'); if (!b || !S) return;
-    e.preventDefault(); e.stopPropagation();
-    share = { t: (b.dataset.t || '자료').slice(0, 200), s: (b.dataset.s || '').slice(0, 200), u: b.dataset.chat.slice(0, 500) };
-    if (el) talk(); else location.hash = '#chat';
-  }, true);
+  // 「공유」 창(send.js)이 씁니다. 받을 수 있는 회원과 들어 있는 단체 채팅방
+  function targets() {
+    var s = S, by = function (a, b) { return !!b.on - !!a.on || (a.n < b.n ? -1 : 1); };
+    // 막 연결했으면 명단이 올 때까지 잠깐 기다립니다
+    return new Promise(function (res, rej) { var n = 0; (function f() { if (!s || S !== s) return rej(new Error('메신저 연결이 끊겼습니다. 다시 눌러 주세요.')); if (Object.keys(s.people).length && (s.met || n > 20)) return res(); if (n++ > 100) return rej(new Error('회원 명단을 받지 못했습니다. 잠시 뒤 다시 눌러 주세요.')); setTimeout(f, 100); })(); }).then(function () {
+      return { people: Object.keys(s.people).filter(function (k) { return k !== s.me; }).map(function (k) { var p = s.people[k]; return { k: k, n: p.n, s: [p.t, p.r].filter(Boolean).join(' '), on: !!s.on[k] }; }).sort(by),
+        rooms: Object.keys(s.rooms).filter(function (r) { return info(r) && info(r).t === 'g'; }).map(function (r) { return { id: r, n: info(r).n, c: Object.keys(info(r).m).length }; }).sort(by) };
+    });
+  }
+  function pack(blob) {
+    if (S && blob.size > S.max) return Promise.reject(new Error('파일이 ' + size(S.max).replace('.0', '') + '를 넘어 보낼 수 없습니다.'));
+    return new Promise(function (res, rej) { var d = new FileReader(); d.onload = function () { res(String(d.result).split(',')[1] || ''); }; d.onerror = function () { rej(new Error('파일을 읽지 못했습니다.')); }; d.readAsDataURL(blob); });
+  }
+  // to { one: 회원 } 또는 { room: 방 }. at 에 어디까지 갔는지 적어, 다시 보낼 때 이미 간 것은 보내지 않습니다. 같은 메시지 번호를 쓰므로 답이 늦어 다시 눌러도 두 번 가지 않습니다
+  function deliver(to, m, file, at) {
+    var s = S, gone = function () { if (!s || S !== s) throw new Error('메신저 연결이 끊겼습니다. 창을 닫고 다시 눌러 주세요.'); };
+    return Promise.resolve().then(function () { gone(); return at.room || to.room || call('room', { to: [to.one] }).then(function (d) { return d.id; }); }).then(function (r) {
+      gone(); at.room = r; if (at.sent) return;
+      var T = firebase.database.ServerValue.TIMESTAMP, x = { m: s.me, n: M().me().name, at: T }, up = {}, ref = s.db.ref('msgs/' + r), again = !!at.key;
+      if (m.x) x.x = m.x; if (m.l) x.l = m.l; at.key = at.key || ref.push().key;
+      up['msgs/' + r + '/' + at.key] = x; up['last/' + r] = T; up['seen/' + r + '/' + s.me] = T;
+      var late = new Promise(function (res, rej) { setTimeout(function () { rej(new Error('답이 늦어 갔는지 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.')); }, 20000); });
+      // 이미 들어간 번호에는 규칙이 다시 쓰지 못하게 합니다. 앞서 늦게라도 들어갔으면 보낸 것으로 봅니다
+      return Promise.race([s.db.ref().update(up).catch(function (e) { if (again && s.rooms[r] && /denied/i.test(e.code + e.message)) return; throw e; }), late]).then(function () { at.sent = true; });
+    }).then(function () { gone(); return file ? call('put', { id: at.room, name: file.name, data: file.data }) : null; });
+  }
 
   // office.js 의 화면(#officeWrap) 안에서만 받습니다
   function onClick(e) {
@@ -280,5 +301,5 @@
   }
   function onKey(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && e.target.closest('#chSend') && e.target.tagName === 'TEXTAREA') { e.preventDefault(); e.target.form.requestSubmit(); } }   // 한글을 조합하는 중의 Enter 는 보내지 않음
   function onChange(e) { if (e.target.id === 'chFile' && e.target.files.length) { files(e.target.files); e.target.value = ''; } }
-  window.NLRC_CHAT = { open: open, hide: hide, stop: stop, start: start, bind: function (w) { w.addEventListener('click', onClick); w.addEventListener('submit', onSubmit); w.addEventListener('keydown', onKey); w.addEventListener('change', onChange); } };
+  window.NLRC_CHAT = { targets: targets, pack: pack, deliver: deliver, why: why, open: open, hide: hide, stop: stop, start: start, bind: function (w) { w.addEventListener('click', onClick); w.addEventListener('submit', onSubmit); w.addEventListener('keydown', onKey); w.addEventListener('change', onChange); } };
 })();

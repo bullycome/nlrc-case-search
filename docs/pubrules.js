@@ -97,7 +97,8 @@
     if (!HITS.length && !$('pbQ').value.trim()) box.innerHTML = '<div class="lw-card lw-empty">조건에 맞는 규정이 없습니다.</div>';
   }
   function meta(x) { return [gname(x.g), x.min === NOMIN ? '' : x.min, x.type, x.day ? '재·개정 ' + H.ymd(x.day) : '', x.ocr ? '스캔본 인식(원문 확인)' : ''].filter(Boolean).map(H.esc).join(' · '); }
-  function link(x) { return '<a class="pb-src" href="https://www.alio.go.kr/occasional/ruleDtl.do?seq=' + x.seq + '" target="_blank" rel="noopener">알리오 원문</a>'; }
+  function url(x) { return 'https://www.alio.go.kr/occasional/ruleDtl.do?seq=' + x.seq; }
+  function link(x) { return '<a class="pb-src" href="' + url(x) + '" target="_blank" rel="noopener">알리오 원문</a>'; }
   function card(h) {
     var x = h.x, re = h.re;
     return '<div class="lw-card fm-doc" data-pi="' + x.i + '"><div class="fm-h"><h3>' + H.hl(x.org, re) + ' <small>' + H.hl(x.title, re) + '</small></h3><button type="button" data-pa="view"' + (x.s < 0 ? ' disabled' : '') + '>전체 보기</button>' + link(x) + '</div><div class="sh-meta">' + meta(x) + '</div>' +
@@ -168,11 +169,17 @@
       if (whole()) [COLS, loose].forEach(function (a) { a.sort(function (p, q) { return p.x.o - q.x.o || p.x.i - q.x.i; }); });      // 분류가 섞이므로 기관끼리 모읍니다
       COLS = COLS.concat(loose); M.shown = 0;                 // 제목이 같은 조항을 앞에, 본문에만 나오는 조항을 뒤에
       var a = COLS.length - loose.length;
-      $('pcBody').innerHTML = COLS.length ? '<div class="lw-hint pb-sum">제목이 같은 조항이 있는 규정 ' + a.toLocaleString('ko-KR') + '건' + (loose.length ? ', 본문에 관련 문구가 있는 규정 ' + loose.length.toLocaleString('ko-KR') + '건' : '') + (none ? ', 찾지 못한 규정 ' + none.toLocaleString('ko-KR') + '건' : '') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div><div class="fm-cols" id="pcCols"></div>' :
+      $('pcBody').innerHTML = COLS.length ? '<div class="lw-hint pb-sum">제목이 같은 조항이 있는 규정 ' + a.toLocaleString('ko-KR') + '건' + (loose.length ? ', 본문에 관련 문구가 있는 규정 ' + loose.length.toLocaleString('ko-KR') + '건' : '') + (none ? ', 찾지 못한 규정 ' + none.toLocaleString('ko-KR') + '건' : '') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div><div class="fm-send"><button type="button" data-send="pub">공유</button></div><div class="fm-cols" id="pcCols"></div>' :
         '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 기관을 바꿔 보세요.' : '선택한 조건에 맞는 규정이 없습니다.') + '</div>';
       if (COLS.length) cols(re);
     }).catch(function (e) { if (c === CS && $('pcBody')) $('pcBody').innerHTML = '<div class="lw-empty">' + H.esc(e.message) + '</div>'; });
   }
+  // 「공유」(send.js)로 보낼 내용: 지금 화면에 펼쳐 놓은 규정만
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).pub = function () {
+    var k = CMP.word || CMP.key, t = '공공기관 규정 비교: ' + k, a = COLS.slice(0, CMP.shown);
+    var s = a.map(function (r) { var x = r.x; return '■ ' + x.org + ' ' + x.title + (x.day ? ' (' + H.ymd(x.day) + ')' : '') + (x.ocr ? ' (스캔본에서 읽은 글)' : '') + '\n원문: ' + url(x) + (r.loose ? '\n(제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.)' : '') + '\n' + r.hit.map(function (y) { return H.headOf(y) + '\n' + y.text; }).join('\n'); }).join('\n\n');
+    return { title: t, cite: '알리오 공개 규정 ' + a.length + '건' + (COLS.length > a.length ? '(찾은 ' + COLS.length + '건 중 화면에 편 것)' : ''), text: s, lock: true, name: ('공공기관 규정 비교_' + k).replace(/[\\/:*?"<>|]/g, ' ') + '.docx', file: function () { return window.NLRC_SEND.doc(t, s); } };
+  };
   function cols(re) {
     var box = $('pcCols'), b = box.querySelector('.pb-more'), n = CMP.shown; if (b) b.remove();
     box.insertAdjacentHTML('beforeend', COLS.slice(n, n + WIDE).map(function (r) {

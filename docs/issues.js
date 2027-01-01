@@ -8,7 +8,7 @@
   var safeUrl = function (u) { return /^https:\/\//.test(u || '') ? u : '#'; };
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
-  var IDX = null, IDXP = null, VIEW = 'day', DAY = '', WEEK = '', POL = null, cb = [], shown = false;
+  var SH = [], IDX = null, IDXP = null, VIEW = 'day', DAY = '', WEEK = '', POL = null, cb = [], shown = false;
   var cache = {};
 
   // ---------- 화면 뼈대 ----------
@@ -65,6 +65,14 @@
     return IDXP;
   }
 
+  // ---------- 공유(send.js) ----------
+  function share(o) { SH.push(o); return ' <button type="button" data-send="issue" data-i="' + (SH.length - 1) + '">공유</button>'; }
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).issue = function (b) { return SH[+b.dataset.i]; };
+  function refs(arr, n) {                                    // 관련 기사: 주소가 길어 몇 건만
+    arr = arr || []; if (!arr.length) return '';
+    return '\n\n관련 기사' + (arr.length > n ? ' ' + arr.length + '건 중 ' + n + '건' : '') + arr.slice(0, n).map(function (a) { return '\n- ' + a.title + (a.press ? ' (' + a.press + ')' : '') + '\n  ' + a.url; }).join('');
+  }
+
   // ---------- 그리기 ----------
   function link(u, t) { return '<a href="' + esc(safeUrl(u)) + '" target="_blank" rel="noopener">' + t + '</a>'; }
   function views(r) { return r.views != null ? '<span class="is-v" title="' + esc(fTs(r.viewsAt)) + ' 확인">조회 ' + num(r.views) + '</span>' : ''; }
@@ -72,7 +80,7 @@
   // at: 그날 자료를 모은 시각(24시간 안이면 New)
   function moelItem(r, withSum, at) {
     var meta = [fDay(r.date), r.no ? esc(r.no) : '', r.dept ? esc(r.dept) : '', r.contact && !r.dept ? esc(r.contact) : '', views(r)].filter(Boolean).join(' · ');
-    return '<li class="is-it">' + '<div class="t">' + link(r.url, esc(r.title)) + NLRC_NEW.badge(at) + '</div>' +
+    return '<li class="is-it">' + '<div class="t">' + link(r.url, esc(r.title)) + NLRC_NEW.badge(at) + share({ title: r.title, cite: ['고용노동부', fDay(r.date), r.no, r.dept].filter(Boolean).join(', '), text: r.summary || '', url: r.url }) + '</div>' +
       (withSum && r.summary ? '<div class="s">' + esc(r.summary) + '</div>' : '') +
       '<div class="m">' + meta + '</div></li>';
   }
@@ -95,6 +103,7 @@
   var BNAME = { report: '고용노동부 보도자료', explain: '고용노동부 설명자료(언론보도 대응)', policy: '고용노동부 정책자료', lawmaking: '입법·행정예고', revision: '최근 제·개정 법령', instruction: '훈령·예규·고시', notice: '고용노동부 공지사항' };
   // 순서: 뉴스 → 정책자료 → 입법·행정예고 → 제·개정 법령·훈령·예규·고시 → 보도자료·설명자료 → 공지사항
   function drawDay(d) {
+    SH = [];
     var m = d.moel || {};
     var h = '<div class="lw-card is-head"><div class="is-h"><b>' + fDay(d.date) + ' 노동이슈</b>' +
       '<span class="is-rng">수집 범위 ' + esc(fTs(d.from)) + ' ~ ' + esc(fTs(d.to)) + '</span></div>' +
@@ -103,7 +112,7 @@
     h += '<section class="lw-card is-sec"><h3>노동 뉴스 하이라이트 <span class="n">' + tp.length + '건</span></h3>' +
       '<div class="is-note">같은 주제를 다룬 기사를 묶어 보도가 많은 주제부터 실었습니다. 요약은 아래 기사 제목에 나온 내용만 옮겼습니다. 언론사별 기사 조회수는 공개되지 않아 쓰지 않습니다.</div>' +
       (tp.length ? tp.map(function (t) {
-        return '<div class="is-topic"><div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + '</div>' +
+        return '<div class="is-topic"><div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + share({ title: t.title, cite: fDay(d.date) + ' 노동이슈', text: t.summary + (t.related && t.related.length ? '\n\n관련 고용노동부 자료\n' + t.related.join('\n') : '') + refs(t.articles, 3), app: '#issue=day:' + d.date }) + '</div>' +
           '<div class="s">' + esc(t.summary) + '</div>' + articles(t.articles) +
           (t.related && t.related.length ? '<div class="is-rel">관련 고용노동부 자료: ' + t.related.map(function (u) { return link(u, '원문'); }).join(', ') + '</div>' : '') + '</div>';
       }).join('') : '<div class="lw-empty">이 기간에 선택한 기사가 없습니다.</div>') + '</section>';
@@ -127,6 +136,7 @@
     }).join('') + '</ol>';
   }
   function drawPolicy(d) {
+    SH = [];
     var stages = d.stages || [];
     var h = '<div class="lw-card is-head"><div class="is-h"><b>주요 정책 동향</b><span class="is-rng">' + esc(fTs(d.checkedAt)) + ' 확인</span></div>' +
       '<div class="is-note">단계 바는 정책마다 관련 법안 가운데 가장 많이 진행된 법안을 기준으로 합니다. 날짜와 결과는 국회 의안정보와 고용노동부 누리집에 기록된 것만 옮겼습니다.</div></div>';
@@ -146,7 +156,7 @@
           (b ? '<span class="k">국회</span>' + link(t.url, esc(shortName(b))) + ' ' + esc(t.text) : '<span class="k g">정부</span>' + link(t.url, esc(t.text)) + ' <span class="pr">' + esc(t.src || '') + '</span>') + '</span></li>';
       }).join('');
       var id = 'plBox' + n;
-      return '<section class="lw-card pl-card"><div class="pl-h"><b>' + esc(p.title) + '</b><span class="pl-law">' + esc(p.law || '') + '</span></div>' +
+      return '<section class="lw-card pl-card"><div class="pl-h"><b>' + esc(p.title) + '</b><span class="pl-law">' + esc(p.law || '') + '</span>' + share({ title: p.title, cite: '주요 정책 동향' + (p.law ? ', ' + p.law : ''), app: '#issue=policy', text: (p.stage >= 0 ? '현재 단계: ' + p.stageName : '국회 법안 확인 안 됨') + (p.empty ? '\n' + p.empty : '') + ((p.bills || []).length ? '\n\n관련 법안' + p.bills.map(function (b) { return '\n- ' + b.name + ' (의안번호 ' + b.no + ', ' + b.proposer + ', 현재 ' + (b.ended ? b.endedText : stages[b.stage] || '') + ')\n  ' + b.url; }).join('') : '') }) + '</div>' +
         stageBar(stages, p.stage) +
         '<div class="pl-now">' + (p.stage >= 0 ? '현재 단계 <b>' + esc(p.stageName) + '</b>' : '<b>국회 법안 확인 안 됨</b>') + (lastTxt ? '<span class="pl-last">최근 동향 ' + lastTxt + '</span>' : '') +
         '<button type="button" class="pl-more" aria-expanded="false" aria-controls="' + id + '">자세히</button></div>' +
@@ -165,12 +175,13 @@
   }
 
   function drawWeek(d) {
+    SH = [];
     var h = '<div class="lw-card is-head"><div class="is-h"><b>금주 주요 노동이슈</b>' +
       '<span class="is-rng">' + esc(fTs(d.from)) + ' ~ ' + esc(fTs(d.to)) + '</span></div>' +
       '</div>';
     h += (d.items || []).map(function (t) {
       return '<section class="lw-card is-wk"><div class="is-rank">' + t.rank + '</div><div class="is-wb">' +
-        '<div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + '</div>' +
+        '<div class="t"><b>' + esc(t.title) + '</b>' + NLRC_NEW.badge(d.checkedAt) + share({ title: t.title, cite: '금주 주요 노동이슈(' + fDay(WEEK) + ' 발표)', text: t.summary + '\n\n선정 근거: ' + t.why + (t.moel && t.moel.length ? '\n\n고용노동부 자료' + t.moel.map(function (r) { return '\n- ' + r.title + '\n  ' + r.url; }).join('') : '') + refs(t.articles, 3), app: '#issue=week:' + WEEK }) + '</div>' +
         '<div class="s">' + esc(t.summary) + '</div>' +
         '<div class="is-why"><span class="k">선정 근거</span> ' + esc(t.why) + '</div>' +
         (t.moel && t.moel.length ? '<ul class="is-list is-compact">' + t.moel.map(function (r) { return moelItem(r, false); }).join('') + '</ul>' : '') +

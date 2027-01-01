@@ -531,10 +531,17 @@
       cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + (byOcr(x) ? '<br>스캔본에서 읽은 글(원본 확인)' : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
-    $('cmBody').innerHTML = (cols.length ? '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '선택한 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
+    $('cmBody').innerHTML = (cols.length ? '<div class="fm-send"><button type="button" data-send="forms">공유</button></div><div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '선택한 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
       (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.nm + ' ' + x.tt); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
   }
 
+  // 「공유」(send.js)로 보낼 내용: 지금 견주어 보는 조항. 회사명은 화면처럼 이니셜로, 업종·인원·비고는 뺍니다
+  (window.NLRC_SHARES = window.NLRC_SHARES || {}).forms = function () {
+    var k = CMP.word || CMP.key, t = '각사별 비교: ' + k, c = pool().filter(function (x) { return !CMP.off[x.id]; }).map(function (x) { return [x, pick(x)]; }).filter(function (y) { return y[1][0].length; });
+    var s = c.map(function (y) { var x = y[0]; return '■ ' + (x.tt.indexOf(x.nm) === 0 ? '' : x.nm + ' ') + x.tt + (x.day ? ' (' + ymd(x.day) + ')' : '') + (byOcr(x) ? ' (스캔본에서 읽은 글)' : '') + (y[1][1] ? '\n(제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.)' : '') + '\n' + y[1][0].map(function (a) { return headOf(a) + '\n' + a.text; }).join('\n'); }).join('\n\n');
+    return { title: t, cite: [CMP.kind, c.length + '건'].filter(Boolean).join(', '), text: s, lock: true, name: ('각사별 비교_' + k).replace(/[\\/:*?"<>|]/g, ' ') + '.docx', file: function () { return window.NLRC_SEND.doc(t, s); },
+      warn: '회사명은 이니셜로 바꿔 보냅니다. 조문 안에 줄여 쓴 회사명이나 사람 이름이 남아 있을 수 있으니 보낼 내용을 확인해 주세요. 받는 사람은 관리자 전용인 이 탭은 열 수 없고 메시지와 파일만 봅니다.' };
+  };
   function click(e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     if (b.dataset.act === 'seg') return seg(b.dataset.v);
