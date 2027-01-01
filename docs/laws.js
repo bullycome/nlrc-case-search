@@ -72,7 +72,7 @@
     opinion: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg>',
     rules: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M8.5 13l2.3 2.3 4.7-4.8"/></svg>'
   };
-  // 위쪽에는 앱 이름이 작게, 그 아래 지금 보는 화면 이름(h1, #modeName)이 크게 나옵니다.
+  // 위쪽에는 왼쪽 메뉴의 구역 이름(내부관리 등, #modeGrp)이 작게, 그 아래 지금 보는 화면 이름(h1, #modeName)이 크게 나옵니다.
   // 브라우저 탭 이름은 어느 화면에서나 같습니다.
   var TAB_TITLE = '홍익 업무도우미';
   var MODES = { case: { label: '노동위원회 판정례', h1: '노동위원회 판정례' }, law: { label: '노동관계법령', h1: '노동관계법령 검색' } };
@@ -235,6 +235,9 @@
     if (OFC) OFC.show(INNER.indexOf(m) >= 0 ? m : '');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.innerHTML = MODES[m].h1.replace(/\(.*?\)/g, '<small>$&</small>');   // 괄호 부분은 작고 가늘게
+    var g = document.querySelector('#sideNav [data-mode=' + m + ']');          // 구역 이름은 메뉴에서 읽습니다
+    while (g && !g.classList.contains('sn-grp')) g = g.previousElementSibling;
+    $('modeGrp').textContent = g ? g.textContent : '자문업무 도우미';
     document.title = TAB_TITLE;
     drawAsof();
     if (law) loadIndex().then(function () { drawAsof(); if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
