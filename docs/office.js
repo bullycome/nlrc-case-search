@@ -73,57 +73,122 @@
     }, function (e) { if (g === gen) { b.disabled = false; say('#ofMsg', why(e)); } });
   }
 
-  /* ---------- 외근 등록 ---------- */
+  /* ---------- 업무 일정: 외근과 회의실 예약 ---------- */
+  var OUTS = [], EDIT = false, editing = '', ROOMS = [], BOOK = null, calv = 'all', wk = '', WD = '일월화수목금토';
+  var hm = function (n) { return two(Math.floor(n / 60)) + ':' + two(n % 60); };
+  function add(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
+  // 「14:00~16:00」을 분으로. 시각을 고르지 않던 때 적은 「2시간」 같은 글은 null
+  function span(t) { var m = /^\D*(\d{1,2}):(\d{2})\s*[~\-–]\s*(\d{1,2}):(\d{2})/.exec(t || ''); if (!m) return null; var s = +m[1] * 60 + +m[2], e = +m[3] * 60 + +m[4]; return e > s && e <= 1440 ? [s, e] : null; }
   function outing() {
-    ym = ym || today().slice(0, 7); editing = '';
-    var me = M() && M().me();
-    w.innerHTML = '<form class="lw-card sh-form of-form" id="ofOut"><h2 id="ofOutH">외근 등록</h2><div class="sh-row of-row"><label>날짜<input type="date" name="day" value="' + today() + '" required></label>' +
-      '<label>이름<input name="name" maxlength="40" value="' + esc(me ? me.name : '') + '" required></label><label>외근지<input name="place" maxlength="100" required></label>' +
-      '<label>소요시간<input name="time" maxlength="40" placeholder="예: 2시간, 14:00~16:00" required></label><label>비고(선택)<input name="memo" maxlength="200"></label></div>' +
-      '<div class="of-mate" id="ofMate" hidden><label><input type="checkbox" name="withck"> 동행자 있음</label><input name="mates" maxlength="200" aria-label="동행자 이름" placeholder="동행자 이름 (여러 명이면 쉼표로 구분)" disabled></div>' +
-      '<div class="sh-acts"><button type="submit" class="primary">등록</button><button type="button" data-of="outcancel" hidden>취소</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form><div class="lw-card of-cal" id="ofCal"></div>';
+    ym = ym || today().slice(0, 7); wk = wk || today(); editing = ''; BOOK = null;
+    var me = M() && M().me(), times = function (a, b) { var h = '<option value="">고르기</option>'; for (var i = a; i <= b; i += 30) h += '<option>' + hm(i) + '</option>'; return h; };
+    w.innerHTML = '<form class="lw-card sh-form of-form" id="ofOut"><h2 id="ofOutH">일정 등록</h2><div class="sh-row of-row"><label id="ofCat" hidden>구분<select name="cat"><option value="">외근</option><option value="room">회의실 예약</option></select></label>' +
+      '<label>날짜<input type="date" name="day" value="' + today() + '" required></label><label>이름<input name="name" maxlength="40" value="' + esc(me ? me.name : '') + '" required></label>' +
+      '<label id="ofPlace">외근지<input name="place" maxlength="100" required></label><label id="ofRoomL" hidden>회의실<select name="room"></select></label></div>' +
+      '<div class="sh-row of-row"><label>시작 시각<select name="ts" required>' + times(360, 1410) + '</select></label><label>종료 시각<select name="te" required>' + times(390, 1440) + '</select></label><label class="of-wide"><span id="ofMemoL">비고(선택)</span><input name="memo" maxlength="200"></label></div>' +
+      '<div class="of-room" id="ofRoom" role="status" hidden></div>' +
+      '<div class="of-mate" id="ofMate" hidden><label><input type="checkbox" name="withck"> <span id="ofMateL">동행자 있음</span></label><input name="mates" maxlength="200" aria-label="함께하는 사람 이름" placeholder="이름 (여러 명이면 쉼표로 구분)" disabled></div>' +
+      '<div class="sh-acts"><button type="submit" class="primary">등록</button><button type="button" class="of-del" data-of="outdel" id="ofDel" hidden>지우기</button><button type="button" data-of="outcancel" hidden>취소</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form><div class="lw-card of-cal" id="ofCal"></div>';
     month();
   }
-  function month(then) {
-    var g = ++gen, c = $('#ofCal'), y = +ym.slice(0, 4), m = +ym.slice(5);
-    var head = '<div class="of-calh"><button type="button" data-of="prev" aria-label="이전 달">‹</button><h2>' + y + '년 ' + m + '월</h2><button type="button" data-of="next" aria-label="다음 달">›</button><button type="button" data-of="now">이번 달</button><span class="sh-msg" id="ofCalMsg" role="status"></span></div>';
+  // 구분, 날짜, 시각이 바뀔 때마다 회의실이 비었는지 보여 줍니다. 마지막 확인은 저장할 때 구글 쪽에서 합니다
+  function slot() {
+    var f = $('#ofOut'), E = f.elements, room = E.cat.value === 'room', el = $('#ofRoom'), d = E.day.value;
+    $('#ofPlace').hidden = E.place.disabled = room; $('#ofRoomL').hidden = el.hidden = !room; $('#ofMateL').textContent = room ? '참석자 있음' : '동행자 있음'; $('#ofMemoL').textContent = room ? '회의 내용(선택)' : '비고(선택)';
+    if (!room || !d) { el.hidden = true; return; }
+    if (!BOOK || BOOK.day !== d) {
+      BOOK = { day: d, items: null }; var B = BOOK; el.className = 'of-room'; el.textContent = '예약 현황을 불러오는 중입니다.';
+      call({ act: 'rooms', day: d }).then(function (r) { if (B === BOOK && f.isConnected) { B.items = r.items; slot(); } }, function (e) { if (B === BOOK && f.isConnected) { BOOK = null; el.textContent = why(e); } }); return;
+    }
+    if (!BOOK.items) return;
+    var hit = clash(E.room.value), other = ROOMS.filter(function (r) { return r !== E.room.value && !clash(r); });
+    el.className = 'of-room' + (hit ? ' clash' : '');
+    el.innerHTML = (hit ? '<b>' + esc(E.room.value) + '은 ' + esc(hit.time) + '에 이미 예약되어 있습니다(' + esc(hit.name) + '). 다른 시간대를 골라 주세요.</b><div>09:00~18:00 중 비어 있는 시간: ' + (free(E.room.value).join(', ') || '없음') + (other.length ? '<br>고르신 시간에 ' + esc(other.join(', ')) + '은 비어 있습니다.' : '') + '</div>' : '') +
+      '<div class="of-book">' + day(d) + ' 예약 현황 ' + ROOMS.map(function (r) { var a = booked(r); return '<span><b>' + esc(r) + '</b> ' + (a.length ? a.map(function (x) { return esc(x.time + ' ' + x.name); }).join(', ') : '예약 없음') + '</span>'; }).join('') + '</div>';
+  }
+  function booked(room) { return (BOOK && BOOK.items || []).filter(function (x) { return x.room === room && x.id !== editing; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }); }
+  function clash(room) { var E = $('#ofOut').elements, s = E.ts.value, e = E.te.value; return s && e ? booked(room).filter(function (x) { var t = x.time.split('~'); return s < t[1] && t[0] < e; })[0] : null; }
+  function free(room) { var at = 540, out = []; booked(room).forEach(function (x) { var t = span(x.time); if (t[0] - at >= 30) out.push(hm(at) + '~' + hm(Math.min(t[0], 1080))); at = Math.max(at, t[1]); if (t[0] >= 1080) at = 1080; }); if (1080 - at >= 30) out.push(hm(at) + '~18:00'); return out; }
+
+  /* 달력: 전체 인원(달), 내 주간, 내 월간 */
+  function month() {
+    var g = ++gen, c = $('#ofCal'), week = calv === 'week', s0 = week ? add(wk, -new Date(wk + 'T00:00:00Z').getUTCDay()) : '', e0 = week ? add(s0, 6) : '';
+    var title = week ? day(s0) + ' ~ ' + (s0.slice(0, 4) === e0.slice(0, 4) ? +e0.slice(5, 7) + '. ' + +e0.slice(8) + '.' : day(e0)) : +ym.slice(0, 4) + '년 ' + +ym.slice(5) + '월', u = week ? '주' : '달';
+    var head = '<div class="of-calh"><div class="of-v" role="group" aria-label="달력 보기">' + [['all', '전체 달력'], ['week', '내 주간'], ['mon', '내 월간']].map(function (v) { return '<button type="button" data-of="calv" data-v="' + v[0] + '" aria-pressed="' + (calv === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>' +
+      '<button type="button" data-of="prev" aria-label="이전 ' + u + '">‹</button><h2>' + title + '</h2><button type="button" data-of="next" aria-label="다음 ' + u + '">›</button><button type="button" data-of="now">이번 ' + u + '</button><span class="sh-msg" id="ofCalMsg" role="status"></span></div>';
     c.innerHTML = head + '<div class="lw-empty">불러오는 중입니다.</div>';
-    return call({ act: 'outs', ym: ym }).then(function (d) {
+    var yms = week ? [s0.slice(0, 7), e0.slice(0, 7)].filter(function (x, i, a) { return a.indexOf(x) === i; }) : [ym];
+    return Promise.all(yms.map(function (y) { return call({ act: 'outs', ym: y }); })).then(function (R) {
       if (g !== gen) return;
-      OUTS = d.items; EDIT = !!d.edit; $('#ofMate').hidden = !EDIT;                       // 구글 코드가 옛 버전이면 동행자 칸과 수정은 나오지 않습니다
-      var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, m, 0)).getUTCDate(), W = '일월화수목금토', by = {}, h = '', t = today();
-      d.items.forEach(function (x) { (by[x.day] = by[x.day] || []).push(x); });
-      for (var i = 0; i < Math.ceil((first + last) / 7) * 7; i++) {
-        var n = i - first + 1, k = ym + '-' + two(n), a = n > 0 && n <= last ? by[k] || [] : null, wd = i % 7;
-        h += !a ? '<div class="of-d no"></div>' : '<div class="of-d' + (a.length ? '' : ' empty') + (k === t ? ' today' : '') + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + '"><span class="n">' + n + '<i> (' + W[wd] + ')</i></span>' + a.map(function (x) {
-          var can = EDIT && x.mine;
-          return '<div class="of-ev' + (can ? ' can" role="button" tabindex="0" data-of="outedit" data-id="' + esc(x.id) : '') + '" title="' + esc([x.name, x.mates && '동행 ' + x.mates, x.place, x.time, x.memo].filter(Boolean).join(' / ') + (can ? ' (눌러서 수정)' : '')) + '"><b>' + esc([x.name, x.mates].filter(Boolean).join(', ')) + '</b> ' + esc(x.place) + '<small>' + esc(x.time) + (x.memo ? ', ' + esc(x.memo) : '') + '</small>' + (x.mine ? '<button type="button" data-of="outdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name + ' ' + x.place) + ' 외근 지우기">×</button>' : '') + '</div>';
-        }).join('') + '</div>';
-      }
-      c.innerHTML = head + '<div class="of-g of-w">' + W.split('').map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div><div class="of-g">' + h + '</div>' + (d.items.length ? '' : '<p class="sh-meta of-none">이 달에 등록된 외근이 없습니다.</p>');
-      if (then) then();
+      var d = R[0], f = $('#ofOut'); OUTS = [].concat.apply([], R.map(function (r) { return r.items; })); EDIT = !!d.edit; $('#ofMate').hidden = !EDIT;     // 구글 코드가 옛 버전이면 동행자 칸, 회의실, 수정은 나오지 않습니다
+      if (d.rooms && !ROOMS.length) ROOMS = d.rooms; $('#ofCat').hidden = !ROOMS.length;
+      if (!f.elements.room.options.length) f.elements.room.innerHTML = ROOMS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
+      OUTS.forEach(function (x) { x.t = span(x.time); }); OUTS.sort(function (a, b) { return (a.t ? a.t[0] : -1) - (b.t ? b.t[0] : -1); });
+      c.innerHTML = head + (calv === 'all' ? everyone() : personal(week, s0, nz(d.name)));
     }, function (e) { if (g === gen) c.innerHTML = head + '<div class="lw-empty">' + esc(why(e)) + '</div>'; });
   }
-  function shift(n) { var d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)); ym = d.toISOString().slice(0, 7); month(); }
-  // 달력의 외근을 누르면 위 칸에 불러와 고칩니다. 본인이 등록한 것만 됩니다
-  var OUTS = [], EDIT = false, editing = '';
+  function nz(s) { return String(s || '').replace(/\s/g, ''); }
+  function tip(x) { return [x.name, x.mates && (x.room ? '참석 ' : '동행 ') + x.mates, x.place, x.time, x.memo].filter(Boolean).join(' / ') + (EDIT && x.mine ? ' (눌러서 수정)' : ''); }
+  function can(x) { return EDIT && x.mine ? ' can" role="button" tabindex="0" data-of="outedit" data-id="' + esc(x.id) : ''; }
+  function days() { return '<div class="of-g of-w">' + WD.split('').map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>'; }
+  // 그 달의 칸을 차례로 만듭니다. draw(날짜, 일, 요일)은 칸 안의 내용
+  function cells(draw) {
+    var y = +ym.slice(0, 4), m = +ym.slice(5), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, m, 0)).getUTCDate(), h = '', t = today();
+    for (var i = 0; i < Math.ceil((first + last) / 7) * 7; i++) {
+      var n = i - first + 1, k = ym + '-' + two(n), wd = i % 7, a = OUTS.filter(function (x) { return x.day === k; });
+      h += n < 1 || n > last ? '<div class="of-d no"></div>' : '<div class="of-d' + (a.length ? '' : ' empty') + (k === t ? ' today' : '') + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + '"><span class="n">' + n + '<i> (' + WD[wd] + ')</i></span>' + draw(a) + '</div>';
+    }
+    return h;
+  }
+  function everyone() {
+    return days() + '<div class="of-g">' + cells(function (a) { return a.map(function (x) {
+      return '<div class="of-ev' + (x.room ? ' room' : '') + can(x) + '" title="' + esc(tip(x)) + '"><b>' + esc([x.name, x.mates].filter(Boolean).join(', ')) + '</b> ' + esc(x.place) + '<small>' + esc(x.time) + (x.memo ? ', ' + esc(x.memo) : '') + '</small>' + (x.mine ? '<button type="button" data-of="outdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name + ' ' + x.place) + ' 일정 지우기">×</button>' : '') + '</div>';
+    }).join(''); }) + '</div>' + (OUTS.length ? '' : '<p class="sh-meta of-none">이 달에 등록된 일정이 없습니다.</p>');
+  }
+  // 내 일정: 이름이나 동행자(참석자)에 내가 있는 것. 칸의 위가 이른 시각, 아래가 늦은 시각이라 자리만 봐도 오전·오후를 압니다
+  function personal(week, s0, me) {
+    OUTS = OUTS.filter(function (x) { return (nz(x.name) === me || x.mates.split(',').some(function (s) { return nz(s) === me; })) && (!week || x.day >= s0 && x.day <= add(s0, 6)); });
+    var from = 480, to = 1140; OUTS.forEach(function (x) { if (x.t) { from = Math.min(from, Math.floor(x.t[0] / 60) * 60); to = Math.max(to, Math.ceil(x.t[1] / 60) * 60); } });
+    var H = week ? (to - from) * 0.8 : 150, k = H / (to - from), min = week ? 24 : 19;
+    var line = function (a) {
+      var T = [], end = 0, C = [], put = function () { var n = Math.max.apply(0, [0].concat(C.map(function (c) { return c.lane; }))) + 1; C.forEach(function (c) { c.n = n; }); C = []; };
+      a.forEach(function (x) {
+        if (!x.t) return; var h = Math.max((x.t[1] - x.t[0]) * k, min), top = Math.min((x.t[0] - from) * k, H - h), used = [];
+        if (C.length && top >= end - 0.5) { put(); end = 0; }
+        C.forEach(function (c) { if (c.top + c.h > top + 0.5) used.push(c.lane); }); for (var l = 0; used.indexOf(l) >= 0; l++); var o = { x: x, top: top, h: h, lane: l }; C.push(o); T.push(o); end = Math.max(end, top + h);
+      }); put();
+      return a.filter(function (x) { return !x.t; }).map(function (x) { return '<div class="of-ev' + can(x) + '" title="' + esc(tip(x)) + '">' + esc(x.place) + '<small>' + esc(x.time) + ' (시각 없음)</small></div>'; }).join('') +
+        '<div class="of-tl" style="height:' + H + 'px;--noon:' + (720 - from) * k + 'px">' + T.map(function (o) { var x = o.x; return '<div class="of-bk' + (x.room ? ' room' : '') + can(x) + '" title="' + esc(tip(x)) + '" style="top:' + o.top.toFixed(1) + 'px;height:' + (o.h - 1).toFixed(1) + 'px;left:' + (100 * o.lane / o.n).toFixed(2) + '%;width:' + (100 / o.n).toFixed(2) + '%"><b>' + esc(week ? x.time : x.time.slice(0, 5)) + '</b> ' + esc(x.place) + (week && (x.memo || x.mates) ? '<small>' + esc([x.memo, nz(x.name) === me ? x.mates : [x.name].concat(x.mates.split(/, */).filter(function (s) { return nz(s) !== me; })).join(', ')].filter(Boolean).join(' / ')) + '</small>' : '') + '</div>'; }).join('') + '</div>';
+    };
+    var note = '<p class="sh-meta">칸의 위쪽이 이른 시각, 아래쪽이 늦은 시각입니다. 흐린 바탕이 시작되는 줄이 낮 12시입니다. <span class="of-key">외근</span> <span class="of-key room">회의실</span></p>' + (OUTS.length ? '' : '<p class="sh-meta of-none">이 ' + (week ? '주' : '달') + '에 내 일정이 없습니다.</p>');
+    if (!week) return note + '<div class="of-px"><div class="of-pm">' + days() + '<div class="of-g">' + cells(line) + '</div></div></div>';
+    var h = '', ax = ''; for (var i = from; i <= to; i += 60) ax += '<span style="top:' + (i - from) * k + 'px">' + hm(i) + '</span>';
+    for (i = 0; i < 7; i++) { var dd = add(s0, i); h += '<div class="of-wd' + (dd === today() ? ' today' : '') + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '"><div class="h">' + +dd.slice(8) + '일 (' + WD[i] + ')</div>' + line(OUTS.filter(function (x) { return x.day === dd; })) + '</div>'; }
+    return note + '<div class="of-px"><div class="of-pw" style="--hour:' + 60 * k + 'px"><div class="of-ax"><div style="height:' + H + 'px">' + ax + '</div></div>' + h + '</div></div>';
+  }
+  function shift(n) { if (calv === 'week') wk = add(wk, 7 * n); else ym = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)).toISOString().slice(0, 7); month(); }
+  // 달력의 일정을 누르면 위 칸에 불러와 고칩니다. 본인이 등록한 것만 됩니다
   function outform(x) {
-    var f = $('#ofOut'), E = f.elements; editing = x ? x.id : '';
-    $('#ofOutH').textContent = x ? '외근 수정' : '외근 등록'; f.querySelector('[type=submit]').textContent = x ? '수정 저장' : '등록'; f.querySelector('[data-of=outcancel]').hidden = !x;
+    var f = $('#ofOut'), E = f.elements, del = $('#ofDel'), t = x && span(x.time); editing = x ? x.id : '';
+    $('#ofOutH').textContent = x ? '일정 수정' : '일정 등록'; f.querySelector('[type=submit]').textContent = x ? '수정 저장' : '등록'; f.querySelector('[data-of=outcancel]').hidden = del.hidden = !x;
+    del.disabled = false; delete del.dataset.sure; del.textContent = '지우기'; del.dataset.id = editing;
     if (x) { E.day.value = x.day; E.name.value = x.name; }
-    ['place', 'time', 'memo'].forEach(function (n) { E[n].value = x ? x[n] : ''; });
-    E.withck.checked = !!(x && x.mates); E.mates.disabled = !E.withck.checked; E.mates.value = x ? x.mates : '';
-    if (x) { say('#ofMsg', ''); f.scrollIntoView({ block: 'center' }); E.place.focus({ preventScroll: true }); }
+    E.cat.value = x && x.room ? 'room' : ''; if (x && x.room) E.room.value = x.room; E.place.value = x && !x.room ? x.place : ''; E.memo.value = x ? x.memo : '';
+    [['ts', t && hm(t[0])], ['te', t && hm(t[1])]].forEach(function (p) { if (p[1] && !Array.prototype.some.call(E[p[0]].options, function (o) { return o.value === p[1]; })) E[p[0]].add(new Option(p[1])); E[p[0]].value = p[1] || ''; });
+    E.withck.checked = !!(x && x.mates); E.mates.disabled = !E.withck.checked; E.mates.value = x ? x.mates : ''; slot();
+    if (x) { say('#ofMsg', t ? '' : '전에 「' + x.time + '」으로 적은 일정입니다. 시작 시각과 종료 시각을 골라 주세요.'); f.scrollIntoView({ block: 'center' }); (x.room ? E.memo : E.place).focus({ preventScroll: true }); }
   }
   function outadd(f) {
-    var id = editing, o = { act: id ? 'outedit' : 'outadd', id: id, mates: f.elements.withck.checked ? f.elements.mates.value : '' }, b = f.querySelector('[type=submit]'); ['day', 'name', 'place', 'time', 'memo'].forEach(function (n) { o[n] = f.elements[n].value; });
-    if (f.elements.withck.checked && !o.mates.trim()) { say('#ofMsg', '동행자 이름을 적어 주세요.'); return f.elements.mates.focus(); }
+    var id = editing, E = f.elements, room = E.cat.value === 'room' ? E.room.value : '', b = f.querySelector('[type=submit]'), o = { act: id ? 'outedit' : 'outadd', id: id, day: E.day.value, name: E.name.value, place: room || E.place.value, room: room, time: E.ts.value + '~' + E.te.value, memo: E.memo.value, mates: E.withck.checked ? E.mates.value : '' };
+    if (E.te.value <= E.ts.value) { say('#ofMsg', '종료 시각은 시작 시각보다 늦어야 합니다.'); return E.te.focus(); }
+    if (E.withck.checked && !o.mates.trim()) { say('#ofMsg', (room ? '참석자' : '동행자') + ' 이름을 적어 주세요.'); return E.mates.focus(); }
+    if (room && clash(room)) { slot(); return say('#ofMsg', '이미 예약된 시간입니다. 다른 시간대를 골라 주세요.'); }
     b.disabled = true; say('#ofMsg', id ? '고치는 중입니다.' : '등록하는 중입니다.', true);
     call(o).then(function () {
       if (!f.isConnected) return;
-      b.disabled = false; if (editing === id) { outform(null); if (id) f.elements.name.value = M().me().name; }
-      ym = o.day.slice(0, 7); say('#ofMsg', day(o.day) + ' 외근을 ' + (id ? '고쳤습니다.' : '등록했습니다.'), true); month();
-    }, function (e) { if (f.isConnected) { b.disabled = false; say('#ofMsg', why(e)); } });
+      b.disabled = false; BOOK = null; if (editing === id) { outform(null); if (id) E.name.value = M().me().name; }
+      ym = o.day.slice(0, 7); wk = o.day; say('#ofMsg', day(o.day) + ' ' + (room ? room + ' 예약을 ' : '외근을 ') + (id ? '고쳤습니다.' : '등록했습니다.'), true); month();
+    }, function (e) { if (f.isConnected) { b.disabled = false; if (room) { BOOK = null; slot(); } say('#ofMsg', why(e)); } });
   }
 
   /* ---------- 결재/승인 ---------- */
@@ -171,10 +236,11 @@
     if (b.dataset.box) { gen++; box = b.dataset.box; return docs(); }
     var a = b.dataset.of, tr = b.closest('tr');
     if (a === 'again') view();
-    else if (a === 'prev') shift(-1); else if (a === 'next') shift(1); else if (a === 'now') { ym = today().slice(0, 7); month(); }
+    else if (a === 'prev') shift(-1); else if (a === 'next') shift(1); else if (a === 'now') { ym = today().slice(0, 7); wk = today(); month(); }
+    else if (a === 'calv') { if (b.dataset.v === 'week' && calv !== 'week' && wk.slice(0, 7) !== ym) wk = ym + '-01'; else if (calv === 'week' && b.dataset.v !== 'week') ym = wk.slice(0, 7); calv = b.dataset.v; month(); }
     else if (a === 'outedit') { var ev = OUTS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (ev) outform(ev); }
     else if (a === 'outcancel') { outform(null); $('#ofOut').elements.name.value = M().me().name; say('#ofMsg', ''); }
-    else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (!w.contains(b)) return; if (editing === b.dataset.id) outform(null); month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
+    else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (!w.contains(b)) return; BOOK = null; if (editing === b.dataset.id) { outform(null); $('#ofOut').elements.name.value = M().me().name; } else slot(); say('#ofMsg', '지웠습니다.', true); month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
     else if (a === 'docdel') { if (sure(b, '정말 삭제')) erase(b); }
     else if (a === 'yes' || a === 'no') { var y = a === 'yes', ph = y ? '의견(선택)' : '반려 사유(필수)'; b.closest('td').innerHTML = '<textarea rows="2" maxlength="300" aria-label="' + ph + '" placeholder="' + ph + '"></textarea><button type="button" class="primary" data-of="' + (y ? 'accept">승인' : 'reject">반려') + ' 확정</button> <button type="button" data-of="back">취소</button>'; tr.querySelector('textarea').focus(); }
     else if (a === 'back') docs();
@@ -187,11 +253,13 @@
     var f = e.target; if (f.id === 'ofLeave') submit(f); else if (f.id === 'ofOut') outadd(f); else if (f.id === 'ofAdm') { if (f.querySelector('input').value) all(f.querySelector('input').value); } else return;
     e.preventDefault();
   });
-  w.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.of-ev.can')) { e.preventDefault(); e.target.click(); } });
+  w.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.of-ev.can,.of-bk.can')) { e.preventDefault(); e.target.click(); } });
   w.addEventListener('change', function (e) {
     var t = e.target;
     if (t.name === 'team') line();
     if (t.name === 'withck') { var ma = $('#ofOut [name=mates]'); ma.disabled = !t.checked; if (t.checked) ma.focus(); }
+    if (t.name === 'ts') { var te = $('#ofOut [name=te]'); if (t.value && te.value <= t.value) { var p = span(t.value + '~24:00'); te.value = hm(Math.min(p[0] + 60, 1440)); } }
+    if (/^(cat|day|room|ts|te)$/.test(t.name) && t.form && t.form.id === 'ofOut') { say('#ofMsg', ''); slot(); }
     if (t.name === 'kind') { $('#ofEtc').hidden = t.value !== '*'; if (t.value === '*') $('#ofEtc input').focus(); }
     if (t.name === 'from') { var to = $('#ofLeave [name=to]'); to.min = t.value; if (!to.value || to.value < t.value) to.value = t.value; }
   });
