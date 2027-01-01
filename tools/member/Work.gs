@@ -155,7 +155,7 @@ function wkCo_(m) {
   return { ok: true, items: items, names: names };
 }
 function wkWho_() {
-  var p = PropertiesService.getScriptProperties(), get = function () { return ofRows_(WK_WHO).map(function (x) { return clean_(x[0], 40); }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }); };
+  var p = props_(), get = function () { return ofRows_(WK_WHO).map(function (x) { return clean_(x[0], 40); }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }); };
   if (WK_WHO_SEED && !p.getProperty('WK_WHO_SEED')) locked_(function () {
     if (p.getProperty('WK_WHO_SEED')) return;
     if (!get().length) { var V = WK_WHO_SEED.split(',').map(function (n) { return [txt_(n)]; }); ofSheet_(WK_WHO).getRange(2, 1, V.length, 1).setValues(V); }
@@ -165,7 +165,7 @@ function wkWho_() {
 }
 // 명단을 처음 한 번만 넣습니다. 한 번 넣은 뒤에는 코드를 다시 붙여 넣어도 회원들이 고친 내용을 건드리지 않습니다
 function wkCoSeed_() {
-  var p = PropertiesService.getScriptProperties(); if (!WK_CO_SEED || p.getProperty('WK_CO_SEED')) return;
+  var p = props_(); if (!WK_CO_SEED || p.getProperty('WK_CO_SEED')) return;
   locked_(function () {
     if (p.getProperty('WK_CO_SEED')) return;
     var sh = ofSheet_(WK_CO), now = new Date();

@@ -35,7 +35,7 @@ function point_(r) {
     default: fail_('알 수 없는 요청입니다.');
   }
 }
-function ptProp_(k, v) { var p = PropertiesService.getScriptProperties(); if (v === undefined) return p.getProperty(k); p.setProperty(k, String(v)); }
+function ptProp_(k, v) { var p = props_(); if (v === undefined) return p.getProperty(k); p.setProperty(k, String(v)); }
 function ptSell_() { var v = ptProp_('PT_SELL'); return PT_SELLS.indexOf(v) >= 0 ? v : 'all'; }        // 정하기 전에는 모든 회원(노무사님 결정, 2027. 1. 1.)
 
 /* ---------- 기록 ---------- */
@@ -57,16 +57,41 @@ function ptMany_(m) { var t = Date.now() - 86400000; if (ptRows_().filter(functi
 // 레벨. 인정받은 활동마다 정한 경험치(PT_ACTS, 시스템 관리자가 바꿈)를 더해 정합니다. 따로 저장하지 않으므로 값을 바꾸면 지난 활동에도 적용됩니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
 // 계급마다 필요한 경험치. 아이언부터 다이아몬드까지 네 단계씩(IV, III, II, I), 그 뒤로 마스터, 그랜드마스터, 챌린저. docs/level.js 의 단계 수와 같아야 합니다
 var PT_STEP = [0, 10, 20, 30, 40, 60, 80, 100, 120, 150, 180, 210, 240, 290, 340, 390, 440, 510, 580, 650, 720, 820, 920, 1020, 1120, 1270, 1420, 1570, 1800, 2600, 4000];
-function ptLevel_(e) { return PT_STEP.filter(function (x) { return e >= x; }).length; }
+// 시스템 관리자가 바꾼 값은 PT_LEVEL 에 { step, cut } 로 적습니다
+function ptSteps_() { return memo_('계급', function () { var s = ptJson_('PT_LEVEL').step; return Array.isArray(s) && s.length === PT_STEP.length ? s : PT_STEP; }); }
+function ptLevel_(e) { return ptSteps_().filter(function (x) { return e >= x; }).length; }
+// 매월 1일에 줄이는 경험치(노무사님 요청, 2027. 1. 1.). cut 은 [{ from: '2027-02', how: 'rate'|'fix', n }] 이고 그 달부터 다음 줄의 달 앞까지 적용합니다. 그래서 기준을 바꿔도 이미 지난 달에 줄어든 것은 그대로이고, 바꾼 기준은 다음 달 1일부터 적용됩니다
+function ptCuts_() { var c = ptJson_('PT_LEVEL').cut; return Array.isArray(c) ? c : []; }
+function ptCutAt_(C, ym) { return C.filter(function (c) { return c.from <= ym; }).pop() || { from: '', how: 'rate', n: 0 }; }
+function ptNext_(ym) { var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)); return m === 12 ? (y + 1) + '-01' : y + '-' + ('0' + (m + 1)).slice(-2); }
+// 달마다 얻은 경험치 G 를 처음부터 차례로 더하고 매월 1일에 줄입니다. 따로 저장하지 않으므로 몇 번을 계산해도 같습니다. L 을 주면 줄어든 달을 적습니다
+function ptSum_(G, L) {
+  var C = ptCuts_(), now = iso_(new Date()).slice(0, 7), all = Object.keys(G).sort(), e = 0; if (!all.length) return 0;
+  for (var ym = all[0]; ym <= now; ym = ptNext_(ym)) {
+    var c = ptCutAt_(C, ym), lost = Math.min(e, c.how === 'fix' ? c.n : e * c.n / 100);
+    if (lost > 0) { if (L) L.push({ at: ym + '-01', exp: Math.round(e - lost) - Math.round(e) }); e -= lost; }
+    e += G[ym] || 0;
+  }
+  return e;
+}
+function ptStepSet_(r) {
+  var S = Array.isArray(r.step) ? r.step.map(Number) : [], c = r.cut || {}, n = Number(c.n), now = iso_(new Date()).slice(0, 7), to = ptNext_(now);
+  if (S.length !== PT_STEP.length || S[0] !== 0 || S.some(function (x, i) { return !/^\d{1,7}$/.test(String(r.step[i])) || (i && x <= S[i - 1]); })) fail_('필요 경험치는 높은 계급일수록 큰 정수로 적어 주세요. 처음 계급은 0입니다.');
+  if (['rate', 'fix'].indexOf(c.how) < 0) fail_('줄이는 방식을 선택해 주세요.');
+  if (c.on === true && (!/^\d{1,5}$/.test(String(c.n)) || n < 1 || n > (c.how === 'rate' ? 100 : 10000))) fail_(c.how === 'rate' ? '줄이는 비율은 1%부터 100%까지의 정수로 적어 주세요.' : '줄이는 경험치는 1부터 10000까지의 정수로 적어 주세요.');
+  var C = ptCuts_().filter(function (x) { return x.from <= now; }), old = ptCutAt_(C, now), v = { from: to, how: c.how, n: c.on === true ? n : 0 };
+  if (old.n !== v.n || (v.n && old.how !== v.how)) C.push(v);
+  ptProp_('PT_LEVEL', JSON.stringify({ step: S, cut: C })); MEMO_ = {};
+}
 // 활동마다 실적(p, 건)과 경험치(x)의 수치, 켜짐 여부(po, xo). 시스템 관리자가 한 표에서 바꿉니다(PT_ACTS). 실적은 그때의 값이 기록에 남고, 경험치는 늘 지금 값으로 셉니다
 var PT_BASE = { '자료': { p: 1, po: true, x: 10, xo: true }, '규정': { p: 1, po: true, x: 10, xo: true }, '의견서': { p: 3, po: true, x: 30, xo: true }, '답변': { p: 1, po: true, x: 10, xo: true }, '조언': { p: 0.5, po: true, x: 5, xo: true }, '질문': { p: 0.5, po: false, x: 5, xo: false } }, PT_CAP = 3;
 function ptIs_(k) { return Object.prototype.hasOwnProperty.call(PT_BASE, k); }
 function ptJson_(k) { try { return JSON.parse(ptProp_(k) || '{}') || {}; } catch (e) { return {}; } }
-var PT_NOW = null;
-function ptActs_() {
-  if (PT_NOW) return PT_NOW; var s = ptJson_('PT_ACTS'), old = ptJson_('PT_EXP'), o = {};        // PT_EXP: 경험치만 정하던 때의 값
+function ptActs_() { return memo_('활동', ptActsRead_); }
+function ptActsRead_() {
+  var s = ptJson_('PT_ACTS'), old = ptJson_('PT_EXP'), o = {};        // PT_EXP: 경험치만 정하던 때의 값
   Object.keys(PT_BASE).forEach(function (k) { var b = PT_BASE[k], v = (s.acts || {})[k], e = old[k]; o[k] = v || { p: b.p, po: b.po, x: typeof e === 'number' && e ? e : b.x, xo: typeof e === 'number' ? e > 0 : b.xo }; });
-  return PT_NOW = { acts: o, day: typeof s.day === 'number' ? s.day : PT_CAP };
+  return { acts: o, day: typeof s.day === 'number' ? s.day : PT_CAP };
 }
 function ptActSet_(r) {
   var o = {}, half = function (v, lo) { var n = Number(v); return String(v) !== '' && n >= lo && n <= 1000 && n * 2 === Math.floor(n * 2); };
@@ -76,17 +101,18 @@ function ptActSet_(r) {
     o[k] = { p: Number(v.p), po: v.po === true, x: x, xo: v.xo === true };
   });
   if (!half(r.day === undefined ? '' : r.day, 0.5)) fail_('하루 한도는 0.5건부터 1000건까지 0.5건 단위로 적어 주세요.');
-  ptProp_('PT_ACTS', JSON.stringify({ acts: o, day: Number(r.day) })); PT_NOW = null;
+  ptProp_('PT_ACTS', JSON.stringify({ acts: o, day: Number(r.day) })); MEMO_ = {};
 }
 function ptMap_(f, on) { var A = ptActs_().acts, o = {}; Object.keys(A).forEach(function (k) { o[k] = A[k][on] ? A[k][f] : 0; }); return o; }
 function ptGives_() { return ptMap_('p', 'po'); }
 function ptPer_() { return ptMap_('x', 'xo'); }
 // 인정한 비율. 하루 한도 때문에 일부만 인정된 댓글은 1보다 작습니다. 이 칸이 생기기 전의 줄은 그때의 기준으로 셉니다
 function ptRatio_(x) { return x.r !== '' ? x.r : PT_BASE[x.kind].p ? x.pt / PT_BASE[x.kind].p : 1; }
-function ptExps_(R) {
-  var E = {}, P = ptPer_(); (R || ptRows_()).forEach(function (x) { if (x.no && ptIs_(x.kind) && x.st === '완료') E[x.no] = (E[x.no] || 0) + P[x.kind] * ptRatio_(x); });
-  Object.keys(E).forEach(function (no) { E[no] = Math.round(E[no]); }); return E;
+// 회원마다, 인정된 달마다 얻은 경험치
+function ptGot_(R) {
+  var E = {}, P = ptPer_(); (R || ptRows_()).forEach(function (x) { if (!x.no || !ptIs_(x.kind) || x.st !== '완료') return; var g = E[x.no] = E[x.no] || {}, ym = iso_(x.done instanceof Date ? x.done : x.at).slice(0, 7); g[ym] = (g[ym] || 0) + P[x.kind] * ptRatio_(x); }); return E;
 }
+function ptExps_(R) { var E = ptGot_(R); Object.keys(E).forEach(function (no) { E[no] = Math.round(ptSum_(E[no])); }); return E; }
 // 질문과 댓글처럼 바로 인정하는 활동. 하루 한도(댓글끼리, 질문끼리 따로) 안에서 적고 더해진 실적을 돌려줍니다. 잠근 뒤에 부릅니다
 function ptToday_(no, kinds, R) { var d = iso_(new Date()).slice(0, 10); return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && kinds.indexOf(x.kind) >= 0 && x.st !== '취소' && iso_(x.at).slice(0, 10) === d ? x.pt || ptRatio_(x) * PT_BASE[x.kind].p : 0); }, 0); }
 function ptNow_(m, kind, what, doc, kinds) {
@@ -97,19 +123,24 @@ function ptNow_(m, kind, what, doc, kinds) {
 // 계급장과 레벨은 관리자, 시스템 관리자, 팀장, 선임팀장이 아닌 회원에게만 둡니다(노무사님 결정, 2027. 1. 1.). 경험치는 계속 쌓여 직책이 바뀌면 그때의 레벨이 나옵니다
 function ptRanked_(x) { return !!x && PT_LEAD.indexOf(x.role) < 0 && (typeof nwBadge_ === 'function' ? !nwBadge_(x.no, x.name) && !nwTopNo_(x.no, x.name) : !rankOf_(x.name).badge && !rankOf_(x.name).owner); }
 function ptLvs_(R) { var E = ptExps_(R), Y = {}; rows_().map(view_).forEach(function (x) { Y[x.no] = ptRanked_(x); }); return function (no) { return no && Y[no] ? ptLevel_(E[no] || 0) : 0; }; }
-function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0, per: ptPer_(), steps: PT_STEP }; }
+// got: 줄이기 전까지 모두 더한 경험치(화면이 「+EXP」를 띄울 때 견줍니다). cut: 다음 달 1일에 줄이는 기준, lost: 이번 달 1일에 줄어든 것
+function ptLv_(m, R) {
+  if (!ptRanked_(m)) return null; var G = ptGot_(R)[m.no] || {}, L = [], S = ptSteps_(), e = Math.round(ptSum_(G, L)), n = ptLevel_(e), now = iso_(new Date()).slice(0, 7), to = ptNext_(now), c = ptCutAt_(ptCuts_(), to), x = L[L.length - 1];
+  return { n: n, exp: e, from: S[n - 1], next: S[n] || 0, per: ptPer_(), steps: S, got: Math.round(Object.keys(G).reduce(function (s, k) { return s + G[k]; }, 0)), cut: c.n ? { how: c.how, n: c.n, day: to + '-01' } : null, lost: x && x.at.slice(0, 7) === now ? -x.exp : 0 };
+}
 // 활동으로 인정받은 실적의 합(쓴 것과 부여·회수는 빼고). 화면이 「+실적」을 띄우는 데 씁니다
 function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && ptIs_(x.kind) && x.st === '완료' ? x.pt : 0); }, 0); }
 function ptMe_(m) {
   var R = ptRows_();
   return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_).map(function (x) { if (x.top) { x.by = ''; delete x.top; } return x; }) };
 }
+function ptLost_(m, R) { var L = []; ptSum_(ptGot_(R)[m.no] || {}, L); return L; }
 // 「내 정보」의 실적 집계와 최근 1달 취득내역. 경험치는 지금 기준으로 세고, 계급이 없는 회원(관리자, 팀장 등)에게는 주지 않습니다
 function ptMine_(m) {
   var R = ptRows_().filter(function (x) { return x.no === m.no; }), P = ptPer_(), lv = ptLv_(m, R), sum = function (f) { return R.reduce(function (s, x) { return s + (x.st === '완료' && f(x) ? x.pt : 0); }, 0); };
   var d = new Date(), n = d.getDate(); d.setMonth(d.getMonth() - 1); if (d.getDate() !== n) d.setDate(0); var from = iso_(d).slice(0, 10);      // 3월 31일의 한 달 전은 2월 말일
   return { ok: true, bal: ptBal_(m.no, R), earn: ptEarn_(m.no, R), used: -sum(function (x) { return /^(읽기|다운로드)$/.test(x.kind); }), adj: sum(function (x) { return /^(지급|회수)$/.test(x.kind); }),
-    wait: R.reduce(function (s, x) { return s + (x.st === '대기' ? x.pt : 0); }, 0), exp: lv ? lv.exp : null, from: from,
+    wait: R.reduce(function (s, x) { return s + (x.st === '대기' ? x.pt : 0); }, 0), exp: lv ? lv.exp : null, from: from, cuts: lv ? ptLost_(m, R).filter(function (x) { return x.at >= from; }).reverse() : [],
     got: R.filter(function (x) { return (ptIs_(x.kind) || x.kind === '지급') && /^(완료|대기|제외)$/.test(x.st) && iso_(x.at).slice(0, 10) >= from; }).reverse().map(function (x) {
       return { at: iso_(x.at), kind: x.kind, what: x.what, pt: x.pt, st: x.st, exp: lv && ptIs_(x.kind) ? Math.round(P[x.kind] * ptRatio_(x) * 10) / 10 : 0 };
     }) };
@@ -331,7 +362,7 @@ function ptAdmin_(r) {
     var y = ptRows_().filter(function (x) { return r.id && x.id === r.id && (x.file || ptDocOn_(x)); })[0]; if (!y) fail_('파일을 찾을 수 없습니다.');
     var f = y.file ? DriveApp.getFileById(y.file) : opFile_(opFind_(y.doc)); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
-  if (r.act === 'admact') ptActSet_(r);
+  if (r.act === 'admact') ptActSet_(r); else if (r.act === 'admstep') ptStepSet_(r);
   else if (r.act === 'admset') {
     if (PT_SELLS.indexOf(r.sell) < 0) fail_('읽고 받을 수 있는 회원을 선택해 주세요.');
     ptProp_('PT_SELL', r.sell);
@@ -358,7 +389,7 @@ function ptAdmin_(r) {
   } else if (r.act === 'adm') { ptSettle_(); ptOld_(); }
   else fail_('알 수 없는 요청입니다.');
   var R = ptRows_(), B = {}; R.forEach(function (x) { if (x.st === '완료') B[x.no] = (B[x.no] || 0) + x.pt; });
-  return { ok: true, sell: ptSell_(), acts: ptActs_().acts, day: ptActs_().day, base: PT_BASE, cap: PT_CAP, log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
+  return { ok: true, sell: ptSell_(), acts: ptActs_().acts, day: ptActs_().day, step: ptSteps_(), step0: PT_STEP, cut: ptCutAt_(ptCuts_(), ptNext_(iso_(new Date()).slice(0, 7))), cutNow: ptCutAt_(ptCuts_(), iso_(new Date()).slice(0, 7)), cutDay: ptNext_(iso_(new Date()).slice(0, 7)) + '-01', base: PT_BASE, cap: PT_CAP, log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
     members: rows_().map(view_).filter(usable_).map(function (x) { return { no: x.no, name: x.name, id: x.id, team: x.team, bal: B[x.no] || 0 }; }) };
 }
 // 바로 인정하기 전에 올린 의견서를 한 번 정리합니다. 기다리던 것과 작성자가 달라 빠졌던 것을 올린 사람에게 인정하고, 반려한 것과 같은 파일은 그대로 둡니다

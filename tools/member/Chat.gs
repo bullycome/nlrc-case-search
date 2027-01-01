@@ -197,7 +197,7 @@ function chatOut_(m, gone) {
 function chUnset_() { return FIREBASE_KEY.indexOf('여기에_') === 0 || FIREBASE_DB.indexOf('여기에_') === 0; }
 function chKey_(no) { return sign_('chat:' + no).slice(0, 20); }  // 회원번호 대신 쓰는 채팅용 번호
 function chDir_() {
-  var p = PropertiesService.getScriptProperties(), id = p.getProperty('CHAT_DIR');
+  var p = props_(), id = p.getProperty('CHAT_DIR');
   if (id) try { return DriveApp.getFolderById(id); } catch (e) { }
   var d = DriveApp.createFolder('자문업무 도우미 채팅 파일'); p.setProperty('CHAT_DIR', d.getId()); return d;
 }

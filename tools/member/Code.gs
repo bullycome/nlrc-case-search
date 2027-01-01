@@ -31,18 +31,18 @@ var TOKEN_DAYS = 30;                                           // 브라우저�
 
 /** 처음 한 번 편집기에서 실행합니다. 시트를 만들고 권한을 허용받습니다. 다시 실행해도 회원은 그대로 있습니다. */
 function setup() {
-  var p = PropertiesService.getScriptProperties();
+  var p = props_();
   if (!p.getProperty('SHEET_ID')) p.setProperty('SHEET_ID', SpreadsheetApp.create('자문업무 도우미 회원').getId());
   if (!p.getProperty('SECRET')) p.setProperty('SECRET', rand_() + rand_());
   sheet_();
   MailApp.getRemainingDailyQuota();                            // 결재 알림 메일(Office.gs)의 권한을 이때 함께 허용받기 위함
-  Logger.log(unset_() || '준비되었습니다. 회원 시트: ' + SpreadsheetApp.openById(p.getProperty('SHEET_ID')).getUrl());
+  Logger.log(unset_() || '준비되었습니다. 회원 시트: ' + book_(p.getProperty('SHEET_ID')).getUrl());
 }
 
 function doGet() { return out_({ ok: true, msg: '회원 저장소가 동작 중입니다.' }); }
 
 function doPost(e) {
-  var r;
+  var r; MEMO_ = {};
   try { r = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, error: '요청을 읽지 못했습니다.' }); }
   try {
     var bad = unset_(); if (bad) fail_(bad);
@@ -138,7 +138,7 @@ function profile_(r) {
 var TABLE_ = null;
 function table_() {
   if (TABLE_) return TABLE_;
-  var p = PropertiesService.getScriptProperties(), old = p.getProperty('RANK_TABLE');
+  var p = props_(), old = p.getProperty('RANK_TABLE');
   if (!RANK_TABLE) return TABLE_ = old ? JSON.parse(old) : {};
   var s = JSON.stringify(RANK_TABLE); if (s !== old) p.setProperty('RANK_TABLE', s);
   return TABLE_ = RANK_TABLE;
@@ -211,7 +211,7 @@ function chatEnd_(m, gone) { if (gone && typeof qnOut_ === 'function') qnOut_(m)
 /* ---------- 시스템 관리자 계정 ---------- */
 // 시스템 관리는 한 사람의 계정에서만 열립니다(노무사님 결정, 2027. 1. 1.). 비공개 표(RANK_TABLE)에서 owner 로 적은 사람이 비밀번호를 맞게 넣고 처음 열 때
 // 그 계정의 회원번호가 스크립트 속성 SYS_OWNER 에 적히고, 그 뒤로는 이름이 같아도 다른 계정은 열 수 없습니다. 표에 owner 가 없으면 비밀번호만 확인합니다
-function ownerNo_() { return PropertiesService.getScriptProperties().getProperty('SYS_OWNER') || ''; }
+function ownerNo_() { return props_().getProperty('SYS_OWNER') || ''; }
 function ownerSet_() { var t = table_(); return !!ownerNo_() || Object.keys(t).some(function (k) { return t[k].owner === true; }); }
 function sys_(m) {
   if (!ownerSet_()) return true;
@@ -222,7 +222,7 @@ function sys_(m) {
   return m.st === '정상' || rows_().map(view_).filter(function (x) { return k(x.name) === k(m.name); }).length === 1;
 }
 // 계정을 잃어버렸을 때 Apps Script 편집기에서 직접 실행합니다. 고정된 계정이 풀리고, 표에 owner 로 적은 이름의 계정으로 다시 열면 그 계정으로 고정됩니다
-function resetOwner() { PropertiesService.getScriptProperties().deleteProperty('SYS_OWNER'); Logger.log('시스템 관리자 계정 고정을 풀었습니다. 새 계정으로 로그인해 「시스템 관리」를 여세요.'); }
+function resetOwner() { props_().deleteProperty('SYS_OWNER'); Logger.log('시스템 관리자 계정 고정을 풀었습니다. 새 계정으로 로그인해 「시스템 관리」를 여세요.'); }
 
 /* ---------- 회원 관리 ---------- */
 function admin_(r) {
@@ -232,7 +232,7 @@ function admin_(r) {
   if (n >= FAIL_MAX) fail_('비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤 다시 해 주세요.', 'auth');
   if (String(r.pw || '') !== ADMIN_PASSWORD) { c.put('admin', String(n + 1), FAIL_SEC); fail_('회원 관리 비밀번호가 맞지 않습니다.', 'auth'); }
   c.remove('admin');
-  if (own && ownerNo_() !== m.no) PropertiesService.getScriptProperties().setProperty('SYS_OWNER', m.no);   // 처음 연 계정으로 고정
+  if (own && ownerNo_() !== m.no) props_().setProperty('SYS_OWNER', m.no);   // 처음 연 계정으로 고정
   var hit = null;
   if (r.act && r.act !== 'list') locked_(function () {
     var x = hit = byNo_(String(r.no || '')); if (!x) fail_('회원을 찾을 수 없습니다.');
@@ -267,13 +267,23 @@ function unset_() {
   if (APP_PASSWORD.indexOf('여기에_') === 0 || ADMIN_PASSWORD.indexOf('여기에_') === 0) return 'Code.gs의 APP_PASSWORD와 ADMIN_PASSWORD를 먼저 적어 주세요.';
   return '';
 }
-function prop_(k) { var v = PropertiesService.getScriptProperties().getProperty(k); if (!v) fail_('저장소 설정이 끝나지 않았습니다. setup을 먼저 실행해 주세요.'); return v; }
+// 시트 파일 열기, 표 읽기, 스크립트 속성 읽기가 요청마다 가장 오래 걸립니다. 한 번 읽은 것은 그 요청이 끝날 때까지 다시 씁니다.
+// 잠근 동안(locked_)에는 다른 사람이 방금 적은 것을 보아야 하므로 표를 늘 새로 읽고, 잠글 때와 풀 때 읽어 둔 것을 모두 버립니다. 그래서 시트에 적는 일은 꼭 locked_ 안에서 합니다
+var MEMO_ = {}, HELD_ = false;
+function memo_(k, fn) { return Object.prototype.hasOwnProperty.call(MEMO_, k) ? MEMO_[k] : (MEMO_[k] = fn()); }
+function read_(k, fn) { return HELD_ ? fn() : memo_('표 ' + k, fn); }
+function book_(id) { return memo_('파일 ' + id, function () { return SpreadsheetApp.openById(id); }); }
+function props_() {
+  var s = PropertiesService.getScriptProperties(), all = memo_('속성', function () { return s.getProperties(); });
+  return { getProperty: function (k) { return Object.prototype.hasOwnProperty.call(all, k) ? all[k] : null; }, setProperty: function (k, v) { s.setProperty(k, v); all[k] = String(v); }, deleteProperty: function (k) { s.deleteProperty(k); delete all[k]; } };
+}
+function prop_(k) { var v = props_().getProperty(k); if (!v) fail_('저장소 설정이 끝나지 않았습니다. setup을 먼저 실행해 주세요.'); return v; }
 function sheet_() {
-  var ss = SpreadsheetApp.openById(prop_('SHEET_ID')), sh = ss.getSheetByName(SHEET);
+  var ss = book_(prop_('SHEET_ID')), sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); }
   return sh;
 }
-function rows_() { var sh = sheet_(), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues(); }
+function rows_() { return read_(SHEET, function () { var sh = sheet_(), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues(); }); }
 function view_(x, i) { var t = typeof nwRank_ === 'function' ? nwRank_(String(x[C.no]), x[C.name]) : rankOf_(x[C.name]); return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: t.role, team: String(x[C.team] || ''), bd: String(x[C.bd] || ''), bk: String(x[C.bk] || ''), rank: t.rank, cells: x[C.rank] + '|' + x[C.role] }; }
 function title_(x) { return [x.rank, x.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join('/'); }  // 직급/직책
 function byNo_(no) { return rows_().map(view_).filter(function (x) { return no && x.no === no; })[0] || null; }
@@ -288,6 +298,6 @@ function id_(v) { return clean_(v, 40).toLowerCase(); }
 function clean_(v, max) { return String(v == null ? '' : v).normalize('NFC').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max); }
 function txt_(s) { return "'" + s; }                           // 시트에서 수식·숫자로 바뀌지 않고 글자 그대로 저장
 function iso_(d) { return d instanceof Date ? Utilities.formatDate(d, 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss") : ''; }
-function locked_(fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { var v = fn(); SpreadsheetApp.flush(); return v; } finally { l.releaseLock(); } }
+function locked_(fn) { var l = LockService.getScriptLock(); l.waitLock(20000); MEMO_ = {}; HELD_ = true; try { var v = fn(); SpreadsheetApp.flush(); return v; } finally { HELD_ = false; MEMO_ = {}; l.releaseLock(); } }
 function fail_(msg, code) { var e = new Error(msg); e.user = true; e.code = code; throw e; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

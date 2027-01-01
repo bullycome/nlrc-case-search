@@ -30,8 +30,8 @@
 <link rel="stylesheet" href="chat.css?v=20270102b">
 <link rel="stylesheet" href="send.css?v=20270102a">
 <link rel="stylesheet" href="news.css?v=20270102v">
-<link rel="stylesheet" href="point.css?v=20270103g">
-<link rel="stylesheet" href="level.css?v=20270103f">
+<link rel="stylesheet" href="point.css?v=20270103l">
+<link rel="stylesheet" href="level.css?v=20270103l">
 <link rel="stylesheet" href="progress.css?v=20270103i">
 <link rel="stylesheet" href="qna.css?v=20270103b">
 <link rel="stylesheet" href="perm.css?v=20270102r">
@@ -475,7 +475,7 @@ async function loadData(){
   try{box=await caches.open('nlrc-data');var m=await box.match('data.txt');if(m)old=await m.text()}catch(e){}
   if(old)try{var h=await fetch('data.txt',{cache:'no-store',headers:{Range:'bytes=0-63'}});
     if(h.status===206&&+((h.headers.get('content-range')||'').split('/')[1])===old.length&&await h.text()===old.slice(0,64))return old}catch(e){}
-  var r=await fetch('data.txt',{cache:box?'no-store':'no-cache'});if(!r.ok)throw new Error('data '+r.status);
+  var r=await fetch('data.txt',{cache:box?'no-store':'no-cache',priority:'low'});if(!r.ok)throw new Error('data '+r.status);
   var t=await r.text();if(box)box.put('data.txt',new Response(t)).catch(function(){});
   return t}
 var DATA_P=loadData();DATA_P.catch(function(){});var EMBED_SALT="c7hl/INroip8Lzq064OMHg==";var KEY=null;
@@ -833,7 +833,7 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="opinion-pdf.js?v=20270103j"></script>
 <script src="opinion-copy.js?v=20270103h"></script>
 <script src="opinions.js?v=20270103k"></script>
-<script src="level.js?v=20270103f"></script>
+<script src="level.js?v=20270103l"></script>
 <script src="qna.js?v=20270103e"></script>
 <script src="bully.js?v=20270101t"></script>
 <script src="chat.js?v=20270103b"></script>
@@ -842,10 +842,10 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="office.js?v=20270103j"></script>
 <script src="history.js?v=20270101v"></script>
 <script src="laws.js?v=20270103b"></script>
-<script src="point.js?v=20270103j"></script>
+<script src="point.js?v=20270103l"></script>
 <script src="stats.js?v=20270103b"></script>
 <script src="news.js?v=20270103g"></script>
-<script src="member.js?v=20270103i"></script>
+<script src="member.js?v=20270103l"></script>
 <script src="login-scene.js?v=20270101g"></script>
 <script src="updates.js?v=20261231a"></script>
 

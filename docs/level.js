@@ -38,8 +38,21 @@
     if (!v) return ''; var K = v.per ? Object.keys(NAMES).filter(function (k) { return v.per[k]; }).map(function (k) { return NAMES[k] + ' ' + v.per[k]; }).join(', ') : ''; var p = v.next ? Math.round((v.exp - v.from) / (v.next - v.from) * 100) : 100;
     return '<section class="lv-box"><div class="lv-top">' + mark(v.n, 1) + '<div><b style="color:' + TIER[at(v.n)[0]][9] + '">' + name(v.n) + '</b><span>경험치 ' + v.exp + (v.next ? ', ' + name(v.n + 1) + '까지 ' + (v.next - v.exp) : ', 가장 높은 계급입니다') + '</span></div></div>' +
       '<div class="lv-bar" role="progressbar" aria-label="다음 계급까지" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div>' +
-      '<p class="mb-note">' + (K ? '활동별 경험치: ' + K + '. 올린 자료는 인정된 뒤에 올라갑니다. ' : '') + '의견서를 읽거나 받아 실적을 써도 경험치는 줄지 않고, 인정이 취소되면 그만큼 빠집니다.</p>' +
+      '<p class="mb-note">' + (K ? '활동별 경험치: ' + K + '. 올린 자료는 인정된 뒤에 올라갑니다. ' : '') + '의견서를 읽거나 받아 실적을 써도 경험치는 줄지 않고, 인정이 취소되면 그만큼 빠집니다.</p>' + (v.cut || v.lost ? '<p class="lv-cut">' + (v.cut ? '매월 1일에 경험치가 ' + cut(v.cut) + ' 줄어듭니다. 다음은 ' + +v.cut.day.slice(5, 7) + '월 1일입니다.' : '') + (v.lost ? ' 이번 달 1일에는 ' + v.lost + ' 줄었습니다.' : '') + '</p>' : '') +
       '<details><summary>계급 모두 보기</summary><div class="lv-all">' + TIER.map(function (t, i) { return '<span' + (at(v.n)[0] === i ? ' class="on"' : '') + '>' + ART[i] + '<b>' + t[0] + '</b>' + (v.steps ? '<small>' + v.steps[LIST.map(function (x) { return x[0]; }).indexOf(i)] + '부터</small>' : '') + '</span>'; }).join('') + '</div><p class="mb-note">아이언부터 다이아몬드까지는 IV, III, II, I 순서로 올라갑니다.</p></details></section>';
+  }
+  function cut(c) { return c.how === 'fix' ? c.n + '씩' : c.n + '%씩'; }
+  // 승급 알림. 오른쪽 위 내 정보(pill)를 밝게 빛내고 그 아래에 창을 띄웁니다. was 는 전 계급, v 는 구글이 알려 준 지금 값
+  function up(pill, was, v) {
+    var old = document.querySelector('dialog.lv-up'); if (old) { was = old.was; old.remove(); }      // 여러 개를 이어 올려 거듭 오르면 창 하나로 알립니다
+    if (pill && pill.getBoundingClientRect().top < 0) pill.classList.add('lv-fix');      // 아래로 내려 본 화면이면 내 정보를 잠시 화면 위에 띄웁니다
+    var d = document.createElement('dialog'), t = TIER[at(v.n)[0]], r = pill && pill.getBoundingClientRect(); d.className = 'lv-up'; d.was = was; d.setAttribute('aria-label', '승급 알림'); d.style.setProperty('--lv', t[2]);
+    d.innerHTML = '<div class="lv-halo">' + mark(v.n, 1) + '</div><p>축하합니다! 승급했습니다.</p><b style="color:' + t[9] + '">' + name(v.n) + '</b><span>' + (was ? name(was) + ' → ' + name(v.n) : '') + '<br>' + (v.next ? '다음 계급 ' + name(v.n + 1) + '까지 경험치 ' + (v.next - v.exp) : '가장 높은 계급입니다.') + '</span><button type="button" class="primary">확인</button>';
+    var shut = function () { if (d.open) d.close(); }; d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('button')) shut(); });
+    d.addEventListener('close', function () { d.remove(); if (pill) pill.classList.remove('lv-glow', 'lv-fix'); });
+    if (pill) { pill.style.setProperty('--lv', t[2]); pill.classList.add('lv-glow'); }
+    document.body.appendChild(d); d.showModal();
+    if (r && innerWidth > 640) { d.style.top = Math.max(8, Math.min(r.bottom + 14, innerHeight - d.offsetHeight - 8)) + 'px'; d.style.left = Math.max(8, Math.min(r.left + r.width / 2 - d.offsetWidth / 2, innerWidth - d.offsetWidth - 12)) + 'px'; d.style.margin = 0; }
   }
   var NAMES = { '자료': '업무자료', '규정': '회원사 규정', '의견서': '본인이 작성한 의견서', '답변': '공개 댓글', '조언': '비공개 댓글', '질문': '질문' };
   // 활동한 자리(at: 요소나 getBoundingClientRect 값)에서 글자가 이어서 떠오르며 사라집니다. L: [글자, 아래의 작은 글자, 실적이면 1], wait 는 아직 인정되지 않은 것
@@ -50,5 +63,5 @@
     document.body.appendChild(e); if (e.showPopover) { e.popover = 'manual'; try { e.showPopover(); } catch (x) { } }      // 열려 있는 창보다 위에
     setTimeout(function () { e.remove(); }, 2400);
   }
-  window.NLRC_LEVEL = { names: NAMES, pop: pop, mark: mark, name: name, box: box, max: LIST.length };
+  window.NLRC_LEVEL = { names: NAMES, pop: pop, up: up, tiers: TIER.map(function (t) { return [t[0], t[1]]; }), mark: mark, name: name, box: box, max: LIST.length };
 })();
