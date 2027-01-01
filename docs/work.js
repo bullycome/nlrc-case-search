@@ -262,7 +262,7 @@
   }
   function at(id) { return CO.items.filter(function (x) { return x.id === id; })[0]; }
   function coRows() {
-    var names = CO.names.slice().sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+    var names = CO.names;                                     // 정해 둔 차례대로 나옵니다
     $('.co-t tbody').innerHTML = CO.items.map(function (x) {
       var inp = function (f, v, t, n) { return '<td class="co-' + f + '"><input data-cf="' + f + '" value="' + esc(v) + '" title="' + esc(v) + '" maxlength="' + n + '" aria-label="' + esc(x.co) + ' ' + t + '"></td>'; };
       return '<tr data-id="' + esc(x.id) + '">' + inp('co', x.co, '회원사 이름', 100) + x.who.map(function (n, i) { return '<td class="co-w"><select data-cf="who' + i + '" class="' + (n ? '' : 'no') + '" aria-label="' + esc(x.co) + ' 담당자 ' + (i + 1) + '">' + opts(names, n, '-') + '</select></td>'; }).join('') + inp('term', x.term, '계약기간', 60) + inp('memo', x.memo, '비고', 500) + '<td class="of-act"><button type="button" class="of-del" data-co="del">지우기</button></td></tr>';
