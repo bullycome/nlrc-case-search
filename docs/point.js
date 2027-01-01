@@ -28,6 +28,19 @@
     }, function (e) { d.querySelector('.pt-me').textContent = why(e); });
   }
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-pt=me]')) info(); });
+  // 「내 정보」 안의 실적 집계와 최근 1달 취득내역(member.js 가 부름)
+  function mine(el) {
+    if (!on()) return; el.innerHTML = '<section class="lv-box pt-mine"><p class="mb-note">실적을 불러오는 중입니다.</p></section>';
+    call({ act: 'mine' }).then(function (r) {
+      var K = {}, sum = { n: 0, pt: 0, exp: 0 }, X = r.exp !== null, dot = function (n) { return Math.round(n * 10) / 10; }, sg = function (n) { return (n > 0 ? '+' : '') + n; };
+      r.got.forEach(function (x) { if (x.st !== '완료') return; var k = K[x.kind] = K[x.kind] || { n: 0, pt: 0, exp: 0 }; [k, sum].forEach(function (o) { o.n++; o.pt += x.pt; o.exp += x.exp; }); });
+      var tr = function (t, o) { return '<tr><th scope="row">' + t + '</th><td>' + o.n + '회</td><td>' + o.pt + '건</td>' + (X ? '<td>' + dot(o.exp) + '</td>' : '') + '</tr>'; }, day = function (s) { return +s.slice(0, 4) + '. ' + +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '.'; };
+      el.innerHTML = '<section class="lv-box pt-mine"><div class="pt-now"><span>현재 업로드 실적</span><b>' + r.bal + '건</b></div><dl><div><dt>활동으로 인정</dt><dd>' + r.earn + '건</dd></div><div><dt>읽기·다운로드에 사용</dt><dd>' + r.used + '건</dd></div>' + (r.adj ? '<div><dt>관리자 부여·회수</dt><dd>' + sg(r.adj) + '건</dd></div>' : '') + (r.wait ? '<div><dt>확인 대기</dt><dd>' + r.wait + '건</dd></div>' : '') + '</dl>' +
+        '<details><summary>최근 1달 취득내역 보기(실적 ' + sum.pt + '건' + (X ? ', 경험치 ' + dot(sum.exp) : '') + ')</summary><p class="mb-note">' + day(r.from) + '부터 오늘까지입니다.' + (X ? ' 경험치는 지금 기준으로 계산합니다.' : '') + '</p>' + (r.got.length ?
+          (sum.n ? '<table class="pt-sum"><thead><tr><th>활동</th><th>횟수</th><th>실적</th>' + (X ? '<th>경험치</th>' : '') + '</tr></thead><tbody>' + Object.keys(K).map(function (k) { return tr(kn(k), K[k]); }).join('') + tr('합계', sum) + '</tbody></table>' : '') +
+          '<ul class="pt-log">' + r.got.map(function (x) { var w = x.st === '대기'; return '<li><span><b>' + kn(x.kind) + '</b> ' + esc(x.what) + '<small>' + at(x.at) + '</small></span>' + (w ? st(x.st) : '') + '<strong class="' + (w ? 'z' : 'p') + '">' + sg(x.pt) + '건' + (x.exp ? '<small>경험치 ' + sg(x.exp) + '</small>' : '') + '</strong></li>'; }).join('') + '</ul>' : '<p class="mb-note">최근 1달 동안 취득한 내역이 없습니다.</p>') + '</details></section>';
+    }, function (e) { el.innerHTML = '<section class="lv-box pt-mine"><p class="mb-note">' + esc(/알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 실적 집계와 취득내역이 나옵니다.' : e.message) + '</p></section>'; });
+  }
 
   /* ---------- 승인 창(관리자와 시스템 관리자) ---------- */
   var MGR = false, pop = null, LATER = {}, timer = null, busy = false, seen = null;
@@ -180,5 +193,5 @@
   }
 
   document.addEventListener('nlrc-login', function () { if (on()) me().then(function (d) { MGR = d.mgr; if (MGR) check(); }, function () { }); });
-  window.NLRC_POINT = { on: on, chip: chip, me: me, call: call, said: said, asks: asks, rates: rates, admin: admin, rule: rule, toast: toast };
+  window.NLRC_POINT = { mine: mine, on: on, chip: chip, me: me, call: call, said: said, asks: asks, rates: rates, admin: admin, rule: rule, toast: toast };
 })();

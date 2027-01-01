@@ -7,7 +7,6 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var M = function () { return window.NLRC_MEMBER; }, D = null, ART = [], bar = null, sec = 0, n = 0, act = Date.now(), last = '', timers = false;
   var md = function (s) { return +s.slice(5, 7) + '월 ' + +s.slice(8, 10) + '일(' + '일월화수목금토'[new Date(s + 'T00:00:00Z').getUTCDay()] + ')'; };
-  var hm = function (m) { return (m >= 60 ? Math.floor(m / 60) + '시간 ' : '') + (m % 60 || m < 60 ? m % 60 + '분' : '').trim(); };
   var names = function (a) { return a.map(function (x) { return x + ' 님'; }).join(', '); };
   function call(o) { return M().news(o); }
   function take(d) { D = d; draw(); return d; }
@@ -18,7 +17,7 @@
     D.notes.forEach(function (x) { add('no', x.text); });
     if (D.bday.length) add('bd', '오늘은 ' + names(D.bday) + '의 생일입니다. 축하합니다!');
     if (D.next.length) { var G = {}; D.next.forEach(function (x) { (G[x.day] = G[x.day] || []).push(x.name); }); add('bd', '다음 주 생일: ' + Object.keys(G).sort().map(function (d) { return md(d) + ' ' + names(G[d]); }).join(', ') + '. 미리 축하합니다!'); }
-    [['day', '오늘'], ['week', '이번 주'], ['month', '이번 달']].forEach(function (p) { var b = D.best[p[0]]; if (b) add('be', p[1] + ' 1위 ' + b.name + ' 님 (' + hm(b.min) + ', 기능 ' + b.n + '회)'); });
+    [['day', '오늘'], ['week', '이번 주'], ['month', '이번 달']].forEach(function (p) { var b = D.best[p[0]]; if (b) add('be', p[1] + ' 1위 ' + b.name + ' 님'); });
     if (window.NLRC_PERM.ok('issue')) ART.forEach(function (x) { add('is', x.title + (x.press ? ' (' + x.press + ')' : ''), /^https:\/\//.test(x.url) ? x.url : ''); });
     return L.join('');
   }

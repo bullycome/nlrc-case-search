@@ -152,7 +152,7 @@ function nwBest_(day, all, A) {
   var R = ofRows_(NW_USE).map(function (x) { return { d: nwDay_(x[0]), no: String(x[1]), s: Number(x[2]) || 0, n: Number(x[3]) || 0 }; }), top = function (from) {
     var S = {}; R.forEach(function (x) { if (!N[x.no] || x.d < from || x.d > day) return; var o = S[x.no] = S[x.no] || { name: N[x.no], s: 0, n: 0 }; o.s += x.s; o.n += x.n; });
     var L = Object.keys(S).map(function (k) { return S[k]; }).filter(function (x) { return x.s >= 60; }).sort(function (a, b) { return b.s - a.s || b.n - a.n; });
-    return L[0] ? { name: L[0].name, min: Math.floor(L[0].s / 60), n: L[0].n } : null;
+    return L[0] ? { name: L[0].name } : null;
   };
   return { day: top(day), week: top(nwMonday_(day)), month: top(day.slice(0, 8) + '01') };
 }
