@@ -21,10 +21,11 @@
     d = await task.promise;
     return {
       n: Math.min(d.numPages, 2000), end: function () { task.destroy(); },
-      get: async function (i) {
+      get: async function (i, after) {                                // after: 그린 쪽에 더 그릴 것(opinion-copy.js 가 회사명을 가림)
         var p = await d.getPage(i + 1), v = p.getViewport({ scale: 1 }), s = Math.min(DPI / 72, SIDE / Math.max(v.width, v.height)), c;
         v = p.getViewport({ scale: s }); c = canvas(v.width, v.height);
         await p.render({ canvas: c, viewport: v, background: '#fff', intent: 'print' }).promise;      // print: 다른 탭을 보고 있어도 멈추지 않습니다
+        if (after) await after(p, v, c);
         p.cleanup(); return c;
       }
     };

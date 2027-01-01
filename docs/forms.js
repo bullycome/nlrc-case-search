@@ -312,7 +312,7 @@
   function byOcr(x) { return !!TEXT[x.id] && String(TEXT[x.id][0]).indexOf(MARK) === 0; }
   function weak(t) { return (String(t).match(/[가-힣A-Za-z]/g) || []).length < 20; }
   function scanned(g, x) { return /^(jpe?g|png)$/.test(x) || x === 'pdf' && g.filter(weak).length * 2 >= g.length; }        // 글자가 거의 없는 쪽이 절반 이상인 PDF
-  function ocrjs() { return window.NLRC_OCR ? Promise.resolve() : (OCRJS = OCRJS || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ocr.js?v=20270102z'; s.onload = ok; s.onerror = function () { OCRJS = null; s.remove(); no(new Error('글자 인식 도구를 불러오지 못했습니다.')); }; document.head.appendChild(s); })); }
+  function ocrjs() { return window.NLRC_OCR ? Promise.resolve() : (OCRJS = OCRJS || new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'ocr.js?v=20270103a'; s.onload = ok; s.onerror = function () { OCRJS = null; s.remove(); no(new Error('글자 인식 도구를 불러오지 못했습니다.')); }; document.head.appendChild(s); })); }
   async function ocr(u, x, g, tell, on) {
     tell('스캔본의 글자를 읽을 준비를 하는 중입니다.');
     await ocrjs();

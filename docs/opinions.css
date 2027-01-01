@@ -174,3 +174,10 @@
 #opDlg .op-acts select,#opDlg .op-acts button{box-sizing:border-box;height:34px;padding-top:0;padding-bottom:0}
 #opDlg .op-ctl select{height:36px}
 #opWrap .sh-row select,#opWrap .sh-row input,#opDlg .sh-row input{box-sizing:border-box;height:42px;padding-top:0;padding-bottom:0;line-height:normal}
+
+/* 서식 PDF */
+.op-lay{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f8f5;font-size:13px}.op-lay>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.op-lay>div button,.op-pick{padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;cursor:pointer}
+.sh-form .op-pick{display:inline-block;width:auto;margin:0;font-weight:400;color:var(--ink)}.op-pick input{position:absolute;width:1px;height:1px;padding:0;opacity:0}.op-pick:focus-within{outline:2px solid var(--brand)}
+#opCopy{width:min(900px,96vw);max-width:none;height:92vh;max-height:none;padding:0;border:0;border-radius:16px;overflow:hidden}#opCopy[open]{display:flex;flex-direction:column}
+.op-cn{padding:10px 18px;background:#eef3ec;font-size:13px}.op-cn.w{background:#fff6dd}.op-cp{flex:1;min-height:0;overflow:auto;padding:16px;background:#dfe3dc}.op-cp img{display:block;width:100%;margin:0 auto 14px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.op-hd:has(.op-edit){max-height:82%}
