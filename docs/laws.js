@@ -234,7 +234,7 @@
     if (BUL) BUL.show(m === 'bully');
     if (OFC) OFC.show(INNER.indexOf(m) >= 0 ? m : '');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
-    if (H1) H1.textContent = MODES[m].h1;
+    if (H1) H1.innerHTML = MODES[m].h1.replace(/\(.*?\)/g, '<small>$&</small>');   // 괄호 부분은 작고 가늘게
     document.title = TAB_TITLE;
     drawAsof();
     if (law) loadIndex().then(function () { drawAsof(); if (!CUR && !$('lwQ').value && !/^#law=/.test(location.hash)) showHome(); });
