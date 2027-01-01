@@ -1,4 +1,4 @@
-/* 아래쪽 뉴스 바(공지, 노동 기사 제목, 이용 베스트, 생일)와 관리자 창(공지사항, 직책 지정)
+/* 아래쪽 뉴스 바(공지, 노동 기사 제목, 이용 베스트, 생일)와 팝업 공지, 관리자 창(공지사항, 열람 승인, 결재권자 설정. 시스템 관리자는 직책 지정과 의견서 열람 기준도)
  * 저장과 권한 확인은 tools/member/News.gs 가 합니다. 기사 제목은 최근 노동이슈의 issues/daily/<날짜>.json 에서 가져옵니다.
  * 이용 시간과 기능 횟수는 동의한 회원만 세어 보냅니다. 업무관리 탭(WORK)을 보며 조작한 시간만 셉니다. */
 (function () {
@@ -14,7 +14,7 @@
   /* ---------- 뉴스 바 ---------- */
   function items() {
     var L = [], add = function (k, t, h) { L.push('<span class="nw-i"><b class="' + k + '">' + { no: '공지', is: '노동이슈', be: '이용 베스트', bd: '생일' }[k] + '</b>' + (h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener">' + esc(t) + '</a>' : esc(t)) + '</span>'); };
-    D.notes.forEach(function (x) { add('no', x.text); });
+    D.notes.forEach(function (x) { if (!x.pop) add('no', x.text); });
     if (D.bday.length) add('bd', '오늘은 ' + names(D.bday) + '의 생일입니다. 축하합니다!');
     if (D.next.length) { var G = {}; D.next.forEach(function (x) { (G[x.day] = G[x.day] || []).push(x.name); }); add('bd', '다음 주 생일: ' + Object.keys(G).sort().map(function (d) { return md(d) + ' ' + names(G[d]); }).join(', ') + '. 미리 축하합니다!'); }
     [['day', '오늘'], ['week', '이번 주'], ['month', '이번 달']].forEach(function (p) { var b = D.best[p[0]]; if (b) add('be', p[1] + ' 1위 ' + b.name + ' 님'); });
@@ -41,6 +41,17 @@
     return get('issues/index.json').then(function (x) { return get('issues/daily/' + x.daily[0] + '.json'); }).then(function (d) {
       ART = d.news.topics.map(function (t) { return t.articles[0]; }).filter(Boolean).slice(0, 10); draw();
     }).catch(function () { });
+  }
+
+  /* ---------- 팝업 공지 ---------- */
+  // 로그인하면 한 번 띄웁니다. 새로 고칠 때는 아직 못 본 것만 띄우고(member.js 의 out 이 로그아웃할 때 비움), 「오늘 하루 보지 않기」는 이 브라우저에 회원별로 적습니다
+  var SEEN = 'nlrcPop';
+  function popup() {
+    var me = M().me(), key = SEEN + ':' + me.id, get = function (s, k) { try { return JSON.parse(s.getItem(k)) || {}; } catch (e) { return {}; } }, put = function (s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { } };
+    var S = get(sessionStorage, SEEN), T = get(localStorage, key), L = D.notes.filter(function (x) { return x.pop && !S[x.id] && T[x.id] !== D.day; }); if (!L.length) return;
+    var d = M().dialog('공지사항', '<div class="nw-ps">' + L.map(function (x) { return '<article><p>' + esc(x.text) + '</p><small>' + esc(x.at.slice(0, 10)) + '</small></article>'; }).join('') + '</div><div class="nw-pf"><label><input type="checkbox"> 오늘 하루 보지 않기</label><button type="button" class="primary">확인</button></div>');
+    d.classList.add('nw-pop'); d.querySelector('.nw-pf button').addEventListener('click', function () { d.close(); }); d.querySelector('.nw-pf button').focus();
+    d.addEventListener('close', function () { var on = d.querySelector('input').checked, t = {}; L.forEach(function (x) { S[x.id] = 1; }); put(sessionStorage, SEEN, S); if (!on) return; Object.keys(T).forEach(function (i) { if (T[i] === D.day) t[i] = D.day; }); L.forEach(function (x) { t[x.id] = D.day; }); put(localStorage, key, t); });
   }
 
   /* ---------- 이용 시간과 기능 횟수(동의한 회원만) ---------- */
@@ -71,15 +82,17 @@
 
   /* ---------- 공지사항, 직책 지정(관리자 창과 시스템 관리 창에서 함께 씀) ---------- */
   function notes(el) {
-    el.innerHTML = '<h4>공지사항</h4><div class="st-sum">올린 공지는 모든 회원의 아래쪽 「법인 소식」에 흐릅니다.</div><form class="nw-f"><textarea name="t" maxlength="200" rows="2" required aria-label="공지 내용" placeholder="공지할 내용(200자까지)"></textarea><div><label>마지막 날 <input type="date" name="u"></label><small>비워 두면 지울 때까지 나옵니다.</small><button type="submit" class="primary">등록</button></div></form><div class="st-err" role="status"></div><ul class="nw-l"></ul>';
+    el.innerHTML = '<h4>공지사항</h4><div class="st-sum">올린 공지는 모든 회원에게 보입니다. 보이는 곳을 공지마다 고를 수 있습니다.</div><form class="nw-f"><fieldset class="nw-w" hidden><legend>보이는 곳</legend><label><input type="radio" name="w" value="" checked> 하단에 흐르는 공지</label><label><input type="radio" name="w" value="1"> 로그인하면 팝업</label></fieldset><textarea name="t" maxlength="200" rows="2" required aria-label="공지 내용" placeholder="공지할 내용(200자까지)"></textarea><div><label>마지막 날 <input type="date" name="u"></label><small>비워 두면 지울 때까지 나옵니다.</small><button type="submit" class="primary">등록</button></div></form><div class="st-err" role="status"></div><ul class="nw-l"></ul>';
     var say = function (t, ok) { var m = el.querySelector('.st-err'); m.textContent = t; m.classList.toggle('ok', !!ok); }, f = el.querySelector('form'), ul = el.querySelector('ul');
-    var list = function () { ul.innerHTML = D.notes.map(function (x) { return '<li data-id="' + esc(x.id) + '"><div><p>' + esc(x.text) + '</p><small>' + esc([x.by, x.at.slice(0, 16).replace('T', ' '), x.until ? x.until + '까지' : ''].filter(Boolean).join(', ')) + '</small></div>' + (x.lock ? '' : '<button type="button">지우기</button>') + '</li>'; }).join('') || '<li class="no">등록한 공지가 없습니다.</li>'; };
-    f.addEventListener('submit', function (e) { e.preventDefault(); var b = f.querySelector('button'); b.disabled = true; say('등록하는 중입니다.', true); call({ act: 'noteadd', text: f.t.value, until: f.u.value }).then(function (d) { take(d); f.reset(); list(); say('등록했습니다.', true); b.disabled = false; }, function (x) { say(x.message); b.disabled = false; }); });
+    var way = function () { var p = f.w.value === '1'; f.t.maxLength = p ? 1000 : 200; f.t.rows = p ? 5 : 2; f.t.placeholder = p ? '공지할 내용(1,000자까지, 줄을 바꿀 수 있습니다)' : '공지할 내용(200자까지)'; };
+    f.addEventListener('change', function (e) { if (e.target.name === 'w') way(); });
+    var list = function () { ul.innerHTML = D.notes.map(function (x) { return '<li data-id="' + esc(x.id) + '"><div><p>' + esc(x.text) + '</p><small>' + esc([D.way ? x.pop ? '로그인 팝업' : '하단 공지' : '', x.by, x.at.slice(0, 16).replace('T', ' '), x.until ? x.until + '까지' : ''].filter(Boolean).join(', ')) + '</small></div>' + (x.lock ? '' : '<button type="button">지우기</button>') + '</li>'; }).join('') || '<li class="no">등록한 공지가 없습니다.</li>'; };
+    f.addEventListener('submit', function (e) { e.preventDefault(); var b = f.querySelector('button'), p = f.w.value === '1'; if (!p && f.t.value.trim().length > 200) return say('하단에 흐르는 공지는 200자까지입니다.'); b.disabled = true; say('등록하는 중입니다.', true); call({ act: 'noteadd', text: f.t.value, until: f.u.value, pop: p }).then(function (d) { take(d); f.reset(); way(); list(); say('등록했습니다.', true); b.disabled = false; }, function (x) { say(x.message); b.disabled = false; }); });
     ul.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지우기'; return; } b.disabled = true; call({ act: 'notedel', id: b.closest('li').dataset.id }).then(function (d) { take(d); list(); say('지웠습니다.', true); }, function (x) { say(x.message); b.disabled = false; }); });
-    say('불러오는 중입니다.', true); call({ act: 'get' }).then(function (d) { take(d); list(); say(''); }, function (x) { say(why(x)); });
+    say('불러오는 중입니다.', true); call({ act: 'get' }).then(function (d) { take(d); f.querySelector('.nw-w').hidden = !d.way; list(); say(''); }, function (x) { say(why(x)); });
   }
   function titles(el) {
-    el.innerHTML = '<h4>직책 지정</h4><div class="st-sum">이름 옆의 직급·직책과 메달이 바뀝니다. 팀장과 선임팀장은 의견서 열람 기준이 따로 적용됩니다. 업무현황의 조회 범위는 바뀌지 않습니다.</div><div class="st-sum nw-own" hidden>여기서 정한 직책이 언제나 우선하고, 관리자는 바꿀 수 없습니다. 관리자, 팀장, 선임팀장을 해지하려면 「담당노무사(해지)」를 고릅니다. 준파트너부터는 해지해도 직급이 그대로입니다. 「정하지 않음」을 고르면 관리자가 정한 직책이나 기본 직책을 따릅니다. 「관리자」로 정하면 왕관이 붙고 공지사항 등록, 직책 지정, 의견서 읽기·다운로드 요청 승인, 결재권자 설정을 할 수 있습니다. 사람마다 할 수 있는 일을 막거나 열려면 「권한 조정」을 누르세요.</div><div class="st-err" role="status">불러오는 중입니다.</div><div class="st-pane"></div>';
+    el.innerHTML = '<h4>직책 지정</h4><div class="st-sum">이름 옆의 직급·직책과 메달이 바뀝니다. 팀장과 선임팀장은 의견서 열람 기준이 따로 적용됩니다. 업무현황의 조회 범위는 바뀌지 않습니다.</div><div class="st-sum nw-own" hidden>여기서 정한 직책이 언제나 우선합니다. 직책은 시스템 관리자만 정합니다. 관리자, 팀장, 선임팀장을 해지하려면 「담당노무사(해지)」를 고릅니다. 준파트너부터는 해지해도 직급이 그대로입니다. 「정하지 않음」을 고르면 관리자가 전에 정한 직책이나 기본 직책을 따릅니다. 「관리자」로 정하면 왕관이 붙고 공지사항, 의견서 읽기·다운로드 요청 승인, 결재권자 설정을 할 수 있습니다. 사람마다 할 수 있는 일을 막거나 열려면 「권한 조정」을 누르세요.</div><div class="st-err" role="status">불러오는 중입니다.</div><div class="st-pane"></div>';
     var say = function (t, ok) { var m = el.querySelector('.st-err'); m.textContent = t; m.classList.toggle('ok', !!ok); }, p = el.querySelector('.st-pane'), L = [], adj = !el.closest('#nwAdm');      // 권한 조정은 시스템 관리자 창에서만
     p.addEventListener('click', function (e) { var b = e.target.closest('[data-adj]'); if (b) document.dispatchEvent(new CustomEvent('nlrc-perm-go', { detail: b.dataset.adj })); });
     var list = function (d) {
@@ -93,7 +106,7 @@
   function soon(t) { return function (el) { el.innerHTML = '<h4>' + t + '</h4><p class="nw-soon">개발 중입니다.</p>'; }; }
   function open(at) {
     var m = document.createElement('div'); m.className = 'st-modal on'; m.id = 'nwAdm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', '관리자');
-    var S = [['', '관리'], ['notes', '공지사항', notes], ['titles', '직책 지정', titles], ['asks', '열람 승인', window.NLRC_POINT && M().me().point ? window.NLRC_POINT.asks : soon('열람 승인')], window.NLRC_OFFICE ? ['lines', '결재권자 설정', function (el) { window.NLRC_OFFICE.lines(el, function (o) { return M().office(o); }); }] : null, window.NLRC_POINT && M().me().point ? ['rates', '의견서 열람 기준', window.NLRC_POINT.rates] : null, ['stat', '회원 현황', soon('회원 현황')], ['work', '업무 통계', soon('업무 통계')], ['plan', '일정 관리', soon('일정 관리')], ['', '내 계정'], ['me', '내 정보']].filter(function (s) { if (!s) return false; var k = { notes: 'mgr.note', titles: 'mgr.title', asks: 'mgr.ask', rates: 'mgr.rate', lines: 'mgr.line' }[s[0]]; return !k || !D || (D.pow ? D.pow.indexOf(k) >= 0 : k !== 'mgr.line'); });      // 시스템 관리자가 막은 메뉴는 빠집니다
+    var own = !!D && D.own, S = [['', '관리'], ['notes', '공지사항', notes], own ? ['titles', '직책 지정', titles] : null, ['asks', '열람 승인', window.NLRC_POINT && M().me().point ? window.NLRC_POINT.asks : soon('열람 승인')], window.NLRC_OFFICE ? ['lines', '결재권자 설정', function (el) { window.NLRC_OFFICE.lines(el, function (o) { return M().office(o); }); }] : null, own && window.NLRC_POINT && M().me().point ? ['rates', '의견서 열람 기준', window.NLRC_POINT.rates] : null, own ? ['stat', '회원 현황', soon('회원 현황')] : null, own ? ['work', '업무 통계', soon('업무 통계')] : null, own ? ['plan', '일정 관리', soon('일정 관리')] : null, ['', '내 계정'], ['me', '내 정보']].filter(function (s) { if (!s) return false; var k = { notes: 'mgr.note', asks: 'mgr.ask', lines: 'mgr.line' }[s[0]]; return !k || !D || (D.pow ? D.pow.indexOf(k) >= 0 : k !== 'mgr.line'); });      // 직책 지정부터 일정 관리까지는 시스템 관리자에게만, 나머지는 시스템 관리자가 막지 않은 것만
     m.innerHTML = '<div class="st-box wide ad"><button type="button" class="st-x" aria-label="닫기">×</button><div><nav class="ad-n" aria-label="관리자 메뉴"><b>관리자</b>' + S.map(function (s) { return s[0] ? '<button type="button" data-s="' + s[0] + '">' + s[1] + '</button>' : '<span>' + s[1] + '</span>'; }).join('') + '</nav><div class="ad-p"></div></div></div>';
     var shut = function () { m.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) shut(); };
     var go = function (k) { if (k === 'me') { shut(); return M().info(); } m.querySelectorAll('.ad-n button').forEach(function (b) { if (b.dataset.s === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); var p = m.querySelector('.ad-p'), q = p.cloneNode(false); p.replaceWith(q); S.filter(function (s) { return s[0] === k; })[0][2](q); };
@@ -103,7 +116,7 @@
 
   document.addEventListener('nlrc-login', function () {
     var me = M().me(); if (!me || !me.news) return;              // 구글 코드가 옛 버전이면 아무것도 하지 않습니다
-    call({ act: 'get' }).then(function (d) { take(d); start(); articles(); if (!d.agree) ask(); }, function () { });
+    call({ act: 'get' }).then(function (d) { take(d); start(); articles(); if (!d.agree) ask(); popup(); }, function () { });
   });
   window.NLRC_NEWS = { open: open, pref: pref, notes: notes, titles: titles, mgr: function () { return !!D && D.mgr; } };
 })();

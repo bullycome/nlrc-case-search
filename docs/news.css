@@ -24,3 +24,8 @@ body.has-news .ch{height:calc(100vh - 186px)}
 #nwAdm td small,.ad-p td small{color:var(--muted)}#nwAdm select,.ad-p .st-wide select{padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:13px}
 .ad-p .st-err.ok{color:var(--brand)}
 .nw-soon{margin:80px 0;color:var(--muted);text-align:center;font-size:15px}
+.nw-w{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px;padding:0;border:0;font-size:13.5px}.nw-w[hidden]{display:none}.nw-w legend{float:left;margin-right:16px;padding:0;color:var(--muted)}.nw-w label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.st-box .nw-f .nw-w input{margin:0;padding:0}.nw-l p{white-space:pre-line}
+.nw-pop article{padding:14px 0;border-bottom:1px solid var(--line)}.nw-pop article:first-child{padding-top:2px}.nw-pop article p{margin:0 0 6px;font-size:15.5px;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}.nw-pop article small{color:var(--muted)}
+.nw-ps{max-height:56vh;overflow:auto}.nw-pf{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-size:13.5px}.nw-pf label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.mb-dlg .nw-pf label{width:auto;margin:0;font-weight:400;white-space:nowrap}.mb-dlg .nw-pf input{flex:none;width:auto;margin:0}

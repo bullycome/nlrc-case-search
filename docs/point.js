@@ -110,7 +110,7 @@
       box.querySelector('tbody.l').innerHTML = L.slice(0, 200).map(function (x) { return '<tr data-id="' + esc(x.id) + '"' + (x.own.some(function (v) { return v !== ''; }) || x.lock.some(Boolean) ? ' class="on"' : '') + '><td class="t">' + esc(x.title) + '<small>' + esc(x.day || '') + '</small></td>' + COLS.map(function (c, i) { return '<td>' + cell(x, i) + '</td>'; }).join('') + '</tr>'; }).join('') || '<tr><td colspan="6">' + (D.docs.length ? '맞는 의견서가 없습니다.' : '올린 의견서가 없습니다.') + '</td></tr>';
     }
     function draw(d) {
-      D = d; el.querySelector('.pt-say').textContent = d.top ? '여기서 정한 값이 언제나 우선하고, 관리자는 그 칸을 바꿀 수 없습니다. 비워 두면 관리자가 정한 값이나 기준을 따릅니다.' : '비워 두면 기준을 따릅니다. 잠긴 칸은 바꿀 수 없습니다.';
+      D = d; el.querySelector('.pt-say').textContent = d.top ? '여기서 정한 값이 언제나 우선합니다. 비워 두면 관리자가 전에 정한 값이나 기준을 따릅니다.' : '비워 두면 기준을 따릅니다. 잠긴 칸은 바꿀 수 없습니다.';
       box.innerHTML = '<div class="pt-base" data-id="*"><b>필요한 실적(건)</b>' + [['일반 회원', 1], ['팀장·선임팀장', 3]].map(function (g) { return '<fieldset><legend>' + g[0] + '</legend><label>읽기 ' + cell(d.all, g[1]) + '</label><label>다운로드 ' + cell(d.all, g[1] + 1) + '</label></fieldset>'; }).join('') + '<small>0건이면 실적 없이 볼 수 있습니다. 흐린 숫자가 지금 쓰이는 값입니다. 칸을 바꾸면 바로 저장됩니다.</small></div>' +
         '<input type="search" class="pt-q" placeholder="의견서 제목이나 목차 찾기" aria-label="의견서 찾기" value="' + esc(q) + '"><div class="st-pane"><table class="st-days st-wide"><thead>' + H + '</thead><tbody class="l"></tbody></table></div><p class="st-note">비공개로 정하면 업로드 실적이나 승인으로 보는 회원의 목록에서 사라지고, 이미 읽거나 받은 회원도 볼 수 없습니다. 올린 본인과 검색이 허용된 회원에게는 그대로 보입니다.</p>';
       rows();
