@@ -103,7 +103,7 @@
       '<div class="sh-row of-row"><label>진행상황<select name="st" required>' + opts(['진행중', '완료'], v.st) + '</select></label>' + inp('착수일자', 'from', v.from, ' type="date"') + inp('완료일자', 'to', v.to, ' type="date"') +
       '<label>유형<select name="type" required>' + opts(TYPES, v.type, '선택') + '</select></label><label>세분류' + subSel(v.type, v.sub) + '</label></div>' +
       inp('세부 업무 내용', 'title', v.title, ' required maxlength="200"') + '<div class="sh-row of-row">' + inp('회사명', 'co', v.co, ' maxlength="100"') + inp('관련기관', 'org', v.org, ' maxlength="100"') + '</div>' +
-      '<div class="sh-row of-row">' + inp('착수금(원)', 'fee1', v.fee1, ' type="number" min="0" step="any"') + inp('완료금(원)', 'fee2', v.fee2, ' type="number" min="0" step="any"') + '<label>총금액<input id="wkSum" readonly><small>착수금과 완료금을 더합니다. 0.1처럼 1보다 작은 수는 비율(10%)로 보고 더하지 않습니다.</small></label></div>' +
+      '<div class="sh-row of-row">' + inp('착수금(원)', 'fee1', v.fee1, ' type="number" min="0" step="any"') + inp('완료금(원)', 'fee2', v.fee2, ' type="number" min="0" step="any"') + '<label>총금액<input id="wkSum" readonly></label></div>' +
       four('계약자', 'con', v.con) + four('수행자', 'per', v.per) + '<label>비고<textarea name="memo" rows="2" maxlength="500">' + esc(v.memo) + '</textarea></label>' +
       '<div class="sh-acts"><button type="submit" class="primary">' + (x ? '저장' : '등록') + '</button><button type="button" data-wk="close">닫기</button><span class="sh-msg" id="wkFm" role="status"></span></div></form>';
     total(); $('#wkBox').scrollIntoView({ block: 'nearest' }); $('#wkForm [name=title]').focus();
