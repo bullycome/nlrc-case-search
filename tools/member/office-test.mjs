@@ -17,7 +17,7 @@ const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail: o 
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g);
-vm.runInContext(fs.readFileSync(path.join(here, 'Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(fs.readFileSync(path.join(here, 'Office.gs'), 'utf8'), g); vm.runInContext(fs.readFileSync(path.join(here, 'Work.gs'), 'utf8'), g); g.setup(); g.APPROVE = false;
+vm.runInContext(fs.readFileSync(path.join(here, 'Code.gs'), 'utf8').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(fs.readFileSync(path.join(here, 'Office.gs'), 'utf8'), g); vm.runInContext(fs.readFileSync(path.join(here, 'Work.gs'), 'utf8'), g); for (const f of ['Opinion.gs', 'Perm.gs']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), g); g.setup(); g.APPROVE = false;
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), of = (token, act, o = {}) => post({ t: 'office', token, act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
 
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };

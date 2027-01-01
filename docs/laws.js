@@ -106,7 +106,7 @@
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
   // 묶음은 내부관리, 업무관리(ORDER), 편의기능(EASY) 차례입니다.
   var has = function (m) { return MODES[m]; }, ORDER = ['interp', 'case', 'guide', 'law', 'share', 'forms', 'opinion'].filter(has), EASY = ['rules', 'issue'].filter(has);
-  var MODE = 'case', H1 = null, STATUS = null;
+  var MODE = 'case', H1 = null, STATUS = null, P = window.NLRC_PERM;
   // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
   function fmtTs(v) {
@@ -151,8 +151,10 @@
     }, 800);
     H1 = $('modeName');
     document.addEventListener('nlrc-login', function (e) {                    // 로그인한 회원(member.js)
+      allow();
       var B = window.NLRC_BULLY; if (!B || BUL) return;
       B.mine(e.detail.id).then(function (y) {
+        y = P.ok('bully') && (y || P.on('bully'));                            // 관리자가 개인별 권한에서 따로 켜거나 끈 경우
         if (!y) { if (/^#bully/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); return; }
         BUL = B; MODES.bully = { label: '직장내 괴롭힘 판례 (준비중)', h1: '직장내 괴롭힘 판례 (준비중)' };
         var ez = nav.querySelector('#snEasy'); if (ez) ez.insertAdjacentHTML('beforebegin', item('bully')); else nav.insertAdjacentHTML('beforeend', item('bully'));
@@ -214,10 +216,25 @@
     else if (hashMode()) setMode(hashMode(), false);
   }
 
+  // 관리자가 막은 탭(perm.js)을 메뉴에서 빼고, 지금 그 탭이면 쓸 수 있는 첫 탭으로 옮깁니다
+  function allow() {
+    var nav = $('sideNav'), g = null, n = 0, all = 0;
+    Array.prototype.forEach.call(nav.children, function (b) {
+      if (b.classList.contains('sn-grp')) { if (g) g.style.display = n ? '' : 'none'; g = b; n = 0; return; }
+      if (!b.dataset.mode) return;
+      var y = P.ok(b.dataset.mode); b.style.display = y ? '' : 'none'; if (y) { n++; all++; }
+    });
+    if (g) g.style.display = n ? '' : 'none';
+    if (!P.ok(MODE) && all) { if (location.hash) P.deny(); setMode(firstTab(), true); }
+    if (!all) { var d = document.createElement('div'); d.id = 'pmNone'; d.className = 'lw-card'; d.textContent = '쓸 수 있는 탭이 없습니다. 관리자에게 권한을 요청해 주세요.'; document.body.appendChild(d); document.querySelectorAll('body > .wrap').forEach(function (x) { x.style.display = 'none'; }); }
+  }
+  function firstTab() { return ['case'].concat(ORDER, BUL ? 'bully' : [], EASY, 'chat', INNER).filter(function (m) { return MODES[m] && P.ok(m); })[0] || ''; }
+
   // 휴대폰 아래 메뉴에서 고른 탭이 보이게
   function navTo() { var nv = $('sideNav'), ob = nv && nv.querySelector('.on'); if (ob && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = ob.offsetLeft - (nv.clientWidth - ob.offsetWidth) / 2; }
 
   function setMode(m, push) {
+    if (!P.ok(m)) { P.deny(); var to = MODE !== m && P.ok(MODE) ? MODE : firstTab(); if (!to) return; m = to; push = true; }
     MODE = m;
     var law = m === 'law', iss = m === 'issue';
     document.querySelectorAll('#sideNav .sn-item').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === m); });

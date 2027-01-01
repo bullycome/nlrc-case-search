@@ -126,7 +126,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile }; window.NLRC_PERM.set(d.perm); pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -233,8 +233,8 @@
   // 개인정보 보호법 제30조제1항, 같은 법 시행령 제31조제1항의 항목 순서
   function policy() {
     var law = function (n, t) { return '<a href="https://www.law.go.kr/법령/개인정보보호법/' + n + '" target="_blank" rel="noopener">' + t + '</a>'; };
-    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 구성원 생일 알림, 회원끼리의 대화와 자료 전달(메신저)</li>' +
-      '<li><b>처리 항목</b>: 이름, 이메일, 소속팀(준파트너부터는 선택), 직급과 직책(본인이 적지 않고 법인이 정함), 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 생일을 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하면 그 권한을 기록합니다. 메신저를 쓰면 대화 내용, 주고받은 자료와 파일, 보낸 사람의 이름과 시각, 읽은 시각, 접속 여부를 처리하며, 회원끼리 이름, 직책, 소속팀, 접속 여부가 보입니다.</li>' +
+    return '<ol><li><b>처리 목적</b>: 회원가입, 로그인, 구성원 확인, 회원 관리, 접속 중인 회원 확인, 결재 문서 알림과 결재라인 확인, 의견서 등록과 열람 권한 관리, 탭과 기능별 이용 권한 관리, 구성원 생일 알림, 회원끼리의 대화와 자료 전달(메신저)</li>' +
+      '<li><b>처리 항목</b>: 이름, 이메일, 소속팀(준파트너부터는 선택), 직급과 직책(본인이 적지 않고 법인이 정함), 아이디, 비밀번호(되돌릴 수 없게 암호화한 값), 가입·동의·마지막 로그인 시각. 선택 항목으로 생일(월·일과 양력·음력 구분, 태어난 해 제외)을 받으며, 생일을 적은 경우 생일에 로그인한 다른 회원에게 이름을 알립니다. 회원 정보와 연결하지 않고 접속 시각, 기기 종류, 이용한 탭, 검색어를 브라우저별 번호로 기록합니다. 로그인해 있는 동안에는 이름, 기기 종류, 접속 시각, 보고 있는 탭이 관리자의 「지금 접속 중」 목록에 보이며, 이 목록은 길어도 6시간 안에 지워집니다. 의견서를 올리면 올린 사람의 이름과 시각을, 관리자가 의견서 검색·다운로드를 허용하거나 회원별로 쓸 수 있는 탭과 기능을 정하면 그 권한을 기록합니다. 메신저를 쓰면 대화 내용, 주고받은 자료와 파일, 보낸 사람의 이름과 시각, 읽은 시각, 접속 여부를 처리하며, 회원끼리 이름, 직책, 소속팀, 접속 여부가 보입니다.</li>' +
       '<li><b>보유 기간</b>: 회원 정보는 탈퇴하거나 관리자가 삭제할 때까지. 생일은 본인이 지울 때까지(늦어도 탈퇴할 때까지). 의견서를 올린 사람의 이름은 탈퇴하거나 그 의견서를 삭제할 때까지. 메신저의 대화와 파일은 1개월</li>' +
       '<li><b>파기</b>: 탈퇴하면 회원 시트에서 해당 줄을 바로 지우고, 의견서 목록에서는 올린 사람의 이름과 권한을 지웁니다. 올린 의견서는 남습니다. 메신저의 대화와 파일은 보관 기간이 지나면 날마다 지우며, 탈퇴 전에 보낸 것도 그때까지 상대방에게 보입니다. 구글 시트의 버전 기록에는 한동안 남을 수 있습니다.</li>' +
       '<li><b>제3자 제공</b>: 하지 않습니다.</li>' +
@@ -261,13 +261,15 @@
     o.t = 'office'; o.pw = p;
     return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
   }
-  function mount(parent) {
+  // part: 관리자 창의 메뉴(members 회원 관리, perm 개인별 권한, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
+  function mount(parent, part) {
     var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
-    var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true; parent.appendChild(lines);   // 결재라인(office.js)
-    var perms = document.createElement('div'); perms.className = 'st-detail'; perms.hidden = true; parent.appendChild(perms);   // 의견서 권한(opinions.js)
+    var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true;   // 결재라인(office.js)
+    var perms = document.createElement('div'); perms.className = 'st-detail'; perms.hidden = true; parent.appendChild(perms); parent.appendChild(lines);   // 개인별 권한(perm.js)
+    var want = function (k) { return !part || part === k; };
     function login(t) {
       lines.hidden = perms.hidden = true; lines.innerHTML = perms.innerHTML = '';
-      w.innerHTML = '<h4>회원 관리</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
+      w.hidden = false; w.innerHTML = '<h4>' + ({ perm: '개인별 권한', lines: '결재라인' }[part] || '회원 관리') + '</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
       w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); apw = w.querySelector('input').value; act({}); });
     }
     function act(o) {
@@ -276,8 +278,10 @@
       return send(o).then(draw, function (e) { if (e.code === 'auth') { apw = ''; login(e.message); } else if (m) m.textContent = e.message; });
     }
     function draw(d) {
-      if (lines.hidden && window.NLRC_OFFICE) { lines.hidden = false; window.NLRC_OFFICE.lines(lines); }
-      if (perms.hidden && window.NLRC_OPINIONS) { perms.hidden = false; window.NLRC_OPINIONS.perms(perms); }
+      if (window.NLRC_OPINIONS) window.NLRC_OPINIONS.admin();
+      if (want('perm') && perms.hidden) { perms.hidden = false; window.NLRC_PERM.mount(perms, officeAdmin); }
+      if (want('lines') && lines.hidden && window.NLRC_OFFICE) { lines.hidden = false; window.NLRC_OFFICE.lines(lines); }
+      if (!want('members')) { w.hidden = true; return; }
       var n = {}; d.items.forEach(function (x) { n[x.name] = (n[x.name] || 0) + 1; });
       var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
       w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>소속팀, 직급/직책, 이메일</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
@@ -296,7 +300,7 @@
         derive(x.id, tmp).then(function (p) { return act({ act: 'reset', no: no, np: p }); }).then(function () { var m = w.querySelector('.st-err'); if (apw && m && !m.textContent) m.textContent = x.name + ' 님의 임시 비밀번호: ' + tmp + ' (본인에게만 알려 주세요. 이 창을 닫으면 다시 볼 수 없습니다.)'; });
       });
     }
-    if (apw) { w.innerHTML = '<h4>회원 관리</h4><div class="st-err"></div>'; act({}); } else login('');
+    if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
   window.NLRC_MEMBER = { mount: mount, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();

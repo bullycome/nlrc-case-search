@@ -26,6 +26,7 @@ function office_(r) {
   if (/^admin/.test(r.act || '')) return ofAdmin_(r);
   var m = member_(r.token);                                    // 이 줄보다 앞에서는 아무 자료도 읽지 않습니다
   ofReady_();
+  pmNeed_(m, 'office', r);                                     // 관리자가 막은 기능(Perm.gs)
   if (/^work/.test(r.act || '')) return work_(m, r);           // 업무현황(Work.gs)
   switch (r.act) {
     case 'teams': return { ok: true, name: m.name, team: m.team, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
@@ -174,6 +175,7 @@ function ofAdmin_(r) {
   var who = admin_({ pw: r.pw }).items;                        // 비밀번호가 맞지 않으면 여기서 멈춥니다
   ofReady_();
   if (/^adminWork/.test(r.act)) return wkAdmin_(r);            // 업무현황 권한(Work.gs)
+  if (/^adminPerm/.test(r.act)) return pmAdmin_(r);            // 회원별 기능 권한(Perm.gs)
   if (r.act === 'adminDocs') return { ok: true, docs: ofDocs_().reverse().map(ofShow_) };
   if (r.act === 'adminDocDel') return locked_(function () {    // 결재 문서 지우기. 시트에서 그 줄이 없어집니다
     var d = ofDocs_().filter(function (x) { return r.id && x.id === r.id; })[0]; if (!d) fail_('이미 지워졌거나 없는 문서입니다.');

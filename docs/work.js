@@ -103,7 +103,7 @@
     $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (all.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
       '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>유형, 세분류</th><th>세부 업무 내용</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th>관리</th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
         var v = x.v;
-        return '<tr data-id="' + esc(x.id) + '"><td class="d">' + (x.edit ? '<select data-st class="wk-st ' + ST[v.st] + '" aria-label="' + esc(v.title) + ' 진행상황">' + opts(states(), v.st) + '</select>' : '<b class="' + ST[v.st] + '">' + esc(v.st) + '</b>') + '</td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
+        return '<tr data-id="' + esc(x.id) + '"><td class="d">' + (x.edit && window.NLRC_PERM.ok('work.add') ? '<select data-st class="wk-st ' + ST[v.st] + '" aria-label="' + esc(v.title) + ' 진행상황">' + opts(states(), v.st) + '</select>' : '<b class="' + ST[v.st] + '">' + esc(v.st) + '</b>') + '</td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
           '<td class="m">' + fee(v.fee1) + '</td><td class="m">' + fee(v.fee2) + '</td><td class="m">' + fee(v.sum) + '</td><td class="pp">' + clip(v.con.join(', ')) + '</td><td class="pp">' + clip(v.per.join(', ')) + '</td><td class="mm">' + clip(v.memo) + '</td>' +
           (many ? '<td class="d">' + pair(name[x.k], x.by && x.by !== name[x.k] ? x.by + ' 고침' : '') + '</td>' : '') +
           '<td class="of-act">' + (x.edit ? '<button type="button" data-wk="edit">고치기</button>' : '') + (x.own ? ' <button type="button" class="of-del" data-wk="del">지우기</button>' : '') + '</td></tr>';
@@ -305,6 +305,7 @@
       var inp = function (f, v, t, n) { return '<td class="co-' + f + '"><input data-cf="' + f + '"' + (f === 'term' && soon(v) ? ' class="soon"' : '') + ' value="' + esc(v) + '" title="' + esc(v) + '" maxlength="' + n + '" aria-label="' + esc(x.co) + ' ' + t + '"></td>'; };
       return '<tr data-id="' + esc(x.id) + '">' + inp('co', x.co, '회원사 이름', 100) + x.who.map(function (n, i) { return '<td class="co-w"><select data-cf="who' + i + '" class="' + (n ? '' : 'no') + '" aria-label="' + esc(x.co) + ' 담당자 ' + (i + 1) + '">' + opts(names, n, '-') + '</select></td>'; }).join('') + inp('term', x.term, '계약기간', 60) + inp('memo', x.memo, '비고', 500) + '<td class="of-act"><button type="button" class="of-del" data-co="del">지우기</button></td></tr>';
     }).join(''); coHide();
+    if (!window.NLRC_PERM.ok('work.coedit')) w.querySelectorAll('.co-t [data-cf]').forEach(function (i) { i.disabled = true; });   // 보기만 허용된 회원
   }
   function coHide() {
     var q = flat(CO.q), n = 0; w.querySelectorAll('.co-t tbody tr').forEach(function (tr) { var x = at(tr.dataset.id), on = !q || flat([x.co].concat(x.who).join(' ')).indexOf(q) >= 0; tr.hidden = !on; if (on) n++; });
@@ -320,27 +321,5 @@
       if (/^who/.test(f)) x.who[+f.slice(3)] = d.v; else x[f] = d.v; if (r !== $('#wkRoot') || no !== t.no) return; t.classList.remove('bad'); say('「' + x.co + '」을(를) 저장했습니다.', true, '#coMsg');
     }, function (e) { if (r !== $('#wkRoot') || no !== t.no) return; t.classList.add('bad'); say('「' + x.co + '」을(를) 저장하지 못했습니다. ' + A.why(e), false, '#coMsg'); });
   }
-
-  /* ---------- 관리자: 권한과 팀 ---------- */
-  function perms(el, why) {
-    var M = window.NLRC_MEMBER, T = '<h4>업무 현황 권한</h4>', L = [];
-    // 아직 정하지 않은 회원은 「내 정보」에 적은 직책으로 짐작해 골라 두기만 합니다. 저장해야 적용됩니다
-    var guess = function (r) { r = flat(r); return /준파트너/.test(r) ? '준파트너' : /파트너보/.test(r) ? '파트너보' : /파트너/.test(r) ? '파트너' : /팀장/.test(r) ? '팀장' : '일반'; };
-    var go = function (o, msg) {
-      return M.officeAdmin(o).then(function (d) {
-        L = d.members;
-        el.innerHTML = T + '<div class="st-sum">일반은 본인 업무만, 팀장은 본인과 같은 팀 「일반」 회원의 업무를 보고 고칩니다. 파트너보, 준파트너, 파트너는 모두의 업무를 보고 본인 것만 고칩니다. 회원이 「내 정보」에서 직책을 바꿔도 이 권한은 바뀌지 않습니다. 「저장 전」은 「내 정보」의 직책과 소속팀을 보고 선택해 둔 값이며, 저장하기 전에는 일반으로 봅니다.</div>' +
-          '<div class="st-pane"><table class="st-days st-wide wk-p"><thead><tr><th>이름</th><th>내 정보의 직책, 소속팀</th><th>권한</th><th>팀</th><th></th></tr></thead><tbody>' + L.map(function (x) {
-            return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + ' (' + esc(x.id) + ')' + (x.st === '정상' ? '' : ' <small>' + esc(x.st) + '</small>') + '</td><td>' + esc([x.role, x.own].filter(Boolean).join(', ')) + '</td><td><select aria-label="' + esc(x.name) + ' 권한">' + opts(d.grades, x.set ? x.grade : guess(x.role)) + '</select></td><td><input maxlength="40" value="' + esc(x.set ? x.team : x.own) + '" aria-label="' + esc(x.name) + ' 팀"></td><td>' + (x.set ? '' : '<small>저장 전</small>') + '</td></tr>';
-          }).join('') + '</tbody></table></div><button type="button" class="primary" data-p="save">권한 모두 저장</button><div class="st-err" role="status">' + esc(msg || '') + '</div>';
-      });
-    };
-    var fail = function (e) { var m = el.querySelector('.st-err'), b = el.querySelector('[data-p]'); if (b) b.disabled = false; m.textContent = why(e); };
-    el.onclick = function (e) {
-      var b = e.target.closest('[data-p=save]'); if (!b) return; b.disabled = true; el.querySelector('.st-err').textContent = '저장하는 중입니다.';
-      go({ act: 'adminWorkSave', items: Array.prototype.map.call(el.querySelectorAll('tr[data-no]'), function (r) { return { no: r.dataset.no, grade: r.querySelector('select').value, team: r.querySelector('input').value }; }) }, '저장했습니다.').catch(fail);
-    };
-    el.innerHTML = T + '<div class="st-err">불러오는 중입니다.</div>'; go({ act: 'adminWork' }).catch(fail);
-  }
-  window.NLRC_WORK = { open: open, perms: perms };
+  window.NLRC_WORK = { open: open };
 })();

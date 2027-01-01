@@ -30,7 +30,7 @@ const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail() {
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g);
 const src = f => fs.readFileSync(path.join(here, f), 'utf8');
-vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(src('Office.gs'), g); vm.runInContext(src('Chat.gs').replace('여기에_apiKey', 'k').replace('여기에_databaseURL', DB), g); g.setup(); g.setupChat();
+vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM), g); vm.runInContext(src('Office.gs'), g); for (const f of ['Opinion.gs', 'Work.gs', 'Perm.gs']) vm.runInContext(src(f), g); vm.runInContext(src('Chat.gs').replace('여기에_apiKey', 'k').replace('여기에_databaseURL', DB), g); g.setup(); g.setupChat();
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), ch = (t, act, o = {}) => post({ t: 'chat', token: t, act, ...o });
 
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };

@@ -30,6 +30,7 @@ function setupChat() {
 function chat_(r) {
   var m = member_(r.token);                                    // 이 줄보다 앞에서는 아무 자료도 읽지 않습니다
   if (chUnset_()) fail_('채팅 저장소 설정이 아직 끝나지 않았습니다.', 'unset');
+  pmNeed_(m, 'chat', r);                                       // 관리자가 막은 기능(Perm.gs)
   switch (r.act) {
     case 'cfg': return { ok: true, key: FIREBASE_KEY, db: FIREBASE_DB };
     case 'open': return chOpen_(m, r);
@@ -46,7 +47,7 @@ function chat_(r) {
 function chOpen_(m, r) {
   var u = chUid_(r.idt), me = chKey_(m.no), until = Date.now() + CH_HOURS * 3600000, up = {}, p = {};
   // 채팅할 수 있는 회원의 이름, 직책, 소속팀. 회원 시트가 기준이라 들어올 때마다 통째로 다시 적습니다
-  rows_().map(view_).filter(usable_).forEach(function (x) { p[chKey_(x.no)] = { n: x.name, r: title_(x), t: x.team }; });
+  rows_().map(view_).filter(usable_).filter(pmChat_()).forEach(function (x) { p[chKey_(x.no)] = { n: x.name, r: title_(x), t: x.team }; });
   up['sess/' + u] = { m: me, n: m.name, x: until }; up.people = p;
   chCall_('patch', '/', up);
   return { ok: true, me: me, until: until, months: CH_MONTHS, max: CH_FILE };
@@ -120,7 +121,7 @@ function chMine_(id, me) {
 }
 function chPeople_(a, me) {
   var want = (Array.isArray(a) ? a : []).map(String);
-  return rows_().map(view_).filter(usable_).map(function (x) { return { k: chKey_(x.no), n: x.name }; }).filter(function (x) { return x.k !== me && want.indexOf(x.k) >= 0; });
+  return rows_().map(view_).filter(usable_).filter(pmChat_()).map(function (x) { return { k: chKey_(x.no), n: x.name }; }).filter(function (x) { return x.k !== me && want.indexOf(x.k) >= 0; });
 }
 function chIn_(ks, now) { var o = {}; ks.forEach(function (k) { o[k] = now; }); return o; }
 function chNote_(up, id, now, text) { up['msgs/' + id + '/' + chMid_(now)] = { m: '-', n: '', at: now, x: text.slice(0, 2000) }; up['last/' + id] = now; }

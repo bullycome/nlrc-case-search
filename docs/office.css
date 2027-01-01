@@ -100,7 +100,7 @@
 .of-calh h3{margin:0 4px 0 0;font-size:15px}
 .of-2nd{margin-top:24px}
 /* 사파리는 선택 칸의 안쪽 여백을 무시하고 날짜 칸을 더 높게 그립니다. 모양을 직접 정해 모든 칸의 높이를 맞춥니다 */
-#officeWrap select,.of-lines select,.wk-p select{-webkit-appearance:none;appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f706c' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
+#officeWrap select,.of-lines select{-webkit-appearance:none;appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f706c' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
 #officeWrap .sh-form .of-row input,#officeWrap .sh-form .of-row select,#officeWrap .sh-form .of-mate input[name=mates]{box-sizing:border-box;height:42px;padding-top:0;padding-bottom:0;line-height:normal}
 /* 사파리는 날짜 칸이 display:block 이면 글자를 왼쪽 위에 붙입니다. flex 로 되돌리고, 줄 높이도 칸 높이(42px)에서 테두리를 뺀 만큼 주어 어느 쪽으로든 가운데에 오게 합니다 */
 #officeWrap .sh-form .of-row input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;line-height:40px;text-align:center}

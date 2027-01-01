@@ -71,7 +71,7 @@
   function tell() {                                            // 건수가 바뀌면 목차 책, 고르기 칸, 찾은 결과를 함께 고칩니다
     if (!ITEMS || !map) return;
     $('opType').innerHTML = typeOpts(); map.refresh();
-    $('opHint').textContent = !CAN.see ? '의견서는 누구나 올릴 수 있습니다. 검색과 다운로드는 관리자가 허용한 회원만 할 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
+    $('opHint').textContent = !CAN.see ? (window.NLRC_PERM.ok('opinion.add') ? '의견서는 누구나 올릴 수 있습니다. ' : '') + '검색과 다운로드는 관리자가 허용한 회원만 할 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
     find();
   }
 
@@ -307,30 +307,8 @@
     say(m, n + '건을 올렸습니다.' + (bad ? ' ' + bad + '건은 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad); tell();
   }
 
-  /* ---------- 관리자: 아이디별 권한 ---------- */
-  // 사이트의 「관리자」 창 > 회원 관리 아래에 나오는 표입니다(member.js 가 부름). 비밀번호가 맞으면 이 탭에서도 관리자로 모든 의견서를 보고 고칠 수 있고, 새로고침하거나 「관리자 끄기」를 누르면 끝납니다
-  function perms(el) {
-    var D = null; el.setAttribute('data-private', '');
-    el.innerHTML = '<h4>의견서 권한</h4><div class="op-perr">불러오는 중입니다.</div>';
-    MB().opinion({ act: 'members' }, true).then(function (d) {
-      D = d.members; if (!ADM) { ADM = true; if (w.style.display === 'block') enter(); }
-      el.innerHTML = '<h4>의견서 권한</h4><p class="op-pn">올리기는 모든 회원이 할 수 있습니다. 검색(목록과 본문 보기)과 다운로드는 체크한 회원만 됩니다. 처음에는 모두 꺼져 있고, 다운로드를 켜면 검색도 켜집니다. 검색이 허용된 회원은 화면의 본문을 복사할 수 있습니다.</p>' +
-        '<input type="search" class="op-pq" placeholder="아이디나 이름 찾기" aria-label="아이디나 이름 찾기"><div class="op-pw"><table class="op-pt"><thead><tr><th>아이디</th><th>이름</th><th>소속팀, 직책</th><th>검색</th><th>다운로드</th></tr></thead><tbody></tbody></table></div><div class="op-perr" role="status"></div>';
-      rows(''); el.querySelector('.op-pq').addEventListener('input', function () { rows(this.value); });
-      el.querySelector('tbody').addEventListener('change', function (e) { set(e.target); });
-    }).catch(function (e) { el.innerHTML = '<h4>의견서 권한</h4><div class="op-perr">' + esc(why(e)) + '</div>'; });
-    function rows(q) {
-      var k = flat(q), A = D.filter(function (x) { return flat(x.id + ' ' + x.name).indexOf(k) >= 0; });
-      el.querySelector('tbody').innerHTML = A.map(function (x) { var c = function (f, t) { return '<td><label><input type="checkbox" data-no="' + esc(x.no) + '" data-k="' + f + '"' + (x[f] ? ' checked' : '') + ' aria-label="' + esc(x.id) + ' ' + t + '"></label></td>'; }; return '<tr><td><b>' + esc(x.id) + '</b></td><td>' + esc(x.name) + (x.st === '정상' ? '' : ' <small>' + esc(x.st) + '</small>') + '</td><td>' + esc([x.team, x.role].filter(Boolean).join(', ') || '-') + '</td>' + c('see', '검색') + c('dl', '다운로드') + '</tr>'; }).join('') || '<tr><td colspan="5">맞는 회원이 없습니다.</td></tr>';
-    }
-    function set(i) {
-      var x = D.filter(function (m) { return m.no === i.dataset.no; })[0], v = { see: x.see, dl: x.dl }, m = el.querySelectorAll('.op-perr'), note = m[m.length - 1]; v[i.dataset.k] = i.checked;
-      if (i.dataset.k === 'dl' && v.dl) v.see = true; if (!v.see) v.dl = false;
-      var tr = i.closest('tr'), box = tr.querySelectorAll('input'); box.forEach(function (b) { b.disabled = true; }); note.textContent = '저장하는 중입니다.';
-      MB().opinion({ act: 'perm', no: x.no, see: v.see, dl: v.dl }, true).then(function (d) { x.see = d.see; x.dl = d.dl; note.textContent = x.id + '(' + x.name + '): 검색 ' + (x.see ? '허용' : '안 됨') + ', 다운로드 ' + (x.dl ? '허용' : '안 됨') + '으로 저장했습니다.'; }, function (e) { note.textContent = why(e); })
-        .then(function () { box.forEach(function (b) { b.disabled = false; b.checked = x[b.dataset.k]; }); });
-    }
-  }
+  // 사이트의 「관리자」 창에서 회원 관리 비밀번호가 맞으면(member.js) 이 탭에서도 관리자로 모든 의견서를 보고 고칠 수 있고, 새로고침하거나 「관리자 끄기」를 누르면 끝납니다
+  function admin() { if (ADM) return; ADM = true; if (w.style.display === 'block') enter(); }
 
   /* ---------- 누르기 ---------- */
   w.addEventListener('click', function (e) {
@@ -382,7 +360,7 @@
   // 권한이 바뀌었을 수 있어 탭을 열 때마다 다시 받습니다. 올리던 것이 있으면 그대로 둡니다
   function enter() { if (MB() && MB().me()) { if (!ITEMS || !UP.length && !busy) load(); } else w.innerHTML = '<div class="lw-card lw-empty">회원으로 로그인하면 쓸 수 있습니다.</div>'; }
   document.addEventListener('nlrc-login', function () { if (w.style.display === 'block') enter(); });
-  window.NLRC_OPINIONS = { perms: perms, show: function (on) {
+  window.NLRC_OPINIONS = { admin: admin, show: function (on) {
     var was = w.style.display === 'block'; w.style.display = on ? 'block' : 'none';
     if (!on) { [pdl, dlg].forEach(function (d) { if (d.open) d.close(); }); return; } if (!was) enter();
   } };

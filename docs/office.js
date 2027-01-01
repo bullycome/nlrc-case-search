@@ -127,7 +127,7 @@
     var yms = (mine ? [s0.slice(0, 7), e0.slice(0, 7), ym] : [ym]).filter(function (x, i, a) { return a.indexOf(x) === i; });
     return Promise.all(yms.map(function (y) { return call({ act: 'outs', ym: y }); })).then(function (R) {
       if (g !== gen) return;
-      var d = R[0], f = $('#ofOut'), me = nz(d.name); OUTS = [].concat.apply([], R.map(function (r) { return r.items; })); EDIT = !!d.edit; $('#ofMate').hidden = !EDIT;     // 구글 코드가 옛 버전이면 동행자 칸, 회의실, 수정은 나오지 않습니다
+      var d = R[0], f = $('#ofOut'), me = nz(d.name); OUTS = [].concat.apply([], R.map(function (r) { return r.items; })); EDIT = !!d.edit && window.NLRC_PERM.ok('outing.add'); $('#ofMate').hidden = !EDIT;     // 구글 코드가 옛 버전이면 동행자 칸, 회의실, 수정은 나오지 않습니다
       if (d.rooms && !ROOMS.length) ROOMS = d.rooms; $('#ofCat').hidden = !ROOMS.length;
       if (!f.elements.room.options.length) f.elements.room.innerHTML = ROOMS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
       OUTS.forEach(function (x) { x.t = span(x.time); }); OUTS.sort(function (a, b) { return (a.t ? a.t[0] : -1) - (b.t ? b.t[0] : -1); });
@@ -281,7 +281,7 @@
     if (t.name === 'from') { var to = $('#ofLeave [name=to]'); to.min = t.value; if (!to.value || to.value < t.value) to.value = t.value; }
   });
 
-  /* ---------- 결재라인(관리자 팝업, member.js 가 회원 관리 아래에 부름) ---------- */
+  /* ---------- 결재라인(관리자 창의 「결재라인」, member.js 가 부름) ---------- */
   function lines(el) {
     var D = null;
     el.setAttribute('data-private', '');
@@ -315,6 +315,6 @@
   if (!READY && V) V.onLock(function () { if (M()) M().forget(); if (CH && !ready('chat')) CH.stop(); if (!ready(mode)) open(); });
   if (CH) CH.bind(w);
   // 모두에게 열면, 로그인하자마자 연결해 접속 표시와 「새 글」 표시가 나오게 합니다
-  if (CH && ready('chat')) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); CH.start().catch(function () { }); } }, 1000); }
-  window.NLRC_OFFICE = { tabs: TABS, ready: ready, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: function (el) { var a = document.createElement('div'), b = document.createElement('div'); el.innerHTML = ''; el.append(a, b); lines(a); if (window.NLRC_WORK) window.NLRC_WORK.perms(b, why); } };
+  if (CH && ready('chat')) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); if (window.NLRC_PERM.ok('chat')) CH.start().catch(function () { }); } }, 1000); }
+  window.NLRC_OFFICE = { tabs: TABS, ready: ready, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: lines };
 })();

@@ -143,7 +143,7 @@
 
   function open(){
     modal.classList.add('on');
-    if(unlocked) showStats(); else showLogin();
+    if(unlocked) showAdmin(); else showLogin();
   }
   function close(){
     modal.classList.remove('on');
@@ -151,7 +151,7 @@
   }
 
   function showLogin(){
-    body.textContent = '';
+    box.classList.remove('wide', 'ad'); body.textContent = '';
     body.appendChild(el('h3', null, '관리자 확인'));
     var f = el('form');
     var inp = el('input', {type:'password', autocomplete:'current-password', placeholder:'비밀번호'});
@@ -163,7 +163,7 @@
       ok.disabled = true;
       check(inp.value).then(function(good){
         ok.disabled = false;
-        if(good){ unlocked = true; adminPw = inp.value; showStats(); }
+        if(good){ unlocked = true; adminPw = inp.value; showAdmin(); }
         else { err.textContent = '비밀번호가 맞지 않습니다.'; inp.select(); }
       }, function(){
         ok.disabled = false; err.textContent = '이 브라우저에서는 확인할 수 없습니다(https 주소에서 열어 주세요).';
@@ -192,9 +192,33 @@
     return t;
   }
 
-  function showStats(){
-    body.textContent = '';
-    body.appendChild(el('h3', null, '접속자 통계'));
+  // 관리자 창: 왼쪽 메뉴에서 하나씩 골라 봅니다. 회원 쪽 세 화면은 회원 관리 비밀번호를 한 번 더 묻습니다(member.js)
+  var sec = '';
+  function showAdmin(){
+    var U = window.NLRC_USAGE, MB = window.NLRC_MEMBER, body0 = body;
+    var S = [];
+    if(MB) S.push(['', '회원'], ['members', '회원 관리', function(p){ MB.mount(p, 'members'); }], ['perm', '개인별 권한', function(p){ MB.mount(p, 'perm'); }], ['lines', '결재라인', function(p){ MB.mount(p, 'lines'); }]);
+    S.push(['', '접속과 이용'], ['stats', '접속자 통계', showStats], ['use', '이용 기록', function(p){ p.appendChild(tabSection()); if(U) U.mount(p, adminPw, 'log'); loadTabs(); }]);
+    if(U) S.push(['acl', '접속 차단·허용', function(p){ U.mount(p, adminPw, 'acl'); }]);
+    box.classList.add('wide', 'ad'); body0.textContent = '';
+    var nav = el('nav', {'class':'ad-n', 'aria-label':'관리자 메뉴'}); nav.appendChild(el('b', null, '관리자'));
+    body0.appendChild(nav); var pane = null;
+    function go(k){
+      sec = k; if(timer){ clearInterval(timer); timer = null; }
+      tabGen++; Q.length = 0;                                    // 앞 화면이 기다리던 통계 조회는 그만둡니다
+      if(pane) pane.remove(); pane = el('div', {'class':'ad-p'}); body0.appendChild(pane);
+      nav.querySelectorAll('button').forEach(function(b){ if(b.dataset.s === k) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      S.filter(function(s){ return s[0] === k; })[0][2](pane);
+    }
+    S.forEach(function(s){
+      if(!s[0]) return nav.appendChild(el('span', null, s[1]));
+      var b = el('button', {type:'button', 'data-s':s[0]}, s[1]); b.addEventListener('click', function(){ go(s[0]); }); nav.appendChild(b);
+    });
+    go(S.some(function(s){ return s[0] && s[0] === sec; }) ? sec : S[1][0]);
+  }
+
+  function showStats(body){
+    body.appendChild(el('h4', null, '접속자 통계'));
     var g = el('div', {'class':'st-grid'});
     g.appendChild(tile('live', '현재 접속자', 'stLive'));
     g.appendChild(tile('uniq', '오늘 순 이용자', 'stUDay'));
@@ -210,7 +234,6 @@
     var th = el('thead'); th.appendChild(hr); tb.appendChild(th);
     var tbd = el('tbody', {id:'stDays'}); tb.appendChild(tbd);
     body.appendChild(tb);
-    body.appendChild(tabSection());
     body.appendChild(el('div', {'class':'st-note'},
       '순 이용자는 비밀번호를 넣고 들어온 사람을 기간(하루·이번 주·전체)마다 한 번만 센 수입니다(같은 사람이 여러 번 들어와도 1명, 2026. 12. 25.부터 집계). '+
       '다만 사람이 아니라 브라우저 단위라서, 한 사람이 PC와 휴대폰을 모두 쓰거나 브라우저 기록을 지우면 2명으로 셉니다. '+
@@ -224,10 +247,6 @@
     re.addEventListener('click', refresh);
     foot.appendChild(when); foot.appendChild(re);
     body.appendChild(foot);
-    var U = window.NLRC_USAGE, detail = null;
-    if(U){ box.classList.add('wide'); detail = U.mount(body, adminPw); }
-    if(window.NLRC_MEMBER){ box.classList.add('wide'); window.NLRC_MEMBER.mount(body); }   // 회원 관리(member.js)
-    re.addEventListener('click', function(){ if(detail) detail.reload(); });
     refresh();
     if(timer) clearInterval(timer);
     timer = setInterval(refreshLive, 30000);
@@ -328,7 +347,6 @@
     Promise.all(jobs).then(function(){
       var t = kst(); setText('stWhen', t.toISOString().slice(11,16)+' 기준');
     });
-    loadTabs();
   }
 
   /* ---------- 시작 ---------- */
