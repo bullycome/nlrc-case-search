@@ -41,7 +41,7 @@
     w.innerHTML = '<div class="lw-card lw-empty">의견서 목록을 불러오는 중입니다.</div>';
     return call({ act: 'list' }).then(function (d) {
       return (d.z ? new Response(new Blob([F.bytes(d.z)]).stream().pipeThrough(new DecompressionStream('gzip'))).json() : Promise.resolve({})).then(function (T) {
-        if (g !== gen) return; CAN = { page: d.page, see: d.see, dl: d.dl, admin: d.admin, copy: d.copy, raw: d.raw, pt: d.pt, shop: !d.see && !!d.items }; TEXT = T; ITEMS = (d.items || []).map(dress).map(dated); frame(); wait();
+        if (g !== gen) return; CAN = { page: d.page, see: d.see, dl: d.dl, admin: d.admin, copy: d.copy, raw: d.raw, pt: d.pt, shop: !d.see && !!d.items }; TEXT = T; ITEMS = (d.items || []).map(dress).map(dated); frame(); wait(); if (CAN.raw) setTimeout(function () { if (g === gen) ITEMS.forEach(reread); }, 3000);
       });
     }).catch(function (e) { if (g !== gen) return; if (e.code === 'auth') ADM = false; w.innerHTML = '<div class="lw-card lw-empty">' + esc(why(e)) + ' <button type="button" data-act="reload">다시 불러오기</button></div>'; });
   }
@@ -112,7 +112,7 @@
         '<div class="op-panes' + (many ? ' many' : '') + '">' + VIEW.show.map(pane).join('') + '</div>' : '<div class="fm-bd"><div class="lw-empty">' + (TYPE ? '선택한 회사 성격의 의견서가 없습니다.' : '이 목차에 넣은 의견서가 아직 없습니다. 첫 화면의 「의견서 올리기」로 등록할 수 있습니다.') + '</div></div>'));
     if (!CAN.see && !CAN.shop) return;
     $('opType2').addEventListener('change', function () { TYPE = this.value; tell(); paint(); });
-    VIEW.show.forEach(function (s) { var x = get(s); renote(x); look(x); if (free(x)) read(x); });
+    VIEW.show.forEach(function (s) { var x = get(s); reread(x); look(x); if (free(x)) read(x); });
     var on = dlg.querySelector('.op-tab.on'), bar = dlg.querySelector('.op-tabs'); if (on) bar.scrollLeft = on.offsetLeft - 60;
     dlg.querySelectorAll('[data-type]').forEach(function (s) { s.addEventListener('change', function () { retype(get(s.dataset.type), s); }); });
   }
@@ -141,23 +141,27 @@
     e.classList.toggle('below', !up); e.style.left = x + 'px'; e.style.top = (up ? r.top - h - 10 : r.bottom + 10) + 'px'; e.lastChild.style.left = Math.max(12, Math.min(wd - 24, r.left + r.width / 2 - x - 6)) + 'px';
     tip = { b: b, el: e };
   }
-  // 각주와 표를 읽기 전에 올린 의견서는 저장된 글에 그 자리가 없습니다. 시스템 관리자가 열면 원본을 다시 읽어 표시하고, 저장된 글도 바꿉니다
-  var SINCE = '2027-01-01T20:00:00', TAB = /│/;
-  function renote(x) {
-    var g = TEXT[x.id], now = gen; if (!CAN.raw || !g || x.re || x.at > SINCE || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(g) || TAB.test(g.join('')) || (x.ext === 'pdf' && g.join('').indexOf('⟦') >= 0)) return; x.re = 1;
-    call({ act: 'get', id: x.id }).then(function (d) { return F.extract(new Blob([F.bytes(d.data)]), x.ext, true); }).then(function (p) {
-      if (now !== gen || p.join('') === g.join('') || (p.join('').search(R.NOTE) < 0 && !TAB.test(p.join('')))) return; TEXT[x.id] = p;
-      panes(x, function (s) { var o = s.querySelector('.op-doc'), y = o.scrollTop; o.innerHTML = body(x); o.scrollTop = y; }); return call({ act: 'retext', id: x.id, pages: p });
+  var TAB = /[│┃]/;
+  // 글자 순서가 섞이거나 표와 상자, 각주가 풀려 저장된 의견서(2027. 1. 1. 까지 올린 것)는 시스템 관리자가 탭을 열면 원본을 하나씩 다시 읽어 바꿉니다. 한 번 본 것은 이 브라우저에 적어 두고 다시 읽지 않습니다
+  var PDFS = '2027-01-02T00:00:00', line = Promise.resolve();
+  function reread(x) {
+    var key = 'nlrcOpRe:' + x.id, now = gen; if (!CAN.raw || !TEXT[x.id] || x.re || x.at > PDFS || !/^(hwpx?|docx|pdf)$/.test(x.ext) || F.byOcr(TEXT[x.id])) return line; try { if (localStorage.getItem(key)) return line; } catch (e) { } x.re = 1;
+    return line = line.then(function () {
+      if (now !== gen) return; return call({ act: 'get', id: x.id }).then(function (d) { return F.extract(new Blob([F.bytes(d.data)]), x.ext, true); }).then(function (p) {
+        if (now !== gen) return; var g = TEXT[x.id], n = function (a) { return a.join('').replace(/[\s│┃⏎]/g, '').length; }, done = function () { try { localStorage.setItem(key, '1'); } catch (e) { } };
+        if (p.join('\f') === g.join('\f') || n(p) < n(g) * .8) return done(); TEXT[x.id] = p;                      // 글이 눈에 띄게 줄었으면 바꾸지 않습니다
+        panes(x, function (s) { var o = s.querySelector('.op-doc'), y = o && o.scrollTop; if (o) { o.innerHTML = body(x); o.scrollTop = y; } }); return call({ act: 'retext', id: x.id, pages: p }).then(done);
+      });
     }).catch(function () { });
   }
-  // 「칸 │ 칸」으로 이어진 줄들은 표로 그립니다
+  // 「칸 │ 칸」으로 이어진 줄들은 표로, 「┃ 글」은 상자로 그립니다
   function table(A) {
-    var R = A.map(function (l) { return l.split('│').map(function (c) { return c.trim(); }); }), n = Math.max.apply(null, R.map(function (r) { return r.length; }));
-    return '<div class="op-tb" tabindex="0" role="group" aria-label="표"><table><tbody>' + R.map(function (r) { var o = ''; for (var i = 0; i < n; i++) o += '<td>' + noted(r[i] || '') + '</td>'; return '<tr>' + o + '</tr>'; }).join('') + '</tbody></table></div>';
+    var box = A[0].charAt(0) === '┃', R = A.map(function (l) { return (box ? [l.slice(1)] : l.split('│')).map(function (c) { return c.trim(); }); }), n = Math.max.apply(null, R.map(function (r) { return r.length; }));
+    return '<div class="op-tb' + (box ? ' box' : R.length > 1 ? ' hd' : '') + '" tabindex="0" role="group" aria-label="' + (box ? '상자' : '표') + '"><table><tbody>' + R.map(function (r) { var o = ''; for (var i = 0; i < n; i++) o += '<td>' + noted(r[i] || '').replace(/ ?⏎ ?/g, '<br>') + '</td>'; return '<tr>' + o + '</tr>'; }).join('') + '</tbody></table></div>';
   }
   function lines(L, W, E, Q, from) {
     return L.map(function (l, i) {
-      if (TAB.test(l)) { if (i && TAB.test(L[i - 1])) return ''; var n = i; while (n < L.length && TAB.test(L[n])) n++; return table(W.slice(from + i, from + n)); }
+      if (TAB.test(l)) { var kind = function (k) { var m = L[k] && TAB.test(L[k]); return m ? L[k].charAt(0) === '┃' ? 2 : 1 : 0; }; if (i && kind(i - 1) === kind(i)) return ''; var n = i; while (kind(n) === kind(i)) n++; return table(W.slice(from + i, from + n)); }
       var e = E[from + i]; return l ? '<p' + (e ? ' class="' + e + (E[from + i - 1] === e ? '' : ' first') + '"' : Q[from + i] ? ' class="' + Q[from + i] + '"' : l.length < 70 && HEAD.test(l) && !/[다요]\.$/.test(l) ? ' class="h"' : '') + '>' + noted(W[from + i]) + '</p>' : ''; }).join('');
   }
   // 다운로드 권한이 없는 회원이 읽고 받는 길. 상태는 구글 쪽이 알려 준 값입니다(own 본인이 올림, paid 실적으로 받음, ok 승인됨, wait 승인 대기, no 거부). 읽기 요청의 상태는 rs
@@ -344,7 +348,7 @@
     var f = $('opForm'), on = !f.innerHTML; if (!on && busy) return; $('opUp').setAttribute('aria-expanded', on);
     if (!on) { f.innerHTML = ''; UP = []; return; }
     f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>의견서 올리기</h2><p>제목, 회사명, 작성자, 날짜를 의견서에서 읽어 채우고 대분류를 선택하면 들어갈 목차를 추천합니다. 올리기 전에 확인해 주세요. 올리면 바로 올린 사람의 업로드 실적으로 인정되고, 의견서로 보이지 않는 파일은 올라가지 않습니다. 올린 의견서는 관리자가 검색을 허용한 회원에게만 보입니다.</p>' +
-      '<label class="op-drop" id="opDrop"><input type="file" id="opFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><b>파일을 여기에 놓거나 눌러서 선택하세요</b><small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트, 사진(jpg·png). 여러 개를 함께 선택할 수 있고 파일마다 20MB까지입니다. 스캔본은 이 컴퓨터 안에서 글자를 읽습니다. 옛 워드(doc)는 글자를 읽지 못해 직접 적어야 합니다.</small></label>' +
+      '<label class="op-drop" id="opDrop"><input type="file" id="opFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><b>파일을 여기에 놓거나 눌러서 선택하세요</b><small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트, 사진(jpg·png). 여러 개를 함께 선택할 수 있고 파일마다 20MB까지입니다. 스캔본은 이 컴퓨터 안에서 글자를 읽습니다. 옛 워드(doc)는 글자를 읽지 못해 직접 적어야 합니다. 본문의 표와 판례 상자는 칸 그대로 옮깁니다(사진으로 붙인 표는 제외).</small></label>' +
       '<div id="opList"></div><div class="sh-acts" style="margin-top:12px"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="opMsg" role="status"></span></div></form>';
     var d = $('opDrop'); $('opFile').addEventListener('change', function () { add(this.files); this.value = ''; });
     ['dragenter', 'dragover'].forEach(function (t) { d.addEventListener(t, function (e) { e.preventDefault(); d.classList.add('over'); }); });
@@ -466,7 +470,7 @@
   dlg.addEventListener('copy', function (e) {
     var S = getSelection(); if (!S.rangeCount || S.isCollapsed || !e.clipboardData) return; var r = S.getRangeAt(0), n = r.commonAncestorContainer, H = [], T = [], h = '', t = '', rows = null;
     if (n.nodeType === 3) n = n.parentNode; if (!n.closest('.op-doc') || n.closest('.op-pgs')) return;
-    var one = function (x) { return x.textContent.replace(/\s+/g, ' ').trim(); }, end = function () { if (t.trim()) { H.push('<p style="margin:0">' + h.trim() + '</p>'); T.push(t.trim()); } h = t = ''; }, shut = function () { if (rows) { H.push('<table border="1" cellspacing="0" style="border-collapse:collapse">' + rows.map(function (c) { return '<tr>' + c.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'); T.push(rows.map(function (c) { return c.join('\t'); }).join('\n')); rows = null; } };
+    var one = function (x) { x.querySelectorAll('br').forEach(function (b) { b.replaceWith('⏎'); }); return x.textContent.replace(/\s+/g, ' ').trim(); }, end = function () { if (t.trim()) { H.push('<p style="margin:0">' + h.trim() + '</p>'); T.push(t.trim()); } h = t = ''; }, shut = function () { if (rows) { H.push('<table border="1" cellspacing="0" style="border-collapse:collapse">' + rows.map(function (c) { return '<tr>' + c.map(function (x) { return '<td>' + esc(x).replace(/⏎/g, '<br>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>'); T.push(rows.map(function (c) { return c.join('\t').replace(/⏎/g, c.length > 1 ? ' ' : '\n'); }).join('\n')); rows = null; } };
     (function walk(p) {
       [].forEach.call(p.childNodes, function (c) {
         if (c.nodeType === 3) { var v = c.nodeValue.replace(/\s+/g, ' '); if (v.trim()) shut(); t += v; h += esc(v); return; } if (c.nodeType !== 1 && c.nodeType !== 11) return;
