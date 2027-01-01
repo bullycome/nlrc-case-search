@@ -37,10 +37,11 @@
 
   /* ---------- 저장소 ---------- */
   function send(o) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
+    var b = JSON.stringify(o), p = fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: b })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .catch(function () { throw new Error('로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.'); })
       .then(function (d) { if (!d.ok) { var e = new Error(d.error || '처리하지 못했습니다.'); e.code = d.code; throw e; } return d; });
+    return window.NLRC_BAR ? window.NLRC_BAR.watch(o, b.length, p) : p;      // 진행바(progress.js)
   }
   function normId(v) { return String(v).normalize('NFC').trim().slice(0, 40).toLowerCase(); }
   function derive(id, pw) {

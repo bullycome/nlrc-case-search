@@ -393,10 +393,11 @@
     await FP;                                                 // 업종·상시근로자수를 찾는 중이면 끝난 뒤에 읽습니다
     if (!ITEMS) { busy = false; return; }
     var biz = $('fmBiz').value, num = $('fmNum').value, note = $('fmNote').value;      // 올리는 동안 칸을 고쳐도 섞이지 않게
+    var over = function (x) { if (window.NLRC_BAR) window.NLRC_BAR.over(x); };
     for (var k = 0; k < todo.length; k++) {
       var p = todo[k];
       p.bad = false; p.st = '올리는 중입니다'; if ($('fmPick')) picks();
-      say($('fmMsg'), todo.length + '개 가운데 ' + (k + 1) + '번째 파일을 올리는 중입니다. 창을 닫지 마세요.', true);
+      say($('fmMsg'), todo.length + '개 가운데 ' + (k + 1) + '번째 파일을 올리는 중입니다. 창을 닫지 마세요.', true); if (window.NLRC_BAR) window.NLRC_BAR.each(k, todo.length, '파일 올리는 중');
       try {
         if (EXTS.indexOf(ext(p.name)) < 0) throw new Error('올릴 수 없는 파일 형식입니다.');
         if (!p.f.size) throw new Error('빈 파일입니다.');
@@ -404,12 +405,13 @@
         if (ITEMS.some(function (x) { return x.ck === same(co) && x.orig === p.name && x.size === p.f.size; })) throw new Error('이 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
         if (p.wait) await p.wait;
         var pages = await read(p), d = await V.call({ t: 'add', co: co, kind: p.kind, title: p.title, day: p.day, memo: pack(biz, num, note, p.kind), file: p.name, data: await b64(p.f), pages: pages });
-        if (!ITEMS) return;                                   // 올리는 사이 잠김
+        if (!ITEMS) return over(true);                        // 올리는 사이 잠김
         ITEMS.unshift(dress(d.item)); if (pages.length) TEXT[d.item.id] = pages;
         p.done = true; n++; p.st = d.item.len ? '올렸습니다' : '올렸습니다. 글자를 읽지 못해 보관만 됩니다';
-      } catch (err) { if (!ITEMS) return; p.bad = true; bad++; p.st = err.message; }
+      } catch (err) { if (!ITEMS) return over(true); p.bad = true; bad++; p.st = err.message; }
       picks();
     }
+    over(bad && !n);
     busy = false; w.querySelector('#fmForm button[type=submit]').disabled = false;
     if (n) SENT = same(co);
     say($('fmMsg'), n + '개를 올렸습니다.' + (bad ? ' ' + bad + '개는 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad);

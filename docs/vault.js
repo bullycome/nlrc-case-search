@@ -11,10 +11,11 @@
 
   function send(o) {
     // text/plain 으로 보내야 브라우저가 사전 확인 요청(OPTIONS)을 보내지 않습니다. Apps Script 는 그 요청에 답하지 못합니다.
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
+    var b = JSON.stringify(o), p = fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: b })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .catch(function () { throw new Error('저장소에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); })
       .then(function (d) { if (!d.ok) { var e = new Error(d.error || '처리하지 못했습니다.'); e.auth = d.auth; throw e; } return d; });
+    return window.NLRC_BAR ? window.NLRC_BAR.watch(o, b.length, p) : p;      // 진행바(progress.js)
   }
   // 비밀번호를 붙여 보냅니다. 도중에 비밀번호가 바뀌었거나 잠겼으면 화면도 잠급니다
   function call(o) {

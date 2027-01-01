@@ -18,10 +18,11 @@
 
   // text/plain 으로 보내야 브라우저가 사전 확인 요청(OPTIONS)을 보내지 않습니다. Apps Script 는 그 요청에 답하지 못합니다.
   function call(o) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
+    var b = JSON.stringify(o), p = fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: b })
       .then(function (r) { if (!r.ok) throw 0; return r.json(); })
       .catch(function () { throw new Error('자료 저장소에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); })
       .then(function (d) { if (!d.ok) throw new Error(d.error || '처리하지 못했습니다.'); return d; });
+    return window.NLRC_BAR ? window.NLRC_BAR.watch(o, b.length, p) : p;      // 진행바(progress.js)
   }
 
   var w = document.createElement('div');

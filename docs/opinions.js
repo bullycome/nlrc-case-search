@@ -215,10 +215,11 @@
       '<div class="op-place"><b>목차</b> <span class="op-now">' + esc((VIEW.tops || x.top).map(M.label).join(', ')) + '</span> <button type="button" data-act="retop">목차 바꾸기</button></div>' + copyRow(x) +
       '<div class="sh-acts" style="margin-top:12px"><button type="button" class="primary" data-act="save">저장</button><button type="button" data-act="edit">닫기</button><span class="sp"></span><button type="button" class="sh-del" data-act="del">삭제</button><span class="sh-msg" role="status"></span></div></div>';
   }
+  var BAR = window.NLRC_BAR || { each: function () { }, over: function () { }, step: function () { } };      // 진행바(progress.js)
   /* ---------- 서식 PDF(opinion-copy.js) ---------- */
   var BULK = false, cdl = null, LACK = '워드는 저절로 바뀌지 않습니다. 워드에서 PDF로 저장해 첨부하면 모양 그대로 보냅니다.';
   function lacks() { return ITEMS.filter(function (x) { return !x.copy && window.NLRC_OPCOPY.auto(x.ext) && !x.nocopy && !(x.ext === 'pdf' && (!TEXT[x.id] || F.byOcr(TEXT[x.id]))); }); }
-  async function mkCopy(u, e, co, o) { o = o || {}; if (e === 'pdf') o.pictures = await F.pictures(); return window.NLRC_OPCOPY.make(u, e, co, o); }
+  async function mkCopy(u, e, co, o) { o = o || {}; var st = o.step; o.step = function (i, n) { BAR.step(i, n, '서식 PDF ' + n + '쪽 가운데 ' + i + '쪽'); if (st) st(i, n); }; try { if (e === 'pdf') o.pictures = await F.pictures(); return await window.NLRC_OPCOPY.make(u, e, co, o); } finally { BAR.step(); } }
   function bytesOf(f) { return f.arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   // 미리 보기. ok 가 있으면 저장 단추를 둡니다
   function preview(t, r, ok) {
@@ -247,10 +248,10 @@
   async function bulk(b) {                                     // 관리자: 서식 PDF가 없는 한글과 PDF 의견서를 차례로 만듭니다
     if (BULK) { BULK = false; return; } BULK = true; var L = lacks(), g = gen, n = 0, no = [];
     for (var i = 0; i < L.length && BULK && g === gen; i++) {
-      b.textContent = L.length + '건 가운데 ' + (i + 1) + '번째 만드는 중(누르면 멈춤)';
+      b.textContent = L.length + '건 가운데 ' + (i + 1) + '번째 만드는 중(누르면 멈춤)'; BAR.each(i, L.length, '서식 PDF 만드는 중');
       try { var d = await call({ act: 'get', id: L[i].id }); await keep(L[i].id, await mkCopy(F.bytes(d.data), L[i].ext, L[i].co)); L[i].copy = true; n++; } catch (e) { L[i].nocopy = 1; no.push(L[i].title); }
     }
-    BULK = false; if (g !== gen) return; tell(); PT().toast('서식 PDF를 ' + n + '건 만들었습니다.' + (no.length ? ' 만들지 못한 ' + no.length + '건은 의견서의 「관리」에서 PDF를 첨부해 주세요: ' + no.slice(0, 3).join(', ') + (no.length > 3 ? ' 등' : '') : ''));
+    BAR.over(no.length && !n); BULK = false; if (g !== gen) return; tell(); PT().toast('서식 PDF를 ' + n + '건 만들었습니다.' + (no.length ? ' 만들지 못한 ' + no.length + '건은 의견서의 「관리」에서 PDF를 첨부해 주세요: ' + no.slice(0, 3).join(', ') + (no.length > 3 ? ' 등' : '') : ''));
   }
   // 올리기 칸. p.lay: 첨부한 PDF, p.nolay: 쓰지 않음
   function layable(p) { return p.lay || !p.nolay && window.NLRC_OPCOPY.auto(ext(p.name)) && !p.scan; }
@@ -396,18 +397,18 @@
     busy = true; w.querySelector('#opForm [type=submit]').disabled = true; cards();
     for (var k = 0; k < todo.length; k++) {
       var p = todo[k], v = { title: one(p.title), co: one(p.co), by: one(p.by), day: p.day, type: p.type, top: p.top.slice() };
-      p.bad = false; p.st = '올리는 중입니다'; stat(p); say(m, todo.length + '건 가운데 ' + (k + 1) + '번째를 올리는 중입니다. 창을 닫지 마세요.', true);
+      p.bad = false; p.st = '올리는 중입니다'; stat(p); say(m, todo.length + '건 가운데 ' + (k + 1) + '번째를 올리는 중입니다. 창을 닫지 마세요.', true); BAR.each(k, todo.length, '의견서 올리는 중');
       try {
         var g = gen, d = await call({ act: 'add', co: v.co, title: v.title, by: v.by, day: v.day, type: v.type, top: v.top, file: p.name, data: await b64(p.f), pages: p.pages });
-        if (g !== gen) return;                                 // 올리는 사이 관리자를 켜고 껐거나 다시 불러옴
+        if (g !== gen) return BAR.over(true);                                 // 올리는 사이 관리자를 켜고 껐거나 다시 불러옴
         if (d.item) ITEMS.unshift(dress(d.item)); if (d.item && p.pages.length) TEXT[d.item.id] = p.pages;
         var lay = '';
-        if (d.id && CAN.copy && layable(p)) try { p.st = '올렸습니다. 서식 PDF를 만드는 중입니다'; stat(p); await keep(d.id, await layMake(p)); if (d.item) d.item.copy = true; lay = ' 서식 PDF도 만들었습니다.'; } catch (err) { lay = ' 서식 PDF는 만들지 못했습니다. ' + err.message + (CAN.see ? ' 의견서의 「관리」에서 다시 할 수 있습니다.' : ''); } if (g !== gen) return;
+        if (d.id && CAN.copy && layable(p)) try { p.st = '올렸습니다. 서식 PDF를 만드는 중입니다'; stat(p); await keep(d.id, await layMake(p)); if (d.item) d.item.copy = true; lay = ' 서식 PDF도 만들었습니다.'; } catch (err) { lay = ' 서식 PDF는 만들지 못했습니다. ' + err.message + (CAN.see ? ' 의견서의 「관리」에서 다시 할 수 있습니다.' : ''); } if (g !== gen) return BAR.over(true);
         p.done = true; n++; p.st = '「' + v.top.map(M.label).join(', ') + '」에 넣었습니다.' + (d.pt && PT() ? ' ' + PT().said(d.pt, '의견서') : '') + lay; if (d.pt === 'wait') up = p;
-      } catch (err) { if (g !== gen) return; p.bad = true; bad++; p.st = why(err); }
+      } catch (err) { if (g !== gen) return BAR.over(true); p.bad = true; bad++; p.st = why(err); }
       cards(); if (up) { window.NLRC_MEMBER.gain('의견서', elOf(up)); up = null; }
     }
-    busy = false; w.querySelector('#opForm [type=submit]').disabled = false; cards();
+    BAR.over(bad && !n); busy = false; w.querySelector('#opForm [type=submit]').disabled = false; cards();
     say(m, n + '건을 올렸습니다.' + (bad ? ' ' + bad + '건은 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad); tell();
   }
 
