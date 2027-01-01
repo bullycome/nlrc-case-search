@@ -17,7 +17,7 @@ const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail() {
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, base64Encode: b => Buffer.from(b).toString('base64'), gzip: b => ({ getBytes: () => zlib.gzipSync(Buffer.from(b.d)) }), newBlob: d => ({ d }), formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
     computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f + '.gs'), 'utf8');
-vm.runInContext(src('Code').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + ['Office', 'Chat', 'Opinion', 'Work', 'Perm', 'News', 'Point'].map(src).join('\n'), g); g.setup(); g.APPROVE = false;
+vm.runInContext(src('Code').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + ['Office', 'Chat', 'Opinion', 'Work', 'Perm', 'News', 'Point', 'Qna'].map(src).join('\n'), g); g.setup(); g.APPROVE = false;
 const unset = g.chUnset_; g.chUnset_ = () => false; g.chatOut_ = (m, gone) => { kicked.push(m.id + (gone ? '-' : '')); };
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), T = {}, as = (k, t, act, o = {}) => post({ t, token: T[k], act, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };

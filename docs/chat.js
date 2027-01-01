@@ -108,6 +108,7 @@
     if (i.t === 'g') return i.n;
     var k = Object.keys(i.m).filter(function (x) { return x !== S.me; })[0]; return k ? nm(k) : '(상대 없음)';
   }
+  function lv(k) { var p = S.people[k]; return p && p.v && window.NLRC_LEVEL ? window.NLRC_LEVEL.mark(p.v) : ''; }      // 이름 앞의 레벨 계급장
   function nm(k) { return S.people[k] ? S.people[k].n : '(탈퇴 또는 정지된 회원)'; }
   function fresh(r) { var o = S.rooms[r]; return o.info && o.last > o.seen && o.last >= o.info.m[S.me] && o.last > from(r); }
   function seen() { var r = S && S.cur; if (r && shown() && fresh(r)) S.db.ref('seen/' + r + '/' + S.me).set(firebase.database.ServerValue.TIMESTAMP).catch(function () { }); }
@@ -175,10 +176,10 @@
       return '<button type="button" class="ch-r' + (S.cur === r ? ' on' : '') + '" data-room="' + r + '"><b>' + esc(title(r)) + '</b>' + (i.t === 'g' ? '<small>' + Object.keys(i.m).length + '명</small>' : '') + (fresh(r) && o.n ? '<i title="읽지 않은 메시지">' + many(o.n) + '</i>' : '') + (o.last > from(r) ? '<time>' + (day(o.last) === day(now()) ? clock(o.last) : day(o.last).slice(6)) + '</time>' : '') + '</button>';
     }).join('') || '<p class="sh-meta">아직 대화방이 없습니다. 아래에서 이름을 누르면 1:1 대화가 열립니다.</p>') +
       '<h3>회원 <small>접속 중 ' + ps.filter(function (k) { return S.on[k]; }).length + '명</small></h3>' + (ps.map(function (k) {
-        return '<button type="button" class="ch-p" data-one="' + k + '"><span class="ch-on' + (S.on[k] ? ' y' : '') + '"></span><b>' + esc(S.people[k].n) + '</b><small>' + esc([S.people[k].t, S.people[k].r].filter(Boolean).join(' ')) + (S.on[k] ? ' · 접속 중' : '') + '</small></button>';
+        return '<button type="button" class="ch-p" data-one="' + k + '"><span class="ch-on' + (S.on[k] ? ' y' : '') + '"></span><b>' + lv(k) + esc(S.people[k].n) + '</b><small>' + esc([S.people[k].t, S.people[k].r].filter(Boolean).join(' ')) + (S.on[k] ? ' · 접속 중' : '') + '</small></button>';
       }).join('') || '<p class="sh-meta">다른 회원이 없습니다.</p>');
   }
-  function pick(ks) { return '<div class="ch-pick">' + (ks.map(function (k) { return '<label><input type="checkbox" value="' + k + '"> ' + esc(S.people[k].n) + ' <small>' + esc([S.people[k].t, S.people[k].r].filter(Boolean).join(' ')) + '</small></label>'; }).join('') || '<p class="sh-meta">초대할 수 있는 회원이 없습니다.</p>') + '</div>'; }
+  function pick(ks) { return '<div class="ch-pick">' + (ks.map(function (k) { return '<label><input type="checkbox" value="' + k + '"> ' + lv(k) + esc(S.people[k].n) + ' <small>' + esc([S.people[k].t, S.people[k].r].filter(Boolean).join(' ')) + '</small></label>'; }).join('') || '<p class="sh-meta">초대할 수 있는 회원이 없습니다.</p>') + '</div>'; }
   function talk() {
     var m = $('#chMain'); if (!m || !S) return;
     if (form === 'new') {

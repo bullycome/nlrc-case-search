@@ -10,7 +10,7 @@
 var PM_SHEET = { name: '기능 권한', head: ['회원번호', '아이디', '이름', '막은 기능', '따로 연 기능', '바꾼 시각'] };
 // 기능 이름. docs/perm.js 의 목록과 같아야 합니다(opinion.see, opinion.dl 은 의견서 권한 시트에 있어 여기에 없음). 점 앞이 탭입니다
 var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', 'work.coedit', 'approve', 'chat', 'chat.room', 'chat.file',
-  'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.up', 'forms.send', 'opinion', 'opinion.add', 'opinion.point', 'bully',
+  'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.up', 'forms.send', 'opinion', 'opinion.add', 'opinion.point', 'qna', 'qna.ask', 'qna.com', 'bully',
   'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate'];
 // 관리자가 하는 일(공지 등록, 직책 지정, 다운로드 승인, 의견서 차감·공개). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
 var PM_MGR = ['mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate'];
@@ -20,7 +20,8 @@ var PM_ACT = {
     worklist: 'work', workadd: 'work.add', workedit: 'work.add', workdel: 'work.add', workco: 'work.co', workcoadd: 'work.coedit', workcoset: 'work.coedit', workcodel: 'work.coedit' },
   chat: { put: 'chat.file', invite: 'chat.room' },
   opinion: { add: 'opinion.add', use: 'opinion.point', read: 'opinion.point', ask: 'opinion.point' },
-  point: { share: 'share.up', rule: 'forms.up' }
+  point: { share: 'share.up', rule: 'forms.up' },
+  qna: { add: 'qna.ask', com: 'qna.com' }
 };
 
 function pmRows_() {
