@@ -391,5 +391,5 @@
     }
     return out;
   }
-  window.NLRC_OPREAD = { read: read, start: start, ending: ending, questions: questions, suggest: function (ttl, pages, file, book) { return suggest(ttl + ' ' + file.normalize('NFC').replace(/_/g, ' '), pages.map(bare).join('\n').normalize('NFC'), book); }, bookOf: bookOf, bare: bare, NOTE: NOTE, ETC: ETC, WORD: WORD };
+  window.NLRC_OPREAD = { read: read, dayOf: function (pages) { return day(ends(pages.map(bare)), []); }, start: start, ending: ending, questions: questions, suggest: function (ttl, pages, file, book) { return suggest(ttl + ' ' + file.normalize('NFC').replace(/_/g, ' '), pages.map(bare).join('\n').normalize('NFC'), book); }, bookOf: bookOf, bare: bare, NOTE: NOTE, ETC: ETC, WORD: WORD };
 })();
