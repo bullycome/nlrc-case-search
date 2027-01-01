@@ -5,8 +5,8 @@
   'use strict';
   // ▼ true 로 바꾸면 이름 뒤 (준비중)과 관리자 비밀번호가 없어지고 회원 모두가 씁니다
   var READY = false;
-  // 법정 휴가 이름은 근로기준법 제60조·제73조·제74조, 남녀고용평등법 제18조의2부터 제18조의4까지, 제22조의2를 따릅니다(2026. 12. 31. 시행 중인 법)
-  var KINDS = ['연차휴가', '반차(오전)', '반차(오후)', '경조휴가', '병가', '공가', '생리휴가', '출산전후휴가', '유산·사산휴가', '배우자 출산전후휴가', '배우자 유산·사산휴가', '난임치료휴가', '가족돌봄휴가'];
+  // 휴가 종류는 노무사님이 정한 일곱 가지입니다(2027. 1. 1.). 전에 다른 종류로 올린 문서는 적힌 이름 그대로 보입니다
+  var KINDS = ['연차휴가', '반차(오전)', '반차(오후)', '출산전후휴가', '배우자출산휴가', '경조휴가', '여름휴가'];
   var NAME = { leave: '휴가 등 신청', outing: '업무 일정', work: '업무 현황', approve: '결재/승인', chat: '메신저' }, TABS = {};
   Object.keys(NAME).forEach(function (k) { TABS[k] = NAME[k] + (READY ? '' : ' (준비중)'); });
   var V = window.NLRC_VAULT, CH = window.NLRC_CHAT;
@@ -46,14 +46,14 @@
       var nz = function (s) { return String(s || '').replace(/\s/g, ''); }, mineT = TEAMS.filter(function (t) { return nz(t.team) === nz(d.team); })[0];
       if (!team && mineT) team = mineT.team;
       w.innerHTML = '<form class="lw-card sh-form of-form" id="ofLeave"><h2>휴가 등 신청</h2>' +
-        (TEAMS.length ? '' : '<div class="sh-guide">아직 등록된 팀이 없습니다. 오른쪽 아래 「관리자」의 「결재라인」에서 팀과 결재권자를 먼저 등록해야 상신할 수 있습니다.</div>') +
+        (TEAMS.length ? '' : '<div class="sh-guide">아직 등록된 팀이 없습니다. 오른쪽 아래 「관리자」의 「결재라인」에서 팀과 결재권자를 먼저 등록해야 신청할 수 있습니다.</div>') +
         '<div class="sh-row of-row"><label>성명<input name="name" value="' + esc(d.name) + '" readonly><small>로그인한 회원의 이름입니다.</small></label>' +
         '<label>소속팀<select name="team" required><option value="">선택</option>' + TEAMS.map(function (t) { return '<option' + (t.team === team ? ' selected' : '') + '>' + esc(t.team) + '</option>'; }).join('') + '</select></label>' +
-        '<label>휴가 종류<select name="kind" required><option value="">선택</option>' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '<option value="*">기타(직접 적기)</option></select></label>' +
-        '<label id="ofEtc" hidden>종류 적기<input name="etc" maxlength="40"></label></div>' +
+        '<label>휴가 종류<select name="kind" required><option value="">선택</option>' + KINDS.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></label>' +
+        '</div>' +
         '<div class="sh-row of-row"><label>휴가 시작일<input type="date" name="from" required></label><label>휴가 종료일<input type="date" name="to" required></label></div>' +
-        '<label>기타(사유 등)<textarea name="memo" rows="2" maxlength="500" placeholder="필요한 경우에만 적습니다."></textarea></label>' +
-        '<div class="of-line" id="ofLine"></div><div class="sh-acts"><button type="submit" class="primary">상신</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form>';
+        '<label>기타(사유 등)<textarea name="memo" rows="2" maxlength="500" placeholder="필요시 기재"></textarea></label>' +
+        '<div class="of-line" id="ofLine"></div><div class="sh-acts of-right"><span class="sh-msg" id="ofMsg" role="status"></span><button type="submit" class="primary">신청하기</button></div></form>';
       line();
     });
   }
@@ -62,14 +62,13 @@
     $('#ofLine').innerHTML = t ? '결재라인: ' + t.steps.map(function (n, i) { return '<b>' + (i + 1) + '차</b> ' + esc(n); }).join(' → ') : '';
   }
   function submit(f) {
-    var v = function (n) { return f.elements[n].value; }, b = f.querySelector('[type=submit]'), g = gen, kind = v('kind') === '*' ? v('etc').trim() : v('kind');
-    if (!kind) return say('#ofMsg', '휴가 종류를 적어 주세요.');
+    var v = function (n) { return f.elements[n].value; }, b = f.querySelector('[type=submit]'), g = gen, kind = v('kind');
     if (v('to') < v('from')) return say('#ofMsg', '휴가 종료일이 시작일보다 빠릅니다.');
-    b.disabled = true; team = v('team'); say('#ofMsg', '상신하는 중입니다.', true);
+    b.disabled = true; team = v('team'); say('#ofMsg', '신청하는 중입니다.', true);
     call({ act: 'submit', team: team, kind: kind, from: v('from'), to: v('to'), memo: v('memo') }).then(function (d) {
       if (g !== gen) return;
-      ['kind', 'etc', 'from', 'to', 'memo'].forEach(function (n) { f.elements[n].value = ''; }); $('#ofEtc').hidden = true; b.disabled = false;
-      say('#ofMsg', '상신했습니다. 1차 결재권자 ' + d.first + ' 님에게 올라갔습니다' + told(d) + '. 결과는 「결재/승인」에서 볼 수 있습니다.', true);
+      ['kind', 'from', 'to', 'memo'].forEach(function (n) { f.elements[n].value = ''; }); b.disabled = false;
+      say('#ofMsg', '신청했습니다. 1차 결재권자 ' + d.first + ' 님에게 올라갔습니다' + told(d) + '. 결과는 「결재/승인」에서 볼 수 있습니다.', true);
     }, function (e) { if (g === gen) { b.disabled = false; say('#ofMsg', why(e)); } });
   }
 
@@ -88,7 +87,7 @@
       '<div class="sh-row of-row"><label>시작 시각<select name="ts" required>' + times(360, 1410) + '</select></label><label>종료 시각<select name="te" required>' + times(390, 1440) + '</select></label><label class="of-wide"><span id="ofMemoL">비고(선택)</span><input name="memo" maxlength="200"></label></div>' +
       '<div class="of-room" id="ofRoom" role="status" hidden></div>' +
       '<div class="of-mate" id="ofMate" hidden><label><input type="checkbox" name="withck"> <span id="ofMateL">동행자 있음</span></label><input name="mates" maxlength="200" aria-label="함께하는 사람 이름" placeholder="이름 (여러 명이면 쉼표로 구분)" disabled></div>' +
-      '<div class="sh-acts"><button type="submit" class="primary">등록</button><button type="button" class="of-del" data-of="outdel" id="ofDel" hidden>지우기</button><button type="button" data-of="outcancel" hidden>취소</button><span class="sh-msg" id="ofMsg" role="status"></span></div></form><div class="lw-card of-cal" id="ofCal"></div>';
+      '<div class="sh-acts of-right"><span class="sh-msg" id="ofMsg" role="status"></span><button type="button" class="of-del" data-of="outdel" id="ofDel" hidden>지우기</button><button type="button" data-of="outcancel" hidden>취소</button><button type="submit" class="primary">등록</button></div></form><div class="lw-card of-cal" id="ofCal"></div>';
     month();
   }
   // 구분, 날짜, 시각이 바뀔 때마다 회의실이 비었는지 보여 줍니다. 마지막 확인은 저장할 때 구글 쪽에서 합니다
@@ -211,10 +210,10 @@
   function approve() { wait(); load({ act: 'docs' }, function (d) { DOCS = d; docs(); }); }
   function docs(note) {
     w.innerHTML = '<div class="lw-card"><div class="tabs">' + BOX.map(function (b) { return '<button type="button" class="tab' + (box === b[0] ? ' on' : '') + '" data-box="' + b[0] + '">' + b[1] + (DOCS[b[0]] ? '<span class="n">' + DOCS[b[0]].length + '</span>' : '') + '</button>'; }).join('') + '</div>' +
-      '<div class="sh-meta">' + (box === 'all' ? '기간 제한 없이 모든 문서를 봅니다.' : '상신한 날부터 1년 안의 문서를 봅니다.') + '</div><span class="sh-msg ok" id="ofMsg" role="status">' + esc(note || '') + '</span><div id="ofList"></div><button type="button" class="of-all" data-box="all">전체 문서</button></div>';
+      '<div class="sh-meta">' + (box === 'all' ? '기간 제한 없이 모든 문서를 봅니다.' : '신청한 날부터 1년 안의 문서를 봅니다.') + '</div><span class="sh-msg ok" id="ofMsg" role="status">' + esc(note || '') + '</span><div id="ofList"></div><button type="button" class="of-all" data-box="all">전체 문서</button></div>';
     if (box === 'all' && !DOCS.all) return all();
     var a = DOCS[box], none = { mine: '올린 문서가 없습니다.', wait: '결재할 문서가 없습니다.', done: '결재한 문서가 없습니다.', all: '문서가 없습니다.' }[box];
-    $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>상신</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>기타(사유 등)</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : box === 'all' ? '<th></th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
+    $('#ofList').innerHTML = a.length ? '<div class="of-scroll"><table class="of-t"><thead><tr><th>신청일</th><th>성명</th><th>소속팀</th><th>휴가 종류</th><th>휴가기간</th><th>기타(사유 등)</th><th>결재 현황</th><th>상태</th>' + (box === 'wait' ? '<th>결재</th>' : box === 'all' ? '<th></th>' : '') + '</tr></thead><tbody>' + a.map(function (d) {
       return '<tr data-id="' + esc(d.id) + '"><td>' + time(d.at) + '</td><td>' + esc(d.name) + '</td><td>' + esc(d.team) + '</td><td>' + esc(d.kind) + '</td><td>' + day(d.from) + (d.to !== d.from ? ' ~ ' + day(d.to) : '') + '</td><td class="of-memo">' + esc(d.memo) + '</td><td>' + d.steps.map(function (s, i) {
         return '<div class="of-s"><b>' + (i + 1) + '차</b> ' + esc(s.name) + ' <span class="' + (s.res === '승인' ? 'y' : s.res ? 'x' : '') + '">' + (s.res || (d.cur === i ? '결재 대기' : '-')) + '</span>' + (s.at ? ' <small>' + time(s.at) + '</small>' : '') + (s.note ? '<div class="of-note">' + (s.res === '반려' ? '반려 사유: ' : '의견: ') + esc(s.note) + '</div>' : '') + '</div>';
       }).join('') + '</td><td><b class="of-st ' + (d.st === '승인' ? 'y' : d.st === '반려' ? 'x' : '') + '">' + (d.st === '진행' ? '결재 중' : esc(d.st)) + '</b>' + '</td>' +
@@ -275,7 +274,6 @@
     if (t.name === 'withck') { var ma = $('#ofOut [name=mates]'); ma.disabled = !t.checked; if (t.checked) ma.focus(); }
     if (t.name === 'ts') { var te = $('#ofOut [name=te]'); if (t.value && te.value <= t.value) { var p = span(t.value + '~24:00'); te.value = hm(Math.min(p[0] + 60, 1440)); } }
     if (/^(cat|day|room|ts|te)$/.test(t.name) && t.form && t.form.id === 'ofOut') { say('#ofMsg', ''); slot(); }
-    if (t.name === 'kind') { $('#ofEtc').hidden = t.value !== '*'; if (t.value === '*') $('#ofEtc input').focus(); }
     if (t.name === 'from') { var to = $('#ofLeave [name=to]'); to.min = t.value; if (!to.value || to.value < t.value) to.value = t.value; }
   });
 
