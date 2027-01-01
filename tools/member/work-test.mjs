@@ -44,6 +44,7 @@ ok(edit('choi', 'kim') && item('jung', 'kim').by === '최팀장' && item('kim', 
 ok(!edit('jung', 'kim') && edit('jung', 'jung') && !edit('kim', 'lee') && edit('kim', 'kim'), '파트너는 본인 업무만, 일반도 본인 업무만 고침');
 ok(!of(T.choi, 'workdel', { id: item('jung', 'kim').id }).ok && !of(T.jung, 'workdel', { id: item('jung', 'kim').id }).ok && of(T.han, 'workdel', { id: item('jung', 'han').id }).ok && see('jung') === 'choi,jo,jung,kim,lee', '지우기는 올린 사람만');
 post({ t: 'profile', token: T.kim, mail: 'kim@example.com', role: '파트너', team: '자문 2팀' }); ok(see('kim') === 'kim', '직책을 파트너로 바꿔 적어도 권한은 그대로');
+g.RANK_TABLE = { '최팀장': { rank: '수석노무사', role: '가상직책', labels: { '팀장': '가상권한' } } }; vm.runInContext('TABLE_ = null', g); { const w = of(T.choi, 'worklist'), z = adm('adminWork').members.find(x => x.id === 'choi'); ok(w.grade === '가상권한' && see('choi').includes('kim') && z.grade === '팀장' && z.role === '수석노무사/가상직책' && of(T.jung, 'worklist').grade === '파트너', '권한 이름을 달리 적어도 권한은 그대로'); } g.RANK_TABLE = null; delete props.RANK_TABLE; vm.runInContext('TABLE_ = null', g);
 /* 저장소: 값 */
 ok(books['업무현황'].C === 28 && books['업무현황'][0][27] === '유형' && !add('kim', W('가', { type: '없는 유형' })).ok, '26칸인 새 시트를 넓혀 쓰고, 없는 유형은 거절');
 { const h = Object.keys(books).length, b = books['업무현황']; books['업무현황'] = []; const big = Array.from({ length: 1000 }, (_, i) => W('줄' + i)); ok(add('han', ...big).added === 1000 && add('han', '넘침').added === 1 && books['업무현황'][0][0] === '등록번호' && of(T.han, 'worklist').items.length === 1001, '1000줄을 넘어도 저장되고, 머리글이 없던 빈 시트도 채워 씀'); books['업무현황'] = b; }
@@ -84,14 +85,14 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.
 const open = async (user, name, o) => {
   const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
-  if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbMail', user + '@example.com'); await p.selectOption('#mbRank', '책임노무사'); await p.fill('#mbRole', '팀장'); await p.fill('#mbTeam', '자문 1팀'); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('[data-mb=login][aria-selected=true]'); }
+  if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbMail', user + '@example.com'); await p.fill('#mbTeam', '자문 1팀'); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('[data-mb=login][aria-selected=true]'); }
   await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 }); return p;
 };
 const go = async (p, m) => { await p.click(`#sideNav [data-mode=${m}]`); await p.mouse.move(700, 5); if (await p.locator('#officeWrap .sh-login input').count() && !await p.locator('#ofAdm').count()) { await p.fill('#officeWrap .sh-login input', VPW); await p.click('#officeWrap .sh-login button'); } };
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } }, text = (p, t) => p.locator('#officeWrap', { hasText: t }).waitFor().then(() => true, () => false);
 try {
   const a = await open('u1', '김일반'), c = await open('u2', '최팀장'), p = await open('u3', '정파트');
-  for (const [i, role] of [[1, '노무사'], [2, '팀장'], [3, '파트너보']]) books['회원'][i][books['회원'][0].indexOf('직책')] = role;
+  g.RANK_TABLE = { '김일반': { role: '노무사' }, '최팀장': { role: '팀장' }, '정파트': { role: '파트너보' } }; vm.runInContext('TABLE_ = null', g);
   await go(a, 'work'); ok(await text(a, '아직 등록한 업무가 없습니다') && await a.locator('.wk-b').count() === 1, '처음 화면');
   // 관리자 창
   const mount = async q => { await q.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:30px;z-index:999;max-height:none"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); }); await q.fill('#tst input', ADM); await q.click('#tst [type=submit]'); await q.waitForSelector('.wk-p tbody tr'); };
