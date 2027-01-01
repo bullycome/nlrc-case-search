@@ -2,6 +2,11 @@
  "note": "접속 첫 화면 「업데이트 안내」 팝업에 띄울 내용(updates.js). 작성 기준은 tools/add-update.mjs 머리와 README 「업데이트 안내 팝업」에 있습니다. 직접 고치지 말고 node tools/add-update.mjs 로 적습니다(강조 항목만 직접 적음).",
  "items": [
   {
+   "date": "2027-01-02",
+   "type": "자료",
+   "text": "노동위원회 사례 1건 추가"
+  },
+  {
    "date": "2027-01-01",
    "type": "자료",
    "text": "근로기준법·시행령·시행규칙 개정 반영"
