@@ -1,5 +1,5 @@
 // 공유 자료에서 검색용 본문을 뽑습니다. 관리자가 자료를 공개할 때 관리자 브라우저 안에서만 돌고, 파일을 다른 곳으로 보내지 않습니다.
-// window.NLRC_TEXT.extract(Uint8Array, 확장자, 각주를 자리에 표시할지) → 쪽(슬라이드·시트)별 글 배열. 글이 없으면(스캔본·그림·옛 doc/xls/ppt·암호 문서) 빈 배열
+// window.NLRC_TEXT.extract(Uint8Array, 확장자, 각주와 표를 자리에 표시할지) → 쪽(슬라이드·시트)별 글 배열. 글이 없으면(스캔본·그림·옛 doc/xls/ppt·암호 문서) 빈 배열
 // PDF 는 vendor/pdfjs(pdfjs-dist 6.5.438, Apache-2.0)로 읽습니다.
 (function () {
   'use strict';
@@ -65,13 +65,37 @@
     };
   }
   function xml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  // ---------- 표 ----------
+  // extract(…, true) 로 부르면 표의 한 줄을 「칸 │ 칸 │ 칸」 한 줄로 씁니다. rows: 줄마다 [{ c: 몇째 칸, t: 글 }]. 한 줄이나 한 칸짜리 표와 본문을 담은 틀(긴 칸)은 표로 보지 않고 null
+  function grid(rows) {
+    var use = {}, big = false, one = function (t) { return t.replace(/[\s│]+/g, ' ').trim(); };
+    rows = rows.map(function (r) { var o = {}; r.forEach(function (x) { var t = one(x.t); if (!t) return; o[x.c] = o[x.c] ? o[x.c] + ' ' + t : t; use[x.c] = 1; if (t.length > 500) big = true; }); return o; }).filter(function (o) { return Object.keys(o).length; });
+    var C = Object.keys(use).map(Number).sort(function (a, b) { return a - b; }); if (big || rows.length < 2 || C.length < 2) return null;
+    return rows.map(function (o) { return C.map(function (c) { return o[c] || ''; }).join(' │ '); });
+  }
+  function tables(x, tag, cells) {                  // 안쪽 표부터 바꿉니다. cells(줄의 XML) → [{ c, t }]
+    var end = '</' + tag + '>', from = 0;
+    for (var e; (e = x.indexOf(end, from)) >= 0;) {
+      var a = x.lastIndexOf('<' + tag, e), h = a; while (h >= 0 && !/[\s>]/.test(x.charAt(h + tag.length + 1))) h = x.lastIndexOf('<' + tag, h - 1); if (h < 0) { from = e + end.length; continue; }
+      var b = x.slice(h, e), g = grid(cells(b)), t = g ? '</p>' + g.map(function (l) { return '<t>' + xml(l) + '</t></p>'; }).join('') : '</p>' + b.slice(b.indexOf('>') + 1) + '</p>'; x = x.slice(0, h) + t + x.slice(e + end.length); from = h + t.length;
+    }
+    return x;
+  }
+  function bits(s, tag) { return s.split(new RegExp('<' + tag + '(?=[\\s>])')).slice(1); }
+  function docxTables(x) {
+    return tables(x, 'w:tbl', function (b) { return bits(b, 'w:tr').map(function (r) { var c = 0; return bits(r, 'w:tc').map(function (d) { var at = c; c += +(/<w:gridSpan\s[^>]*w:val="(\d+)"/.exec(d) || [0, 1])[1]; return { c: at, t: flow('<' + d) }; }); }); });
+  }
+  function hwpxTables(x) {
+    var tag = (/<((?:\w+:)?)tbl[\s>]/.exec(x) || [])[1]; if (tag === undefined) return x;
+    return tables(x, tag + 'tbl', function (b) { var R = {}; bits(b, tag + 'tc').forEach(function (d, i) { var A = /<(?:\w+:)?cellAddr\s[^>]*>/.exec(d) || [''], n = function (k) { return +(new RegExp(k + '="(\\d+)"').exec(A[0]) || [0, i])[1]; }; (R[n('rowAddr')] = R[n('rowAddr')] || []).push({ c: n('colAddr'), t: flow('<' + d) }); }); return Object.keys(R).map(function (k) { return R[k]; }); });
+  }
   async function docxNotes(z, x) {
     var P = pad(), D = {};
     for (var k = 0; k < 2; k++) (await z.text('word/' + ['footnotes', 'endnotes'][k] + '.xml')).replace(/<w:(?:foot|end)note\s([^>]*)>([\s\S]*?)<\/w:(?:foot|end)note>/g, function (m, a, t) { if (!/w:type="(?:separator|continuation)/.test(a)) D[k + (/w:id="(-?\d+)"/.exec(a) || [])[1]] = flow(t); });
-    return P.fill(flow(x.replace(/<w:(foot|end)noteReference\s[^>]*?w:id="(-?\d+)"[^>]*?\/>/g, function (m, k, id) { var t = D[(k === 'foot' ? 0 : 1) + id]; return t == null ? '' : '<w:t>' + P.mark(P.add(k === 'foot' ? '각주' : '미주', 0, t)) + '</w:t>'; })));
+    return P.fill(flow(docxTables(x.replace(/<w:(foot|end)noteReference\s[^>]*?w:id="(-?\d+)"[^>]*?\/>/g, function (m, k, id) { var t = D[(k === 'foot' ? 0 : 1) + id]; return t == null ? '' : '<w:t>' + P.mark(P.add(k === 'foot' ? '각주' : '미주', 0, t)) + '</w:t>'; }))));
   }
   function hwpxNotes(x, P) {
-    return P.fill(flow(x.replace(/<((?:\w+:)?(foot|end)Note)\b([^>]*)>([\s\S]*?)<\/\1>/g, function (m, tag, k, a, t) { return '<t>' + P.mark(P.add(k === 'foot' ? '각주' : '미주', +(/\bnumber="(\d+)"/.exec(a) || [])[1] || 0, flow(t))) + '</t>'; })));
+    return P.fill(flow(hwpxTables(x.replace(/<((?:\w+:)?(foot|end)Note)\b([^>]*)>([\s\S]*?)<\/\1>/g, function (m, tag, k, a, t) { return '<t>' + P.mark(P.add(k === 'foot' ? '각주' : '미주', +(/\bnumber="(\d+)"/.exec(a) || [])[1] || 0, flow(t))) + '</t>'; }))));
   }
   function order(a) { return a.sort(function (x, y) { return +/(\d+)\.xml$/.exec(x)[1] - +/(\d+)\.xml$/.exec(y)[1]; }); }
   async function office(u, ext, notes) {
@@ -139,15 +163,20 @@
   }
   // 본문 구역의 기록을 차례로 읽습니다. P(각주 모음)를 주면 각주 글을 본문에서 떼어 각주가 달린 자리로 보냅니다
   function records(b, P) {
-      var v = new DataView(b.buffer, b.byteOffset, b.length), p = 0, out = '', wait = {}, note = null;
-      function put(s) { if (note) note.n.t += s; else out += s; }
+      var v = new DataView(b.buffer, b.byteOffset, b.length), p = 0, out = '', wait = {}, note = null, M = {}, T = [];      // T: 열려 있는 표. M: 각주 자리표 → 각주
+      function put(s) { var t = T[T.length - 1]; if (note) note.n.t += s; else if (!t) out += s; else if (t.cur) t.cur.t += s; else t.pre += s; }
+      function shut(lv) { while (T.length && lv <= T[T.length - 1].lv) { var t = T.pop(), R = {}; t.a.forEach(function (x) { (R[x.r] = R[x.r] || []).push(x); }); var g = grid(Object.keys(R).map(function (k) { return R[k]; })); put(t.pre + (g ? g.join('\n') + '\n' : t.a.map(function (x) { return x.t; }).join(''))); } }
       while (p + 4 <= b.length) {
         var x = v.getUint32(p, true), n = x >>> 20; p += 4;
         if (n === 0xfff && p + 4 <= b.length) { n = v.getUint32(p, true); p += 4; }
         var tag = x & 0x3ff, lv = x >>> 10 & 0x3ff;
-        if (note && lv <= note.lv) note = null;
+        if (note && lv <= note.lv) note = null; shut(lv);
+        if (P && !note) {                                        // 표: 개체 머리 「tbl 」, 표 정보(77) 뒤의 글 상자 머리(72)마다 칸 하나
+          var t = T[T.length - 1]; if (tag === 71 && n >= 4 && v.getUint32(p, true) === 0x74626c20) T.push({ lv: lv, pre: '', a: [], cur: null, on: false });
+          else if (t && lv === t.lv + 1) { if (tag === 77) t.on = true; else if (tag === 72 && t.on && n >= 12) t.a.push(t.cur = { c: v.getUint16(p + 8, true), r: v.getUint16(p + 10, true), t: '' }); }
+        }
         if (P && !note && tag === 71 && n >= 4) {               // 개체 머리: 「fn  」은 각주, 「en  」은 미주. 본문 글자 속의 자리(17번 문자)와 나온 순서로 짝을 맞춥니다
-          var id = v.getUint32(p, true); if (id === 0x666e2020 || id === 0x656e2020) { var no = n >= 8 ? v.getUint32(p + 4, true) : 0, q0 = (wait[lv] || []).shift(), nt = P.add(id === 0x666e2020 ? '각주' : '미주', no > 0 && no < 2000 ? no : 0); if (q0) out = out.replace(q0, P.mark(nt)); note = { n: nt, lv: lv }; }
+          var id = v.getUint32(p, true); if (id === 0x666e2020 || id === 0x656e2020) { var no = n >= 8 ? v.getUint32(p + 4, true) : 0, q0 = (wait[lv] || []).shift(), nt = P.add(id === 0x666e2020 ? '각주' : '미주', no > 0 && no < 2000 ? no : 0); if (q0) M[q0] = P.mark(nt); note = { n: nt, lv: lv }; }
         }
         if (tag === 67) {
           for (var i = p, e = Math.min(p + n, b.length) - 1, w = [], W = []; i < e;) {
@@ -162,7 +191,7 @@
         }
         p += n;
       }
-      return out.replace(/\u0003\d+\u0004/g, '');
+      shut(-1); return out.replace(/\u0003\d+\u0004/g, function (q) { return M[q] || ''; });
   }
   var SEQ = 0;
 

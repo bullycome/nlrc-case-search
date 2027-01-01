@@ -194,12 +194,14 @@ function ofMgrLine_(m, r) {
   if (r.act === 'lineset') ofLineSave_({ old: r.old, team: r.team, nos: r.nos }, who, m.name, own);
   else if (r.act === 'linedel') ofLineDel_(r, own);
   else if (r.act !== 'lines') fail_('알 수 없는 요청입니다.');
-  return ofLineView_(who, false);
+  return ofLineView_(who, false, own);
 }
 function ofLineDel_(r, own) { locked_(function () { var x = ofLineAt_(r.old); ofLineFree_(x, own); ofSheet_(OF_LINE).deleteRow(x.n); }); }
-function ofLineFree_(x, own) { if (x && x.fix && !own) fail_('시스템 관리자가 고정한 팀이라 바꿀 수 없습니다.'); }
-function ofLineView_(who, own) {
-  return { ok: true, lines: ofLines_().map(function (x) { return { team: x.team, steps: x.steps, fix: x.fix, by: x.by, at: x.at }; }), own: own, members: who.filter(function (x) { return x.st !== '정지' && (own || x.st === '정상'); }).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: !!x.mail }; }) };
+function ofLineFree_(x, own) { if (x && x.fix && !own) fail_('이 팀의 결재권자는 바꿀 수 없습니다.'); }
+// 시스템 관리자가 바꾼 것은 다른 관리자에게 누가 언제 바꿨는지 보내지 않습니다(노무사님 결정, 2027. 1. 1.)
+function ofLineView_(who, own, top) {
+  var hide = function (by) { return !own && !top && (by === '시스템 관리자' || who.some(function (x) { return x.name === by && nwTopNo_(x.no, x.name); })); };
+  return { ok: true, lines: ofLines_().map(function (x) { var h = hide(x.by); return { team: x.team, steps: x.steps, fix: x.fix, by: h ? '' : x.by, at: h ? '' : x.at }; }), own: own, members: who.filter(function (x) { return x.st !== '정지' && (own || x.st === '정상'); }).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: !!x.mail }; }) };
 }
 function ofLineSave_(r, who, by, own) {
   var team = clean_(r.team, 40), v = [txt_(team)];

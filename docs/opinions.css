@@ -181,3 +181,14 @@
 #opCopy{width:min(900px,96vw);max-width:none;height:92vh;max-height:none;padding:0;border:0;border-radius:16px;overflow:hidden}#opCopy[open]{display:flex;flex-direction:column}
 .op-cn{padding:10px 18px;background:#eef3ec;font-size:13px}.op-cn.w{background:#fff6dd}.op-cp{flex:1;min-height:0;overflow:auto;padding:16px;background:#dfe3dc}.op-cp img{display:block;width:100%;margin:0 auto 14px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.18)}
 .op-hd:has(.op-edit){max-height:82%}
+
+/* 본문의 표와 원본 모양 */
+.op-tb{max-width:820px;padding-right:1px;margin:10px auto 14px;overflow-x:auto}
+.op-tb table{width:100%;min-width:0;border-collapse:collapse;background:#fff;font-size:14px;line-height:1.6}
+.op-tb td{min-width:64px;padding:6px 10px;border:1px solid #bfc7c0;vertical-align:middle;overflow-wrap:break-word}
+.op-tb tr:first-child td{background:#eef3ec;font-weight:600}
+.op-pgs{-webkit-user-select:none;user-select:none}
+.op-pgs img{display:block;width:100%;max-width:900px;margin:0 auto 14px;background:#fff;box-shadow:0 1px 6px rgba(22,40,30,.18);-webkit-touch-callout:none}
+.op-doc:has(.op-pgs){background:#e3e8e2;padding:16px clamp(8px,2vw,24px) 40px}
+.op-look:empty{display:none}
+@media print{.op-pgs{display:none}}

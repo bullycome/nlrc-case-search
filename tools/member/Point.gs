@@ -4,7 +4,7 @@
  *
  * Code.gs, Office.gs, Opinion.gs, Perm.gs, News.gs 와 같은 Apps Script 프로젝트에 넣습니다. 시트와 폴더는 처음 쓸 때 저절로 생깁니다.
  *
- *  - 올리면 「대기」로 적히고, 시스템 관리자가 확인하면 포인트가 됩니다(자료 1, 회원사 규정 1, 본인이 작성한 의견서 3). 업무자료는 공개되면 저절로 확인됩니다.
+ *  - 의견서(3)는 올리는 즉시 올린 사람의 실적으로 인정됩니다(노무사님 결정, 2027. 1. 1.). 업무자료(1)는 공개되면 저절로, 회원사 규정(1)은 시스템 관리자가 확인하면 인정됩니다.
  *  - 잔액은 따로 저장하지 않고 「포인트 기록」의 「완료」 줄을 더해 셉니다. 같은 파일(내용의 SHA-256이 같은 파일)은 한 번만 적습니다.
  *  - 의견서를 읽거나 내려받으면 정한 포인트를 뺍니다. 기준과 의견서별 값, 공개 여부는 관리자와 시스템 관리자가 정하고 시스템 관리자가 정한 값이 늘 우선합니다(ptRate_).
  *  - 포인트를 써서 받은 의견서는 다시 받을 때 포인트를 쓰지 않습니다. 승인받은 요청은 한 번만 받을 수 있고, 받은 때를 적습니다.
@@ -40,9 +40,10 @@ function ptSell_() { var v = ptProp_('PT_SELL'); return PT_SELLS.indexOf(v) >= 0
 
 /* ---------- 기록 ---------- */
 function ptRows_() {
-  return ofRows_(PT_LOG).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), kind: String(x[4]), pt: Number(x[5]) || 0, st: String(x[6]), what: String(x[7]), doc: String(x[8]), hash: String(x[9]), ext: String(x[10]), size: Number(x[11]) || 0, file: String(x[12]), done: x[13], r: typeof x[14] === 'number' ? x[14] : '' }; });
+  return ofRows_(PT_LOG).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), kind: String(x[4]), pt: Number(x[5]) || 0, st: String(x[6]), what: String(x[7]).replace(/^시스템 관리자가 (?=부여$|회수$)/, '관리자가 '), doc: String(x[8]), hash: String(x[9]), ext: String(x[10]), size: Number(x[11]) || 0, file: String(x[12]), done: x[13], r: typeof x[14] === 'number' ? x[14] : '' }; });
 }
-function ptShow_(x) { return { id: x.id, at: iso_(x.at), who: x.who, kind: x.kind, pt: x.pt, st: x.st, what: x.what, file: !!x.file }; }
+function ptShow_(x) { return { id: x.id, at: iso_(x.at), who: x.who, kind: x.kind, pt: x.pt, st: x.st, what: x.what, file: !!x.file || ptDocOn_(x), doc: ptDocOn_(x) }; }
+function ptDocOn_(x) { return x.kind === '의견서' && !!x.doc && x.st !== '취소'; }        // 지우지 않은 의견서의 줄
 function ptBal_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && x.st === '완료' ? x.pt : 0); }, 0); }
 // 잠근 뒤(locked_ 안)에서 부릅니다
 function ptPut_(m, kind, pt, st, what, o) {
@@ -101,7 +102,7 @@ function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps
 function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && ptIs_(x.kind) && x.st === '완료' ? x.pt : 0); }, 0); }
 function ptMe_(m) {
   var R = ptRows_();
-  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
+  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_).map(function (x) { if (x.top) { x.by = ''; delete x.top; } return x; }) };
 }
 // 「내 정보」의 실적 집계와 최근 1달 취득내역. 경험치는 지금 기준으로 세고, 계급이 없는 회원(관리자, 팀장 등)에게는 주지 않습니다
 function ptMine_(m) {
@@ -109,7 +110,7 @@ function ptMine_(m) {
   var d = new Date(), n = d.getDate(); d.setMonth(d.getMonth() - 1); if (d.getDate() !== n) d.setDate(0); var from = iso_(d).slice(0, 10);      // 3월 31일의 한 달 전은 2월 말일
   return { ok: true, bal: ptBal_(m.no, R), earn: ptEarn_(m.no, R), used: -sum(function (x) { return /^(읽기|다운로드)$/.test(x.kind); }), adj: sum(function (x) { return /^(지급|회수)$/.test(x.kind); }),
     wait: R.reduce(function (s, x) { return s + (x.st === '대기' ? x.pt : 0); }, 0), exp: lv ? lv.exp : null, from: from,
-    got: R.filter(function (x) { return (ptIs_(x.kind) || x.kind === '지급') && /^(완료|대기)$/.test(x.st) && iso_(x.at).slice(0, 10) >= from; }).reverse().map(function (x) {
+    got: R.filter(function (x) { return (ptIs_(x.kind) || x.kind === '지급') && /^(완료|대기|제외)$/.test(x.st) && iso_(x.at).slice(0, 10) >= from; }).reverse().map(function (x) {
       return { at: iso_(x.at), kind: x.kind, what: x.what, pt: x.pt, st: x.st, exp: lv && ptIs_(x.kind) ? Math.round(P[x.kind] * ptRatio_(x) * 10) / 10 : 0 };
     }) };
 }
@@ -161,12 +162,10 @@ function ptDir_() {
   var id = ptProp_('PT_DIR'); if (id) try { var o = DriveApp.getFolderById(id); if (!o.isTrashed()) return o; } catch (e) { }
   var d = DriveApp.createFolder(PT_DIR); ptProp_('PT_DIR', d.getId()); return d;
 }
-// 의견서(Opinion.gs 의 opAdd_ 가 잠근 채로 부름). 작성자에 올린 회원의 이름이 있어야 적립 대상입니다
-function ptOwn_(author, name) { var k = function (s) { return String(s).replace(/\s/g, ''); }; return !!k(name) && String(author).split(/[,，、·\/]/).map(k).indexOf(k(name)) >= 0; }
-function ptOpinion_(m, id, f, b, ext) {
-  if (!ptOwn_(f.author, m.name)) return 'other';
-  var h = ptHash_(b); if (ptDup_(h)) return 'dup';
-  ptPut_(m, '의견서', ptGives_()['의견서'], '대기', f.title, { r: 1, doc: id, hash: h, ext: ext, size: b.length }); return 'wait';
+// 의견서(Opinion.gs 의 opAdd_ 가 잠근 채로 부름). 작성자와 상관없이 올린 사람에게 바로 인정합니다. 같은 파일은 인정하지 않고 이유만 적으며, 글자를 읽지 못한 파일은 시스템 관리자가 확인합니다
+function ptOpinion_(m, id, f, b, ext, n) {
+  var h = ptHash_(b); if (ptDup_(h)) { ptPut_(m, '의견서', 0, '제외', f.title + ' (전에 올린 파일과 같음)', { doc: id }); return 'dup'; }
+  ptPut_(m, '의견서', ptGives_()['의견서'], n ? '완료' : '대기', f.title, { r: 1, doc: id, hash: h, ext: ext, size: b.length }); return n ? 'done' : 'wait';
 }
 // 의견서를 지우면 차감 기준도 지웁니다
 function ptSetGone_(id) { var d = ptSet_()[id] || {}; [d.top, d.mgr].filter(Boolean).map(function (x) { return x.n; }).sort(function (a, b) { return b - a; }).forEach(function (n) { ofSheet_(PT_SET).deleteRow(n); }); }
@@ -243,7 +242,7 @@ function ptMask_(title, co, body) {
   return t;
 }
 // 비공개로 정한 의견서는 올린 본인에게만 보냅니다
-function ptShop_(D, m) { var S = ptSet_(); return D.filter(function (x) { return x.by === m.no || ptPub_(S, x.id); }).reverse().map(function (x) { return { id: x.id, at: '', who: '', co: '', type: '', title: ptMask_(x.title, x.co), by: '', day: x.day, top: x.top, orig: '', ext: x.ext, size: x.size, len: x.len, own: false }; }); }
+function ptShop_(D, m) { var S = ptSet_(); return D.filter(function (x) { return x.by === m.no || ptPub_(S, x.id); }).reverse().map(function (x) { return { id: x.id, at: '', who: '', co: '', type: '', title: ptMask_(x.title, x.co), by: '', day: x.day, top: x.top, orig: '', ext: x.ext, size: x.size, len: x.len, own: false, copy: !!x.copy }; }); }
 function ptFind_(c, id) {
   if (!c.m || !ptOpen_(c.m, c.see)) fail_('지금은 읽거나 내려받을 수 없습니다.', 'perm');
   var x = opFind_(id); if (x.by !== c.m.no && !ptPub_(ptSet_(), x.id)) fail_('공개하지 않은 의견서입니다.', 'perm'); return x;
@@ -304,10 +303,11 @@ function ptMgr_(m, key) { if (!ptCan_(m, key)) fail_('관리자만 할 수 있�
 function ptAsks_() { return ofRows_(PT_ASK).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), doc: String(x[4]), what: String(x[5]), why: String(x[6]), st: String(x[7]), by: String(x[8]), done: x[9], used: x[10], top: x[11] === '예', kind: x[12] === '읽기' ? '읽기' : '다운로드' }; }); }
 function ptAskShow_(x) { return { id: x.id, at: iso_(x.at), who: x.who, what: x.what, why: x.why, st: x.st, by: x.by, done: iso_(x.done), used: iso_(x.used), top: x.top, kind: x.kind }; }
 function ptTop_(m) { return ownerSet_() && sys_(m); }
-function ptAskAll_(m) { return { ok: true, top: ptTop_(m), asks: ptAskList_() }; }
-function ptAskList_() {
+function ptAskAll_(m) { var top = ptTop_(m); return { ok: true, top: top, asks: ptAskList_(top) }; }
+// 시스템 관리자가 처리한 요청은 다른 관리자의 창에 보내지 않습니다(노무사님 결정, 2027. 1. 1.)
+function ptAskList_(top) {
   var T = {}; rows_().map(view_).forEach(function (x) { T[x.no] = [x.team, title_(x)].filter(String).join(', '); });
-  return ptAsks_().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(function (x) { var o = ptAskShow_(x); o.team = T[x.no] || ''; return o; });
+  return ptAsks_().reverse().filter(function (x) { return top || !x.top; }).filter(function (x, i) { return x.st === '대기' || i < 300; }).map(function (x) { var o = ptAskShow_(x); o.team = T[x.no] || ''; return o; });
 }
 // to: 승인 또는 거부. 대기 중인 요청에 더해, 잘못 누른 것을 바로잡게 거부한 요청의 승인과 아직 받지 않은 승인의 취소를 받습니다(from 은 화면에서 보고 있던 상태)
 // 관리자끼리는 먼저 처리한 것이 남고, 시스템 관리자의 결정은 늘 우선합니다(다른 관리자가 처리한 뒤에도 바꿀 수 있고, 다른 관리자는 되돌리지 못함)
@@ -316,7 +316,7 @@ function ptDecide_(m, r) {
   var top = ptTop_(m);
   locked_(function () {
     var A = ptAsks_(), x = A.filter(function (y) { return r.id && y.id === r.id; })[0]; if (!x) fail_('요청을 찾을 수 없습니다.');
-    if (x.top && !top) fail_('시스템 관리자가 ' + x.st + '한 요청이라 바꿀 수 없습니다.', 'done');
+    if (x.top && !top) fail_('이미 처리가 끝난 요청입니다.', 'done');
     var open = ['대기', '승인', '거부'].indexOf(x.st) >= 0;
     if (!(top && open) && x.st !== String(r.from || '대기')) fail_(x.st === '닫힘' ? '의견서가 지워졌거나 회원이 탈퇴해 닫힌 요청입니다.' : x.st === '사용' ? '이미 내려받은 요청입니다.' : '이미 ' + x.by + ' 님이 ' + x.st + '한 요청입니다.', 'done');
     if (!open || (x.st === to && !top)) fail_('바꿀 수 없는 요청입니다.');
@@ -328,8 +328,8 @@ function ptDecide_(m, r) {
 /* ---------- 시스템 관리 ---------- */
 function ptAdmin_(r) {
   if (r.act === 'admfile') {
-    var y = ptRows_().filter(function (x) { return r.id && x.id === r.id && x.file; })[0]; if (!y) fail_('파일을 찾을 수 없습니다.');
-    var f = DriveApp.getFileById(y.file); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
+    var y = ptRows_().filter(function (x) { return r.id && x.id === r.id && (x.file || ptDocOn_(x)); })[0]; if (!y) fail_('파일을 찾을 수 없습니다.');
+    var f = y.file ? DriveApp.getFileById(y.file) : opFile_(opFind_(y.doc)); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
   if (r.act === 'admact') ptActSet_(r);
   else if (r.act === 'admset') {
@@ -343,12 +343,17 @@ function ptAdmin_(r) {
         if (r.act === 'admok' && x.st === '대기') ptSt_(x, '완료'); else if (r.act === 'admno' && (x.st === '대기' || x.st === '완료')) ptSt_(x, '반려');
       });
     });
+  } else if (r.act === 'admdel') {                            // 이상한 의견서: 의견서를 지우고 실적도 거둡니다
+    locked_(function () {
+      var z = ptRows_().filter(function (x) { return r.id && x.id === r.id && ptDocOn_(x); })[0]; if (!z) fail_('이미 지운 의견서입니다.');
+      var x = opDocs_().filter(function (y) { return y.id === z.doc; })[0]; if (x) opRemove_(x); else ptGone_(z.doc);
+    });
   } else if (r.act === 'admadj') {
     var m = byNo_(String(r.no || '')), n = Number(r.n); if (!m) fail_('회원을 선택해 주세요.');
     if (!n || n * 2 !== Math.floor(n * 2) || Math.abs(n) > 1000) fail_('실적은 0.5건부터 1000건까지 0.5건 단위로 적어 주세요.');
     locked_(function () {
       var b = ptBal_(m.no); if (n < 0 && b + n < 0) fail_('남은 실적(' + b + '건)보다 많이 회수할 수 없습니다.');
-      ptPut_(m, n > 0 ? '지급' : '회수', n, '완료', clean_(r.memo, 100) || '시스템 관리자가 ' + (n > 0 ? '부여' : '회수'));
+      ptPut_(m, n > 0 ? '지급' : '회수', n, '완료', clean_(r.memo, 100) || '관리자가 ' + (n > 0 ? '부여' : '회수'));
     });
   } else if (r.act === 'adm') { ptSettle_(); ptOld_(); }
   else fail_('알 수 없는 요청입니다.');
@@ -356,17 +361,18 @@ function ptAdmin_(r) {
   return { ok: true, sell: ptSell_(), acts: ptActs_().acts, day: ptActs_().day, base: PT_BASE, cap: PT_CAP, log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
     members: rows_().map(view_).filter(usable_).map(function (x) { return { no: x.no, name: x.name, id: x.id, team: x.team, bal: B[x.no] || 0 }; }) };
 }
-// 이 기능이 생기기 전에 본인이 작성해 올린 의견서도 확인 대기에 한 번 올립니다
+// 바로 인정하기 전에 올린 의견서를 한 번 정리합니다. 기다리던 것과 작성자가 달라 빠졌던 것을 올린 사람에게 인정하고, 반려한 것과 같은 파일은 그대로 둡니다
 function ptOld_() {
-  if (ptProp_('PT_OLD')) return;
+  if (ptProp_('PT_OLD2')) return;
   locked_(function () {
-    var H = {}; ptRows_().forEach(function (x) { if (x.kind === '의견서') H[x.doc] = 1; });
+    var R = ptRows_(), H = {}, seen = {}, g = ptGives_()['의견서']; R.forEach(function (x) { if (x.kind === '의견서') H[x.doc] = x; if (x.hash && x.st !== '취소') seen[x.hash] = 1; });
     opDocs_().forEach(function (x) {
-      if (H[x.id] || !x.by || !ptOwn_(x.author, x.who)) return; var h = '';
+      var y = H[x.id]; if (y) { if (y.st === '대기' && x.len) ptSt_(y, '완료'); return; } if (!x.by) return; var h = '';
       try { h = ptHash_(DriveApp.getFileById(x.file).getBlob().getBytes()); } catch (e) { }
-      if (!h || !ptDup_(h)) ptPut_({ no: x.by, name: x.who }, '의견서', ptGives_()['의견서'], '대기', x.title, { r: 1, doc: x.id, hash: h, ext: x.ext, size: x.size });
+      if (!h || seen[h]) return; seen[h] = 1;
+      ptPut_({ no: x.by, name: x.who }, '의견서', g, x.len ? '완료' : '대기', x.title, { r: 1, doc: x.id, hash: h, ext: x.ext, size: x.size });
     });
-    ptProp_('PT_OLD', '1');
+    ptProp_('PT_OLD2', '1');
   });
 }
 // 탈퇴하거나 삭제된 회원(Code.gs 가 부름). 같은 파일이 다시 적립되지 않게 줄은 남기고 회원번호와 이름, 요청 사유를 지웁니다

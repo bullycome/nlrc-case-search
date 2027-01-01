@@ -50,7 +50,7 @@ function nwMgr_(m, key) { if (!nwCan_(m, key)) fail_('관리자만 할 수 있�
 function nwShow_(m) {
   var day = nwToday_(), A = nwAgreed_(), all = rows_().map(view_).filter(usable_), mon = nwAdd_(nwMonday_(day), 7), next = [];
   for (var i = 0; i < 7; i++) { var d = nwAdd_(mon, i); all.forEach(function (x) { if (x.bd && A[x.no] === 'Y' && isBday_(x.bd, x.bk, d)) next.push({ day: d, name: x.name }); }); }
-  return { ok: true, day: day, mgr: nwCan_(m), pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) x.lock = true; delete x.top; return x; }), best: nwBest_(day, all, A),
+  return { ok: true, day: day, mgr: nwCan_(m), pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), agree: A[m.no] || '', notes: nwNotes_(day).map(function (x) { if (x.top && !nwOwn_(m)) { x.lock = true; x.by = ''; } delete x.top; return x; }), best: nwBest_(day, all, A),
     bday: all.filter(function (x) { return x.bd && isBday_(x.bd, x.bk, day); }).map(function (x) { return x.name; }), next: next };
 }
 

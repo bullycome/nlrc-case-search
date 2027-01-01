@@ -27,6 +27,8 @@ function opinion_(r) {
     case 'get': return opGet_(c, r);
     case 'copy': return opCopy_(c, r);                        // 서식 PDF 넣기·지우기, 보기
     case 'copyget': return { ok: true, data: Utilities.base64Encode(opFile_({ file: opUp_(c, r.id).copy }).getBlob().getBytes()) };
+    case 'page': return opPage_(c, r);                        // 화면에서 원본 모양으로 보기
+    case 'retext': return opRetext_(c, r);
     case 'state': if (!c.m) fail_('회원으로 로그인해 주세요.'); return { ok: true, pt: ptInfo_(c.m, c.see, opDocs_()) };
     case 'use': return ptUse_(c, r);                          // 포인트로 다운로드, 다운로드 요청(Point.gs)
     case 'read': return ptRead_(c, r);
@@ -80,7 +82,7 @@ function opFind_(id) { var x = opDocs_().filter(function (y) { return id && y.id
 // 원본 파일을 받는 사람은 시스템 관리자뿐입니다(노무사님 결정, 2027. 1. 1.)
 function opRaw_(c) { return c.admin || !!c.m && typeof nwOwn_ === 'function' && nwOwn_(c.m); }
 function opList_(c) {
-  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin, copy: true, raw: opRaw_(c) }, D = opDocs_();
+  var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin, copy: true, page: true, raw: opRaw_(c) }, D = opDocs_();
   if (c.m && !c.dl) o.pt = ptInfo_(c.m, c.see, D);
   if (!c.see) { if (o.pt && o.pt.open) o.items = ptShop_(D, c.m); return o; }
   o.items = D.reverse().map(function (x) { return opShow_(x, c); });
@@ -96,14 +98,15 @@ function opVals_(r) {
   return f;
 }
 function opAdd_(c, r) {
-  var f = opVals_(r), orig = clean_(r.file, 150), ext = (/\.([a-z0-9]+)$/i.exec(orig) || ['', ''])[1].toLowerCase(), b = opBytes_(r.data, ext), id = rand_().slice(0, 16);
+  var f = opVals_(r), orig = clean_(r.file, 150), ext = (/\.([a-z0-9]+)$/i.exec(orig) || ['', ''])[1].toLowerCase(), b = opBytes_(r.data, ext), id = rand_().slice(0, 16), odd = opRaw_(c) ? '' : opOdd_(r.pages);
+  if (odd) fail_('의견서로 보이지 않아 올리지 않았습니다(' + odd + '). 의견서가 맞으면 관리자에게 알려 주세요.', 'odd');
   return locked_(function () {
     if (opDocs_().some(function (x) { return x.orig === orig && x.size === b.length && x.co === f.co; })) fail_('같은 회사에 이름과 크기가 같은 파일이 이미 있어 올리지 않았습니다.');
     var file = opDir_().createFile(Utilities.newBlob(b, 'application/octet-stream', opName_(f, ext)));
     try {
       var n = opPut_(id, r.pages);
       ofSheet_(OP_DOC).appendRow([txt_(id), new Date(), '', txt_(c.m.no), txt_(c.m.name), txt_(f.co), txt_(f.type), txt_(f.title), txt_(f.author), txt_(f.day), txt_(f.top.join(' | ')), txt_(orig), ext, b.length, file.getId(), n]);
-      var pt = ptOpinion_(c.m, id, f, b, ext);
+      var pt = ptOpinion_(c.m, id, f, b, ext, n);
     } catch (e) { file.setTrashed(true); opPut_(id, null); throw e; }
     return c.see ? { ok: true, pt: pt, id: id, item: opShow_(opFind_(id), c) } : { ok: true, pt: pt, id: id };
   });
@@ -122,13 +125,21 @@ function opEdit_(c, r) {
   });
 }
 function opDel_(c, r) {
-  return locked_(function () {
-    var x = opMine_(c, r.id);
-    opPut_(x.id, null);
-    try { DriveApp.getFileById(x.file).setTrashed(true); } catch (e) { } opDrop_(x);
-    ofSheet_(OP_DOC).deleteRow(x.n); ptGone_(x.id);
-    return { ok: true };
-  });
+  return locked_(function () { opRemove_(opMine_(c, r.id)); return { ok: true }; });
+}
+// 잠근 뒤에 부릅니다. 파일은 드라이브 휴지통으로 갑니다
+function opRemove_(x) {
+  opPut_(x.id, null);
+  try { DriveApp.getFileById(x.file).setTrashed(true); } catch (e) { } opDrop_(x);
+  ofSheet_(OP_DOC).deleteRow(x.n); ptGone_(x.id);
+}
+// 의견서가 아닌 것이 분명한 글이면 이유를 돌려줍니다. 글자를 읽지 못한 파일은 판단할 수 없어 통과시키고 실적은 확인 대기로 둡니다(ptOpinion_)
+var OP_WORDS = /의견|검토|질의|자문|회신|답변|근로|노동|노무|임금|수당|상여|인센티브|해고|징계|휴가|휴직|휴일|휴게|퇴직|정년|채용|파견|도급|산업재해|산재|안전|괴롭힘|성희롱|취업규칙|단체협약|노사|조합|사용자|판례|대법원|판결|법률|시행령|제\s*\d+\s*조/g;
+function opOdd_(pages) {
+  var t = (Array.isArray(pages) ? pages : []).join('').normalize('NFC').replace(/\s/g, ''), W = {}; if (!t) return '';
+  if (t.length < 100) return '글이 ' + t.length + '자뿐입니다';
+  (t.match(OP_WORDS) || []).forEach(function (w) { W[/^제/.test(w) ? '조' : w] = 1; });
+  return Object.keys(W).length < 3 ? '노동관계 검토 내용을 찾지 못했습니다' : '';
 }
 // 서식 PDF: 원본 모양에서 회사명을 가린 쪽 그림 PDF. 올린 본인과 관리자의 화면(docs/opinion-copy.js)이 만들어 보냅니다. data 가 없으면 지웁니다
 function opUp_(c, id) { var x = opFind_(id); if (!c.admin && !(c.m && x.by === c.m.no)) fail_('올린 사람과 관리자만 할 수 있습니다.', 'perm'); return x; }
@@ -140,6 +151,19 @@ function opCopy_(c, r) {
     opDrop_(x); if (f) { sh.getRange(1, 17).setValue(OP_DOC.head[16]); sh.getRange(x.n, 17).setValue(txt_(f.getId())); }
     return { ok: true, copy: !!f };
   });
+}
+// 화면에 원본 모양으로 보여 줄 서식 PDF. 검색이 허용된 회원, 또는 이 의견서를 읽거나 받은 회원에게만 보냅니다. 이름 무늬는 화면(docs/opinions.js)이 쪽마다 찍습니다
+function opPage_(c, r) {
+  var x = c.see ? opFind_(r.id) : ptFind_(c, r.id), s = c.see ? 'own' : ptStates_(c.m, [x])[x.id];
+  if (s !== 'own' && s !== 'paid' && !ptReads_(c.m)[x.id]) fail_('먼저 「읽기」를 눌러 주세요.', 'perm'); if (!x.copy) fail_('서식 PDF가 없는 의견서입니다.');
+  var o = { ok: true, data: Utilities.base64Encode(opFile_({ file: x.copy }).getBlob().getBytes()) };
+  if (!opRaw_(c)) o.stamp = opWho_(c.m); return o;
+}
+function opWho_(m) { return { who: m.name + (m.team ? '(' + m.team + ')' : ''), at: iso_(new Date()) }; }
+// 표와 각주를 읽기 전에 올린 의견서: 시스템 관리자가 열 때 화면이 원본에서 다시 읽은 글로 바꿉니다
+function opRetext_(c, r) {
+  if (!opRaw_(c)) fail_('시스템 관리자만 할 수 있습니다.', 'perm'); if (!Array.isArray(r.pages) || !r.pages.join('').trim()) fail_('글이 없습니다.');
+  return locked_(function () { var x = opFind_(r.id), n = opPut_(x.id, r.pages); ofSheet_(OP_DOC).getRange(x.n, 16).setValue(n); return { ok: true }; });
 }
 function opGet_(c, r) {
   var no = '의견서 다운로드 권한이 없습니다. 업로드 실적이 있거나 관리자가 승인해야 받을 수 있습니다.', x = opDocs_().filter(function (y) { return r.id && y.id === r.id; })[0], how = c.dl ? 'dl' : x && ptMay_(c.m, x);
@@ -154,7 +178,7 @@ function opGet_(c, r) {
 function opStampOk_(x) { return !!x.copy || !!x.len || /^(pdf|jpe?g|png)$/.test(x.ext); }
 function opStamp_(c, x) {
   if (!opStampOk_(x)) fail_('글자를 읽지 못한 파일이라 이름을 찍은 PDF로 만들 수 없습니다. 관리자에게 문의해 주세요.', 'perm');
-  var t = opTexts_()[x.id], o = { ok: true, title: c.see ? x.title : ptMask_(x.title, x.co), day: x.day, stamp: { who: c.m.name + (c.m.team ? '(' + c.m.team + ')' : ''), at: iso_(new Date()) } };
+  var t = opTexts_()[x.id], o = { ok: true, title: c.see ? x.title : ptMask_(x.title, x.co), day: x.day, stamp: opWho_(c.m) };
   if (x.copy) try { o.data = Utilities.base64Encode(opFile_({ file: x.copy }).getBlob().getBytes()); o.ext = 'pdf'; return o; } catch (e) { console.error(e); }      // 서식 PDF가 있으면 모양 그대로. 회사명은 만들 때 가렸습니다
   if (t) o.pages = c.see ? t : t.map(function (y) { return ptMask_(y, x.co, true); });
   else { o.ext = x.ext; o.data = Utilities.base64Encode(opFile_(x).getBlob().getBytes()); }

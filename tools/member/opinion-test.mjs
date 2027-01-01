@@ -18,9 +18,9 @@ const g = { console, Date, Logger: { log() { } }, MailApp: { getRemainingDailyQu
   CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
   LockService: { getScriptLock: () => ({ waitLock() { }, releaseLock() { } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
   Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19), newBlob: (d, t, n) => blob(d, n), gzip: b => blob(zlib.gzipSync(b.buf)), base64Encode: b => Buffer.from(b.map(x => x & 255)).toString('base64'), base64Decode: s => sg(Buffer.from(s, 'base64')),
-    computeHmacSha256Signature: (v, k) => sg(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => sg(crypto.createHash('sha256').update(v).digest()) } };
+    computeHmacSha256Signature: (v, k) => sg(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => sg(crypto.createHash('sha256').update(typeof v === 'string' ? v : Buffer.from(v.map(x => x & 255))).digest()) } };
 vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f), 'utf8');
-vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs') + '\n' + src('Perm.gs') + '\n' + src('Point.gs') + '\nfunction nwCan_() { return false; }\nvar OWN = ""; function nwOwn_(m) { return m.id === OWN; }', g); g.setup(); g.ptProp_('PT_SELL', 'see');
+vm.runInContext(src('Code.gs').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + '\n' + src('Office.gs') + '\n' + src('Opinion.gs') + '\n' + src('Work.gs') + '\n' + src('Perm.gs') + '\n' + src('Point.gs') + '\nfunction nwCan_() { return false; }\nvar OWN = ""; function nwOwn_(m) { return m.id === OWN; }', g); g.setup(); g.ptProp_('PT_SELL', 'see'); g.opOdd_ = () => '';      // 짧은 시험 글을 쓰려고 끕니다(거르기는 point-test.mjs 에서 봄)
 const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), op = (token, act, o = {}) => post({ t: 'opinion', token, act, ...o }), adm = (act, o = {}) => post({ t: 'opinion', pw: ADM, act, ...o });
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 
@@ -57,7 +57,7 @@ const srv = http.createServer((q, s) => {
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/#opinion`, br = await chromium.launch(), errs = [];
 const open = async (user, name, o) => {
-  const c = await br.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(6000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  const c = await br.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(6000); await c.addInitScript(() => { localStorage.setItem('nlrc-updates-hide-until', '9999999999999'); localStorage.setItem('nlrcOpinionLook', 'text'); }); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base);
   if (name) { await p.click('[data-mb=join]'); await p.fill('#mbApp', APP); await p.fill('#mbName', name); await p.fill('#mbMail', user + '@example.com'); await p.fill('#mbTeam', '자문 1팀'); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.fill('#mbPw2', 'p'); await p.check('#mbT'); await p.check('#mbP'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => /가입했습니다/.test(document.querySelector('.mb-msg')?.textContent)); }
   await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('#opMap .op-page', { timeout: 20000 }); await p.waitForTimeout(300); return p;
