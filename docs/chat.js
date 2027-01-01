@@ -89,6 +89,17 @@
   }
 
   /* ---------- 상태 ---------- */
+  // 1:1 대화에서 나간 시각(이 브라우저에만 적음). 저장소의 방은 두 사람이 함께 쓰므로 지우지 않고, 나간 사람 화면에서만 그때까지의 대화를 감춥니다. 새 메시지가 오면 그 메시지부터 다시 보입니다
+  var LEFT = 'nlrc-chat-left:';
+  function lefts() { try { return JSON.parse(localStorage.getItem(LEFT + S.me)) || {}; } catch (e) { return {}; } }
+  function from(r) { return Math.max(cut(), lefts()[r] || 0); }
+  function gone(r) { var t = lefts()[r]; return !!t && S.cur !== r && S.rooms[r].last <= t; }
+  function leave(r) {
+    var L = lefts(), c = cut(); Object.keys(L).forEach(function (k) { if (L[k] < c) delete L[k]; });
+    L[r] = Math.max(now(), S.rooms[r].last);
+    try { localStorage.setItem(LEFT + S.me, JSON.stringify(L)); } catch (e) { return say('이 브라우저에 저장할 수 없어 나가지 못했습니다.'); }
+    close(); form = ''; side(); dot(); talk();
+  }
   function info(r) { return S && S.rooms[r] && S.rooms[r].info; }
   function title(r) {
     var i = info(r); if (!i) return '';
@@ -96,7 +107,7 @@
     var k = Object.keys(i.m).filter(function (x) { return x !== S.me; })[0]; return k ? nm(k) : '(상대 없음)';
   }
   function nm(k) { return S.people[k] ? S.people[k].n : '(탈퇴 또는 정지된 회원)'; }
-  function fresh(r) { var o = S.rooms[r]; return o.info && o.last > o.seen && o.last >= o.info.m[S.me] && o.last > cut(); }
+  function fresh(r) { var o = S.rooms[r]; return o.info && o.last > o.seen && o.last >= o.info.m[S.me] && o.last > from(r); }
   function seen() { var r = S && S.cur; if (r && shown() && fresh(r)) S.db.ref('seen/' + r + '/' + S.me).set(firebase.database.ServerValue.TIMESTAMP).catch(function () { }); }
   function shown() { return !!el && el.isConnected && el.offsetParent !== null && !document.hidden; }
   // 메뉴에 읽지 않은 메시지 수를 붙이고 깜빡입니다. 그 대화를 열어 보면 꺼집니다
@@ -113,7 +124,7 @@
     if (!fresh(r)) { o.n = 0; o.told = Math.max(o.told, o.last); return; }
     s.db.ref('msgs/' + r).orderByChild('at').startAt(o.info.m[s.me]).limitToLast(100).once('value').then(function (v) {
       if (S !== s || s.rooms[r] !== o || o.seq !== no) return;
-      var a = v.val() || {}, from = Math.max(o.seen, cut()), ks = Object.keys(a).filter(function (k) { return a[k].at > from && a[k].m !== s.me && a[k].m !== '-'; }).sort(function (x, y) { return a[x].at - a[y].at; }), k = ks[ks.length - 1];
+      var a = v.val() || {}, since = Math.max(o.seen, from(r)), ks = Object.keys(a).filter(function (k) { return a[k].at > since && a[k].m !== s.me && a[k].m !== '-'; }).sort(function (x, y) { return a[x].at - a[y].at; }), k = ks[ks.length - 1];
       o.n = fresh(r) ? ks.length : 0; side(); dot();
       if (k && a[k].at > o.told && !(r === s.cur && shown())) popup(r, a[k], o.n);
       o.told = Math.max(o.told, o.last);
@@ -155,11 +166,11 @@
   }
   function side() {
     var b = $('#chSide'); if (!b || !S) return;
-    var rs = Object.keys(S.rooms).filter(info).sort(function (x, y) { return (S.rooms[y].last || S.rooms[y].info.at) - (S.rooms[x].last || S.rooms[x].info.at); });
+    var rs = Object.keys(S.rooms).filter(function (r) { return info(r) && !gone(r); }).sort(function (x, y) { return (S.rooms[y].last || S.rooms[y].info.at) - (S.rooms[x].last || S.rooms[x].info.at); });
     var ps = Object.keys(S.people).filter(function (k) { return k !== S.me; }).sort(function (x, y) { return !!S.on[y] - !!S.on[x] || (S.people[x].n < S.people[y].n ? -1 : 1); });
     b.innerHTML = '<h3>대화방</h3>' + (rs.map(function (r) {
       var o = S.rooms[r], i = o.info;
-      return '<button type="button" class="ch-r' + (S.cur === r ? ' on' : '') + '" data-room="' + r + '"><b>' + esc(title(r)) + '</b>' + (i.t === 'g' ? '<small>' + Object.keys(i.m).length + '명</small>' : '') + (fresh(r) && o.n ? '<i title="읽지 않은 메시지">' + many(o.n) + '</i>' : '') + (o.last > cut() ? '<time>' + (day(o.last) === day(now()) ? clock(o.last) : day(o.last).slice(6)) + '</time>' : '') + '</button>';
+      return '<button type="button" class="ch-r' + (S.cur === r ? ' on' : '') + '" data-room="' + r + '"><b>' + esc(title(r)) + '</b>' + (i.t === 'g' ? '<small>' + Object.keys(i.m).length + '명</small>' : '') + (fresh(r) && o.n ? '<i title="읽지 않은 메시지">' + many(o.n) + '</i>' : '') + (o.last > from(r) ? '<time>' + (day(o.last) === day(now()) ? clock(o.last) : day(o.last).slice(6)) + '</time>' : '') + '</button>';
     }).join('') || '<p class="sh-meta">아직 대화방이 없습니다. 아래에서 이름을 누르면 1:1 대화가 열립니다.</p>') +
       '<h3>회원 <small>접속 중 ' + ps.filter(function (k) { return S.on[k]; }).length + '명</small></h3>' + (ps.map(function (k) {
         return '<button type="button" class="ch-p" data-one="' + k + '"><span class="ch-on' + (S.on[k] ? ' y' : '') + '"></span><b>' + esc(S.people[k].n) + '</b><small>' + esc([S.people[k].t, S.people[k].r].filter(Boolean).join(' ')) + (S.on[k] ? ' · 접속 중' : '') + '</small></button>';
@@ -180,7 +191,7 @@
   function banner() { return share ? '<div class="ch-b"><span>보낼 자료: <b>' + esc(share.t) + '</b></span><button type="button" data-ch="unshare">빼기</button></div>' : ''; }
   function head() {
     var h = $('#chHead'), i = S && info(S.cur); if (!h || !i) return;
-    h.innerHTML = '<h2>' + esc(title(S.cur)) + '</h2><span class="sh-meta">' + (i.t === 'g' ? esc(Object.keys(i.m).map(nm).join(', ')) : '1:1 대화') + '</span>' + (i.t === 'g' ? '<button type="button" data-ch="invite">초대</button><button type="button" data-ch="quit">나가기</button>' : '');
+    h.innerHTML = '<h2>' + esc(title(S.cur)) + '</h2><span class="sh-meta">' + (i.t === 'g' ? esc(Object.keys(i.m).map(nm).join(', ')) : '1:1 대화') + '</span>' + (i.t === 'g' ? '<button type="button" data-ch="invite">초대</button>' : '') + '<button type="button" data-ch="quit">나가기</button>';
   }
   function invite() {
     var f = $('#chForm'), i = info(S.cur); if (!f) return;
@@ -189,7 +200,7 @@
   function text(s) { return esc(s).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + '</a>'; }); }
   function list(keep) {
     var b = $('#chList'); if (!b || !S || !S.cur) return;
-    var low = b.scrollHeight - b.scrollTop - b.clientHeight < 60, pos = b.scrollTop, d0 = '', c = cut(), o = S.rooms[S.cur], others = Object.keys(o.info ? o.info.m : {}).filter(function (k) { return k !== S.me; });
+    var low = b.scrollHeight - b.scrollTop - b.clientHeight < 60, pos = b.scrollTop, d0 = '', c = from(S.cur), o = S.rooms[S.cur], others = Object.keys(o.info ? o.info.m : {}).filter(function (k) { return k !== S.me; });
     var ks = Object.keys(S.msgs).filter(function (k) { return S.msgs[k].at > c; }).sort(function (x, y) { return S.msgs[x].at - S.msgs[y].at || (x < y ? -1 : 1); });
     b.innerHTML = ks.map(function (k) {
       var x = S.msgs[k], d = day(x.at), h = d !== d0 ? '<div class="ch-day">' + d + '</div>' : ''; d0 = d;
@@ -291,7 +302,8 @@
     else if (a === 'file') $('#chFile').click();
     else if (a === 'unshare') { share = null; if ($('#chShare')) $('#chShare').innerHTML = ''; else talk(); }
     else if (a === 'quit') {
-      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 나가기'; return; }
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 나가기'; if (info(S.cur).t !== 'g') say('나가면 지금까지의 대화가 내 화면(이 브라우저)에서 사라집니다. 상대에게는 그대로 있고, 새 메시지가 오면 다시 나타납니다.', true); return; }
+      if (info(S.cur).t !== 'g') return leave(S.cur);
       b.disabled = true; call('quit', { id: S.cur }).catch(function (x) { b.disabled = false; say(why(x)); });
     }
   }
