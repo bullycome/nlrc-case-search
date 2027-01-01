@@ -388,7 +388,7 @@
   function b64(file) { return F.b64(file); }
   async function send(e) {
     e.preventDefault(); if (busy) return;
-    var todo = UP.filter(function (p) { return !p.done && !p.no; }), n = 0, bad = 0, m = $('opMsg');
+    var todo = UP.filter(function (p) { return !p.done && !p.no; }), up = null, n = 0, bad = 0, m = $('opMsg');
     if (!todo.length) return say(m, '올릴 파일을 선택해 주세요.');
     if (todo.some(function (p) { return p.reading; })) { say(m, '의견서를 읽는 중입니다. 다 읽은 뒤 채워진 값을 확인하고 올려 주세요.'); return; }
     var lack = todo.filter(function (p) { var a = []; if (!one(p.title)) a.push('제목'); if (!one(p.co)) a.push('회사명'); if (!p.top.length) a.push(p.law < 0 ? '대분류' : '목차'); p.bad = a.length > 0; p.st = a.length ? a.join(', ') + ' 칸을 채워 주세요.' : ''; stat(p); return a.length; });
@@ -403,9 +403,9 @@
         if (d.item) ITEMS.unshift(dress(d.item)); if (d.item && p.pages.length) TEXT[d.item.id] = p.pages;
         var lay = '';
         if (d.id && CAN.copy && layable(p)) try { p.st = '올렸습니다. 서식 PDF를 만드는 중입니다'; stat(p); await keep(d.id, await layMake(p)); if (d.item) d.item.copy = true; lay = ' 서식 PDF도 만들었습니다.'; } catch (err) { lay = ' 서식 PDF는 만들지 못했습니다. ' + err.message + (CAN.see ? ' 의견서의 「관리」에서 다시 할 수 있습니다.' : ''); } if (g !== gen) return;
-        p.done = true; n++; p.st = '「' + v.top.map(M.label).join(', ') + '」에 넣었습니다.' + (d.pt && PT() ? ' ' + PT().said(d.pt) : '') + lay;
+        p.done = true; n++; p.st = '「' + v.top.map(M.label).join(', ') + '」에 넣었습니다.' + (d.pt && PT() ? ' ' + PT().said(d.pt) : '') + lay; if (d.pt === 'wait') up = p;
       } catch (err) { if (g !== gen) return; p.bad = true; bad++; p.st = why(err); }
-      cards();
+      cards(); if (up) { window.NLRC_MEMBER.gain('의견서', 3, elOf(up)); up = null; }
     }
     busy = false; w.querySelector('#opForm [type=submit]').disabled = false; cards();
     say(m, n + '건을 올렸습니다.' + (bad ? ' ' + bad + '건은 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad); tell();

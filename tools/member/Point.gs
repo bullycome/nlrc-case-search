@@ -52,17 +52,30 @@ function ptSt_(x, st) { var sh = ofSheet_(PT_LOG); sh.getRange(x.n, 7).setValue(
 function ptHash_(b) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b)); }
 function ptDup_(hash) { return ptRows_().some(function (x) { return x.hash === hash && x.st !== '취소'; }); }
 function ptMany_(m) { var t = Date.now() - 86400000; if (ptRows_().filter(function (x) { return x.no === m.no && /^(자료|규정)$/.test(x.kind) && x.at >= t; }).length >= PT_DAY) fail_('하루에 올릴 수 있는 수를 넘었습니다. 내일 다시 올려 주세요.'); }
-// 레벨. 활동으로 인정받은 실적(PT_GIVE 의 구분)의 합에 10을 곱한 경험치로 정합니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
+// 레벨. 인정받은 활동마다 정한 경험치(PT_EXP, 시스템 관리자가 바꿈)를 더해 정합니다. 따로 저장하지 않으므로 값을 바꾸면 지난 활동에도 적용됩니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
 var PT_STEP = [0, 30, 70, 120, 180, 260, 360, 480, 620, 800, 1000, 1250, 1550, 1900, 2300, 2800, 3400, 4000];      // 레벨마다 필요한 경험치. docs/level.js 의 계급장 수와 같아야 합니다
 function ptLevel_(e) { return PT_STEP.filter(function (x) { return e >= x; }).length; }
-function ptExps_(R) { var E = {}; (R || ptRows_()).forEach(function (x) { if (x.no && PT_GIVE[x.kind] && x.st === '완료') E[x.no] = (E[x.no] || 0) + x.pt * 10; }); return E; }
+var PT_EXP = { '자료': 10, '규정': 10, '의견서': 30, '답변': 10, '조언': 5, '질문': 0 };                                   // 처음 값
+function ptPer_() { var o = {}, s = {}; try { s = JSON.parse(ptProp_('PT_EXP') || '{}'); } catch (e) { } Object.keys(PT_EXP).forEach(function (k) { o[k] = typeof s[k] === 'number' ? s[k] : PT_EXP[k]; }); return o; }
+function ptPerSet_(v) {
+  var o = {}; Object.keys(PT_EXP).forEach(function (k) { var s = String(v && v[k] !== undefined ? v[k] : ''); if (!/^\d{1,4}$/.test(s) || +s > 1000) fail_('경험치는 0부터 1000까지의 정수로 적어 주세요.'); o[k] = +s; });
+  ptProp_('PT_EXP', JSON.stringify(o));
+}
+function ptExps_(R) {
+  var E = {}, P = ptPer_(), add = function (no, n) { if (no) E[no] = (E[no] || 0) + n; };
+  (R || ptRows_()).forEach(function (x) { if (PT_GIVE[x.kind] && x.st === '완료') add(x.no, P[x.kind] * x.pt / PT_GIVE[x.kind]); });      // 하루 한도 때문에 일부만 인정된 댓글은 그 비율만큼
+  if (P['질문'] && typeof qnQs_ === 'function') qnQs_().forEach(function (x) { add(x.no, P['질문']); });
+  Object.keys(E).forEach(function (no) { E[no] = Math.round(E[no]); }); return E;
+}
 // 계급장과 레벨은 관리자, 시스템 관리자, 팀장, 선임팀장이 아닌 회원에게만 둡니다(노무사님 결정, 2027. 1. 1.). 경험치는 계속 쌓여 직책이 바뀌면 그때의 레벨이 나옵니다
 function ptRanked_(x) { return !!x && PT_LEAD.indexOf(x.role) < 0 && (typeof nwBadge_ !== 'function' || !nwBadge_(x.no, x.name) && !nwTopNo_(x.no, x.name)); }
 function ptLvs_(R) { var E = ptExps_(R), Y = {}; rows_().map(view_).forEach(function (x) { Y[x.no] = ptRanked_(x); }); return function (no) { return no && Y[no] ? ptLevel_(E[no] || 0) : 0; }; }
-function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0 }; }
+function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0, per: ptPer_() }; }
+// 활동으로 인정받은 실적의 합(쓴 것과 부여·회수는 빼고). 화면이 「+실적」을 띄우는 데 씁니다
+function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && PT_GIVE[x.kind] && x.st === '완료' ? x.pt : 0); }, 0); }
 function ptMe_(m) {
   var R = ptRows_();
-  return { ok: true, lv: ptLv_(m, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
+  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
 }
 
 /* ---------- 올리기 ---------- */
@@ -282,7 +295,8 @@ function ptAdmin_(r) {
     var y = ptRows_().filter(function (x) { return r.id && x.id === r.id && x.file; })[0]; if (!y) fail_('파일을 찾을 수 없습니다.');
     var f = DriveApp.getFileById(y.file); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
-  if (r.act === 'admset') {
+  if (r.act === 'admexp') ptPerSet_(r.exp);
+  else if (r.act === 'admset') {
     if (PT_SELLS.indexOf(r.sell) < 0) fail_('읽고 받을 수 있는 회원을 선택해 주세요.');
     ptProp_('PT_SELL', r.sell);
   } else if (r.act === 'admok' || r.act === 'admno') {
@@ -303,7 +317,7 @@ function ptAdmin_(r) {
   } else if (r.act === 'adm') { ptSettle_(); ptOld_(); }
   else fail_('알 수 없는 요청입니다.');
   var R = ptRows_(), B = {}; R.forEach(function (x) { if (x.st === '완료') B[x.no] = (B[x.no] || 0) + x.pt; });
-  return { ok: true, sell: ptSell_(), log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
+  return { ok: true, sell: ptSell_(), exp: ptPer_(), base: PT_EXP, log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
     members: rows_().map(view_).filter(usable_).map(function (x) { return { no: x.no, name: x.name, id: x.id, team: x.team, bal: B[x.no] || 0 }; }) };
 }
 // 이 기능이 생기기 전에 본인이 작성해 올린 의견서도 확인 대기에 한 번 올립니다

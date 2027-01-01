@@ -127,7 +127,7 @@
 
   function enter(d) {
     show('wait', d.name + ' 님, 자료를 여는 중입니다.');
-    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false, news: !!d.news, point: !!d.point, qna: !!d.qna, lv: d.lv }; document.body.classList.toggle('sys-off', !me.sys); window.NLRC_PERM.set(d.qna ? d.perm : { off: ((d.perm || {}).off || []).concat('qna'), on: (d.perm || {}).on }); pill(); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
+    return whenGate().then(function () { return window.NLRC_OPEN(d.key); }).then(function () { me = { id: d.id, name: d.name, until: d.until, profile: d.profile, badge: d.badge, sys: d.sys !== false, news: !!d.news, point: !!d.point, qna: !!d.qna, lv: d.lv }; document.body.classList.toggle('sys-off', !me.sys); window.NLRC_PERM.set(d.qna ? d.perm : { off: ((d.perm || {}).off || []).concat('qna'), on: (d.perm || {}).on }); pill(); grow(d); bday(d.bday); document.dispatchEvent(new CustomEvent('nlrc-login', { detail: { id: me.id } })); }, function (e) {
       show('retry', e && e.code === 'data' ? '사건 데이터를 받지 못했습니다.' : '자료를 열지 못했습니다. 계속되면 관리자에게 알려 주세요.');
     });
   }
@@ -185,7 +185,16 @@
   var MEDAL = function (two) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5.5 2h4.6l3 7H8.6zM18.5 2h-4.6l-3 7h4.5z"/><circle cx="12" cy="15" r="7" fill="currentColor"/>' + (two ? '<circle cx="12" cy="15" r="5.2" fill="none" stroke="#fff" stroke-width="1.1"/>' : '') + '<path fill="#fff" d="M12 11.2l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z"/></svg>'; };
   // 이름 앞의 레벨 계급장(level.js). 레벨은 구글이 알려 준 값입니다
   function lvMark() { return me.lv && window.NLRC_LEVEL ? window.NLRC_LEVEL.mark(me.lv.n) : ''; }
-  function lv(v) { if (v === undefined || !me) return; me.lv = v; var e = document.getElementById('mbLv'); if (e) e.innerHTML = lvMark(); }
+  // 구글이 알려 준 레벨(d.lv)과 인정된 실적의 합(d.earn)을 표시합니다. 이 브라우저에서 마지막으로 본 것보다 늘었으면 활동한 자리(at), 없으면 이름 앞에서 「+EXP」와 「+실적」이 이어서 떠오릅니다
+  function grow(d, at) {
+    if (d.lv === undefined || !me) return; var v = me.lv = d.lv, e = document.getElementById('mbLv'), L = []; if (e) e.innerHTML = lvMark(); if (!window.NLRC_LEVEL) return;
+    var k = 'nlrcExp:' + me.id, was = null, per = v ? JSON.stringify(v.per) : ''; try { was = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ e: v ? v.exp : 0, n: v ? v.n : 0, p: per, s: d.earn })); } catch (x) { } if (!was) return;
+    if (v && was.p === per && v.exp > was.e) L.push(['+EXP ' + (v.exp - was.e), v.n > was.n ? '레벨 ' + v.n + '(으)로 올랐습니다!' : '']);      // 활동별 경험치 설정이 바뀌어 달라진 것은 띄우지 않습니다
+    if (d.earn > was.s) L.push(['+실적 ' + (d.earn - was.s) + '건', '', 1]);
+    if (L.length) window.NLRC_LEVEL.pop(at || document.getElementById('mbMe'), L);
+  }
+  // 확인을 기다리는 활동(업무자료, 규정, 의견서). 인정된 뒤에 오를 경험치와 실적(n)을 흐리게 띄웁니다
+  function gain(kind, n, at) { var x = me && me.lv && me.lv.per && me.lv.per[kind], t = '확인되면 인정됩니다'; if (me && window.NLRC_LEVEL) window.NLRC_LEVEL.pop(at, (x ? [['+EXP ' + x, t]] : []).concat([['+실적 ' + n + '건', t, 1]]), true); }
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
@@ -321,6 +330,6 @@
     }
     if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { mount: mount, news: news, point: point, qna: qna, lv: lv, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { mount: mount, news: news, point: point, qna: qna, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();

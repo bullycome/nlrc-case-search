@@ -123,7 +123,7 @@
       return (by ? function (o) { o.act = 'share'; return P.call(o); } : call)({ t: 'upload', title: $('shTitle').value, desc: $('shDesc').value, by: $('shBy').value, cat: $('shNewCat').value, agree: $('shAgree').checked, file: f.name, data: data });
     }).then(function (d) {
       $('shForm').reset();
-      msg('shMsg', '접수했습니다. 관리자가 확인한 뒤 공개됩니다.' + (d.pt === 'wait' ? ' 공개되면 업로드 실적 1로 인정됩니다.' : d.pt ? ' ' + window.NLRC_POINT.said(d.pt) : ''), true);
+      msg('shMsg', '접수했습니다. 관리자가 확인한 뒤 공개됩니다.' + (d.pt === 'wait' ? ' 공개되면 업로드 실적 1로 인정됩니다.' : d.pt ? ' ' + window.NLRC_POINT.said(d.pt) : ''), true); if (d.pt === 'wait') window.NLRC_MEMBER.gain('자료', 1, $('shSend'));
     }).catch(function (e) { msg('shMsg', e.message); }).then(function () { busy = false; $('shSend').disabled = false; });
   });
 
