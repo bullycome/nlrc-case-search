@@ -104,7 +104,7 @@
   var EX = ['1년 계약직이 퇴사하면 연차는 며칠인가요', '권고사직 시 고용보험 상실 코드', '하청 근로자가 사망하면 원청 대표가 처벌받나요', '육아휴직 중 퇴직연금 부담금은 어떻게 계산하나요', '안전관리자가 다른 업무를 겸직해도 되나요', '취업규칙을 불리하게 바꿀 때 동의 방법', '원청이 하청 노동조합과 교섭해야 하나요', '식대도 최저임금에 포함되나요'];
   function drawMain() {
     var opt = function (v, t) { return '<option value="' + esc(v) + '">' + esc(t) + '</option>'; };
-    w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="gdQ" placeholder="찾는 내용을 말하듯이 적어 보세요. 예: 1년 계약직이 퇴사하면 연차는 며칠인가요" aria-label="자료 검색"><button type="button" class="primary" id="gdGo">검색</button></div>' +
+    w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="gdQ" placeholder="찾는 내용을 말하듯이 적어 보세요. 예: 1년 계약직이 퇴사하면 연차는 며칠인가요" aria-label="지침/매뉴얼 검색"><button type="button" class="primary" id="gdGo">검색</button></div>' +
       '<div class="gd-filters"><select id="gdCat" aria-label="분야">' + opt('', '모든 분야') + D.cats.map(function (c) { return opt(c, c); }).join('') + '</select>' +
       '<select id="gdKind" aria-label="종류"></select>' +
       '<select id="gdFrom" aria-label="날짜">' + opt('', '모든 날짜') + opt('2024', '2024년부터') + opt('2020', '2020년부터') + opt('2015', '2015년부터') + '</select>' +
@@ -509,7 +509,7 @@
         return '<li>' + open(v, R[0], R[0].u.title) + '<span>' + esc('「' + v[0].title + '」' + (v[0].date ? ', ' + ymd(v[0].date) : '')) + at + (tell ? ' · ' + esc(v[2].join(', ')) : '') + '</span></li>';
       };
       var list = function (l, max, tell, more) { return '<ul>' + l.slice(0, max).map(function (v) { return li(v, tell); }).join('') + '</ul>' + (l.length > max ? '<details><summary>' + more + ' ' + num(l.length - max) + '건 더 보기</summary><ul>' + l.slice(max, 60).map(function (v) { return li(v, tell); }).join('') + '</ul></details>' : ''); };
-      el.innerHTML = '<div class="gr-h">관련 자료 <span>「자료 검색」의 매뉴얼·지침·질의회시집</span></div>' +
+      el.innerHTML = '<div class="gr-h">관련 자료 <span>「지침/매뉴얼」의 매뉴얼·지침·질의회시집</span></div>' +
         (r.own.length ? '<div class="gr-t">' + (x.set === 'i' ? '이 회시가' : '이 사건이') + ' 실리거나 인용된 자료 ' + num(r.own.length) + '건</div>' + list(r.own, 4, false, '자료') : '') +
         (r.cited.length ? '<details class="gr-c"' + (r.own.length ? '' : ' open') + '><summary>본문에 인용된 판례·해석을 실은 자료 ' + num(r.cited.length) + '건</summary>' + list(r.cited, 5, true, '자료') + '</details>' : '');
       el.hidden = false;

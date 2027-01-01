@@ -34,7 +34,7 @@
     '<div class="panel"><div class="lw-top"><input type="search" id="shQ" placeholder="공유 자료 찾기: 제목, 설명, 올린 사람" aria-label="공유 자료 찾기">' +
     '<select id="shCat" aria-label="분류"><option value="">모든 분류</option>' + opts() + '</select>' +
     '<button type="button" class="primary" id="shUp" aria-expanded="false">자료 올리기</button><button type="button" id="shAdm">관리자 확인</button></div>' +
-    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「자료 검색」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다. 매뉴얼·지침·안내서 등은 그 탭의 「수록 자료」에 분야별 가나다순으로 들어가고, 분류가 「행정해석·지침」인 질의회신은 <a href="#interp">「행정해석, 판례 검색」 탭</a>의 행정해석에 나옵니다.</div></div>' +
+    '<div class="sh-guide">관리자가 허용한 자료만 내려받을 수 있습니다. <a href="#guide">「지침/매뉴얼」 탭</a>에서 내용으로 검색해 내려받을 수도 있습니다. 매뉴얼·지침·안내서 등은 그 탭의 「수록 자료」에 분야별 가나다순으로 들어가고, 분류가 「행정해석·지침」인 질의회신은 <a href="#interp">「행정해석, 판례 검색」 탭</a>의 행정해석에 나옵니다.</div></div>' +
     '<form class="lw-card sh-form" id="shForm" hidden><h2>자료 올리기</h2>' +
     '<p>누구나 올릴 수 있습니다. 올린 자료는 관리자가 확인한 뒤에만 다른 이용자에게 보입니다.</p>' +
     '<label>파일<input type="file" id="shFile" required accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><small>PDF, 한글, 워드, 엑셀, 파워포인트, 텍스트, 그림 파일. 한 번에 한 개, 20MB까지</small></label>' +
@@ -131,7 +131,7 @@
   var indexing = false, tried = {}, REV = 0;
   function ixText(x) {
     if (x.st !== '공개' || x.ix === undefined) return '';
-    var to = isRuling(x) ? '행정해석 검색' : '자료 검색';
+    var to = isRuling(x) ? '행정해석' : '지침/매뉴얼';
     return x.ix === '' ? (tried[x.id] || to + ' 연결 중입니다') : x.ix ? to + '에서 본문까지 검색됨' : '본문 글을 읽을 수 없는 파일이라 제목·설명만 검색됨';
   }
   function showIx(x) { w.querySelectorAll('[data-ix="' + x.id + '"]').forEach(function (e) { e.textContent = ixText(x); }); }
@@ -158,7 +158,7 @@
       var n = d.items.filter(function (y) { return y.id === x.id; })[0];
       if (n) x.ix = n.ix;
       REV++;
-    }).catch(function (e) { tried[x.id] = '자료 검색 연결 실패(' + e.message + ') 관리자 확인을 다시 열면 재시도합니다'; }).then(function () {
+    }).catch(function (e) { tried[x.id] = '지침/매뉴얼 연결 실패(' + e.message + ') 관리자 확인을 다시 열면 재시도합니다'; }).then(function () {
       indexing = false; showIx(x); indexNext();
     });
   }
@@ -169,7 +169,7 @@
     var a = ADMIN.filter(function (x) { return x.st === FILTER; });
     $('shAdmin').innerHTML = '<div class="lw-card sh-admin"><div class="sh-ah"><b>관리자 확인</b>' + Object.keys(n).map(function (k) {
       return '<button type="button" class="tab sm' + (k === FILTER ? ' on' : '') + '" data-st="' + k + '" aria-pressed="' + (k === FILTER) + '">' + (k === '대기' ? '확인 대기' : k) + '<span class="n">' + n[k] + '</span></button>';
-    }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요. 공개하면 본문도 「자료 검색」 탭에서 검색됩니다. 분류를 「행정해석·지침」으로 두면 「행정해석, 판례 검색」의 행정해석에 나옵니다.' +
+    }).join('') + '</div><div class="lw-hint">모르는 사람이 올린 파일입니다. PC에서 바로 열지 말고 「드라이브에서 보기」로 먼저 확인하세요. 개인정보와 저작권을 확인한 뒤 공개해 주세요. 공개하면 본문도 「지침/매뉴얼」 탭에서 검색됩니다. 분류를 「행정해석·지침」으로 두면 「행정해석」 탭에 나옵니다.' +
       (ADMIN.some(function (x) { return x.dl === undefined; }) ? '<br><b>본문 검색과 자료별 내려받기 설정은 구글의 Code.gs를 새 버전으로 바꾼 뒤부터 됩니다.</b>' : '') + '</div></div>' +
       (a.length ? a.map(function (x) {
         return '<div class="lw-card sh-adm" data-id="' + esc(x.id) + '"><div class="sh-row"><label>제목<input data-f="title" maxlength="80" value="' + esc(x.title) + '"></label><label>분류<select data-f="cat">' + opts(x.cat) + '</select></label><label>올린 사람<input data-f="by" maxlength="30" value="' + esc(x.by) + '"></label></div>' +

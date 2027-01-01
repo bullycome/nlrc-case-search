@@ -90,6 +90,7 @@
 .of-ax div{position:relative;width:100%}
 .of-ax span{position:absolute;right:5px;color:var(--muted);font-size:11px;line-height:1}
 .of-ax span:last-child{transform:translateY(-100%)}
+.of-right{justify-content:flex-end}
 .of-keys{display:flex;gap:14px;color:var(--muted);font-size:13px}
 .of-key{padding-left:6px;border-left:3px solid var(--brand2)}.of-key.room{border-color:#1450c8}
 .of-calh h3{margin:0 4px 0 0;font-size:15px}

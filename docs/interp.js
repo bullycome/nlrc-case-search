@@ -187,7 +187,7 @@
     VIEW = P.split($('ipCards'), { list: function () { return LIST; }, row: row, pane: card });
   }
   // 책자에 실린 회시·지침은 「자료 검색」에만 있습니다
-  function toGuide() { return lastQ && window.NLRC_GUIDES ? '<br><button type="button" class="gd-chip plain" data-to-guide>「자료 검색」에서 「' + esc(lastQ) + '」 찾기</button>' : ''; }
+  function toGuide() { return lastQ && window.NLRC_GUIDES ? '<br><button type="button" class="gd-chip plain" data-to-guide>「지침/매뉴얼」에서 「' + esc(lastQ) + '」 찾기</button>' : ''; }
   function markRe(words) {
     if (!words.length) return null;
     return new RegExp(words.map(function (t) { return t.split('').map(function (c) { return c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('[\\s·ㆍ․･\\-]*'); }).join('|'), 'gi');

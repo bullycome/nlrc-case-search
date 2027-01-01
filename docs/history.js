@@ -4,7 +4,7 @@
 //   법령: laws/index.json·admrul.json 의 updatedAt / 노동이슈: issues/index.json 의 counts / 업무자료 공유: 공개한 시각
 (function () {
   'use strict';
-  var NAME = { interp: '행정해석, 판례 검색', 'case': '노동위원회 판정례', guide: '자료 검색', issue: '최근 노동이슈', law: '노동관계법령', share: '업무자료 공유' };
+  var NAME = { interp: '행정해석', 'case': '노동위원회 판정례', guide: '지침/매뉴얼', issue: '최근 노동이슈', law: '노동관계법령', share: '업무자료 공유' };
   var ROWS = [], EL = null, MODE = '', CHECK = '', ALL = false, OPEN = false, P = null;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
