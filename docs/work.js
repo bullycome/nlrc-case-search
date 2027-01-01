@@ -31,7 +31,7 @@
       D = d; EDIT = null; XL = null; busy = false;
       if (F.k && !D.people.some(function (p) { return p.k === F.k; })) F.k = '';
       D.items.sort(function (a, b) { return a.v.from < b.v.from ? 1 : a.v.from > b.v.from ? -1 : 0; });
-      w.innerHTML = '<div id="wkRoot"><div class="lw-card wk-h"><h2>업무현황</h2><span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
+      w.innerHTML = '<div id="wkRoot"><div class="lw-card wk-h"><h2>업무 현황</h2><span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
         '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p><span class="sh-msg" id="wkMsg" role="status"></span></div>' +
         '<div id="wkBox"></div><div class="lw-card wk-sec"><div id="wkBars"></div><div id="wkLoad"></div></div><div class="lw-card wk-sec" id="wkList"></div></div>';
       var r = $('#wkRoot'); r.addEventListener('click', click); r.addEventListener('change', change); r.addEventListener('submit', submit);
@@ -222,7 +222,7 @@
 
   /* ---------- 관리자: 권한과 팀 ---------- */
   function perms(el, why) {
-    var M = window.NLRC_MEMBER, T = '<h4>업무현황 권한</h4>', L = [];
+    var M = window.NLRC_MEMBER, T = '<h4>업무 현황 권한</h4>', L = [];
     // 아직 정하지 않은 회원은 「내 정보」에 적은 직책으로 짐작해 골라 두기만 합니다. 저장해야 적용됩니다
     var guess = function (r) { r = flat(r); return /준파트너/.test(r) ? '준파트너' : /파트너보/.test(r) ? '파트너보' : /파트너/.test(r) ? '파트너' : /팀장/.test(r) ? '팀장' : '일반'; };
     var go = function (o, msg) {
