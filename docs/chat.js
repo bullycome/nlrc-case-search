@@ -73,7 +73,7 @@
     Object.keys(ids).forEach(function (r) {
       if (s.rooms[r]) return;
       var o = s.rooms[r] = { info: null, last: 0, seen: 0, told: first ? null : 0, off: [] }, w = function (p, f) { var ref = s.db.ref(p), g = function (v) { if (S === s && s.rooms[r] === o) { f(v.val()); side(); dot(); } }; ref.on('value', g, function () { }); o.off.push(function () { ref.off('value', g); }); };
-      w('rooms/' + r, function (v) { if (!v) return; o.info = v; count(r); if (s.cur === r) { head(); if (!o.on) listen(r); } });
+      w('rooms/' + r, function (v) { if (!v) return; var t = o.info && o.info.m[s.me]; o.info = v; if (t && t !== v.m[s.me]) out(r); count(r); if (s.cur === r) { head(); if (!o.on) listen(r); } });
       w('last/' + r, function (v) { o.last = v || 0; if (o.told === null) o.told = o.last; count(r); if (s.cur === r) seen(); });
       w('seen/' + r, function (v) { o.seen = v && v[s.me] || 0; o.all = v || {}; count(r); if (s.cur === r) list(true); });
     });
@@ -84,21 +84,23 @@
     // 규칙이 방에 들어온 시각부터만 읽게 합니다. 보관 기간이 지난 것은 list() 에서 거릅니다
     var q = s.db.ref('msgs/' + r).orderByChild('at').startAt(o.info.m[s.me]);
     var g = function (v) { if (S === s && s.cur === r) { s.msgs = v.val() || {}; list(); seen(); } };
-    q.on('value', g, function (e) { if (S === s && s.rooms[r] === o) lost(e); });
+    q.on('value', g, function (e) { if (S !== s || s.rooms[r] !== o) return; if (o.info.t === 'g') return lost(e); o.on = false; out(r); });      // 1:1 은 다른 기기에서 나가면 읽기가 끊깁니다
     o.quiet = function () { q.off('value', g); o.on = false; }; o.off.push(function () { if (o.on) o.quiet(); });
   }
 
   /* ---------- 상태 ---------- */
-  // 1:1 대화에서 나간 시각(이 브라우저에만 적음). 저장소의 방은 두 사람이 함께 쓰므로 지우지 않고, 나간 사람 화면에서만 그때까지의 대화를 감춥니다. 새 메시지가 오면 그 메시지부터 다시 보입니다
+  // 1:1 대화에서 나가면 저장소가 들어온 시각을 새로 적어, 어느 기기에서든 그 뒤의 대화만 보입니다(tools/member/Chat.gs 의 chQuit_). 새 메시지가 오기 전까지 목록에서 뺍니다
+  // 저장소 코드가 옛 버전이면 나가기를 거절하므로, 그때는 나간 시각을 이 브라우저에 적어 화면에서만 감춥니다
   var LEFT = 'nlrc-chat-left:';
   function lefts() { try { return JSON.parse(localStorage.getItem(LEFT + S.me)) || {}; } catch (e) { return {}; } }
   function from(r) { return Math.max(cut(), lefts()[r] || 0); }
-  function gone(r) { var t = lefts()[r]; return !!t && S.cur !== r && S.rooms[r].last <= t; }
+  function gone(r) { var i = info(r), t = i.t === 'g' ? 0 : Math.max(lefts()[r] || 0, i.m[S.me] !== i.at ? i.m[S.me] : 0); return !!t && S.cur !== r && S.rooms[r].last <= t; }
+  function out(r) { if (S.cur === r) { close(); form = ''; talk(); } side(); dot(); }
   function leave(r) {
     var L = lefts(), c = cut(); Object.keys(L).forEach(function (k) { if (L[k] < c) delete L[k]; });
     L[r] = Math.max(now(), S.rooms[r].last);
     try { localStorage.setItem(LEFT + S.me, JSON.stringify(L)); } catch (e) { return say('이 브라우저에 저장할 수 없어 나가지 못했습니다.'); }
-    close(); form = ''; side(); dot(); talk();
+    out(r);
   }
   function info(r) { return S && S.rooms[r] && S.rooms[r].info; }
   function title(r) {
@@ -302,9 +304,9 @@
     else if (a === 'file') $('#chFile').click();
     else if (a === 'unshare') { share = null; if ($('#chShare')) $('#chShare').innerHTML = ''; else talk(); }
     else if (a === 'quit') {
-      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 나가기'; if (info(S.cur).t !== 'g') say('나가면 지금까지의 대화가 내 화면(이 브라우저)에서 사라집니다. 상대에게는 그대로 있고, 새 메시지가 오면 다시 나타납니다.', true); return; }
-      if (info(S.cur).t !== 'g') return leave(S.cur);
-      b.disabled = true; call('quit', { id: S.cur }).catch(function (x) { b.disabled = false; say(why(x)); });
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 나가기'; if (info(S.cur).t !== 'g') say('나가면 지금까지의 대화가 내 화면에서 사라집니다. 상대에게는 그대로 있고, 새 메시지가 오면 다시 나타납니다.', true); return; }
+      var q = S.cur; b.disabled = true;
+      call('quit', { id: q }).then(function () { if (info(q) && info(q).t !== 'g') out(q); }, function (x) { if (info(q) && /1:1 대화는 나갈 수/.test(x.message)) return leave(q); b.disabled = false; say(why(x)); });
     }
   }
   function onSubmit(e) {
