@@ -18,7 +18,14 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-t{min-width:1080px}
 .wk-t .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wk-t .d{white-space:nowrap}
-.wk-t .w{min-width:200px;max-width:320px;overflow-wrap:anywhere}
+.wk-t th,.wk-t td{padding:7px 8px}
+.wk-t td{box-sizing:border-box;height:62px;vertical-align:middle}
+.wk-t .of-act button{padding:5px 9px;font-size:13px}
+.wk-t .c2>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-t .c1,.wk-x .of-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.5}
+.wk-t .w{width:22%;min-width:180px;max-width:0}
+.wk-t .pp{min-width:84px;max-width:130px}
+.wk-t .mm{min-width:120px;max-width:200px;color:var(--muted);font-size:12.5px}
 .wk-t .done{color:var(--green)}.wk-t .ing{color:var(--warn)}
 .wk-form .of-row label{flex:1 1 150px}
 .wk-form .wide{flex-basis:100%}
@@ -42,7 +49,7 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-l button{width:100%;padding:3px 0;border:0;border-radius:6px;background:none;color:inherit;font:inherit}
 .wk-l button:hover{background:rgba(255,255,255,.6)}
 .wk-l button[aria-pressed=true]{outline:2px solid var(--acc)}
-.wk-t .ty{min-width:120px}
+.wk-t .ty{min-width:130px;max-width:180px}
 .wk-x select{max-width:170px;padding:4px 6px;font-size:12.5px}
 @media (max-width:700px){.wk-b{grid-template-columns:1fr}}
 @media (forced-colors:active){.wk-bar{border:1px solid}.wk-bar i{background:Highlight;forced-color-adjust:none}}

@@ -100,7 +100,8 @@
 #officeWrap .sh-form .of-row input[type=date]{-webkit-appearance:none;appearance:none}
 #officeWrap .sh-form .of-row input::-webkit-date-and-time-value{margin:0;text-align:left}
 #officeWrap .sh-form .of-row input::-webkit-datetime-edit{padding:0}
-#officeWrap .wk-f select,#officeWrap .wk-f input{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0}
+#officeWrap .wk-f select,#officeWrap .wk-f input{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0;line-height:normal}
+#officeWrap .wk-f input[type=search]{-webkit-appearance:none;appearance:none}
 #ofOut .of-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
 #ofOut .of-wide{grid-column:span 2}
 @media (max-width:900px){#ofOut .of-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
