@@ -46,7 +46,7 @@ function chat_(r) {
 function chOpen_(m, r) {
   var u = chUid_(r.idt), me = chKey_(m.no), until = Date.now() + CH_HOURS * 3600000, up = {}, p = {};
   // 채팅할 수 있는 회원의 이름, 직책, 소속팀. 회원 시트가 기준이라 들어올 때마다 통째로 다시 적습니다
-  rows_().map(view_).filter(usable_).forEach(function (x) { p[chKey_(x.no)] = { n: x.name, r: x.role, t: x.team }; });
+  rows_().map(view_).filter(usable_).forEach(function (x) { p[chKey_(x.no)] = { n: x.name, r: title_(x), t: x.team }; });
   up['sess/' + u] = { m: me, n: m.name, x: until }; up.people = p;
   chCall_('patch', '/', up);
   return { ok: true, me: me, until: until, months: CH_MONTHS, max: CH_FILE };
