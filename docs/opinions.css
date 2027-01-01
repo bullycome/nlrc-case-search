@@ -167,17 +167,6 @@
 #opPick .op-map{flex:1;height:auto;min-height:0;margin:0 16px;border-radius:12px}
 .op-pf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 20px}
 .op-pf .t{flex:1 1 300px;font-size:13.5px}
-/* 권한 표(이 탭과 「관리자」 창의 회원 관리에서 함께 씀) */
-.op-pn{margin:4px 0 10px;font-size:13px;color:var(--muted)}
-.op-pq{width:min(300px,100%);margin-bottom:8px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:14px}
-.op-pw{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
-table.op-pt{width:100%;min-width:480px;border-collapse:collapse;font-size:13.5px}
-table.op-pt th{position:sticky;top:0;z-index:1;background:#eef3ec;color:var(--ink);cursor:default}
-table.op-pt th,table.op-pt td{padding:7px 10px;border:0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
-table.op-pt th:nth-child(n+4),table.op-pt td:nth-child(n+4){text-align:center;width:84px}
-.op-pt label{display:block;cursor:pointer}
-.op-pt input{width:18px;height:18px;margin:0;vertical-align:middle;accent-color:var(--brand)}
-.op-perr{min-height:20px;margin-top:8px;font-size:13px;color:var(--acc)}
 @media (max-width:760px){.op-map{height:max(460px,calc(100dvh - 250px))}.op-panes{overflow-x:auto}.op-panes.many .op-pane{flex:0 0 86%}.op-ctl .lw-seg{margin-left:0}#opWrap .lw-top input[type=search]{flex:1 1 100%;min-width:0;width:100%}}
 @media (prefers-reduced-motion:reduce){.op-row.hit{animation:none;box-shadow:0 0 0 4px var(--brand2)}}
 /* 선택 칸: 사파리의 기본 모양은 여백과 높이를 따르지 않으므로 끄고, 옆 단추·입력 칸과 높이를 맞춥니다 */

@@ -1,5 +1,5 @@
 /* 이용약관 창과 여는 단추 */
-#termsBtn{position:fixed;right:84px;bottom:14px;z-index:260;padding:6px 12px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--muted);border-radius:999px;font-size:12px;box-shadow:0 1px 3px rgba(20,30,60,.08)}
+#termsBtn{position:fixed;right:106px;bottom:14px;z-index:260;padding:6px 12px;border:1px solid var(--line);background:rgba(255,255,255,.92);color:var(--muted);border-radius:999px;font-size:12px;box-shadow:0 1px 3px rgba(20,30,60,.08)}
 #termsBtn:hover{color:var(--ink);background:#fff}
 @media (max-width:900px){#termsBtn{bottom:70px}}
 #lock .tm-agree{margin-top:6px;font-size:12px;line-height:1.6;color:var(--muted);word-break:keep-all}

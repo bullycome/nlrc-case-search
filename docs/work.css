@@ -16,6 +16,7 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-bar i{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--brand2)}
 .wk-n{font-variant-numeric:tabular-nums}
 .wk-t{min-width:1080px}
+.of-t.wk-t th{text-align:center;vertical-align:middle}
 .wk-t .m{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wk-t .d{white-space:nowrap}
 .wk-t th,.wk-t td{padding:7px 8px}
@@ -26,14 +27,15 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-t .w{width:22%;min-width:180px;max-width:0}
 .wk-t .pp{min-width:84px;max-width:130px}
 .wk-t .mm{min-width:120px;max-width:200px;color:var(--muted);font-size:12.5px}
-.wk-t .done{color:var(--green)}.wk-t .ing{color:var(--warn)}
+.wk-t .done{color:var(--green)}.wk-t .ing{color:var(--warn)}.wk-t .stop{color:var(--muted)}
+#officeWrap .wk-t .wk-st{width:84px;height:32px;padding:0 24px 0 9px;border:1px solid var(--line);border-radius:8px;background-position:right 8px center;font-size:13.5px;font-weight:700;line-height:normal;cursor:pointer}
+#officeWrap .wk-t .wk-st.done{background-color:#eef7ef}#officeWrap .wk-t .wk-st.ing{background-color:#fff8e8}#officeWrap .wk-t .wk-st.stop{background-color:#f2f2f0}
+#wkLm:empty{display:none}#wkLm{display:block;margin:0 0 6px}
 .wk-form .of-row label{flex:1 1 150px}
 .wk-form .wide{flex-basis:100%}
 .wk-x{max-height:420px;overflow:auto;margin:10px 0}
 .wk-x tr.dim td{color:var(--muted)}
 .wk-more{display:block;margin:12px auto 0}
-.wk-p select{padding:5px 6px;font-size:12.5px}
-.st-box .wk-p input{width:130px;margin:0;padding:6px 8px;font-size:12.5px;letter-spacing:normal;text-align:left}
 .wk-t td{word-break:keep-all}
 #wkBox .sh-guide{margin-bottom:12px}
 #wkLoad{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}

@@ -100,12 +100,24 @@
 .of-calh h3{margin:0 4px 0 0;font-size:15px}
 .of-2nd{margin-top:24px}
 /* 사파리는 선택 칸의 안쪽 여백을 무시하고 날짜 칸을 더 높게 그립니다. 모양을 직접 정해 모든 칸의 높이를 맞춥니다 */
-#officeWrap select,.of-lines select,.wk-p select{-webkit-appearance:none;appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f706c' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
+#officeWrap select,.of-lines select{-webkit-appearance:none;appearance:none;padding-right:28px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%236f706c' stroke-width='1.6'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center}
 #officeWrap .sh-form .of-row input,#officeWrap .sh-form .of-row select,#officeWrap .sh-form .of-mate input[name=mates]{box-sizing:border-box;height:42px;padding-top:0;padding-bottom:0;line-height:normal}
-#officeWrap .sh-form .of-row input[type=date]{-webkit-appearance:none;appearance:none}
-#officeWrap .sh-form .of-row input::-webkit-date-and-time-value{margin:0;text-align:left}
-#officeWrap .sh-form .of-row input::-webkit-datetime-edit{padding:0}
+/* 사파리는 날짜 칸이 display:block 이면 글자를 왼쪽 위에 붙입니다. flex 로 되돌리고, 줄 높이도 칸 높이(42px)에서 테두리를 뺀 만큼 주어 어느 쪽으로든 가운데에 오게 합니다 */
+#officeWrap .sh-form .of-row input[type=date]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;line-height:40px;text-align:center}
+#officeWrap .sh-form .of-row input::-webkit-date-and-time-value{margin:0;line-height:40px;text-align:center}
+#officeWrap .sh-form .of-row input::-webkit-datetime-edit{padding:0;line-height:40px;text-align:center}
+#wkRoot .wk-same{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:2px 0 8px;font-size:13.5px;font-weight:400;cursor:pointer}#wkRoot .wk-same input{width:16px;height:16px;margin:0;accent-color:var(--brand)}
 #officeWrap .wk-f select,#officeWrap .wk-f input{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0;line-height:normal}
+#wkRoot .wk-tab{margin-bottom:14px;background:#fff}#wkRoot .wk-tab button{padding:10px 20px;background:none;font-size:15px}#wkRoot .wk-tab button.on{background:var(--brand)}
+.wk-old{color:var(--red)}
+.wk-f .sp{flex:1}.co-g{margin:0 0 8px;color:var(--muted);font-size:13px}#coNew[hidden],.co-t tr[hidden],#coNo[hidden]{display:none}#coNew input{width:280px}
+#wkRoot .co-t{min-width:1180px;table-layout:fixed}.co-t th{position:sticky;top:0}.co-t th:first-child,.co-t td:first-child{width:200px}
+#wkRoot .co-t td{padding:4px 3px;vertical-align:middle}.co-t thead th:nth-child(3){width:180px}.co-t thead th:nth-child(2){width:455px}.co-t thead th:last-child{width:84px}
+#wkRoot .co-t input,#wkRoot .co-t select{box-sizing:border-box;width:100%;height:34px;padding:0 8px;border:1px solid transparent;border-radius:7px;background-color:#fff;font-size:13.5px;line-height:normal;text-overflow:ellipsis}
+#wkRoot .co-t select{padding-right:20px;border-color:var(--line);background-position:right 7px center}#wkRoot .co-t select.no{color:#b5b8b2}
+#wkRoot .co-t input[data-cf=co]{background:none;font-weight:700}#wkRoot .co-t input[data-cf=term],#wkRoot .co-t input[data-cf=memo],#wkRoot .co-t tr:hover input{border-color:var(--line)}
+#wkRoot .co-t input.soon{background-color:#ffdcd9;border-color:#f2b5b0}.co-k{padding:1px 6px;border-radius:5px;background:#ffdcd9;color:#333}
+#wkRoot .co-t input:focus,#wkRoot .co-t select:focus{border-color:var(--brand2)}#wkRoot .co-t .bad{border-color:var(--red);background-color:#fff1f0}
 #officeWrap .wk-f input[type=search]{-webkit-appearance:none;appearance:none}
 #ofOut .of-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
 #ofOut .of-wide{grid-column:span 2}
