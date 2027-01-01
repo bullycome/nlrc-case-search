@@ -98,6 +98,7 @@
     if (SHOWN < HITS.length) box.insertAdjacentHTML('beforeend', '<div class="pb-more"><button type="button" data-pa="more">' + PAGE + '건 더 보기(' + (HITS.length - SHOWN).toLocaleString('ko-KR') + '건 남음)</button></div>');
     if (!HITS.length && !$('pbQ').value.trim()) box.innerHTML = '<div class="lw-card lw-empty">조건에 맞는 자료가 없습니다.</div>';
   }
+  function meta(x) { return [gname(x.g), x.min === NOMIN ? '' : x.min, x.type, x.day ? (pact(x) ? '기준일 ' : '재·개정 ') + day(x) : '', x.ocr ? '스캔본 인식(원문 확인)' : ''].filter(Boolean).map(H.esc).join(' · '); }
   function url(x) { return 'https://www.alio.go.kr' + (x.seq ? '/occasional/ruleDtl.do?seq=' + x.seq : ''); }
   function link(x) { return '<a class="pb-src" href="' + url(x) + '" target="_blank" rel="noopener">알리오' + (x.seq ? ' 원문' : '') + '</a>'; }
   function card(h) {
