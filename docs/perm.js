@@ -20,7 +20,7 @@
       ['law', '노동관계법령', 's', [send('law')]],
       ['share', '업무자료 공유', 's', [['share.up', '자료 올리기', '#shUp,#shForm'], ['share.dl', '내려받기', '#shareWrap [data-act=get],#interpWrap [data-act=file]'], send('share')]],
       ['forms', '회원사 각종 서식 및 규정', 'p', [['forms.up', '회원사 규정 올리기', '#ruleWrap'], send('forms', '[data-send=forms],[data-send=pub]')]],
-      ['opinion', '법인 의견서', 'g', [['opinion.add', '올리기', '#opUp,#opForm'], ['opinion.see', '검색·본문 보기', ''], ['opinion.dl', '다운로드', ''], ['opinion.buy', '포인트 구매·다운로드 요청', '#opDlg [data-act=buy],#opDlg [data-act=ask]']]],
+      ['opinion', '법인 의견서', 'g', [['opinion.add', '올리기', '#opUp,#opForm'], ['opinion.see', '검색·본문 보기', ''], ['opinion.dl', '다운로드', ''], ['opinion.point', '포인트 다운로드·요청', '#opDlg [data-act=use],#opDlg [data-act=ask]']]],
       ['bully', '직장내 괴롭힘 판례', 'p', []]]],
     ['편의기능', [
       ['rules', '취업규칙 검토', 's', [['rules.dl', '검토결과 내려받기', '[data-act=pdf],[data-act=docx]'], send('rules')]],

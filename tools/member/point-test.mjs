@@ -1,4 +1,4 @@
-// 업로드 포인트, 의견서 구매, 다운로드 요청과 승인 점검. 구글 기능을 흉내 낸 환경에서 지어낸 회원과 의견서로 서버와 화면을 확인합니다.
+// 업로드 포인트, 포인트로 다운로드, 다운로드 요청과 승인 점검. 구글 기능을 흉내 낸 환경에서 지어낸 회원과 의견서로 서버와 화면을 확인합니다.
 // 사용법: node tools/member/point-test.mjs [화면을 저장할 폴더]   (playwright 필요. 바깥으로는 아무것도 보내지 않습니다)
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import zlib from 'node:zlib';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -43,13 +43,13 @@ ok(pt('lee', 'share', { title: '체크리스트', file: '가.pdf', data: b64('�
 pub.push({ id: 'old', size: 6, ext: 'pdf', date: '2020-01-01T00:00:00' }); delete cache.PT_SETTLE; const b1 = bal('lee'); pub.push({ id: 's1', size: 6, ext: 'pdf', date: '2099-01-01T00:00:00' }); delete cache.PT_SETTLE; const b2 = bal('lee'); delete cache.PT_SETTLE; ok(b1 === 1 && b2 === 2 && bal('lee') === 2, '공개되면 저절로 1포인트, 전부터 있던 자료와는 섞이지 않음');
 down = true; delete cache.PT_SETTLE; ok(!pt('lee', 'share', { title: 'x', file: 'x.pdf', data: b64('자료3'), agree: true }).ok && bal('lee') === 2, '자료 저장소에 연결하지 못하면 알리고 적립하지 않음'); down = false;
 
-/* 서버: 구매 */
+/* 서버: 포인트로 다운로드 */
 const id = String(books['의견서'][1][0]), id2 = String(books['의견서'][3][0]);
-ok(op('lee', 'list').items === undefined && !op('lee', 'buy', { id, price: 3 }).ok && !op('lee', 'ask', { id }).ok && !op('lee', 'get', { id }).ok, '범위가 「검색 허용 회원」이면 다른 회원은 목록도 구매도 요청도 안 됨');
+ok(op('lee', 'list').items === undefined && !op('lee', 'use', { id, price: 3 }).ok && !op('lee', 'ask', { id }).ok && !op('lee', 'get', { id }).ok, '범위가 「검색 허용 회원」이면 다른 회원은 목록도 다운로드도 요청도 안 됨');
 ad('admset', { price: 3, sell: 'all' }); let L = op('lee', 'list'); ok(L.items.length === 4 && !/가나다전자|라마바상사|비밀문장|김가상|홍길동/.test(JSON.stringify(L)) && L.items.some(x => x.title === '○○ 연차휴가 사용촉진 검토') && !L.z, '모든 회원으로 넓혀도 회사명, 작성자, 본문은 보내지 않음');
-ok(op('lee', 'buy', { id, price: 3 }).code === 'short' && !op('lee', 'get', { id }).ok && bal('lee') === 2, '포인트가 모자라면 구매 안 됨');
-ad('admadj', { no: no('lee'), n: 2, memo: '시험' }); ok(op('lee', 'buy', { id, price: 2 }).code === 'price' && op('lee', 'buy', { id, price: 3 }).pt.bal === 1 && op('lee', 'buy', { id, price: 3 }).pt.bal === 1, '4포인트에서 3포인트 차감, 다시 눌러도 더 빠지지 않음');
-ok(Buffer.from(op('lee', 'get', { id }).data, 'base64').toString().includes('비밀문장') && op('lee', 'get', { id }).ok && bal('lee') === 1 && !op('lee', 'get', { id: id2 }).ok, '산 의견서만, 몇 번이든 받음'); ok(op('kim', 'get', { id }).ok, '본인이 올린 의견서는 그냥 받음');
+ok(op('lee', 'use', { id, price: 3 }).code === 'short' && !op('lee', 'get', { id }).ok && bal('lee') === 2, '포인트가 모자라면 다운로드 안 됨');
+ad('admadj', { no: no('lee'), n: 2, memo: '시험' }); ok(op('lee', 'use', { id, price: 2 }).code === 'price' && op('lee', 'use', { id, price: 3 }).pt.bal === 1 && op('lee', 'use', { id, price: 3 }).pt.bal === 1, '4포인트에서 3포인트 차감, 다시 눌러도 더 빠지지 않음');
+ok(Buffer.from(op('lee', 'get', { id }).data, 'base64').toString().includes('비밀문장') && op('lee', 'get', { id }).ok && bal('lee') === 1 && !op('lee', 'get', { id: id2 }).ok, '포인트를 쓴 의견서만, 몇 번이든 받음'); ok(op('kim', 'get', { id }).ok, '본인이 올린 의견서는 그냥 받음');
 
 /* 서버: 요청과 승인 */
 ok(op('lee', 'ask', { id: id2, why: '유사 사건 검토' }).pt.st[id2] === 'wait' && !op('lee', 'ask', { id: id2 }).ok && !op('lee', 'get', { id: id2 }).ok, '요청은 한 번, 승인 전에는 받을 수 없음');
@@ -62,7 +62,7 @@ ok(/시스템 관리자가/.test(pt('mgr1', 'decide', { id: q2.id, to: '승인',
 { const n = no('mgr2'); ad('admadj', { no: n, n: 5, memo: '지급 시험' }); ok(bal('mgr2') === 5 && !ad('admadj', { no: n, n: -6 }).ok && ad('admadj', { no: n, n: -5 }).ok && bal('mgr2') === 0 && pt('mgr2', 'me').log.map(x => x.kind).join() === '회수,지급' && !pt('mgr1', 'admadj', { no: n, n: 5, pw: ADM }).ok, '지급과 회수는 시스템 관리자만, 남은 포인트까지만 회수'); }
 { const set = (w, title) => post({ t: 'news', token: T.top, act: 'titleset', no: no(w), title }); set('kim', '관리자'); const was = pt('kim', 'asks').ok; set('kim', ''); set('mgr1', '담당노무사'); ok(was && !pt('kim', 'asks').ok && !pt('mgr1', 'asks').ok, '시스템 관리자가 관리자로 정하면 승인할 수 있고 해지하면 바로 못 함'); set('mgr1', ''); ok(pt('mgr1', 'asks').ok, '지정을 거두면 원래대로'); }
 join('fake', '박관리', '자문 2팀'); ok(!pt('fake', 'asks').ok && !pt('mgr1', 'asks').ok && pt('mgr2', 'asks').ok && pt('top', 'asks').ok, '관리자와 같은 이름으로 가입하면 가려질 때까지 그 이름은 승인 못 함'); books['회원'].splice(books['회원'].findIndex(r => r[1] === 'fake'), 1); ok(pt('mgr1', 'asks').ok, '정리하면 다시 됨');
-post({ t: 'office', token: T.top, pw: ADM, act: 'adminPermSave', no: no('kim'), off: ['opinion.buy', 'forms.up', 'share.up'], on: [], see: false, dl: false }); ok(op('kim', 'ask', { id: id2 }).code !== undefined && !op('kim', 'list').items && !pt('kim', 'rule', { co: 'x', title: 'x', file: 'x.txt', data: b64('z') }).ok && !pt('kim', 'share', { title: 'x', file: 'x.txt', data: b64('z') }).ok, '개인별 권한에서 막으면 구매, 요청, 올리기가 안 됨'); post({ t: 'office', token: T.top, pw: ADM, act: 'adminPermSave', no: no('kim'), off: [], on: [], see: false, dl: false });
+post({ t: 'office', token: T.top, pw: ADM, act: 'adminPermSave', no: no('kim'), off: ['opinion.point', 'forms.up', 'share.up'], on: [], see: false, dl: false }); ok(op('kim', 'ask', { id: id2 }).code !== undefined && !op('kim', 'list').items && !pt('kim', 'rule', { co: 'x', title: 'x', file: 'x.txt', data: b64('z') }).ok && !pt('kim', 'share', { title: 'x', file: 'x.txt', data: b64('z') }).ok, '개인별 권한에서 막으면 다운로드, 요청, 올리기가 안 됨'); post({ t: 'office', token: T.top, pw: ADM, act: 'adminPermSave', no: no('kim'), off: [], on: [], see: false, dl: false });
 /* 서버: 지우기, 탈퇴, 전에 올린 의견서 */
 { const x = add('kim', '지울 의견서', '김가상', '사아자', '지울 본문'); const i = ad('adm').log.find(y => y.what === '지울 의견서'); ad('admok', { ids: [i.id] }); const was = bal('kim'), did = String(books['의견서'].at(-1)[0]); op('lee', 'ask', { id: did }); ok(x.ok && was === 6 && op('top', 'del', { id: did, pw: ADM }).ok && bal('kim') === 3 && books['의견서 다운로드 요청'].at(-1)[7] === '닫힘', '의견서를 지우면 그 포인트를 거두고 기다리던 요청을 닫음'); ok(add('kim', '지울 의견서', '김가상', '사아자', '지울 본문').pt === 'wait', '지운 파일은 다시 올리면 다시 확인 대기'); }
 delete props.PT_OLD; books['포인트 기록'].splice(1, 1); d = ad('adm'); ok(d.log.filter(x => x.st === '대기' && /연차휴가/.test(x.what)).length === 1 && ad('adm').log.length === d.log.length, '전에 올린 본인 의견서는 한 번만 확인 대기에 올림');
@@ -92,12 +92,12 @@ try {
   const [k, m1, m2] = await Promise.all([open('lee', 'opinion'), open('mgr1', 'law'), open('mgr2', 'law')]);
   ad('admadj', { no: no('lee'), n: 4, memo: '시험' });
   await k.click('#sideNav [data-mode=law]'); await k.click('#sideNav [data-mode=opinion]'); await k.waitForFunction(() => /^의견서 \d+건\. 회사명/.test(document.querySelector('#opHint')?.textContent)); ok(await k.textContent('#opWrap [data-ptbal]') === '5', '잔액이 보임');
-  await k.fill('#opQ', '통상임금'); await k.click('.op-hit >> nth=0'); ok(!/가상물류|박관리/.test(await k.textContent('#opDlg')) && await k.isEnabled('[data-act=buy]'), '회사명과 작성자 없이 구매와 요청 단추가 보임'); await shot(k, '1_구매와_요청');
+  await k.fill('#opQ', '통상임금'); await k.click('.op-hit >> nth=0'); ok(!/가상물류|박관리/.test(await k.textContent('#opDlg')) && await k.isEnabled('[data-act=use]'), '회사명과 작성자 없이 다운로드와 요청 단추가 보임'); await shot(k, '1_다운로드와_요청');
   await k.click('.op-pane [data-act=ask]'); await k.fill('.op-why input', '유사한 통상임금 자문 건 참고'); await shot(k, '2_요청_사유'); await k.click('.op-why [type=submit]');
   await Promise.all([m1, m2].map(p => p.waitForSelector('.pt-ask[open]'))); ok(/이가상/.test(await m1.textContent('.pt-ask')) && !/가상물류/.test(await m1.textContent('.pt-ask')), '두 관리자에게 승인 창이 뜸'); await shot(m1, '3_관리자_승인창');
   await m1.click('.pt-ask [data-y=승인]'); await m2.waitForFunction(() => !document.querySelector('.pt-ask')); ok(/박관리 님이 먼저 승인했습니다/.test(await m2.textContent('#ptSay')), '다른 관리자의 창은 닫히고 처리한 사람이 나옴'); await shot(m2, '4_다른_관리자_창이_닫힘');
   await k.waitForFunction(() => /다운로드\(1회\)/.test(document.querySelector('.op-gate')?.textContent)); await shot(k, '5_승인됨_1회'); let [dl] = await Promise.all([k.waitForEvent('download'), k.click('.op-pane [data-act=down]')]); await k.waitForFunction(() => !/1회/.test(document.querySelector('.op-gate').textContent)); ok(!!dl, '승인받은 뒤 한 번 받고 단추가 사라짐');
-  await k.click('.op-pane [data-act=buy]'); ok(/한 번 더 누르면 3포인트/.test(await k.textContent('.op-pane [data-act=buy]')), '구매는 한 번 더 확인'); [dl] = await Promise.all([k.waitForEvent('download'), k.click('.op-pane [data-act=buy]')]); await k.waitForFunction(() => /구매한 의견서/.test(document.querySelector('.op-gate').textContent)); ok(bal('lee') === 2, '구매하면 바로 받고 2포인트 남음'); await k.click('#opDlg [data-act=close]');
+  [dl] = await Promise.all([k.waitForEvent('download'), k.click('.op-pane [data-act=use]')]); await k.waitForFunction(() => /다시 받아도 차감되지/.test(document.querySelector('.op-gate').textContent)); ok(bal('lee') === 2, '한 번 누르면 받고 자동 차감, 2포인트 남음'); await k.click('#opDlg [data-act=close]');
   await k.click('#opWrap [data-pt=me]'); await k.waitForSelector('.pt-log'); await shot(k, '6_내_포인트'); ok(await k.textContent('.pt-bal b') === '2', '내 포인트 창'); await k.keyboard.press('Escape');
   await k.click('#sideNav [data-mode=forms]'); await k.mouse.move(900, 700); await k.waitForTimeout(500); await k.click('#ruleWrap button >> nth=0'); await k.setInputFiles('#ruleWrap [type=file]', { name: '급여규정.txt', mimeType: 'text/plain', buffer: Buffer.from('급여') }); await k.fill('#ruleWrap [name=co]', '가상상사'); await shot(k, '7_회원사_규정_올리기'); await k.click('#ruleWrap [type=submit]'); await k.waitForFunction(() => /올렸습니다/.test(document.querySelector('#ruleWrap .sh-msg').textContent)); ok(true, '회원사 규정 올리기'); await k.click('#sideNav [data-mode=law]'); ok(!await k.isVisible('#ruleWrap'), '다른 탭에서는 보이지 않음');
   /* 관리자 창 */
