@@ -9,7 +9,7 @@
   var TYPES = ['노동위원회 사건', '노동부 사건', '컨설팅(인사제도)', '규정 검토', '괴롭힘/성희롱/징계조사', '강의', '팀업무', '기타'], NONE = '유형 없음';
   // 엑셀에는 유형 칸이 없어, 업무분류로 분명한 것만 미리 고릅니다. 나머지는 사람이 고릅니다
   var AUTO = { '사건/노동위': 0, '사건/노동청': 1, '컨설팅/HR': 2, '조사/성희롱': 4, '조사/괴롭힘': 4, '강의/개별법': 5, '강의/집단법': 5, '강의/성희롱 등': 5, '강의/산업안전': 5, '강의/기타': 5 };
-  var SEES = { '일반': '본인이 올린 업무만 보고 고칠 수 있습니다.', '팀장': '본인 업무와 소속팀원의 업무를 보고 고칠 수 있습니다.' };
+  var SEES = { '팀장': '본인 업무와 소속팀원의 업무를 보고 고칠 수 있습니다.' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s == null ? '' : s).replace(/\s/g, '').toLowerCase(); };
   var A, w, D, F, EDIT, XL, MAX, busy, MANY = 1000, STEP = 100;
@@ -32,7 +32,8 @@
       if (F.k && !D.people.some(function (p) { return p.k === F.k; })) F.k = '';
       D.items.sort(function (a, b) { return a.v.from < b.v.from ? 1 : a.v.from > b.v.from ? -1 : 0; });
       w.innerHTML = '<div id="wkRoot"><div class="lw-card wk-h"><h2>업무 현황</h2><span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
-        '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p><span class="sh-msg" id="wkMsg" role="status"></span></div>' +
+        // 권한 안내는 팀장과 파트너보 이상에게만 보입니다(노무사님 요청)
+        (D.grade === '일반' ? '' : '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p>') + '<span class="sh-msg" id="wkMsg" role="status"></span></div>' +
         '<div id="wkBox"></div><div class="lw-card wk-sec"><div id="wkBars"></div><div id="wkLoad"></div></div><div class="lw-card wk-sec" id="wkList"></div></div>';
       var r = $('#wkRoot'); r.addEventListener('click', click); r.addEventListener('change', change); r.addEventListener('submit', submit);
       r.addEventListener('input', function (e) { if (e.target.dataset.f === 'q') { F.q = e.target.value; MAX = STEP; rows(); } else if (/^fee/.test(e.target.name)) total(); });
@@ -77,12 +78,16 @@
     $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (D.items.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
       '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>유형, 분류</th><th>세부 업무 내용</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th></th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
         var v = x.v;
-        return '<tr data-id="' + esc(x.id) + '"><td class="d"><b class="' + (v.st === '완료' ? 'done' : 'ing') + '">' + esc(v.st) + '</b></td><td class="d">' + (day(v.from) || '-') + (v.to ? '<br>' + day(v.to) : '') + '</td><td class="ty">' + (v.type ? esc(v.type).replace(/\//g, '/<wbr>') : '<small>' + NONE + '</small>') + (v.c1 ? '<br><small>' + esc([v.c1, v.c2].filter(Boolean).join(', ')) + '</small>' : '') + '</td><td class="w"><b>' + esc(v.title) + '</b>' + (v.co || v.org ? '<br><small>' + esc([v.co, v.org].filter(Boolean).join(', ')) + '</small>' : '') + '</td>' +
-          '<td class="m">' + fee(v.fee1) + '</td><td class="m">' + fee(v.fee2) + '</td><td class="m">' + fee(v.sum) + '</td><td>' + esc(v.con.join(', ')) + '</td><td>' + esc(v.per.join(', ')) + (v.per.length > 1 ? ' <small>' + v.per.length + '명</small>' : '') + '</td><td><div class="of-note">' + esc(v.memo) + '</div></td>' +
-          (many ? '<td class="d">' + esc(name[x.k]) + (x.by && x.by !== name[x.k] ? '<br><small>' + esc(x.by) + ' 고침</small>' : '') + '</td>' : '') +
+        return '<tr data-id="' + esc(x.id) + '"><td class="d"><b class="' + (v.st === '완료' ? 'done' : 'ing') + '">' + esc(v.st) + '</b></td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, [v.c1, v.c2].filter(Boolean).join(', ')) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
+          '<td class="m">' + fee(v.fee1) + '</td><td class="m">' + fee(v.fee2) + '</td><td class="m">' + fee(v.sum) + '</td><td class="pp">' + clip(v.con.join(', ')) + '</td><td class="pp">' + clip(v.per.join(', ')) + '</td><td class="mm">' + clip(v.memo) + '</td>' +
+          (many ? '<td class="d">' + pair(name[x.k], x.by && x.by !== name[x.k] ? x.by + ' 고침' : '') + '</td>' : '') +
           '<td class="of-act">' + (x.edit ? '<button type="button" data-wk="edit">고치기</button>' : '') + (x.own ? ' <button type="button" class="of-del" data-wk="del">지우기</button>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div>' + (L.length > MAX ? '<button type="button" class="wk-more" data-wk="more">' + Math.min(STEP, L.length - MAX) + '건 더 보기</button>' : '');
   }
+
+  // 줄 높이가 들쭉날쭉하지 않게 칸마다 두 줄까지만 보이고, 잘린 글은 마우스를 올리면 모두 나옵니다
+  function pair(a, b, bold) { return '<div class="c2" title="' + esc([a, b].filter(Boolean).join(' / ')) + '"><span>' + (bold ? '<b>' + esc(a) + '</b>' : esc(a)) + '</span>' + (b ? '<small>' + esc(b) + '</small>' : '') + '</div>'; }
+  function clip(t) { return '<div class="c1" title="' + esc(t) + '">' + esc(t) + '</div>'; }
 
   /* ---------- 등록·고치기 ---------- */
   function form(x) {
