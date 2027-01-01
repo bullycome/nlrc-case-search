@@ -19,8 +19,10 @@ var APPROVE = true;
 var TRIAL_DAYS = 7;
 
 var SHEET = '회원';
-var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분'];
-var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14 };
+var HEAD = ['회원번호', '아이디', '이름', '상태', '가입 시각', '마지막 로그인', '동의 시각', '솔트', '비밀번호 확인값', '로그인 세대', '이메일', '직책', '소속팀', '생일', '생일 구분', '직급'];
+var C = { no: 0, id: 1, name: 2, st: 3, at: 4, last: 5, agree: 6, salt: 7, hash: 8, gen: 9, mail: 10, role: 11, team: 12, bd: 13, bk: 14, rank: 15 };
+// 직급(필수). 준파트너부터는 소속팀을 비워도 됩니다(노무사님 결정, 2027. 1. 1.). docs/member.js 의 RANKS, TEAMLESS 와 같아야 합니다
+var RANKS = ['담당노무사', '책임노무사', '수석노무사', '준파트너', '파트너보', '파트너'], TEAMLESS = ['준파트너', '파트너보', '파트너'];
 var FAIL_MAX = 10, FAIL_SEC = 600;                             // 10번 틀리면 10분 동안 로그인을 받지 않음
 var TOKEN_DAYS = 30;                                           // 브라우저를 계속 열어 두어도 이 날수가 지나면 다시 로그인
 
@@ -42,7 +44,7 @@ function doPost(e) {
   try {
     var bad = unset_(); if (bad) fail_(bad);
     switch (r.t) {
-      case 'info': return out_({ ok: true, profile: true, birth: true });   // 화면이 이메일·직책·소속팀·생일 칸을 보일지 정하는 데 씁니다
+      case 'info': return out_({ ok: true, profile: true, birth: true, rank: true });   // 화면이 이메일·직급·직책·소속팀·생일 칸을 보일지 정하는 데 씁니다
       case 'join': return out_(join_(r));
       case 'login': return out_(login_(r));
       case 'me': return out_(enter_(member_(r.token)));
@@ -75,7 +77,7 @@ function join_(r) {
     if (a.some(function (x) { return String(x[C.id]) === id; })) fail_('이미 쓰고 있는 아이디입니다.');
     var now = new Date(), salt = rand_(), v = [];
     v[C.no] = rand_().slice(0, 16); v[C.id] = txt_(id); v[C.name] = txt_(name); v[C.st] = APPROVE ? '대기' : '정상';
-    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1; v[C.mail] = f ? txt_(f.mail) : ''; v[C.role] = f ? txt_(f.role) : ''; v[C.team] = f ? txt_(f.team) : ''; v[C.bd] = b ? txt_(b.d) : ''; v[C.bk] = b ? txt_(b.k) : '';
+    v[C.at] = now; v[C.last] = ''; v[C.agree] = now; v[C.salt] = txt_(salt); v[C.hash] = txt_(hash_(salt, p)); v[C.gen] = 1; v[C.mail] = f ? txt_(f.mail) : ''; v[C.role] = f ? txt_(f.role) : ''; v[C.team] = f ? txt_(f.team) : ''; v[C.bd] = b ? txt_(b.d) : ''; v[C.bk] = b ? txt_(b.k) : ''; v[C.rank] = f && f.rank ? txt_(f.rank) : '';
     var no = v[C.no]; v[C.no] = txt_(no);
     head_(); sheet_().appendRow(v);
     return APPROVE ? { ok: true, wait: true, until: TRIAL_DAYS > 0 ? iso_(until_({ at: now })) : '' } : { ok: true };
@@ -105,20 +107,24 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, role: m.role, team: m.team, birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m) }; }
+function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m) }; }
 
-// 이메일·직책·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다
+// 이메일·직급·직책·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다
 function profileOf_(r) {
   var f = { mail: clean_(r.mail, 100), role: clean_(r.role, 40), team: clean_(r.team, 40) };
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(f.mail)) fail_('이메일 주소를 확인해 주세요.');
-  if (!f.role || !f.team) fail_('직책과 소속팀을 적어 주세요.');
+  if (r.rank === undefined) { if (!f.role || !f.team) fail_('직책과 소속팀을 적어 주세요.'); return f; }   // 직급 칸이 없던 옛 화면
+  f.rank = String(r.rank || '');
+  if (RANKS.indexOf(f.rank) < 0) fail_('직급을 선택해 주세요.');
+  if (!f.team && TEAMLESS.indexOf(f.rank) < 0) fail_('소속팀을 적어 주세요.');
   return f;
 }
 function profile_(r) {
   var m = member_(r.token), f = profileOf_(r);
-  if (r.agree !== true) fail_('이메일, 직책, 소속팀의 수집·이용에 동의해 주세요.');
+  if (r.agree !== true) fail_('이메일, 직급, 직책, 소속팀의 수집·이용에 동의해 주세요.');
   return locked_(function () {
-    head_(); sheet_().getRange(byNo_(m.no).n, C.mail + 1, 1, 3).setValues([[txt_(f.mail), txt_(f.role), txt_(f.team)]]);
+    var n = byNo_(m.no).n; head_(); sheet_().getRange(n, C.mail + 1, 1, 3).setValues([[txt_(f.mail), txt_(f.role), txt_(f.team)]]);
+    if (f.rank) sheet_().getRange(n, C.rank + 1).setValue(txt_(f.rank));
     return { ok: true, profile: f };
   });
 }
@@ -165,7 +171,7 @@ function lunar_(day) {
   return null;
 }
 
-// 이메일·직책·소속팀이 없던 때 만든 시트의 머리글을 채웁니다
+// 이메일·직급·직책·소속팀이 없던 때 만든 시트의 머리글을 채웁니다
 function head_() { sheet_().getRange(1, 1, 1, HEAD.length).setValues([HEAD]); }
 
 function password_(r) {
@@ -201,7 +207,7 @@ function admin_(r) {
     else fail_('알 수 없는 요청입니다.');
   });
   if (hit && r.act !== 'ok') chatEnd_(hit, r.act === 'del');
-  return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: x.mail, role: x.role, team: x.team, st: x.st, at: iso_(x.at), last: iso_(x.last), until: x.st === '대기' && x.at instanceof Date ? iso_(until_(x)) : '', over: x.st === '대기' && !usable_(x) }; }).reverse() };
+  return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: x.mail, role: title_(x), team: x.team, st: x.st, at: iso_(x.at), last: iso_(x.last), until: x.st === '대기' && x.at instanceof Date ? iso_(until_(x)) : '', over: x.st === '대기' && !usable_(x) }; }).reverse() };
 }
 
 /* ---------- 로그인 표 ---------- */
@@ -231,7 +237,8 @@ function sheet_() {
   return sh;
 }
 function rows_() { var sh = sheet_(), last = sh.getLastRow(); return last < 2 ? [] : sh.getRange(2, 1, last - 1, HEAD.length).getValues(); }
-function view_(x, i) { return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: String(x[C.role] || ''), team: String(x[C.team] || ''), bd: String(x[C.bd] || ''), bk: String(x[C.bk] || '') }; }
+function view_(x, i) { return { n: i + 2, no: String(x[C.no]), id: String(x[C.id]), name: String(x[C.name]), st: String(x[C.st]).trim(), at: x[C.at], last: x[C.last], salt: String(x[C.salt]), hash: String(x[C.hash]), gen: Number(x[C.gen]) || 0, mail: String(x[C.mail] || ''), role: String(x[C.role] || ''), team: String(x[C.team] || ''), bd: String(x[C.bd] || ''), bk: String(x[C.bk] || ''), rank: String(x[C.rank] || '') }; }
+function title_(x) { return [x.rank, x.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join('/'); }  // 직급/직책
 function byNo_(no) { return rows_().map(view_).filter(function (x) { return no && x.no === no; })[0] || null; }
 function cell_(x, col, v) { sheet_().getRange(x.n, col + 1).setValue(v); }
 function setPw_(x, p) { var s = rand_(); sheet_().getRange(x.n, C.salt + 1, 1, 3).setValues([[txt_(s), txt_(hash_(s, p)), x.gen + 1]]); }

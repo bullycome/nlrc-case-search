@@ -39,7 +39,7 @@ function opMembers_(c) {
   var P = opPerms_();
   return { ok: true, members: rows_().map(view_).map(function (x) {
     var p = P.filter(function (y) { return y.no === x.no; })[0] || {};
-    return { no: x.no, id: x.id, name: x.name, team: x.team, role: x.role, st: x.st, see: !!p.see, dl: !!(p.see && p.dl) };
+    return { no: x.no, id: x.id, name: x.name, team: x.team, role: title_(x), st: x.st, see: !!p.see, dl: !!(p.see && p.dl) };
   }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }) };
 }
 // 다운로드를 허용하면 검색도 허용합니다(찾지 못하면 받을 수 없으므로). 검색을 끄면 다운로드도 꺼집니다

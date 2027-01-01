@@ -49,7 +49,7 @@ const ctx0 = async o => { const c = await br.newContext({ viewport: { width: 128
 const locked = p => p.locator('#lock').isVisible(), opened = p => p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 });
 const said = (p, t) => p.waitForFunction(t => [...document.querySelectorAll('.mb-msg,.mb-wait')].some(e => e.textContent.includes(t)), t, { timeout: 15000 }).then(() => true, () => false);
 const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };
-const join = async (p, id, name, app, pw = 'pw1', more) => { await p.click('[data-mb=join]'); await p.fill('#mbApp', app); await p.fill('#mbName', name); await p.fill('#mbMail', 'a@example.com'); await p.fill('#mbRole', '노무사'); await p.fill('#mbTeam', '자문1팀'); await p.fill('#mbId', id); await p.fill('#mbPw', pw); await p.fill('#mbPw2', pw); await p.check('#mbT'); await p.check('#mbP'); if (more) await more(); await p.click('#mbForm [type=submit]'); };
+const join = async (p, id, name, app, pw = 'pw1', more) => { await p.click('[data-mb=join]'); await p.fill('#mbApp', app); await p.fill('#mbName', name); await p.fill('#mbMail', 'a@example.com'); await p.selectOption('#mbRank', '책임노무사'); await p.fill('#mbRole', '팀장'); await p.fill('#mbTeam', '자문1팀'); await p.fill('#mbId', id); await p.fill('#mbPw', pw); await p.fill('#mbPw2', pw); await p.check('#mbT'); await p.check('#mbP'); if (more) await more(); await p.click('#mbForm [type=submit]'); };
 const login = async (p, id, pw) => { if (!await p.locator('[data-mb=login][aria-selected=true]').count()) await p.click('[data-mb=login]'); await p.fill('#mbId', id); await p.fill('#mbPw', pw); await p.click('#mbForm [type=submit]'); };
 
 try {
@@ -68,8 +68,16 @@ try {
   const st = await c.storageState(), ses = st.cookies.find(x => x.name === 'nlrcLogin'); ok(ses && ses.expires === -1 && ses.value === '1', '쿠키는 브라우저를 닫으면 사라지는 종류이고 로그인 표가 들어 있지 않음');
   const c2 = await ctx0({ storageState: { cookies: [], origins: st.origins } }), q = await c2.newPage(); await q.goto(base); await q.waitForSelector('#mbForm'); ok(await locked(q) && !await q.evaluate(() => localStorage.getItem('nlrcMember')), '브라우저를 닫았다 열면(쿠키가 사라지면) 다시 로그인');
   ok(grid[1][10] === 'a@example.com' && grid[1][12] === '자문1팀', '가입할 때 이메일·직책·소속팀 저장');
+  ok(grid[0][15] === '직급' && grid[1][15] === '책임노무사' && /홍길동 님 책임노무사 \/ 팀장 \/ 자문1팀/.test(await p2.locator('#mbMe').innerText()), '이름 옆에 직급/직책/팀');
   await p2.click('#mbMe [data-a=info]'); await shot(p2, '9_내정보'); await p2.fill('#mbMail', 'b@example.com,c@example.com'); await p2.evaluate(() => { document.getElementById('mbMail').type = 'text'; }); await p2.click('[data-f=profile] [type=submit]'); ok(await said(p2, '이메일 주소를 확인'), '주소가 여럿이거나 틀리면 거절');
-  await p2.fill('#mbMail', 'b@example.com'); await p2.fill('#mbTeam', '자문2팀'); await p2.click('[data-f=profile] [type=submit]'); ok(await said(p2, '저장했습니다') && grid[1][10] === 'b@example.com' && grid[1][12] === '자문2팀', '내 정보에서 변경'); await p2.click('.mb-x');
+  await p2.fill('#mbMail', 'b@example.com'); await p2.fill('#mbTeam', '자문2팀'); await p2.click('[data-f=profile] [type=submit]'); ok(await said(p2, '저장했습니다') && grid[1][10] === 'b@example.com' && grid[1][12] === '자문2팀', '내 정보에서 변경');
+  { const star = async k => await p2.locator('label[for=' + k + '] .mb-rq').count(), save = () => p2.click('[data-f=profile] [type=submit]'); ok(await star('mbRank') && await star('mbTeam') && !await star('mbRole') && await p2.locator('.mb-rq').first().evaluate(e => getComputedStyle(e).color) === 'rgb(198, 40, 40)', '필수 칸에 빨간 *');
+    ok((await p2.locator('#mbRank option').allTextContents()).join() === '선택,담당노무사,책임노무사,수석노무사,준파트너,파트너보,파트너', '직급 여섯 가지');
+    await p2.fill('#mbTeam', ''); await save(); ok(await p2.locator('#mbTeam:invalid').count() === 1 && grid[1][12] === '자문2팀', '준파트너 미만은 팀이 비면 저장 안 됨');
+    await p2.selectOption('#mbRank', '준파트너'); await p2.fill('#mbRole', ''); ok(!await star('mbTeam'), '준파트너부터는 팀이 선택'); await save(); await p2.waitForFunction(() => /님 준파트너$/.test(document.querySelector('#mbMe [data-a=info]').innerText.trim())); ok(grid[1][15] === '준파트너' && grid[1][11] === '' && grid[1][12] === '', '팀과 직책 없이 저장, 이름 옆도 바로 바뀜'); await shot(p2, '9b_내정보_준파트너');
+    const tk = await p2.evaluate(() => localStorage.getItem('nlrcMember')), pf = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify({ t: 'profile', token: tk, agree: true, mail: 'b@example.com', role: '', team: '', ...o }) } })).ok;
+    ok(!pf({ rank: '' }) && !pf({ rank: '사장' }) && !pf({ rank: '수석노무사' }) && pf({ rank: '수석노무사', team: '자문2팀' }) && pf({ rank: '파트너' }), '저장소에서도 직급과 팀을 확인'); }
+  await p2.click('.mb-x'); grid[1][15] = ''; grid[1][11] = '파트너'; await p2.reload(); await opened(p2); ok(/직급 입력 필요/.test(await p2.locator('#mbMe').innerText()), '직급이 없는 회원에게 안내'); await p2.click('#mbMe [data-a=info]'); ok(await p2.inputValue('#mbRank') === '파트너' && await p2.inputValue('#mbRole') === '' && !await p2.isChecked('#mbPA'), '직책 칸에 적었던 직급을 옮겨 보여 주고 동의는 새로'); await p2.click('.mb-x');
   grid[1].length = 10; await p2.reload(); await opened(p2); ok(/입력 필요/.test(await p2.locator('#mbMe').innerText()), '전에 가입한 회원에게는 입력 안내');
   // 비밀번호 바꾸기: 다른 브라우저의 로그인은 풀림
   await login(q, 'hong', 'pw1'); await opened(q);

@@ -134,7 +134,7 @@ function wkAdmin_(r) {
   });
   else if (r.act !== 'adminWork') fail_('알 수 없는 요청입니다.');
   var Q = wkPerms_();
-  return { ok: true, grades: WK_GRADES, members: all.map(function (x) { var p = Q[x.no]; return { no: x.no, id: x.id, name: x.name, st: x.st, role: x.role, own: x.team, set: !!p, grade: p ? p.grade : '', team: p ? p.team : '' }; }) };
+  return { ok: true, grades: WK_GRADES, members: all.map(function (x) { var p = Q[x.no]; return { no: x.no, id: x.id, name: x.name, st: x.st, role: title_(x), own: x.team, set: !!p, grade: p ? p.grade : '', team: p ? p.team : '' }; }) };
 }
 // 탈퇴하거나 삭제된 회원의 권한을 지웁니다. 올린 업무는 남습니다(Code.gs 가 부름)
 function wkOut_(m) { locked_(function () { var p = wkPerms_()[m.no]; if (p) ofSheet_(WK_PERM).deleteRow(p.n); }); }

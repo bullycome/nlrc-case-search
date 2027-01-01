@@ -41,3 +41,11 @@
 .mb-bd .mb-ck{margin:8px 0 4px}#lock .mb-bd .mb-note{margin:0 0 6px;font-size:11.5px;line-height:1.6}
 .mb-bday{width:380px}.mb-bday .mb-c{padding:20px 24px 24px;text-align:center;font-size:14.5px}.mb-bday svg{width:132px;height:auto}
 .mb-bday p{margin:4px 0}.mb-bday .mb-day{margin-top:10px;color:var(--muted);font-size:13px}.mb-bday .mb-who{font-size:18px;line-height:1.5}.mb-bday .primary{margin-top:16px;padding:10px 34px}
+
+/* 필수 표시, 직급 칸, 이름 옆의 직급/직책/팀 */
+.mb-rq{margin-left:2px;color:var(--red);font-style:normal;font-weight:700}
+.mb-star{margin:0 0 8px;color:var(--muted);font-size:12px}.mb-star .mb-rq{margin:0}
+#mbForm label span,.mb-c label span{color:var(--muted);font-weight:400}
+#mbRank{display:block;box-sizing:border-box;width:100%;margin-bottom:9px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px}
+#mbMe em{margin-left:4px;color:var(--muted);font-size:12px;font-style:normal;font-weight:400}
+@media (max-width:900px){#mbMe{max-width:100%}#mbMe [data-a=info]{min-width:0;overflow:hidden;text-overflow:ellipsis}#mbMe [data-a=out]{flex:none}}
