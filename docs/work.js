@@ -39,7 +39,7 @@
         (D.grade === '일반' ? '' : '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p>') + (D.v ? '' : '<p class="wk-old">구글 코드를 새 버전으로 배포해야 바뀐 유형과 세분류로 등록할 수 있습니다.</p>') + '<span class="sh-msg" id="wkMsg" role="status"></span></div>' +
         '<div id="wkBox"></div><div class="lw-card wk-sec"><div id="wkBars"></div><div id="wkLoad"></div></div><div class="lw-card wk-sec" id="wkList"></div></div>';
       var r = $('#wkRoot'); r.addEventListener('click', click); r.addEventListener('change', change); r.addEventListener('submit', submit);
-      r.addEventListener('input', function (e) { if (e.target.dataset.f === 'q') { F.q = e.target.value; MAX = STEP; rows(); } else if (/^fee/.test(e.target.name)) total(); });
+      r.addEventListener('input', function (e) { if (e.target.dataset.f === 'q') { F.q = e.target.value; MAX = STEP; rows(); } else if (/^fee/.test(e.target.name)) total(); else if (e.target.name === 'con') same(); });
       paint(); if (msg) say(msg, true);
     });
   }
@@ -104,11 +104,17 @@
       '<label>유형<select name="type" required>' + opts(TYPES, v.type, '선택') + '</select></label><label>세분류' + subSel(v.type, v.sub) + '</label></div>' +
       inp('세부 업무 내용', 'title', v.title, ' required maxlength="200"') + '<div class="sh-row of-row">' + inp('회사명', 'co', v.co, ' maxlength="100"') + inp('관련기관', 'org', v.org, ' maxlength="100"') + '</div>' +
       '<div class="sh-row of-row">' + inp('착수금(원)', 'fee1', v.fee1, ' type="number" min="0" step="any"') + inp('완료금(원)', 'fee2', v.fee2, ' type="number" min="0" step="any"') + '<label>총금액<input id="wkSum" readonly></label></div>' +
-      four('계약자', 'con', v.con) + four('수행자', 'per', v.per) + '<label>비고<textarea name="memo" rows="2" maxlength="500">' + esc(v.memo) + '</textarea></label>' +
+      four('계약자', 'con', v.con) + '<label class="wk-same"><input type="checkbox" id="wkSame">수행자를 계약자와 같게 채우기</label>' + four('수행자', 'per', v.per) + '<label>비고<textarea name="memo" rows="2" maxlength="500">' + esc(v.memo) + '</textarea></label>' +
       '<div class="sh-acts"><button type="submit" class="primary">' + (x ? '저장' : '등록') + '</button><button type="button" data-wk="close">닫기</button><span class="sh-msg" id="wkFm" role="status"></span></div></form>';
     total(); $('#wkBox').scrollIntoView({ block: 'nearest' }); $('#wkForm [name=title]').focus();
   }
   function subSel(t, v) { var a = SUBS[t] || []; return '<select name="sub"' + (a.length || v ? '' : ' disabled') + '>' + opts(a, v, t === '기타' ? '없음' : '선택') + '</select>'; }
+  // 「수행자를 계약자와 같게 채우기」: 선택하면 네 칸을 채우고, 계약자를 고치면 따라 바뀝니다. 수행자를 직접 고친 칸은 건드리지 않고, 선택을 풀면 고치지 않은 칸만 원래대로 돌립니다
+  function same(t) {
+    var b = $('#wkSame'), get = function (n) { return Array.prototype.slice.call($('#wkForm').querySelectorAll('[name=' + n + ']')); }, con = get('con'), per = get('per'); if (!b || !t && !b.checked) return;
+    if (t && b.checked) { b.was = per.map(function (i) { return i.value; }); b.put = b.was.slice(); }
+    per.forEach(function (i, k) { if (i.value === b.put[k]) i.value = b.put[k] = b.checked ? con[k].value : b.was[k]; });
+  }
   function total() { var f = $('#wkForm'); if (!f) return; var a = [f.elements.fee1.value, f.elements.fee2.value]; $('#wkSum').value = a[0] === '' && a[1] === '' ? '' : fee(a.reduce(function (s, x) { return s + (+x >= 1 ? +x : 0); }, 0)); }
   function submit(e) {
     e.preventDefault(); if (busy) return;
@@ -141,6 +147,7 @@
     var t = e.target;
     if (t.id === 'wkFile') { var f = t.files[0]; t.value = ''; if (f) read(f); return; }
     if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; MAX = STEP; if (t.dataset.f === 't') { F.s = ''; $('[data-f=s]').innerHTML = subs(); } bars(); return rows(); }
+    if (t.id === 'wkSame') return same(t);
     if (t.name === 'type') { $('#wkForm [name=sub]').outerHTML = subSel(t.value, ''); return; }
     if (t.dataset.xt) { var r = XL.rows[+t.dataset.xt].v; r.type = t.value; r.sub = ''; t.closest('tr').querySelector('[data-xs]').innerHTML = opts(SUBS[r.type] || [], '', '세분류 없음'); return; }
     if (t.dataset.xs) { XL.rows[+t.dataset.xs].v.sub = t.value; return; }
