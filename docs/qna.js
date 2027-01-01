@@ -26,14 +26,20 @@
   function build() {
     w = document.createElement('div'); w.className = 'wrap'; w.id = 'qnaWrap'; w.setAttribute('data-private', '');
     w.innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="qnQ" placeholder="질문 찾기" aria-label="질문 찾기"><div class="lw-seg" role="group" aria-label="질문 고르기">' + [['all', '전체'], ['open', '답변 기다리는 질문'], ['mine', '내 질문'], ['my', '내가 답한 질문']].map(function (x) { return '<button type="button" data-f="' + x[0] + '"' + (x[0] === 'all' ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><button type="button" class="primary" id="qnAsk">질문하기</button></div>' +
-      '<div class="lw-hint qn-hint"><span>다른 회원의 질문에 댓글을 달면 업로드 실적이 됩니다. <b>공개 댓글 1건, 비공개 댓글 0.5건</b>, 하루 최대 3건까지 인정됩니다.</span><span id="qnDay"></span></div></div><div id="qnBody"><div class="lw-card lw-empty">질문을 불러오는 중입니다.</div></div>';
+      '<div class="lw-hint qn-hint"><span id="qnRule"></span><span id="qnDay"></span></div></div><div id="qnBody"><div class="lw-card lw-empty">질문을 불러오는 중입니다.</div></div>';
     var b = document.querySelector('body > .wrap'); b.parentNode.insertBefore(w, b.nextSibling);
     w.addEventListener('click', click); w.addEventListener('submit', send);
     w.addEventListener('change', function (e) { if (e.target.name === 'priv') note(); });
     $('#qnQ').addEventListener('input', function () { Q = this.value; if (CUR) back(); else draw(); });
   }
   function say(t, ok) { var m = w.querySelector('.qn-say') || w.querySelector('.sh-msg'); if (m) { m.textContent = t; m.className = m.className.replace(/ ok/g, '') + (ok ? ' ok' : ''); } }
-  function day(d) { $('#qnDay').textContent = '오늘 인정된 실적 ' + d.today + '/' + d.max + '건'; }
+  // 그 댓글이나 질문에 주는 것. 시스템 관리자가 정한 값이고, 레벨이 없는 회원에게는 경험치를 적지 않습니다
+  var OLD = { '답변': 1, '조언': 0.5 };                            // 구글 코드가 옛 버전이면
+  function gives(d, k, f) { var v = M().me().lv, n = (d.give || OLD)[k], x = v && (d.per || v.per || {})[k]; f = f === undefined ? 1 : f; return [n ? '실적 ' + n * f + '건' : '', x ? '경험치 ' + Math.round(x * f) : ''].filter(Boolean).join(', '); }
+  function day(d) {
+    var a = [['답변', '공개 댓글'], ['조언', '비공개 댓글'], ['질문', '질문']].filter(function (x) { return gives(d, x[0]); }).map(function (x) { return x[1] + ' ' + gives(d, x[0]); }), com = gives(d, '답변') || gives(d, '조언');
+    $('#qnRule').innerHTML = a.length ? '<b>' + a.join(' / ') + '</b>. 하루 최대 ' + d.max + '건까지 인정됩니다.' : '다른 회원의 질문에 아는 내용을 답해 주세요.'; $('#qnDay').textContent = com ? '오늘 댓글로 인정된 양 ' + d.today + '/' + d.max + '건' : '';
+  }
   var PRIVACY = '회사명, 이름, 주민등록번호처럼 회사나 사람을 알아볼 수 있는 내용은 적지 마세요.';
   function draw() {
     if (CUR) return view(); var k = Q.replace(/\s/g, '').toLowerCase();
@@ -61,14 +67,14 @@
       '<h3 class="qn-h">댓글 ' + C.length + (CUR.hid ? ' <small>나에게 보이지 않는 비공개 댓글 ' + CUR.hid + '</small>' : '') + '</h3>' + (top.map(function (x) {
         return '<div class="lw-card qn-g">' + com(x) + C.filter(function (y) { return y.to === x.id; }).map(com).join('') + (REPLY === x.id ? reply(x) : '') + '</div>';
       }).join('') || '<div class="lw-card lw-empty">아직 댓글이 없습니다.' + (q.mine ? '' : ' 아는 내용이 있으면 답해 주세요.') + '</div>') +
-      (can('qna.com') ? '<form class="lw-card sh-form" id="qnCom" autocomplete="off"><h2>' + (q.mine ? '댓글 달기' : '답변하기') + '</h2><p>' + PRIVACY + ' 근거가 되는 법령·판례·행정해석의 링크를 함께 적으면 확인하기 쉽습니다.</p>' + (q.mine ? '' : '<div class="qn-pv"><label><input type="radio" name="priv" value="" checked><span><b>공개 댓글</b> 실적 1건<small>이 탭을 쓰는 모든 회원이 봅니다.</small></span></label><label><input type="radio" name="priv" value="1"><span><b>비공개 댓글</b> 실적 0.5건<small>질문한 사람과 나, 시스템 관리자만 봅니다.</small></span></label></div>') +
+      (can('qna.com') ? '<form class="lw-card sh-form" id="qnCom" autocomplete="off"><h2>' + (q.mine ? '댓글 달기' : '답변하기') + '</h2><p>' + PRIVACY + ' 근거가 되는 법령·판례·행정해석의 링크를 함께 적으면 확인하기 쉽습니다.</p>' + (q.mine ? '' : '<div class="qn-pv"><label><input type="radio" name="priv" value="" checked><span><b>공개 댓글</b> ' + gives(CUR, '답변') + '<small>이 탭을 쓰는 모든 회원이 봅니다.</small></span></label><label><input type="radio" name="priv" value="1"><span><b>비공개 댓글</b> ' + gives(CUR, '조언') + '<small>질문한 사람과 나, 시스템 관리자만 봅니다.</small></span></label></div>') +
         '<label>내용<textarea name="text" rows="5" maxlength="4000" required></textarea></label><div class="sh-acts"><button type="submit" class="primary">댓글 달기</button><span class="sh-meta" id="qnNote"></span><span class="sh-msg" role="status"></span></div></form>' : '');
     note(); saw(q.id, C.filter(function (x) { return !x.mine; }).map(function (x) { return x.at; }).sort().pop()); dot();
     var t = w.querySelector('.qn-ed textarea,.qn-re textarea'); if (t) t.focus();
   }
   function note() {
     var n = $('#qnNote'); if (!n || !CUR) return; if (CUR.q.mine) { n.textContent = '내 질문에 쓴 댓글은 실적에 들어가지 않습니다.'; return; }
-    var p = $('#qnCom [name=priv]:checked').value, left = CUR.max - CUR.today, g = Math.min(p ? .5 : 1, left); n.textContent = g > 0 ? '달면 실적 ' + g + '건이 바로 인정됩니다.' : '오늘 인정되는 ' + CUR.max + '건을 모두 채웠습니다. 댓글은 계속 달 수 있습니다.';
+    var k = $('#qnCom [name=priv]:checked').value ? '조언' : '답변', w = (CUR.give || OLD)[k] || (k === '조언' ? .5 : 1), g = Math.min(w, CUR.max - CUR.today); n.textContent = !gives(CUR, k) ? '' : g > 0 ? '바로 인정됩니다: ' + gives(CUR, k, g / w) : '오늘 인정되는 ' + CUR.max + '건을 모두 채웠습니다. 댓글은 계속 달 수 있습니다.';
   }
   function url(id) { if (/^#qna/.test(location.hash)) history.replaceState(null, '', '#qna' + (id ? '=' + id : '')); }
   function open(id) {
@@ -106,7 +112,7 @@
     busy = b.disabled = true; s('올리는 중입니다.', true); var spot = b.getBoundingClientRect();      // 화면을 다시 그리면 단추가 사라지므로 자리를 적어 둡니다
     call(o).then(function (d) {
       busy = false; ASK = false; EDIT = REPLY = ''; CUR = d; url(d.q.id); view(); if (o.act === 'add') { window.scrollTo(0, 0); took(d, spot); }
-      if (o.act === 'com') { took(d, spot); toast(d.got ? '댓글을 달았습니다. 업로드 실적 ' + d.got + '건이 인정되었습니다.' : d.q.mine ? '댓글을 달았습니다.' : '댓글을 달았습니다. 오늘 인정되는 실적을 모두 채워 실적은 더해지지 않았습니다.'); }
+      if (o.act === 'com') { took(d, spot); toast(d.got ? '댓글을 달았습니다. 업로드 실적 ' + d.got + '건이 인정되었습니다.' : d.q.mine || d.today < d.max || !gives(d, o.priv ? '조언' : '답변') ? '댓글을 달았습니다.' : '댓글을 달았습니다. 오늘 인정되는 한도를 채웠습니다.'); }
       else toast(o.act === 'add' ? '질문을 올렸습니다.' : '고쳤습니다.');
     }, function (x) { busy = b.disabled = false; s(why(x)); });
   }

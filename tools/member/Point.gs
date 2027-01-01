@@ -11,9 +11,9 @@
  *  - 승인은 관리자와 시스템 관리자만 합니다(News.gs 의 nwCan_). 누구인지는 로그인 표로 확인하고, 잠근 채로 다시 읽어 먼저 처리한 것만 남깁니다.
  *  - 적립 확인, 포인트를 쓸 수 있는 회원의 범위, 포인트 지급과 회수는 시스템 관리자만 합니다(회원 관리 비밀번호와 계정).
  */
-var PT_LOG = { name: '포인트 기록', head: ['기록번호', '시각', '회원번호', '이름', '구분', '포인트', '상태', '내용', '자료번호', '파일 확인값', '확장자', '크기(바이트)', '파일ID', '처리 시각'] };
+var PT_LOG = { name: '포인트 기록', head: ['기록번호', '시각', '회원번호', '이름', '구분', '포인트', '상태', '내용', '자료번호', '파일 확인값', '확장자', '크기(바이트)', '파일ID', '처리 시각', '인정 비율'] };
 var PT_ASK = { name: '의견서 다운로드 요청', head: ['요청번호', '요청 시각', '회원번호', '이름', '등록번호', '의견서', '사유', '상태', '처리한 사람', '처리 시각', '내려받은 시각', '시스템 관리자 결정', '종류'] };
-var PT_GIVE = { '자료': 1, '규정': 1, '의견서': 3, '답변': 1, '조언': 0.5 }, PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
+var PT_SELLS = ['all', 'see', 'off'];   // 포인트 다운로드·요청 범위: 모든 회원, 검색이 허용된 회원만, 받지 않음
 // 의견서마다(등록번호 * 는 모든 의견서의 기준) 시스템 관리자의 줄과 관리자의 줄을 따로 둡니다. 빈칸은 정하지 않음
 var PT_SET = { name: '의견서 차감 기준', head: ['등록번호', '정한 쪽', '공개', '읽기', '다운로드', '팀장·선임팀장 읽기', '팀장·선임팀장 다운로드', '바꾼 사람', '바꾼 시각'] };
 var PT_RATE = ['Y', 0.5, 2, 0, 1], PT_LEAD = ['팀장', '선임팀장'];                                    // 처음 값(노무사님 결정, 2027. 1. 1.)
@@ -39,43 +39,67 @@ function ptSell_() { var v = ptProp_('PT_SELL'); return PT_SELLS.indexOf(v) >= 0
 
 /* ---------- 기록 ---------- */
 function ptRows_() {
-  return ofRows_(PT_LOG).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), kind: String(x[4]), pt: Number(x[5]) || 0, st: String(x[6]), what: String(x[7]), doc: String(x[8]), hash: String(x[9]), ext: String(x[10]), size: Number(x[11]) || 0, file: String(x[12]), done: x[13] }; });
+  return ofRows_(PT_LOG).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), kind: String(x[4]), pt: Number(x[5]) || 0, st: String(x[6]), what: String(x[7]), doc: String(x[8]), hash: String(x[9]), ext: String(x[10]), size: Number(x[11]) || 0, file: String(x[12]), done: x[13], r: typeof x[14] === 'number' ? x[14] : '' }; });
 }
 function ptShow_(x) { return { id: x.id, at: iso_(x.at), who: x.who, kind: x.kind, pt: x.pt, st: x.st, what: x.what, file: !!x.file }; }
 function ptBal_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && x.st === '완료' ? x.pt : 0); }, 0); }
 // 잠근 뒤(locked_ 안)에서 부릅니다
 function ptPut_(m, kind, pt, st, what, o) {
   o = o || {};
-  ofSheet_(PT_LOG).appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no), txt_(m.name), kind, pt, st, txt_(what), txt_(o.doc || ''), txt_(o.hash || ''), o.ext || '', o.size || '', txt_(o.file || ''), st === '완료' ? new Date() : '']);
+  ofSheet_(PT_LOG).appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no), txt_(m.name), kind, pt, st, txt_(what), txt_(o.doc || ''), txt_(o.hash || ''), o.ext || '', o.size || '', txt_(o.file || ''), st === '완료' ? new Date() : '', o.r === undefined ? '' : o.r]);
 }
 function ptSt_(x, st) { var sh = ofSheet_(PT_LOG); sh.getRange(x.n, 7).setValue(st); sh.getRange(x.n, 14).setValue(new Date()); }
 function ptHash_(b) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b)); }
 function ptDup_(hash) { return ptRows_().some(function (x) { return x.hash === hash && x.st !== '취소'; }); }
 function ptMany_(m) { var t = Date.now() - 86400000; if (ptRows_().filter(function (x) { return x.no === m.no && /^(자료|규정)$/.test(x.kind) && x.at >= t; }).length >= PT_DAY) fail_('하루에 올릴 수 있는 수를 넘었습니다. 내일 다시 올려 주세요.'); }
-// 레벨. 인정받은 활동마다 정한 경험치(PT_EXP, 시스템 관리자가 바꿈)를 더해 정합니다. 따로 저장하지 않으므로 값을 바꾸면 지난 활동에도 적용됩니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
+// 레벨. 인정받은 활동마다 정한 경험치(PT_ACTS, 시스템 관리자가 바꿈)를 더해 정합니다. 따로 저장하지 않으므로 값을 바꾸면 지난 활동에도 적용됩니다. 실적을 써도 줄지 않고, 인정이 취소되면 빠지며, 시스템 관리자의 부여·회수는 넣지 않습니다
 var PT_STEP = [0, 30, 70, 120, 180, 260, 360, 480, 620, 800, 1000, 1250, 1550, 1900, 2300, 2800, 3400, 4000];      // 레벨마다 필요한 경험치. docs/level.js 의 계급장 수와 같아야 합니다
 function ptLevel_(e) { return PT_STEP.filter(function (x) { return e >= x; }).length; }
-var PT_EXP = { '자료': 10, '규정': 10, '의견서': 30, '답변': 10, '조언': 5, '질문': 0 };                                   // 처음 값
-function ptPer_() { var o = {}, s = {}; try { s = JSON.parse(ptProp_('PT_EXP') || '{}'); } catch (e) { } Object.keys(PT_EXP).forEach(function (k) { o[k] = typeof s[k] === 'number' ? s[k] : PT_EXP[k]; }); return o; }
-function ptPerSet_(v) {
-  var o = {}; Object.keys(PT_EXP).forEach(function (k) { var s = String(v && v[k] !== undefined ? v[k] : ''); if (!/^\d{1,4}$/.test(s) || +s > 1000) fail_('경험치는 0부터 1000까지의 정수로 적어 주세요.'); o[k] = +s; });
-  ptProp_('PT_EXP', JSON.stringify(o));
+// 활동마다 실적(p, 건)과 경험치(x)의 수치, 켜짐 여부(po, xo). 시스템 관리자가 한 표에서 바꿉니다(PT_ACTS). 실적은 그때의 값이 기록에 남고, 경험치는 늘 지금 값으로 셉니다
+var PT_BASE = { '자료': { p: 1, po: true, x: 10, xo: true }, '규정': { p: 1, po: true, x: 10, xo: true }, '의견서': { p: 3, po: true, x: 30, xo: true }, '답변': { p: 1, po: true, x: 10, xo: true }, '조언': { p: 0.5, po: true, x: 5, xo: true }, '질문': { p: 0.5, po: false, x: 5, xo: false } }, PT_CAP = 3;
+function ptIs_(k) { return Object.prototype.hasOwnProperty.call(PT_BASE, k); }
+function ptJson_(k) { try { return JSON.parse(ptProp_(k) || '{}') || {}; } catch (e) { return {}; } }
+var PT_NOW = null;
+function ptActs_() {
+  if (PT_NOW) return PT_NOW; var s = ptJson_('PT_ACTS'), old = ptJson_('PT_EXP'), o = {};        // PT_EXP: 경험치만 정하던 때의 값
+  Object.keys(PT_BASE).forEach(function (k) { var b = PT_BASE[k], v = (s.acts || {})[k], e = old[k]; o[k] = v || { p: b.p, po: b.po, x: typeof e === 'number' && e ? e : b.x, xo: typeof e === 'number' ? e > 0 : b.xo }; });
+  return PT_NOW = { acts: o, day: typeof s.day === 'number' ? s.day : PT_CAP };
 }
+function ptActSet_(r) {
+  var o = {}, half = function (v, lo) { var n = Number(v); return String(v) !== '' && n >= lo && n <= 1000 && n * 2 === Math.floor(n * 2); };
+  Object.keys(PT_BASE).forEach(function (k) {
+    var v = (r.acts || {})[k] || {}, x = Number(v.x); if (!half(v.p === undefined ? '' : v.p, 0.5)) fail_('실적은 0.5건부터 1000건까지 0.5건 단위로 적어 주세요. 주지 않으려면 표시를 끄면 됩니다.');
+    if (!/^\d{1,4}$/.test(String(v.x)) || x < 1 || x > 1000) fail_('경험치는 1부터 1000까지의 정수로 적어 주세요. 주지 않으려면 표시를 끄면 됩니다.');
+    o[k] = { p: Number(v.p), po: v.po === true, x: x, xo: v.xo === true };
+  });
+  if (!half(r.day === undefined ? '' : r.day, 0.5)) fail_('하루 한도는 0.5건부터 1000건까지 0.5건 단위로 적어 주세요.');
+  ptProp_('PT_ACTS', JSON.stringify({ acts: o, day: Number(r.day) })); PT_NOW = null;
+}
+function ptMap_(f, on) { var A = ptActs_().acts, o = {}; Object.keys(A).forEach(function (k) { o[k] = A[k][on] ? A[k][f] : 0; }); return o; }
+function ptGives_() { return ptMap_('p', 'po'); }
+function ptPer_() { return ptMap_('x', 'xo'); }
+// 인정한 비율. 하루 한도 때문에 일부만 인정된 댓글은 1보다 작습니다. 이 칸이 생기기 전의 줄은 그때의 기준으로 셉니다
+function ptRatio_(x) { return x.r !== '' ? x.r : PT_BASE[x.kind].p ? x.pt / PT_BASE[x.kind].p : 1; }
 function ptExps_(R) {
-  var E = {}, P = ptPer_(), add = function (no, n) { if (no) E[no] = (E[no] || 0) + n; };
-  (R || ptRows_()).forEach(function (x) { if (PT_GIVE[x.kind] && x.st === '완료') add(x.no, P[x.kind] * x.pt / PT_GIVE[x.kind]); });      // 하루 한도 때문에 일부만 인정된 댓글은 그 비율만큼
-  if (P['질문'] && typeof qnQs_ === 'function') qnQs_().forEach(function (x) { add(x.no, P['질문']); });
+  var E = {}, P = ptPer_(); (R || ptRows_()).forEach(function (x) { if (x.no && ptIs_(x.kind) && x.st === '완료') E[x.no] = (E[x.no] || 0) + P[x.kind] * ptRatio_(x); });
   Object.keys(E).forEach(function (no) { E[no] = Math.round(E[no]); }); return E;
+}
+// 질문과 댓글처럼 바로 인정하는 활동. 하루 한도(댓글끼리, 질문끼리 따로) 안에서 적고 더해진 실적을 돌려줍니다. 잠근 뒤에 부릅니다
+function ptToday_(no, kinds, R) { var d = iso_(new Date()).slice(0, 10); return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && kinds.indexOf(x.kind) >= 0 && x.st !== '취소' && iso_(x.at).slice(0, 10) === d ? x.pt || ptRatio_(x) * PT_BASE[x.kind].p : 0); }, 0); }
+function ptNow_(m, kind, what, doc, kinds) {
+  var A = ptActs_(), a = A.acts[kind]; if (!a.po && !a.xo) return 0;
+  var w = a.po ? a.p : PT_BASE[kind].p, t = Math.max(0, Math.min(w, A.day - ptToday_(m.no, kinds))); if (!t) return 0;
+  ptPut_(m, kind, a.po ? t : 0, '완료', what, { doc: doc, r: t / w }); return a.po ? t : 0;
 }
 // 계급장과 레벨은 관리자, 시스템 관리자, 팀장, 선임팀장이 아닌 회원에게만 둡니다(노무사님 결정, 2027. 1. 1.). 경험치는 계속 쌓여 직책이 바뀌면 그때의 레벨이 나옵니다
 function ptRanked_(x) { return !!x && PT_LEAD.indexOf(x.role) < 0 && (typeof nwBadge_ !== 'function' || !nwBadge_(x.no, x.name) && !nwTopNo_(x.no, x.name)); }
 function ptLvs_(R) { var E = ptExps_(R), Y = {}; rows_().map(view_).forEach(function (x) { Y[x.no] = ptRanked_(x); }); return function (no) { return no && Y[no] ? ptLevel_(E[no] || 0) : 0; }; }
 function ptLv_(m, R) { if (!ptRanked_(m)) return null; var no = m.no, e = ptExps_(R)[no] || 0, n = ptLevel_(e); return { n: n, exp: e, from: PT_STEP[n - 1], next: PT_STEP[n] || 0, per: ptPer_() }; }
 // 활동으로 인정받은 실적의 합(쓴 것과 부여·회수는 빼고). 화면이 「+실적」을 띄우는 데 씁니다
-function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && PT_GIVE[x.kind] && x.st === '완료' ? x.pt : 0); }, 0); }
+function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && ptIs_(x.kind) && x.st === '완료' ? x.pt : 0); }, 0); }
 function ptMe_(m) {
   var R = ptRows_();
-  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: PT_GIVE, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
+  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_) };
 }
 
 /* ---------- 올리기 ---------- */
@@ -88,7 +112,7 @@ function ptShare_(m, r) {
   if (!d.ok) fail_(d.error || '자료 저장소가 받지 않았습니다.');
   return locked_(function () {
     if (ptDup_(hash)) return { ok: true, pt: 'dup' };
-    ptPut_(m, '자료', PT_GIVE['자료'], '대기', clean_(r.title, 80), { hash: hash, ext: ext, size: b.length }); return { ok: true, pt: 'wait' };
+    ptPut_(m, '자료', ptGives_()['자료'], '대기', clean_(r.title, 80), { r: 1, hash: hash, ext: ext, size: b.length }); return { ok: true, pt: 'wait' };
   });
 }
 function ptCall_(o) {
@@ -117,7 +141,7 @@ function ptRule_(m, r) {
   return locked_(function () {
     if (ptDup_(hash)) fail_('이미 올린 파일입니다.');
     var f = ptDir_().createFile(Utilities.newBlob(b, 'application/octet-stream', opName_({ co: co, title: title, day: '' }, ext)));
-    try { ptPut_(m, '규정', PT_GIVE['규정'], '대기', co + ' / ' + title, { hash: hash, ext: ext, size: b.length, file: f.getId() }); } catch (e) { f.setTrashed(true); throw e; }
+    try { ptPut_(m, '규정', ptGives_()['규정'], '대기', co + ' / ' + title, { r: 1, hash: hash, ext: ext, size: b.length, file: f.getId() }); } catch (e) { f.setTrashed(true); throw e; }
     return { ok: true, pt: 'wait' };
   });
 }
@@ -130,7 +154,7 @@ function ptOwn_(author, name) { var k = function (s) { return String(s).replace(
 function ptOpinion_(m, id, f, b, ext) {
   if (!ptOwn_(f.author, m.name)) return 'other';
   var h = ptHash_(b); if (ptDup_(h)) return 'dup';
-  ptPut_(m, '의견서', PT_GIVE['의견서'], '대기', f.title, { doc: id, hash: h, ext: ext, size: b.length }); return 'wait';
+  ptPut_(m, '의견서', ptGives_()['의견서'], '대기', f.title, { r: 1, doc: id, hash: h, ext: ext, size: b.length }); return 'wait';
 }
 // 의견서를 지우면 차감 기준도 지웁니다
 function ptSetGone_(id) { var d = ptSet_()[id] || {}; [d.top, d.mgr].filter(Boolean).map(function (x) { return x.n; }).sort(function (a, b) { return b - a; }).forEach(function (n) { ofSheet_(PT_SET).deleteRow(n); }); }
@@ -295,7 +319,7 @@ function ptAdmin_(r) {
     var y = ptRows_().filter(function (x) { return r.id && x.id === r.id && x.file; })[0]; if (!y) fail_('파일을 찾을 수 없습니다.');
     var f = DriveApp.getFileById(y.file); return { ok: true, name: f.getName(), data: Utilities.base64Encode(f.getBlob().getBytes()) };
   }
-  if (r.act === 'admexp') ptPerSet_(r.exp);
+  if (r.act === 'admact') ptActSet_(r);
   else if (r.act === 'admset') {
     if (PT_SELLS.indexOf(r.sell) < 0) fail_('읽고 받을 수 있는 회원을 선택해 주세요.');
     ptProp_('PT_SELL', r.sell);
@@ -303,7 +327,7 @@ function ptAdmin_(r) {
     var ids = Array.isArray(r.ids) ? r.ids : [];
     locked_(function () {
       ptRows_().forEach(function (x) {
-        if (ids.indexOf(x.id) < 0 || !PT_GIVE[x.kind] || !x.no) return;
+        if (ids.indexOf(x.id) < 0 || !ptIs_(x.kind) || !x.no) return;
         if (r.act === 'admok' && x.st === '대기') ptSt_(x, '완료'); else if (r.act === 'admno' && (x.st === '대기' || x.st === '완료')) ptSt_(x, '반려');
       });
     });
@@ -317,7 +341,7 @@ function ptAdmin_(r) {
   } else if (r.act === 'adm') { ptSettle_(); ptOld_(); }
   else fail_('알 수 없는 요청입니다.');
   var R = ptRows_(), B = {}; R.forEach(function (x) { if (x.st === '완료') B[x.no] = (B[x.no] || 0) + x.pt; });
-  return { ok: true, sell: ptSell_(), exp: ptPer_(), base: PT_EXP, log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
+  return { ok: true, sell: ptSell_(), acts: ptActs_().acts, day: ptActs_().day, base: PT_BASE, cap: PT_CAP, log: R.slice().reverse().filter(function (x, i) { return x.st === '대기' || i < 300; }).map(ptShow_),
     members: rows_().map(view_).filter(usable_).map(function (x) { return { no: x.no, name: x.name, id: x.id, team: x.team, bal: B[x.no] || 0 }; }) };
 }
 // 이 기능이 생기기 전에 본인이 작성해 올린 의견서도 확인 대기에 한 번 올립니다
@@ -328,7 +352,7 @@ function ptOld_() {
     opDocs_().forEach(function (x) {
       if (H[x.id] || !x.by || !ptOwn_(x.author, x.who)) return; var h = '';
       try { h = ptHash_(DriveApp.getFileById(x.file).getBlob().getBytes()); } catch (e) { }
-      if (!h || !ptDup_(h)) ptPut_({ no: x.by, name: x.who }, '의견서', PT_GIVE['의견서'], '대기', x.title, { doc: x.id, hash: h, ext: x.ext, size: x.size });
+      if (!h || !ptDup_(h)) ptPut_({ no: x.by, name: x.who }, '의견서', ptGives_()['의견서'], '대기', x.title, { r: 1, doc: x.id, hash: h, ext: x.ext, size: x.size });
     });
     ptProp_('PT_OLD', '1');
   });

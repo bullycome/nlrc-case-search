@@ -27,4 +27,5 @@
 .op-kind{display:inline-flex;gap:12px;font-size:14px}.op-kind label{display:inline-flex;gap:5px;align-items:center}.op-why .op-kind input{flex:none;width:auto}
 .pt-k{padding:1px 8px;border-radius:999px;background:#eef3ee;color:var(--brand);font-size:12px;font-style:normal}
 
-.pt-exp{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:8px 0;font-size:13.5px}.st-box .pt-exp input{width:72px;margin:0 0 0 4px;padding:7px 9px;font-size:13px;letter-spacing:0;text-align:center}
+.pt-exp{margin:8px 0 18px}.pt-exp table{max-width:640px}.st-box .pt-exp th[scope]{text-align:left;font-weight:700}.pt-exp th small{margin-left:8px;color:var(--muted);font-weight:400;font-size:12px}.pt-exp .b{display:flex;gap:8px;margin-top:10px}.pt-exp .t>.pt-v{margin-top:10px}
+.pt-v{display:inline-flex;gap:8px;align-items:center;font-size:13.5px;white-space:nowrap}.pt-v label{display:inline-flex;gap:5px;align-items:center}.st-box .pt-v input[type=number]{width:74px;margin:0;padding:6px 8px;font-size:13px;letter-spacing:0;text-align:center}.st-box .pt-v input[type=number]:disabled{background:#eff1ee;color:#a3a8a0}.st-box .pt-v input[type=checkbox]{width:auto;margin:0}

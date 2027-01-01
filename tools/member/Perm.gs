@@ -14,7 +14,9 @@ var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', '
   'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate'];
 // 관리자가 하는 일(공지 등록, 직책 지정, 다운로드 승인, 의견서 차감·공개). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
 var PM_MGR = ['mgr.note', 'mgr.title', 'mgr.ask', 'mgr.rate'];
-function pmMgr_(m, badge, key) { var p = pmOf_(m.no); return badge ? pmOk_(p.off, key) : p.on.indexOf('mgr') >= 0 && p.on.indexOf(key) >= 0; }
+// 의견서 열람 기준(PM_OFF)은 관리자에게도 처음에는 꺼져 있습니다(노무사님 결정, 2027. 1. 1.)
+var PM_OFF = ['mgr.rate'];
+function pmMgr_(m, badge, key) { var p = pmOf_(m.no); return badge ? pmOk_(p.off, key) && (PM_OFF.indexOf(key) < 0 || p.on.indexOf(key) >= 0) : p.on.indexOf('mgr') >= 0 && p.on.indexOf(key) >= 0; }
 var PM_ACT = {
   office: { submit: 'leave', outs: 'outing', rooms: 'outing', outadd: 'outing.add', outedit: 'outing.add', outdel: 'outing.add', docs: 'approve', decide: 'approve',
     worklist: 'work', workadd: 'work.add', workedit: 'work.add', workdel: 'work.add', workco: 'work.co', workcoadd: 'work.coedit', workcoset: 'work.coedit', workcodel: 'work.coedit' },
