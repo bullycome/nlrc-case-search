@@ -7,9 +7,10 @@
 /* 상단 */
 @media (min-width:901px){body.has-sidenav>header{box-sizing:border-box;min-height:86px}}
 #homeBtn{flex:none;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:1px solid #b9d6c1;border-radius:12px;background:#eaf5ed;color:var(--brand);cursor:pointer}#homeBtn svg{width:26px;height:26px}#homeBtn:hover{background:var(--brand);color:#fff}header .logo{cursor:pointer}
-#mnLine{display:none;flex:1;min-width:0;align-items:center;min-height:48px;padding-left:18px;border-left:1px solid var(--line);font-size:clamp(19px,1.9vw,27px);font-weight:800;line-height:1.3;letter-spacing:-.4px}
+@font-face{font-family:'East Sea Dokdo';src:url(vendor/eastsea/eastsea.woff2) format('woff2');font-display:swap}
+#mnLine{display:none;flex:1;min-width:0;align-items:center;min-height:48px;padding-left:18px;border-left:1px solid var(--line);font:400 clamp(25px,2.4vw,32px)/1.15 'East Sea Dokdo',Pretendard,sans-serif}
 .main-on #homeBtn,.main-on header .ttl,.main-on #asofTop{display:none}.main-on #mnLine{display:flex}
-#mnLine .wd{display:inline-block;white-space:nowrap}#mnLine .g{color:var(--brand)}#mnLine i{display:inline-block;font-style:normal;animation:mn-in 1s cubic-bezier(.2,.7,.2,1) both}#mnLine .x i{animation:mn-out .8s ease both}
+#mnLine .wd{display:inline-block;white-space:nowrap}#mnLine .g{color:var(--brand);font-size:1.125em}#mnLine i{display:inline-block;font-style:normal;animation:mn-in 1s cubic-bezier(.2,.7,.2,1) both}#mnLine .x i{animation:mn-out .8s ease both}
 @keyframes mn-in{from{opacity:0;filter:blur(9px);transform:scale(1.25)}to{opacity:1;filter:blur(0);transform:none}}@keyframes mn-out{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(9px)}}
 /* 영상과 인사말 */
 body.main-on{background:#fff}#mainWrap{max-width:none;padding:0 0 40px}
@@ -33,7 +34,7 @@ body.main-on{background:#fff}#mainWrap{max-width:none;padding:0 0 40px}
 .mn-b em{flex:none;padding:2px 10px;border-radius:99px;background:#eceee9;color:#4b4d49;font-size:13px;font-style:normal;font-weight:700;white-space:nowrap}.mn-b em.ok{background:var(--greenbg);color:#14693d}.mn-b em.now{background:var(--warnbg);color:#7a4f00}.mn-b em.late,.mn-b em.no{background:var(--redbg);color:#a32020}
 .ap li:not(.no),.lv li:not(.no){display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.ap li div{flex:1;min-width:0;overflow-wrap:anywhere}.ap strong{display:block;font-size:14.5px}.ap small{color:var(--muted);font-size:13px}.ap button{flex:none;margin:0;padding:6px 14px}.mn-b .off{margin:12px 0 0}.mn-b .off b{display:block}
 @media (max-width:1150px){.mn-g[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:900px){#sideNav .sn-home,#sideNav:has([data-mode=guide]) .sn-home{position:sticky;left:-8px;top:auto;flex:0 0 64px;width:64px;height:58px;margin:-6px 4px -6px -8px;gap:1px;padding:0}#sideNav .sn-home .ic svg,#sideNav:has([data-mode=guide]) .sn-home .ic svg{width:24px;height:24px}.sn-s{font-size:12px}#sideNav .sn-home .lb{display:none}#mnLine{flex-basis:100%;min-height:28px;padding:0;border:0;font-size:clamp(15px,4.6vw,20px)}
+@media (max-width:900px){#sideNav .sn-home,#sideNav:has([data-mode=guide]) .sn-home{position:sticky;left:-8px;top:auto;flex:0 0 64px;width:64px;height:58px;margin:-6px 4px -6px -8px;gap:1px;padding:0}#sideNav .sn-home .ic svg,#sideNav:has([data-mode=guide]) .sn-home .ic svg{width:24px;height:24px}.sn-s{font-size:12px}#sideNav .sn-home .lb{display:none}#mnLine{flex-basis:100%;min-height:28px;padding:0;border:0;font-size:clamp(18px,5.5vw,25px)}
 .mn-t,.mn-n,.mn-b{margin:0 16px}.mn-i{left:16px;max-width:calc(100% - 32px)}.mn-c{right:10px;bottom:6px}}
 @media (max-width:760px){.mn-w,.mn-g[data-n]{grid-template-columns:minmax(0,1fr)}.mn-w .day{min-height:0;padding:10px 8px;border-right:0}.mn-h{height:270px}.mn-h::before{background:rgba(255,255,255,.66)}.mn-i p{font-size:15px}.mn-n>div{flex-wrap:wrap;gap:2px 12px}}
 @media (prefers-reduced-motion:reduce){.mn-s.on,.mn-m svg,#mnLine i{animation:none!important}.mn-v{transition:none!important}}

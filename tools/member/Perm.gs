@@ -22,7 +22,8 @@ var PM_ACT = {
   chat: { put: 'chat.file', invite: 'chat.room' },
   opinion: { add: 'opinion.add', use: 'opinion.point', read: 'opinion.point', ask: 'opinion.point' },
   point: { share: 'share.up', rule: 'forms.up' },
-  qna: { add: 'qna.ask', com: 'qna.com' }
+  qna: { add: 'qna.ask', com: 'qna.com' },
+  form: { list: 'forms' }
 };
 
 /* ---------- 직급·직책별 기본값(노무사님 요청, 2027. 1. 2.) ---------- */
@@ -65,7 +66,7 @@ function pmOf_(no) { return pmMix_(pmRaw_(no), pmDef_(no)); }
 function pmOk_(off, key) { return [key, key.split('.')[0]].concat(key === 'work.coedit' ? 'work.co' : []).every(function (k) { return off.indexOf(k) < 0; }); }
 // 회원의 요청을 받기 전에 부릅니다(office_, chat_, opinion_). 막은 기능이면 여기서 멈춥니다
 function pmNeed_(m, part, r) {
-  var act = String(r.act || ''), t = PM_ACT[part], key = Object.prototype.hasOwnProperty.call(t, act) ? t[act] : part === 'office' ? '' : part;
+  var act = String(r.act || ''), t = PM_ACT[part], key = Object.prototype.hasOwnProperty.call(t, act) ? t[act] : part === 'office' ? '' : part === 'form' ? 'forms' : part;
   if (part === 'chat' && act === 'room' && r.group === true) key = 'chat.room';
   if (key && !pmOk_(pmOf_(m.no).off, key)) fail_('관리자가 허용하지 않은 기능입니다. 필요하면 관리자에게 요청해 주세요.', 'perm');
 }

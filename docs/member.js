@@ -305,6 +305,7 @@
     var p = pw || apw; if (!p) return Promise.reject(Object.assign(new Error(''), { code: 'auth' }));
     o.pw = p; return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
   }
+  function form(o) { o.t = 'form'; o.token = token(); return send(o); }                                    // 회원사 규정 및 서식(forms.js)
   function qna(o) { o.t = 'qna'; o.token = token(); return send(o); }                                     // 질문 탭(qna.js)
   function beacon(o) { o.t = 'news'; o.token = token(); if (navigator.sendBeacon) navigator.sendBeacon(API, new Blob([JSON.stringify(o)], { type: 'text/plain;charset=utf-8' })); }
   function office(o) { o.t = 'office'; o.token = token(); return send(o); }
@@ -361,6 +362,6 @@
     }
     if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { sign: sign, hello: hello, mount: mount, news: news, point: point, qna: qna, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { sign: sign, hello: hello, mount: mount, news: news, point: point, qna: qna, form: form, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();
