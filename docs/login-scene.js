@@ -58,9 +58,9 @@
   function fit() { if (lb.offsetHeight && lb.querySelector('[data-mb=login][aria-selected=true]')) lock.style.setProperty('--lbh', lb.offsetHeight + 'px'); }
   if (lb && window.ResizeObserver) new ResizeObserver(fit).observe(lb);
 
-  // 영상은 사건 자료(index.html 의 DATA_P)를 다 받은 뒤에 받기 시작합니다. 그동안은 같은 장면의 사진이 보입니다
+  // 영상은 첫 화면을 그린 뒤에 받기 시작합니다. 그동안은 같은 장면의 사진이 보입니다
   var free = false;
-  Promise.resolve(window.DATA_P).catch(function () { }).then(function () { free = true; if (closed) return; S.forEach(function (s) { if (s.ready) film(s); }); if (S[cur]) play(S[cur]); });
+  new Promise(function (ok) { if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok); }).then(function () { free = true; if (closed) return; S.forEach(function (s) { if (s.ready) film(s); }); if (S[cur]) play(S[cur]); });
   function load(s) {                                    // 지금 장면과 다음 장면만 받습니다
     if (s.ready) return; s.ready = true;
     var i = document.createElement('img'); i.alt = ''; i.src = s.o.img; s.d.appendChild(i);

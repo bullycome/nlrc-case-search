@@ -13,12 +13,12 @@
   var shown = false, w = null, line = null, MON = {}, week = 0, wbad = '';
   var HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.6V20h13V9.6"/><path d="M10 20v-5.5h4V20"/></svg>';
 
-  /* ---------- 상단 문구: 왼쪽부터 한 글자씩 흐렸다가 또렷해집니다 ---------- */
+  /* ---------- 상단 문구: 왼쪽부터 글자가 차례로 나타납니다. 글자마다 움직이면 화면이 느려지므로, 흰 막 하나가 왼쪽에서 오른쪽으로 걷힙니다 ---------- */
   var say = (function () {
     var t = 0;
     return function (k, out) {
       clearTimeout(t); if (!shown) { line.textContent = ''; return; } var n = 0;
-      line.innerHTML = '<span aria-hidden="true"' + (out ? ' class="x"' : '') + '>' + WORDS[k].split(' ').map(function (x) { return '<span class="wd' + (GREEN.test(x) ? ' g' : '') + '">' + Array.from(x).map(function (c) { return '<i style="animation-delay:' + GAP * n++ + 'ms">' + c + '</i>'; }).join('') + '</span>'; }).join(' ') + '</span>';
+      n = WORDS[k].length; line.innerHTML = '<span aria-hidden="true" class="ln' + (out ? ' x' : '') + '" style="--t:' + (out ? n * GAP * .6 : n * GAP) + 'ms">' + WORDS[k].split(' ').map(function (x) { return '<span class="wd' + (GREEN.test(x) ? ' g' : '') + '">' + esc(x) + '</span>'; }).join(' ') + '</span>';
       var next = (k + 1) % WORDS.length; t = setTimeout(function () { if (out || still) say(next); else say(k, true); }, out ? n * GAP + 800 : n * GAP + 900 + REST);
     };
   })();
@@ -27,20 +27,35 @@
   var S = [], cur = 0, t1 = 0, t2 = 0, stop = still;
   function hero() {
     var h = w.querySelector('.mn-h'), c = w.querySelector('.mn-c');
-    h.insertAdjacentHTML('afterbegin', SCENE.map(function (s, i) { return '<div class="mn-s' + (i ? '' : ' on') + '" aria-hidden="true"><img alt="" src="main-bg/' + s[0] + '.jpg"></div>'; }).join('') + '<div class="mn-v"></div>'); S = [].slice.call(h.querySelectorAll('.mn-s'));
+    h.insertAdjacentHTML('afterbegin', SCENE.map(function (s, i) { return '<div class="mn-s" aria-hidden="true"></div>'; }).join('') + '<div class="mn-v"></div>'); S = [].slice.call(h.querySelectorAll('.mn-s'));
     c.innerHTML = SCENE.map(function (s, i) { return '<button type="button" data-i="' + i + '" title="' + s[1] + '" aria-label="배경 사진: ' + s[1] + '"><i></i></button>'; }).join('') + '<button type="button" data-i="p"></button>';
     c.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'p') { stop = !stop; run(); } else go(+b.dataset.i); });
     document.addEventListener('visibilitychange', run);
+    // 화면에서 벗어나거나 다른 창을 쓰는 동안에는 움직임을 멈춥니다
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { h.classList.toggle('far', !e[e.length - 1].isIntersecting); }).observe(h);
+  }
+  // 사진은 다 받고 풀린 뒤에만 화면에 붙입니다. 받지 못한 사진은 물음표로 보이지 않게 아예 붙이지 않고 건너뜁니다. 파일 이름을 바꿔도 옛 화면이 찾는 옛 파일은 지우지 않습니다
+  function pic(i) {
+    var s = S[i]; if (s.job) return s.job;
+    return s.job = new Promise(function (ok) {
+      var m = new Image(); m.alt = ''; m.decoding = 'async';
+      m.onload = function () { var put = function () { if (!s.firstChild) s.appendChild(m); ok(true); }; if (m.decode) m.decode().then(put, put); else put(); };
+      m.onerror = function () { s.job = null; ok(false); }; m.src = 'main-bg/' + SCENE[i][0] + '.jpg';
+    });
   }
   // 세 사진이 모두 같은 방향, 같은 속도로 아주 천천히 흐릅니다(main.css 의 mn-p). 하얗게 덮인 동안에만 다음 사진으로 바꿉니다
   function run() {
     var on = shown && !document.hidden && me(); clearTimeout(t1); if (!S.length) return; w.querySelector('.mn-h').classList.toggle('hold', stop);
     w.querySelectorAll('.mn-c button').forEach(function (b) { if (b.dataset.i !== 'p') return b.setAttribute('aria-pressed', +b.dataset.i === cur); b.title = stop ? '배경 사진 움직이기' : '배경 사진 멈춤'; b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' + (stop ? 'M4 2l10 6-10 6z' : 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z') + '"/></svg>'; });
-    if (on && !stop) t1 = setTimeout(function () { go((cur + 1) % S.length); }, STAY);
+    if (on && !S[cur].classList.contains('on')) pic(cur).then(function (y) { if (y) S[cur].classList.add('on'); });
+    if (on && !stop) t1 = setTimeout(function () { pic((cur + 1) % S.length).then(function (y) { if (y) go((cur + 1) % S.length); else { var n = (cur + 2) % S.length; pic(n).then(function (z) { if (z && n !== cur) go(n); else run(); }); } }); }, STAY);
   }
   function go(i) {
-    clearTimeout(t1); clearTimeout(t2); var veil = w.querySelector('.mn-v'); veil.classList.add('on');
-    t2 = setTimeout(function () { S[cur].classList.remove('on'); cur = i; S[i].classList.add('on'); veil.classList.remove('on'); run(); }, still ? 0 : 1050);
+    clearTimeout(t1); clearTimeout(t2); var veil = w.querySelector('.mn-v');
+    pic(i).then(function (y) {
+      if (!y) return run(); veil.classList.add('on'); clearTimeout(t2);
+      t2 = setTimeout(function () { S.forEach(function (s, j) { s.classList.toggle('on', j === i); }); cur = i; veil.classList.remove('on'); run(); }, still ? 0 : 1050);
+    });
   }
 
   /* ---------- 이번 주 일정 ---------- */
