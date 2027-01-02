@@ -1,9 +1,10 @@
-// 왼쪽 탭 「회원사 규정 및 서식」(관리자 전용, 준비중). vault.js, share.js, rules-check.js 뒤, laws.js 보다 먼저 불러야 합니다.
-// 서류 원본과 본문은 노무사님 구글 드라이브의 비공개 폴더에만 있습니다(tools/vault/Code.gs). 비밀번호를 넣은 뒤에만 받아 와 이 화면의 메모리에 둡니다.
+// 왼쪽 탭 「회원사 규정 및 서식」. vault.js, share.js, rules-check.js 뒤, laws.js 보다 먼저 불러야 합니다.
+// 서류 원본과 본문은 노무사님 구글 드라이브의 비공개 폴더에만 있습니다(tools/vault/Code.gs). 이 화면의 메모리에만 둡니다.
+// 회원은 회원 저장소(tools/member/Form.gs)가 회사명을 이니셜로 바꿔 보낸 글을 읽고 비교만 합니다(RO). 올리기, 고치기, 지우기, 원본 내려받기는 비밀번호를 넣은 사람만 합니다.
 // 회사명과 서류 내용은 저장소, 브라우저 저장소, 이용 기록에 남기지 않고 다른 서비스로 보내지 않습니다. 본문 추출과 비교도 브라우저 안에서 합니다.
 (function () {
   'use strict';
-  var LD = null, PUB = window.NLRC_PUB, SEG = window.NLRC_PUB ? 'pub' : 'mine';                    // SEG: 회원사 자료(mine) · 공공기관 자료(pub)
+  var LD = null, RO = false, PUB = window.NLRC_PUB, SEG = window.NLRC_PUB ? 'pub' : 'mine';                    // SEG: 회원사 자료(mine) · 공공기관 자료(pub)
   var V = window.NLRC_VAULT, CHK = window.NLRC_RULES_CHECK, SHR = window.NLRC_SHARE;
   if (!V || !CHK) return;
   var KINDS = ['취업규칙', '단체협약', '근로계약서', '유연근무제 합의서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'], ADDED = ['단체협약', '유연근무제 합의서'];      // ADDED: 구글 쪽 코드가 모르는 종류라 메모의 첫 줄에 적습니다
@@ -69,7 +70,7 @@
   }
   function arts(id) {
     if (ARTS[id]) return ARTS[id];
-    var x = ITEMS.filter(function (y) { return y.id === id; })[0], m = masker(x.co);
+    var x = ITEMS.filter(function (y) { return y.id === id; })[0], m = x.ro ? String : masker(x.co);
     return (ARTS[id] = (TEXT[id] ? split(TEXT[id]) : []).map(function (a) { a.title = m(a.title); a.text = m(a.text); return a; }));
   }
   function headOf(x) { return x.title ? (x.no ? x.no + (/^제/.test(x.no) ? '(' + x.title + ')' : ' ' + x.title) : x.title) : x.no || x.extra || '본문'; }
@@ -111,7 +112,7 @@
   function unpack(m) { var x = /^업종: ?(.*)\n상시근로자수: ?(.*)\n비고: ?([\s\S]*)$/.exec(m || ''); return x ? [x[1], x[2], x[3]] : ['', '', m || '']; }
   function info(x) { return [x.biz, x.num ? '상시근로자 ' + x.num + (/\d$/.test(x.num) ? '명' : '') : '', x.mm].filter(Boolean).join(' · '); }
   // 화면에 쓰는 값(nm 회사, tt 제목, biz 업종, num 상시근로자수, mm 비고)을 붙입니다. co, title, memo 는 적은 그대로이고 저장할 때만 씁니다
-  function dress(x) { var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); var a = /^종류: (.+)(?:\n|$)/.exec(x.memo || ''); if (a && ADDED.indexOf(a[1]) >= 0) { x.kind = a[1]; x.memo = x.memo.slice(a[0].length); } var u = unpack(x.memo); x.biz = u[0]; x.num = u[1]; x.note = u[2]; x.mm = m(x.note); return x; }
+  function dress(x) { if (x.nm) { x.ro = 1; x.co = x.nm; x.title = x.tt; x.memo = x.note = x.mm = ''; return x; } var m = masker(x.co, true); x.nm = nick(x.co); x.ck = same(x.co); x.tt = m(x.title); var a = /^종류: (.+)(?:\n|$)/.exec(x.memo || ''); if (a && ADDED.indexOf(a[1]) >= 0) { x.kind = a[1]; x.memo = x.memo.slice(a[0].length); } var u = unpack(x.memo); x.biz = u[0]; x.num = u[1]; x.note = u[2]; x.mm = m(x.note); return x; }
 
   // ---------- 찾기 ----------
   // 띄어쓰기가 달라도 찾습니다
@@ -142,7 +143,10 @@
     $('fmMine').innerHTML = ''; if (SEG === 'mine') enter();
   }
   V.onLock(wipe);
-  function enter() { if (!ITEMS) V.gate($('fmMine'), '회원사 자료', load); }      // 회원사 자료만 비밀번호로 잠급니다. 공공기관 자료는 공개 자료라 바로 엽니다
+  // 회원은 비밀번호 없이 읽기만 합니다. 비밀번호를 넣어 둔 동안에는 관리 단추까지 나옵니다
+  function enter() { if (ITEMS) return; if (V.on()) return load(); if (M()) load(true); else V.gate($('fmMine'), '회원사 자료', load); }
+  function M() { var m = window.NLRC_MEMBER; return m && m.form && m.me() ? m : null; }
+  function manage() { LD = null; ITEMS = null; TEXT = {}; ARTS = {}; V.gate($('fmMine'), '회원사 자료 관리', function () { load(); }); }
   function frame() {
     w.innerHTML = (PUB ? '<div class="fm-seg" role="group" aria-label="자료 구분"><button type="button" data-act="seg" data-v="mine">회원사 자료</button><button type="button" data-act="seg" data-v="pub">공공기관 자료</button></div>' : '') + '<div id="fmMine"></div><div id="fmPub"></div>';
     seg(SEG);
@@ -153,14 +157,15 @@
     if (v === 'mine' && w.style.display === 'block') enter();
     if (v === 'pub') PUB.mount($('fmPub'), dlg, { esc: esc, ko: ko, uniq: uniq, ymd: ymd, flat: flat, terms: terms, reOf: reOf, hl: hl, cut: cut, headOf: headOf, top: top, RE: RE, years: years, yearOf: yearOf });
   }
-  function load() {
-    if (LD) return; var me = LD = {};                         // 불러오는 중에 자료 구분을 오가도 한 번만 부릅니다
+  function load(ro) {
+    ro = ro === true; if (LD) return; var me = LD = {};                         // 불러오는 중에 자료 구분을 오가도 한 번만 부릅니다
     $('fmMine').innerHTML = '<div class="lw-card lw-empty">서류를 불러오는 중입니다.</div>';
-    V.call({ t: 'list' }).then(function (d) {
+    (ro ? M().form({ act: 'list' }) : V.call({ t: 'list' })).then(function (d) {
       var u = bytes(d.z);
-      return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (LD !== me) return; LD = null; ITEMS = d.items.map(dress); TEXT = T; ARTS = {}; draw(); });
+      return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (LD !== me) return; LD = null; RO = ro; ITEMS = d.items.map(dress); TEXT = T; ARTS = {}; draw(); });
     }).catch(function (e) {
       if (LD !== me) return; LD = null;
+      if (ro && /알 수 없는 요청/.test(e.message)) return V.gate($('fmMine'), '회원사 자료', function () { load(); });      // 구글 코드가 옛 버전이면 전처럼 비밀번호로
       $('fmMine').innerHTML = '<div class="lw-card lw-empty">' + esc(e.message) + ' <button type="button" data-act="reload">다시 불러오기</button></div>';
     });
   }
@@ -169,7 +174,7 @@
   function draw() {
     $('fmMine').innerHTML = '<div class="panel"><div class="lw-top"><input type="search" id="fmQ" placeholder="조항 찾기: 예) 경조휴가, 수습 3개월, 비밀유지" aria-label="조항 찾기">' +
       '<select id="fmCo" aria-label="회사"></select><select id="fmKind" aria-label="서류 종류">' + opts(KINDS, '', '모든 서류') + '</select><select id="fmYear" aria-label="연도"></select>' +
-      '<button type="button" class="primary" data-act="cmp">각사별 비교</button><button type="button" data-act="up" id="fmUp" aria-expanded="false">서류 올리기</button><button type="button" data-act="lock">잠그기</button></div>' +
+      '<button type="button" class="primary" data-act="cmp">각사별 비교</button>' + (!RO ? '<button type="button" data-act="up" id="fmUp" aria-expanded="false">서류 올리기</button><button type="button" data-act="lock">잠그기</button>' : document.body.classList.contains('sys-off') ? '' : '<button type="button" data-act="manage">자료 관리</button>') + '</div>' +
       '<div class="lw-hint" id="fmHint"></div></div><div id="fmForm"></div><div id="fmList"></div>';
     $('fmQ').addEventListener('input', list);
     $('fmCo').addEventListener('change', list); $('fmKind').addEventListener('change', list); $('fmYear').addEventListener('change', list);
@@ -195,7 +200,7 @@
     var D = ITEMS.filter(function (x) { return (!co || x.ck === co) && (!kind || x.kind === kind) && (!yr || yearOf(x) === yr); }).sort(function (a, b) { return ko(a.nm, b.nm) || ko(a.ck, b.ck) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.at < b.at ? 1 : -1); });
     if (!q.length) {
       $('fmHint').textContent = ITEMS.length ? '회사 ' + uniq(D.map(function (x) { return x.ck; })).length + '곳, 서류 ' + D.length + '건' : '';
-      box.innerHTML = D.length ? D.map(card).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 서류가 없습니다.' : '아직 올린 서류가 없습니다. 「서류 올리기」로 등록해 주세요.') + '</div>';
+      box.innerHTML = D.length ? D.map(card).join('') : '<div class="lw-card lw-empty">' + (ITEMS.length ? '조건에 맞는 서류가 없습니다.' : '아직 올린 서류가 없습니다.' + (RO ? '' : ' 「서류 올리기」로 등록해 주세요.')) + '</div>';
       return;
     }
     var fq = q.map(flat), re = reOf(q), n = 0, docs = 0, html = '';
@@ -216,9 +221,9 @@
     return '<div class="fm-art"><div class="fm-h"><b>' + hl(headOf(a), re) + '</b>' + (a.extra ? '<span class="sh-meta">' + esc(a.extra) + '</span>' : '') + (a.key ? '<button type="button" class="fm-sm" data-act="cmp" data-art="' + i + '">각사별 비교</button>' : '') + '</div><div class="fm-tx">' + hl(cut(a.text, re), re) + '</div></div>';
   }
   function card(x) {
-    return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button><button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">관리</button></div>' +
+    return '<div class="lw-card fm-doc" data-id="' + esc(x.id) + '"><div class="fm-h"><h3>' + esc(x.nm) + ' <small>' + esc(x.tt) + '</small></h3><button type="button" data-act="view"' + (x.len ? '' : ' disabled') + '>전체 보기</button>' + (RO ? '' : '<button type="button" data-act="get">내려받기</button><button type="button" data-act="edit">관리</button>') + '</div>' +
       '<div class="sh-meta">' + meta(x) + '</div>' + (info(x) ? '<p>' + esc(info(x)) + '</p>' : '') +
-      (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다. 「관리」에서 본문을 붙여 넣으면 나옵니다.</div>' + (/^(pdf|jpe?g|png)$/.test(x.ext) ? '<div class="fm-scan"><button type="button" data-act="scan">스캔본 글자 읽기</button><span class="sh-msg" role="status"></span></div>' : '')) + '<div class="fm-edit"></div></div>';
+      (x.len ? '' : '<div class="fm-warn">글자를 읽지 못한 파일이라 검색과 비교에 나오지 않습니다.' + (RO ? '' : ' 「관리」에서 본문을 붙여 넣으면 나옵니다.') + '</div>' + (!RO && /^(pdf|jpe?g|png)$/.test(x.ext) ? '<div class="fm-scan"><button type="button" data-act="scan">스캔본 글자 읽기</button><span class="sh-msg" role="status"></span></div>' : '')) + '<div class="fm-edit"></div></div>';
   }
 
   // ---------- 올리기 ----------
@@ -536,7 +541,7 @@
       cols.push('<section class="fm-col"><h4>' + esc(x.nm) + '<small>' + esc(x.tt) + (x.day ? ' · ' + ymd(x.day) : '') + (info(x) ? '<br>' + esc(info(x)) : '') + (byOcr(x) ? '<br>스캔본에서 읽은 글(원본 확인)' : '') + '</small></h4>' + (r[1] ? '<div class="fm-warn">제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.</div>' : '') +
         r[0].map(function (a) { return '<div class="fm-art"><b>' + hl(headOf(a), re) + '</b><div class="fm-tx">' + hl(a.text, re) + '</div></div>'; }).join('') + '</section>');
     });
-    $('cmBody').innerHTML = (cols.length ? '<div class="fm-send"><button type="button" data-send="forms">공유</button></div><div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '선택한 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
+    $('cmBody').innerHTML = (cols.length ? (RO ? '' : '<div class="fm-send"><button type="button" data-send="forms">공유</button></div>') + '<div class="fm-cols">' + cols.join('') + '</div>' : '<div class="lw-empty">' + (D.length ? '비교할 조항이 없습니다. 조항이나 회사를 바꿔 보세요.' : CMP.biz.length || CMP.size || CMP.year ? '선택한 업종, 상시근로자수, 연도에 맞는 서류가 없습니다.' : '비교할 서류가 없습니다.') + '</div>') +
       (none.length ? '<div class="fm-none">조항을 찾지 못한 서류: ' + none.map(function (x) { return esc(x.nm + ' ' + x.tt); }).join(', ') + '. 제목이나 표현이 다르면 찾지 못할 수 있으니 원문을 확인해 주세요.</div>' : '');
   }
 
@@ -552,8 +557,9 @@
     if (b.dataset.act === 'seg') return seg(b.dataset.v);
     if (b.dataset.act === 'close') return dlg.close();
     if (!ITEMS && b.dataset.act !== 'reload') return;
+    if (b.dataset.act === 'manage') return manage();
     var act = b.dataset.act, c = b.closest('[data-id]'), x = c && ITEMS && ITEMS.filter(function (y) { return y.id === c.dataset.id; })[0];
-    if (act === 'reload') return load();
+    if (act === 'reload') return enter();
     if (act === 'lock') return V.lock();
     if (act === 'up') return form();
     if (act === 'naver') return naver(x ? c.querySelector('[data-f="co"]').value || x.co : $('fmNewCo').value, b);

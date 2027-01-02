@@ -63,6 +63,7 @@ function doPost(e) {
       case 'news': return out_(news_(r));                      // 뉴스 바와 관리자 창(News.gs)
       case 'point': return out_(point_(r));                    // 포인트와 다운로드 승인(Point.gs)
       case 'qna': return out_(qna_(r));                        // 질문 탭(Qna.gs)
+      case 'form': return out_(form_(r));                      // 회원사 규정 및 서식(Form.gs)
       default: return out_({ ok: false, error: '알 수 없는 요청입니다.' });
     }
   } catch (err) {

@@ -1,6 +1,6 @@
 // 회원별 기능 권한: 탭과 탭 안의 기능을 관리자가 막으면 그 회원의 화면에서 숨깁니다. laws.js, member.js 보다 먼저 불러야 합니다.
 // 정하지 않은 회원은 모두 쓸 수 있습니다(지금까지와 같음). 정한 값은 구글 쪽(tools/member/Perm.gs)에 있고 로그인할 때 함께 받습니다.
-// lv: 'g' 는 구글 쪽에서도 막는 탭, 's' 는 자료가 공개 저장소에 있거나 저장소가 따로라 화면에서만 숨기는 탭, 'p' 는 화면에서 숨기고 자료는 따로 둔 비밀번호가 막는 탭
+// lv: 'g' 는 구글 쪽에서도 막는 탭, 's' 는 자료가 공개 저장소에 있거나 저장소가 따로라 화면에서만 숨기는 탭, 'm' 은 둘이 섞인 탭(회원사 자료는 구글이 막고 공공기관 자료는 화면에서만 숨김), 'p' 는 화면에서 숨기고 자료는 따로 둔 비밀번호가 막는 탭
 (function () {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -19,7 +19,7 @@
       ['guide', '지침/매뉴얼', 's', [['guide.dl', '공유 자료 원본 내려받기', '#guideWrap [data-act=file]'], send('guide')]],
       ['law', '노동관계법령', 's', [send('law')]],
       ['share', '업무자료 공유', 's', [['share.up', '자료 올리기', '#shUp,#shForm'], ['share.dl', '내려받기', '#shareWrap [data-act=get],#interpWrap [data-act=file]'], send('share')]],
-      ['forms', '회원사 규정 및 서식', 'p', [['forms.up', '회원사 규정 올리기', '#ruleWrap'], send('forms', '[data-send=forms],[data-send=pub]')]],
+      ['forms', '회원사 규정 및 서식', 'm', [['forms.up', '회원사 규정 올리기', '#ruleWrap'], send('forms', '[data-send=forms],[data-send=pub]')]],
       ['opinion', '법인 의견서', 'g', [['opinion.add', '올리기', '#opUp,#opForm'], ['opinion.see', '실적 없이 검색·본문 보기', ''], ['opinion.dl', '실적 없이 다운로드', ''], ['opinion.point', '업로드 실적으로 읽기·다운로드, 요청', '#opDlg [data-act=use],#opDlg [data-act=ask],#opDlg [data-act=read]']]],
       ['qna', '질문/답변', 'g', [['qna.ask', '질문하기', '#qnAsk'], ['qna.com', '댓글 달기', '#qnCom']]],
       ['bully', '직장내 괴롭힘 판례', 'p', []]]],
@@ -51,7 +51,7 @@
   }
 
   /* ---------- 시스템 관리: 권한 조정(시스템 관리 창, member.js 가 부름) ---------- */
-  var LV = { g: ['서버에서 차단', '끄면 구글 저장소가 요청을 거절합니다.'], s: ['화면에서만 숨김', '끄면 화면에서 사라집니다. 자료 자체를 막지는 못합니다.'], p: ['비밀번호 별도', '끄면 화면에서 사라집니다. 켜도 관리자 비밀번호가 있어야 자료가 열립니다.'] };
+  var LV = { g: ['서버에서 차단', '끄면 구글 저장소가 요청을 거절합니다.'], s: ['화면에서만 숨김', '끄면 화면에서 사라집니다. 자료 자체를 막지는 못합니다.'], m: ['회원사 자료는 서버에서 차단', '끄면 구글 저장소가 회원사 자료 요청을 거절합니다. 공공기관 자료는 공개 자료라 화면에서만 숨깁니다.'], p: ['비밀번호 별도', '끄면 화면에서 사라집니다. 켜도 관리자 비밀번호가 있어야 자료가 열립니다.'] };
   var GSAY = { '일반': '본인 업무만', '팀장': '본인과 같은 팀 일반 회원의 업무를 보고 수정', '파트너보': '모두 보기, 수정은 본인 것만', '준파트너': '모두 보기, 수정은 본인 것만', '파트너': '모두 보기, 수정은 본인 것만' };
   var NOTE = { '관리자': '이름표가 관리자인 회원', '준파트너 이상': '준파트너, 파트너보, 파트너', '선임팀장': '', '팀장': '', '담당노무사': '위의 어디에도 들지 않는 회원(책임노무사, 수석노무사 포함)' };
   var GO = '', SUB = 'g';                                       // GO: 직책 지정의 「권한 조정」에서 넘어온 회원, SUB: 보고 있는 탭(g 직급·직책별, m 개인별)
@@ -205,7 +205,7 @@
       if (k === 'work') return '조회 범위: ' + esc(d.grade || '일반') + (d.wteam && d.grade === '팀장' ? '(' + esc(d.wteam) + ')' : '') + '. ' + esc(GSAY[d.grade || '일반'] || '');
       if (k === 'approve') return d.lines.length ? '결재 순서에 들어 있는 팀: ' + esc(d.lines.join(', ')) : '';
       if (k === 'opinion' && !d.see && d.cost && !no('opinion.point')) return '업로드 실적으로 읽기 ' + d.cost[0] + '건, 다운로드 ' + d.cost[1] + '건(기본 기준)';
-      return k === 'forms' ? '「공공기관 자료」는 바로 열리고, 「회원사 자료」를 열려면 따로 정한 비밀번호가 필요합니다.' : '';
+      return k === 'forms' ? '회원사 자료는 읽기와 비교만 됩니다. 회사명은 이니셜로 나옵니다.' : '';
     };
     var M0 = window.NLRC_MEMBER, who = d.own ? '시스템 관리자' : [d.badge, d.rank, d.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / ') || '일반 회원', at = d.own ? -1 : d.groups ? d.groups.map(function (g) { return g.name; }).indexOf(d.grp) : d.badge ? 0 : d.role === '선임팀장' ? 2 : d.role === '팀장' ? 3 : ['준파트너', '파트너보', '파트너'].indexOf(d.rank) >= 0 ? 1 : 4;
     return '<section><h4>내 권한</h4><p class="pg-me">지금 <b>' + esc(who) + '</b>입니다. ' + (d.own ? '회원 권한과 모든 기준을 「시스템 코딩」에서 정합니다.' : '「개별 조정」은 관리자가 기본값과 다르게 정한 것입니다.') + '</p>' +
