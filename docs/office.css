@@ -131,7 +131,7 @@
   .of-d .n i{display:inline}
 }
 /* 결재가 끝난 휴가 */
-.of-off{margin-bottom:4px;padding:3px 7px;border-left:3px solid #8a5a00;border-radius:5px;background:#fdf3dc;color:#5c3d00;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}.of-pm .of-off,.of-wd .of-off{margin:0 2px 3px;padding:1px 5px;font-size:12px;font-weight:700}.of-key.off{border-color:#8a5a00}
+.of-off{margin-bottom:4px;padding:3px 7px;border-left:3px solid #8b908b;border-radius:5px;background:#eceeec;color:#111;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}.of-pm .of-off,.of-wd .of-off{margin:0 2px 3px;padding:1px 5px;font-size:12px;font-weight:700}.of-key.off{border-color:#8b908b}
 /* 같은 시간에 겹치는 일정: 동일한 미팅인지 묻는 창 */
 .of-same{width:640px;max-width:94vw;padding:24px 26px;border:0;border-top:4px solid #d9a514;border-radius:14px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.3)}.of-same::backdrop{background:rgba(15,22,40,.45)}.of-same h3{margin:0 0 8px;font-size:18px}.of-same p{margin:0 0 14px;font-size:14.5px;line-height:1.55}.of-same .w{margin:12px 0 0;padding:9px 12px;border-radius:8px;background:#fff6dd;font-size:13.5px}
 .of-same table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:14px}.of-same table th,.of-same table td{padding:8px 10px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;vertical-align:top;overflow-wrap:anywhere;cursor:default}.of-same thead td,.of-same tbody th{width:98px;color:var(--muted);font-weight:500}.of-same thead th{font-size:13.5px}.of-same .d td{font-weight:700}

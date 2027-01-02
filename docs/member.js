@@ -87,7 +87,7 @@
   function items(rank) { return rank === 'auto' ? '이메일, 소속팀' : rank ? '이메일, 직급, 직책(선택), 소속팀' : '이메일, 직책, 소속팀'; }
   // rank 는 구글 쪽 코드가 직급을 받을 수 있는지. 못 받으면 전처럼 직책과 소속팀을 모두 적습니다
   function profile(p, rank) {
-    if (rank === 'auto') return '<label for="mbMail">이메일' + RQ + '</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '"><label for="mbTeam">소속팀' + (p.free ? ' <span>(선택)</span>' : RQ) + '</label><input id="mbTeam" type="text" autocomplete="off" maxlength="40"' + (p.free === false ? ' required' : '') + ' list="mbTeams" value="' + esc(p.team) + '"><datalist id="mbTeams"></datalist>' + (p.free === undefined ? '<small>준파트너 이상은 비워도 됩니다.</small>' : '');
+    if (rank === 'auto') return '<label for="mbMail">이메일' + RQ + '</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '"><label for="mbTeam">소속팀' + (p.free ? ' <span>(선택)</span>' : RQ) + '</label><input id="mbTeam" type="text" autocomplete="off" maxlength="40"' + (p.free === false ? ' required' : '') + (p.tlock ? ' readonly' : '') + ' list="mbTeams" value="' + esc(p.team) + '"><datalist id="mbTeams"></datalist>' + (p.tlock ? '<small>팀장과 선임팀장의 소속팀은 직접 바꿀 수 없습니다. 바뀌었으면 관리자에게 알려 주세요.</small>' : '') + (p.free === undefined ? '<small>준파트너 이상은 비워도 됩니다.</small>' : '');
     var r = p.rank || '', role = p.role || ''; if (rank && !r && RANKS.indexOf(role) >= 0) { r = role; role = ''; }   // 전에 직책 칸에 적은 직급은 직급 칸으로 옮겨 보여 줍니다
     return '<label for="mbMail">이메일' + RQ + '</label><input id="mbMail" type="email" autocomplete="email" maxlength="100" required value="' + esc(p.mail) + '">' + (rank ? '<label for="mbRank">직급' + RQ + '</label><select id="mbRank" required><option value="">선택</option>' + RANKS.map(function (x) { return '<option' + (x === r ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' : '') +
       '<label for="mbRole">직책' + (rank ? ' <span>(선택)</span>' : RQ) + '</label><input id="mbRole" type="text" autocomplete="organization-title" maxlength="40"' + (rank ? '' : ' required') + ' value="' + esc(role) + '">' +
@@ -358,12 +358,20 @@
       var t = function (s) { return s ? s.slice(0, 16).replace('T', ' ') : ''; };
       w.innerHTML = '<h4>회원 관리</h4><div class="st-sum">회원 ' + d.items.length + '명' + (d.approve ? ', 승인 대기 ' + d.items.filter(function (x) { return x.st === '대기'; }).length + '명' : '') + '</div><div class="st-pane"><table class="st-days st-wide"><thead><tr><th>이름</th><th>아이디</th><th>소속팀, 직급/직책, 이메일</th><th>상태</th><th>가입</th><th>마지막 로그인</th><th></th></tr></thead><tbody>' +
         d.items.map(function (x) {
-          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td>' + ([x.team, x.role].filter(Boolean).map(esc).join(', ') + (x.mail ? '<br><small>' + esc(x.mail) + '</small>' : '') || '-') + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + (x.over ? '<br><small>기한 지나 막힘</small>' : x.until ? '<br><small>' + when(x.until) + '까지 사용</small>' : '') + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
-            (x.st === '정상' ? '<button type="button" data-a="stop">정지</button>' : '<button type="button" data-a="ok">' + (x.st === '대기' ? '승인' : '정지 해제') + '</button>') + '<button type="button" data-a="reset">임시 비밀번호</button><button type="button" data-a="del">삭제</button></td></tr>';
+          return '<tr data-no="' + esc(x.no) + '"><td>' + esc(x.name) + (n[x.name] > 1 ? ' <b class="mb-dup">같은 이름 ' + n[x.name] + '명</b>' : '') + '</td><td>' + esc(x.id) + '</td><td class="mb-tm">' + ([x.team, x.role].filter(Boolean).map(esc).join(', ') + (x.mail ? '<br><small>' + esc(x.mail) + '</small>' : '') || '-') + '</td><td class="' + (x.st === '정상' ? '' : x.st === '대기' ? 'st-wait' : 'st-no') + '">' + esc(x.st) + (x.over ? '<br><small>기한 지나 막힘</small>' : x.until ? '<br><small>' + when(x.until) + '까지 사용</small>' : '') + '</td><td>' + t(x.at) + '</td><td>' + t(x.last) + '</td><td class="st-act">' +
+            (x.st === '정상' ? '<button type="button" data-a="stop">정지</button>' : '<button type="button" data-a="ok">' + (x.st === '대기' ? '승인' : '정지 해제') + '</button>') + (d.teams ? '<button type="button" data-a="team">팀 조정</button>' : '') + '<button type="button" data-a="reset">임시 비밀번호</button><button type="button" data-a="del">삭제</button></td></tr>';
         }).join('') + (d.items.length ? '' : '<tr><td colspan="7">아직 회원이 없습니다.</td></tr>') + '</tbody></table></div><div class="st-err" role="status"></div>';
       w.querySelector('tbody').addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
+        var b = e.target.closest('button'); if (!b || !b.dataset.a) return;      // 팀을 적는 칸의 저장 단추는 아래 submit 에서
         var no = b.closest('tr').dataset.no, x = d.items.filter(function (i) { return i.no === no; })[0], a = b.dataset.a;
+        if (a === 'team') {
+          var c = b.closest('tr').querySelector('.mb-tm'), T = d.items.map(function (i) { return i.team; }).filter(function (v, i, L) { return v && L.indexOf(v) === i; }).sort();
+          b.disabled = true; c.innerHTML = '<form class="mb-tf"><input list="mbTL" maxlength="40" aria-label="' + esc(x.name) + ' 님의 소속팀" value="' + esc(x.team) + '"><datalist id="mbTL">' + T.map(function (v) { return '<option value="' + esc(v) + '">'; }).join('') + '</datalist><button type="submit" class="primary">저장</button><button type="button" data-a="tx">취소</button></form>';
+          var f = c.firstChild, q = f.querySelector('input'); q.focus(); q.select();
+          f.addEventListener('submit', function (v) { v.preventDefault(); var t = q.value.trim(); act({ act: 'team', no: no, team: t }).then(function () { var m = w.querySelector('.st-err'); if (apw && m && !m.textContent) { m.textContent = x.name + ' 님의 소속팀을 ' + (t ? '「' + t + '」(으)로 바꾸었습니다.' : '비웠습니다.'); m.classList.add('ok'); } }); });
+          return;
+        }
+        if (a === 'tx') return draw(d);
         // 되돌릴 수 없는 일은 단추를 한 번 더 누르게 합니다
         if ((a === 'del' || a === 'reset') && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = a === 'del' ? '정말 삭제' : '새로 발급'; return; }
         w.querySelectorAll('button').forEach(function (i) { i.disabled = true; });

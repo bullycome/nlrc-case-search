@@ -30,6 +30,8 @@
     ['관리자 권한', [
       ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.read', '의견서 열람(읽기) 승인', ''], ['mgr.down', '의견서 다운로드 승인', ''], ['mgr.line', '결재권자 설정', '']]]]]
   ];
+  // 관리자 기능의 처음 상태(tools/member/Perm.gs 의 pmFirst_ 와 같아야 합니다). lead: 열람 승인을 팀장·선임팀장이 맡는 구글 코드인지
+  function mgr0(g, k, lead) { var L = g === '팀장' || g === '선임팀장', M = g === '관리자'; return !lead ? M : k === 'mgr' ? M || L : k === 'mgr.read' ? L : M; }
   // 승인을 둘로 나누기 전의 mgr.ask 는 둘 다로 봅니다
   function old(a) { return (a || []).reduce(function (b, k) { return b.concat(k === 'mgr.ask' ? ['mgr.read', 'mgr.down'] : k); }, []); }
   var TABS = [], HIDE = {}; LIST.forEach(function (g) { g[1].forEach(function (t) { TABS.push(t); t[3].forEach(function (f) { HIDE[f[0]] = f[2]; }); }); });
@@ -68,15 +70,15 @@
     function keys(fn) { TABS.forEach(function (t) { [t].concat(t[3]).forEach(function (f) { fn(f[0]); }); }); }
     function grp(id) { return /^g:/.test(id) ? D.groups.filter(function (g) { return 'g:' + g.name === id; })[0] : null; }
     function who(no) { return D.members.filter(function (x) { return x.no === no; })[0]; }
-    function first(k, mgr, bully) { return k === 'bully' ? !!bully : /^mgr/.test(k) ? !!mgr : !/^opinion\.(see|dl)$/.test(k); }      // 아무것도 정하지 않았을 때의 상태
+    function first(k, g, bully) { return k === 'bully' ? !!bully : /^mgr/.test(k) ? mgr0(g, k, D.lead) : !/^opinion\.(see|dl)$/.test(k); }      // 아무것도 정하지 않았을 때의 상태
     function gval(g) {
       var v = { grade: g.grade === '일반' ? '' : g.grade, team: '', c0: g.cost ? String(g.cost[0]) : '', c1: g.cost ? String(g.cost[1]) : '' };
-      keys(function (k) { v[k] = k === 'opinion.see' ? g.see : k === 'opinion.dl' ? g.dl : g.off.indexOf(k) >= 0 ? false : g.on.indexOf(k) >= 0 || first(k, g.name === '관리자'); }); return v;
+      keys(function (k) { v[k] = k === 'opinion.see' ? g.see : k === 'opinion.dl' ? g.dl : g.off.indexOf(k) >= 0 ? false : g.on.indexOf(k) >= 0 || first(k, g.name); }); return v;
     }
     // 그 회원이 따르는 기본값. 저장된 직급·직책별 값에서 가져옵니다
     function def(x) {
       var g = D.groups && grp('g:' + x.grp), v = g ? gval(g) : { grade: '', team: '', c0: '', c1: '' };
-      keys(function (k) { if (!g) v[k] = first(k, x.badge, x.bully); else if (k === 'bully') v[k] = v[k] || !!x.bully; }); v.team = x.team || ''; return v;
+      keys(function (k) { if (!g) v[k] = first(k, x.badge ? '관리자' : x.grp, x.bully); else if (k === 'bully') v[k] = v[k] || !!x.bully; }); v.team = x.team || ''; return v;
     }
     function mval(x) {
       var d = def(x), v = { grade: x.grade, team: x.grade ? x.wteam : x.team, c0: x.cost ? String(x.cost[0]) : '', c1: x.cost ? String(x.cost[1]) : '' };
@@ -135,7 +137,7 @@
       var id = cur, g = D.groups && grp(id), x = g ? null : who(id), v = E[id], d = g ? null : def(x), off = [], on = [], o; if (!v || busy) return;
       var bad = [].some.call(el.querySelectorAll('[data-c]'), function (i) { return !i.validity.valid; }); if (bad) return say('실적은 0건부터 1000건까지 0.5건 단위로 적어 주세요.');
       // 회원은 기본값과 다른 것만, 직급·직책은 처음 상태와 다른 것만 보냅니다
-      keys(function (k) { if (/^opinion\.(see|dl)$/.test(k)) return; var b = g ? first(k, g.name === '관리자') : d[k]; if (!v[k] && b) off.push(k); else if (v[k] && !b) on.push(k); });
+      keys(function (k) { if (/^opinion\.(see|dl)$/.test(k)) return; var b = g ? first(k, g.name) : d[k]; if (!v[k] && b) off.push(k); else if (v[k] && !b) on.push(k); });
       if (!D.split) {                                             // 구글 코드가 옛 버전이면 둘을 따로 저장할 수 없습니다
         if (v['mgr.read'] !== v['mgr.down']) return say('구글 코드를 새 버전으로 배포하면 열람 승인과 다운로드 승인을 따로 정할 수 있습니다.');
         [off, on].forEach(function (a) { var i = a.indexOf('mgr.read'); if (i >= 0) a[i] = 'mgr.ask'; i = a.indexOf('mgr.down'); if (i >= 0) a.splice(i, 1); });
@@ -161,7 +163,7 @@
       var t = e.target, k = t.dataset.k, g = D && D.groups && grp(cur); if (busy || t.dataset.c) return;
       if (t.matches('.pm-cp')) { if (!t.value) return; var from = val(t.value), n = who(t.value).name; edit(function (v) { Object.keys(from).forEach(function (f) { if (f !== 'grade' && f !== 'team' && f !== 'bully' && !/^mgr/.test(f)) v[f] = from[f]; }); }); list(); paint(); return say(n + ' 님의 설정을 불러왔습니다. 업무 조회 범위, 팀, 괴롭힘 판례, 관리자 권한은 그대로입니다. 저장해야 적용됩니다.'); }
       if (t.matches('[data-g]')) { var s = t.value; edit(function (v) { v.grade = g && s === '일반' ? '' : s; }); }
-      else if (k) edit(function (v) { v[k] = t.checked; if (k === 'mgr' && t.checked && !(g ? g.name === '관리자' : who(cur).badge)) Object.keys(v).forEach(function (f) { if (/^mgr\./.test(f)) v[f] = true; }); if (k === 'opinion.dl' && t.checked) v['opinion.see'] = true; if (k === 'opinion.see' && !t.checked) v['opinion.dl'] = false; });   // 다운로드에는 검색이 필요합니다
+      else if (k) edit(function (v) { v[k] = t.checked; if (k === 'mgr' && t.checked && !(g ? g.name === '관리자' : who(cur).badge)) Object.keys(v).forEach(function (f) { if (/^mgr\./.test(f)) v[f] = D.lead && /팀장$/.test(g ? g.name : who(cur).grp) ? f === 'mgr.read' : true; }); if (k === 'opinion.dl' && t.checked) v['opinion.see'] = true; if (k === 'opinion.see' && !t.checked) v['opinion.dl'] = false; });   // 다운로드에는 검색이 필요합니다
       else return;
       list(); paint(); var f = k && $('.pm-m [data-k="' + k + '"]'); if (f) f.focus();
     };
@@ -180,7 +182,7 @@
 
   /* ---------- 내 정보의 「권한 안내」(member.js 가 부름) ---------- */
   // 내 권한과 직책별 설명 모두 구글 쪽의 지금 값으로 그립니다. 시스템 관리자가 「권한 조정」에서 기본값을 바꾸면 카드의 글도 따라 바뀝니다
-  var MGR = [['mgr.note', '공지사항 등록', '하단에 흐르는 공지와 로그인 팝업'], ['mgr.read', '의견서 열람(읽기) 승인', '본문을 읽겠다는 요청을 승인하거나 거부'], ['mgr.down', '의견서 다운로드 승인', '한 번 내려받겠다는 요청을 승인하거나 거부'], ['mgr.line', '결재권자 설정', '팀별 결재 순서']];
+  var MGR = [['mgr.note', '공지사항 등록', '하단에 흐르는 공지와 로그인 팝업'], ['mgr.read', '의견서 열람(읽기) 승인', '본문을 읽겠다는 요청을 승인하거나 거부. 팀장과 선임팀장은 자기 팀의 요청을 맡습니다'], ['mgr.down', '의견서 다운로드 승인', '한 번 내려받겠다는 요청을 팀과 관계없이 승인하거나 거부'], ['mgr.line', '결재권자 설정', '팀별 결재 순서']];
   function bare(n, c) { return { name: n, off: [], on: [], see: false, dl: false, grade: '', cost: c }; }
   function roles(d) {
     var R = d.rate, G = d.groups || (R ? [bare('관리자', R.base), bare('준파트너 이상', R.base), bare('선임팀장', R.lead), bare('팀장', R.lead), bare('담당노무사', R.base)] : ['관리자', '준파트너 이상', '선임팀장', '팀장', '담당노무사'].map(function (n) { return bare(n, null); }));
@@ -189,9 +191,9 @@
       var n = function (i) { return (i ? g.see && g.dl : g.see) || !g.cost[i] ? '업로드 실적 없이 가능' : '업로드 실적 ' + g.cost[i] + '건'; };
       if (g.see && g.dl) return ['의견서를 업로드 실적 없이 읽기·다운로드'];
       if (!g.cost) return [];
-      return ['의견서 읽기 ' + n(0) + ', 다운로드 ' + n(1) + '<small>' + (g.name === '담당노무사' ? '실적이 모자라면 관리자에게 요청해 승인받을 수 있습니다. 의견서마다 다르게 정해질 수 있습니다.' : '담당노무사는 읽기 ' + base[0] + '건, 다운로드 ' + base[1] + '건입니다. 의견서마다 다르게 정해질 수 있습니다.') + '</small>'];
+      return ['의견서 읽기 ' + n(0) + ', 다운로드 ' + n(1) + '<small>' + (g.name === '담당노무사' ? '실적이 모자라면 요청해 승인받을 수 있습니다. 의견서마다 다르게 정해질 수 있습니다.' : '담당노무사는 읽기 ' + base[0] + '건, 다운로드 ' + base[1] + '건입니다. 의견서마다 다르게 정해질 수 있습니다.') + '</small>'];
     };
-    var can = function (g, k) { return g.name === '관리자' ? need(k).every(function (x) { return g.off.indexOf(x) < 0; }) : need(k).every(function (x) { return g.on.indexOf(x) >= 0; }); };
+    var can = function (g, k) { return need(k).every(function (x) { return mgr0(g.name, x, d.lead) ? g.off.indexOf(x) < 0 : g.on.indexOf(x) >= 0; }); };
     var tail = function (g) { var L = g.off.filter(function (k) { return !/^mgr/.test(k) && (k.indexOf('.') < 0 || g.off.indexOf(k.split('.')[0]) < 0); }).map(function (k) { return name[k]; }).filter(Boolean); return L.length ? ['쓸 수 없는 기능<small>' + L.map(esc).join(', ') + '</small>'] : []; };
     var work = function (g) { var n = g.grade || '일반'; return g.off.indexOf('work') >= 0 ? [] : ['업무 현황 조회 범위: ' + esc(n) + '<small>' + esc(GSAY[n] || '') + '. 따로 정한 범위가 있으면 위의 「내 권한」에 나옵니다.</small>']; };
     G.forEach(function (g) { g.off = old(g.off); g.on = old(g.on); });

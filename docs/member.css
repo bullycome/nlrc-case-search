@@ -29,7 +29,7 @@
 .mb-c .tm-link{padding:0;border:0;background:none;color:var(--acc);text-decoration:underline}
 .mb-c .mb-ck input{width:auto;margin:0}.mb-c .mb-note{margin:2px 0 10px;color:var(--muted);font-size:12px}
 .mb-al{display:flex;gap:6px}.st-box .mb-al input{width:auto;flex:1;margin:0;text-align:left;letter-spacing:0}
-.mb-dup{color:#a15c00;font-size:11.5px}
+.mb-tf{display:flex;align-items:center;gap:6px;margin:0;min-width:260px}.st-box .mb-tf input{flex:1;width:110px;min-width:0;margin:0;padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:14px;text-align:left;letter-spacing:0}.st-box .mb-tf button{flex:none;width:auto;margin:0;padding:5px 12px;font-size:13.5px}.mb-dup{color:#a15c00;font-size:11.5px}
 #lock [hidden],.mb-dlg [hidden]{display:none!important}
 /* 휴대폰: 떠 있는 「이용약관」「시스템 관리」 단추가 입력칸을 가리지 않게 */
 @media (max-width:900px){#lock:not([style*="none"]):has(#mbBox)~#termsBtn{display:none}body:has(#lock:not([style*="none"]) #mbBox) #stAdminBtn{bottom:4px!important;right:8px!important}#lock .lb:has(#mbBox){padding-bottom:44px;max-height:92vh}}

@@ -12,11 +12,17 @@ var PM_SHEET = { name: '기능 권한', head: ['회원번호', '아이디', '이
 var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', 'work.coedit', 'approve', 'chat', 'chat.room', 'chat.file',
   'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.up', 'forms.send', 'opinion', 'opinion.add', 'opinion.point', 'qna', 'qna.ask', 'qna.com', 'bully',
   'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.read', 'mgr.down', 'mgr.line'];
-// 관리자가 하는 일은 공지 등록, 의견서 열람 승인(mgr.read), 의견서 다운로드 승인(mgr.down), 결재라인뿐입니다(노무사님 결정, 2027. 1. 1., 승인은 2027. 1. 2.에 둘로 나눔). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
+// 관리자가 하는 일은 공지 등록, 의견서 열람 승인(mgr.read), 의견서 다운로드 승인(mgr.down), 결재라인뿐입니다(노무사님 결정, 2027. 1. 1., 승인은 2027. 1. 2.에 둘로 나눔). 
 // 직책 지정과 의견서 열람 기준은 시스템 관리자만 합니다. 전에 저장한 줄에 남은 그 이름(mgr.title, mgr.rate)은 읽을 때 버립니다
 // 나누기 전에 저장한 mgr.ask 는 둘 다 정한 것으로 읽습니다(pmList_)
 var PM_MGR = ['mgr.note', 'mgr.read', 'mgr.down', 'mgr.line'];
-function pmMgr_(m, badge, key) { if (PM_MGR.indexOf(key) < 0) return false; var p = pmOf_(m.no); return badge ? pmOk_(p.off, key) : p.on.indexOf('mgr') >= 0 && p.on.indexOf(key) >= 0; }
+// 처음 상태(노무사님 요청, 2027. 1. 2.): 열람 승인은 팀장·선임팀장(자기 팀의 요청, Point.gs 의 ptSeen_), 나머지는 관리자. 그 밖의 회원과 일은 시스템 관리자가 따로 열어야 됩니다
+function pmFirst_(g, key) { return key === 'mgr' ? g === '관리자' || PM_LEAD.indexOf(g) >= 0 : key === 'mgr.read' ? PM_LEAD.indexOf(g) >= 0 : g === '관리자'; }
+function pmMgr_(m, badge, key) {
+  if (PM_MGR.indexOf(key) < 0) return false;
+  var p = pmOf_(m.no), g = badge ? '관리자' : (pmWho_()[m.no] || {}).g;
+  return ['mgr', key].every(function (k) { return pmFirst_(g, k) ? p.off.indexOf(k) < 0 : p.on.indexOf(k) >= 0; });
+}
 var PM_ACT = {
   office: { submit: 'leave', outs: 'outing', rooms: 'outing', outadd: 'outing.add', outedit: 'outing.add', outdel: 'outing.add', outsame: 'outing.add', docs: 'approve', decide: 'approve',
     worklist: 'work', workadd: 'work.add', workedit: 'work.add', workdel: 'work.add', worktask: 'work.add', workco: 'work.co', workcoadd: 'work.coedit', workcoset: 'work.coedit', workcodel: 'work.coedit' },
@@ -79,7 +85,7 @@ function pmChat_() { return function (x) { return pmOk_(pmOf_(x.no).off, 'chat')
 // groups: 직급·직책별 기본값. 숨긴 탭(괴롭힘 판례)이 있다는 것은 알리지 않습니다
 function pmMine_(m) {
   var p = pmOf_(m.no), o = opPermOf_(m.no), w = wkOf_(wkPerms_(), m.no), S = typeof ptSet_ === 'function' ? ptSet_() : null, hide = function (a) { return a.filter(function (k) { return k !== 'bully'; }); };
-  return { ok: true, off: p.off, on: p.on, see: o.see, dl: !!(o.see && o.dl), own: nwOwn_(m), badge: nwBadge_(m.no, m.name), role: m.role, rank: m.rank, grade: w.grade, wteam: w.team, grp: (pmWho_()[m.no] || {}).g || '',
+  return { ok: true, lead: true, off: p.off, on: p.on, see: o.see, dl: !!(o.see && o.dl), own: nwOwn_(m), badge: nwBadge_(m.no, m.name), role: m.role, rank: m.rank, grade: w.grade, wteam: w.team, grp: (pmWho_()[m.no] || {}).g || '',
     pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), lines: ofLines_().filter(function (x) { return x.steps.some(function (s) { return s.no === m.no; }); }).map(function (x) { return x.team; }),
     cost: S && ptCost_(S, '*', m), groups: pmShow_(S).map(function (g) { g.off = hide(g.off); g.on = hide(g.on); delete g.set; return g; }) };
 }
@@ -97,7 +103,7 @@ function pmAdmin_(r) {
   var P = {}, O = {}, W = wkPerms_(), line = {}, who = pmWho_();
   pmRows_().forEach(function (x) { P[x.no] = x; }); opPerms_().forEach(function (x) { O[x.no] = x; });
   ofLines_().forEach(function (x) { x.steps.forEach(function (s) { line[s.no] = 1; }); });
-  return { ok: true, split: true, grades: WK_GRADES, groups: pmShow_(typeof ptSet_ === 'function' ? ptSet_() : null), members: rows_().map(view_).map(function (x) {
+  return { ok: true, split: true, lead: true, grades: WK_GRADES, groups: pmShow_(typeof ptSet_ === 'function' ? ptSet_() : null), members: rows_().map(view_).map(function (x) {
     var p = P[x.no] || {}, o = O[x.no] || { see: null, dl: null }, w = W[x.no];
     return { no: x.no, id: x.id, name: x.name, team: x.team, role: title_(x), st: x.st, grp: who[x.no].g, off: p.off || [], on: p.on || [], see: o.see, dl: o.dl, cost: p.cost || ['', ''], grade: w ? w.grade : '', wteam: w ? w.team : '', badge: x.st === '정상' && !!(typeof nwBadge_ === 'function' ? nwBadge_(x.no, x.name) : rankOf_(x.name).badge), line: !!line[x.no] };
   }) };
@@ -111,7 +117,7 @@ function pmPick_(r) {
 }
 function pmChatOn_() { var f = pmChat_(); return rows_().map(view_).filter(f); }
 function pmGroupSave_(r) {
-  var g = String(r.g || ''), v = pmPick_(r), first = function (k) { return k === 'bully' ? false : k.split('.')[0] === 'mgr' ? g === '관리자' : true; };
+  var g = String(r.g || ''), v = pmPick_(r), first = function (k) { return k === 'bully' ? false : k.split('.')[0] === 'mgr' ? pmFirst_(g, k) : true; };
   if (PM_GROUPS.indexOf(g) < 0) fail_('직급·직책을 선택해 주세요.');
   var off = v.off.filter(first), on = v.on.filter(function (k) { return !first(k); }), see = r.see === true, was = pmChatOn_();      // 처음 상태와 다른 것만 적습니다
   locked_(function () {
