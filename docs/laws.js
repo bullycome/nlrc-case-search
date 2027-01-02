@@ -106,10 +106,12 @@
   // 「내부관리」의 네 탭은 office.js 가 화면을 만들고 window.NLRC_OFFICE 로 알려 줍니다. 다 열리면 office.js 의 READY 를 바꿉니다.
   var OFC = window.NLRC_OFFICE || null, INNER = OFC ? Object.keys(OFC.tabs) : [];
   INNER.forEach(function (m) { MODES[m] = { label: OFC.tabs[m], h1: OFC.tabs[m] }; });
-  function hashMode() { var h = location.hash.slice(1); return INNER.indexOf(h) >= 0 ? h : ''; }
+  function hashMode() { var h = location.hash.slice(1); return INNER.indexOf(h) >= 0 || h === 'case' || h === 'main' && MAIN ? h : ''; }
   // 왼쪽 메뉴에 나오는 차례. 화면이 없는 탭은 건너뜁니다. stats.js 의 TABS_FALLBACK 도 같은 차례로 둡니다.
   // 묶음은 내부관리, 업무관리(ORDER), 편의기능(EASY) 차례입니다.
   var has = function (m) { return MODES[m]; }, ORDER = ['interp', 'case', 'guide', 'law', 'share', 'forms', 'opinion', 'qna'].filter(has), EASY = ['rules', 'issue'].filter(has);
+  // 메인화면(main.js)은 메뉴 맨 위에 따로 둡니다. 로그인하면 이 탭이 먼저 열립니다
+  var MAIN = window.NLRC_MAIN || null; if (MAIN) MODES.main = { label: MAIN.label, h1: MAIN.label };
   var MODE = 'case', H1 = null, STATUS = null, P = window.NLRC_PERM;
   // 자동 업데이트가 마지막으로 확인한 시각: 법령은 laws/index.json 의 checkedAt, 사례는 status.json 의 cases.checkedAt 과
   // 사건 데이터의 fetchedAt 중 늦은 것(매일 갱신 작업이 status.json 에 확인 시각을 적습니다).
@@ -127,7 +129,7 @@
     if (MODE === 'law') v = IDX ? IDX.checkedAt : '';
     else if (MODE === 'issue') v = ISS ? ISS.checkedAt() : '';
     else if (MODE === 'interp') v = ITP.checkedAt();
-    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'forms' || MODE === 'opinion' || MODE === 'qna' || MODE === 'bully' || INNER.indexOf(MODE) >= 0) v = '';
+    else if (MODE === 'guide' || MODE === 'share' || MODE === 'rules' || MODE === 'forms' || MODE === 'opinion' || MODE === 'qna' || MODE === 'bully' || MODE === 'main' || INNER.indexOf(MODE) >= 0) v = '';
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     window.NLRC_HISTORY.show(el, MODE, v);                                    // 직접 올린 것까지 합친 최종 업데이트와 내역(history.js)
   }
@@ -141,7 +143,7 @@
     function item(m) {
       return '<button type="button" class="sn-item' + (m === 'case' ? ' on' : '') + '" data-mode="' + m + '" title="' + MODES[m].label + '"><span class="ic">' + ICON[m] + (OPENTAB.indexOf(m) >= 0 ? hid(mark) : '') + '</span><span class="lb">' + MODES[m].label.replace(/( ?\((?!준비중).*\)| 시스템)$/, '<span class="lx">$1</span>') + (OPENTAB.indexOf(m) >= 0 ? mark : '') + '</span></button>';
     }
-    nav.innerHTML = (INNER.length ? '<div class="sn-grp">내부관리</div>' + INNER.map(item).join('') + '<div class="sn-grp">업무관리</div>' : '') + ORDER.map(item).join('') + (EASY.length ? '<div class="sn-grp" id="snEasy">편의기능</div>' + EASY.map(item).join('') : '');
+    nav.innerHTML = (MAIN ? MAIN.button : '') + (INNER.length ? '<div class="sn-grp">내부관리</div>' + INNER.map(item).join('') + '<div class="sn-grp">업무관리</div>' : '') + ORDER.map(item).join('') + (EASY.length ? '<div class="sn-grp" id="snEasy">편의기능</div>' + EASY.map(item).join('') : '');
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add('has-sidenav');
     navTo();
@@ -155,7 +157,7 @@
     }, 800);
     H1 = $('modeName');
     document.addEventListener('nlrc-login', function (e) {                    // 로그인한 회원(member.js)
-      allow();
+      if (allow() && MAIN && !location.hash) setMode('main', true);
       var B = window.NLRC_BULLY; if (!B || BUL) return;
       B.mine(e.detail.id).then(function (y) {
         y = P.ok('bully') && (y || P.on('bully'));                            // 관리자가 개인별 권한에서 따로 켜거나 끈 경우
@@ -228,16 +230,18 @@
     Array.prototype.forEach.call(nav.children, function (b) {
       if (b.classList.contains('sn-grp')) { if (g) g.style.display = n ? '' : 'none'; g = b; n = 0; return; }
       if (!b.dataset.mode) return;
-      var y = P.ok(b.dataset.mode); b.style.display = y ? '' : 'none'; if (y) { n++; all++; }
+      var y = P.ok(b.dataset.mode); b.style.display = y ? '' : 'none'; if (y && b.dataset.mode !== 'main') { n++; all++; }
     });
     if (g) g.style.display = n ? '' : 'none';
     if (!P.ok(MODE) && all) { if (location.hash) P.deny(); setMode(firstTab(), true); }
+    if (!all && MAIN) { MAIN.show(false); nav.querySelector('[data-mode=main]').style.display = 'none'; var hb = $('homeBtn'); if (hb) hb.style.display = 'none'; }
     if (!all) { var d = document.createElement('div'); d.id = 'pmNone'; d.className = 'lw-card'; d.textContent = '쓸 수 있는 탭이 없습니다. 관리자에게 권한을 요청해 주세요.'; document.body.appendChild(d); document.querySelectorAll('body > .wrap').forEach(function (x) { x.style.display = 'none'; }); }
+    return all;
   }
-  function firstTab() { return ['case'].concat(ORDER, BUL ? 'bully' : [], EASY, 'chat', INNER).filter(function (m) { return MODES[m] && P.ok(m); })[0] || ''; }
+  function firstTab() { return ['main', 'case'].concat(ORDER, BUL ? 'bully' : [], EASY, 'chat', INNER).filter(function (m) { return MODES[m] && P.ok(m); })[0] || ''; }
 
   // 휴대폰 아래 메뉴에서 고른 탭이 보이게
-  function navTo() { var nv = $('sideNav'), ob = nv && nv.querySelector('.on'); if (ob && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = ob.offsetLeft - (nv.clientWidth - ob.offsetWidth) / 2; }
+  function navTo() { var nv = $('sideNav'), ob = nv && nv.querySelector('.on'); if (ob && nv.scrollWidth > nv.clientWidth) nv.scrollLeft = MODE === 'main' ? 0 : ob.offsetLeft - (nv.clientWidth - ob.offsetWidth) / 2; }
 
   function setMode(m, push) {
     if (!P.ok(m)) { P.deny(); var to = MODE !== m && P.ok(MODE) ? MODE : firstTab(); if (!to) return; m = to; push = true; }
@@ -257,6 +261,7 @@
     if (QNA) QNA.show(m === 'qna');
     if (BUL) BUL.show(m === 'bully');
     if (OFC) OFC.show(INNER.indexOf(m) >= 0 ? m : '');
+    if (MAIN) MAIN.show(m === 'main');
     var foot = $('foot'); if (foot) foot.style.display = m === 'case' ? '' : 'none';
     if (H1) H1.innerHTML = MODES[m].h1.replace(/\(.*?\)/g, '<small>$&</small>');   // 괄호 부분은 작고 가늘게
     var g = document.querySelector('#sideNav [data-mode=' + m + ']');          // 구역 이름은 메뉴에서 읽습니다
@@ -276,8 +281,7 @@
       else if (m === 'opinion' && !/^#opinion/.test(location.hash)) history.replaceState(null, '', '#opinion');
       else if (m === 'qna' && !/^#qna/.test(location.hash)) history.replaceState(null, '', '#qna');
       else if (m === 'bully' && !/^#bully/.test(location.hash)) history.replaceState(null, '', '#bully');
-      else if (INNER.indexOf(m) >= 0) history.replaceState(null, '', '#' + m);
-      else if (m === 'case' && /^#(leave|outing|work|approve|chat|law|issue|guide|interp|share|rules|forms|opinion|qna|bully)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+      else if (INNER.indexOf(m) >= 0 || m === 'main' || m === 'case') history.replaceState(null, '', '#' + m);
     }
     window.scrollTo(0, 0);
   }

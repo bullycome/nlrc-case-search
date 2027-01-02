@@ -9,7 +9,7 @@
   var md = function (s) { return +s.slice(5, 7) + '월 ' + +s.slice(8, 10) + '일(' + '일월화수목금토'[new Date(s + 'T00:00:00Z').getUTCDay()] + ')'; };
   var names = function (a) { return a.map(function (x) { return x + ' 님'; }).join(', '); };
   function call(o) { return M().news(o); }
-  function take(d) { D = d; draw(); return d; }
+  function take(d) { D = d; draw(); document.dispatchEvent(new CustomEvent('nlrc-news')); return d; }
 
   /* ---------- 뉴스 바 ---------- */
   function items() {
@@ -43,21 +43,16 @@
     }).catch(function () { });
   }
 
-  /* ---------- 팝업 공지와 오늘 브리핑 ---------- */
-  // 전체공지는 오늘 브리핑(brief.js) 맨 위에 나옵니다
-  // 로그인하면 한 번 띄웁니다. 새로 고칠 때는 아직 못 본 것만 띄우고(member.js 의 out 이 로그아웃할 때 비움), 「오늘 하루 보지 않기」는 이 브라우저에 회원별로 적습니다
+  /* ---------- 팝업 공지 ---------- */
+  // 전체공지는 메인화면(main.js)에 나옵니다. 메인화면이 아닌 탭이 열려 있을 때만 아직 못 본 것을 창으로 띄웁니다
+  // 본 것은 이 탭에 적고(member.js 의 out 이 로그아웃할 때 비움), 「오늘 하루 보지 않기」는 이 브라우저에 회원별로 적습니다
   var SEEN = 'nlrcPop';
   function popup() {
-    if (!window.NLRC_BRIEF) return plain();
-    var key = SEEN + ':' + M().me().id, S = box(sessionStorage, SEEN), T = box(localStorage, key), L = D.notes.filter(function (x) { return x.pop && !S[x.id] && T[x.id] !== D.day; });
-    window.NLRC_BRIEF.login(L, S.brief !== D.day && T.brief !== D.day, function (on) {
-      S.brief = D.day; L.forEach(function (x) { S[x.id] = 1; }); keep(sessionStorage, SEEN, S); if (!on) return;
-      var t = { brief: D.day }; D.notes.forEach(function (x) { if (x.pop && S[x.id]) t[x.id] = D.day; }); keep(localStorage, key, t);
-    }).then(function (ok) { if (!ok) plain(); });
+    if (!window.NLRC_MAIN || !window.NLRC_MAIN.shown()) return plain();
+    var S = box(sessionStorage, SEEN); D.notes.forEach(function (x) { if (x.pop) S[x.id] = 1; }); keep(sessionStorage, SEEN, S);
   }
   function box(s, k) { try { return JSON.parse(s.getItem(k)) || {}; } catch (e) { return {}; } }
   function keep(s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { } }
-  // 브리핑을 불러오지 못했을 때(구글 코드가 옛 버전일 때 포함)는 공지만 띄웁니다
   function plain() {
     var me = M().me(), key = SEEN + ':' + me.id, get = box, put = keep;
     var S = get(sessionStorage, SEEN), T = get(localStorage, key), L = D.notes.filter(function (x) { return x.pop && !S[x.id] && T[x.id] !== D.day; }); if (!L.length) return;
@@ -95,11 +90,11 @@
 
   /* ---------- 공지사항, 직책 지정(관리자 창과 시스템 관리 창에서 함께 씀) ---------- */
   function notes(el) {
-    el.innerHTML = '<h4>공지사항</h4><div class="st-sum">올린 공지는 모든 회원에게 보입니다. 보이는 곳을 공지마다 고를 수 있습니다.</div><form class="nw-f"><fieldset class="nw-w" hidden><legend>보이는 곳</legend><label><input type="radio" name="w" value="" checked> 하단에 흐르는 공지</label><label><input type="radio" name="w" value="1"> 로그인하면 팝업</label></fieldset><textarea name="t" maxlength="200" rows="2" required aria-label="공지 내용" placeholder="공지할 내용(200자까지)"></textarea><div><label>마지막 날 <input type="date" name="u"></label><small>비워 두면 지울 때까지 나옵니다.</small><button type="submit" class="primary">등록</button></div></form><div class="st-err" role="status"></div><ul class="nw-l"></ul>';
+    el.innerHTML = '<h4>공지사항</h4><div class="st-sum">올린 공지는 모든 회원에게 보입니다. 보이는 곳을 공지마다 고를 수 있습니다.</div><form class="nw-f"><fieldset class="nw-w" hidden><legend>보이는 곳</legend><label><input type="radio" name="w" value="" checked> 하단에 흐르는 공지</label><label><input type="radio" name="w" value="1"> 메인화면 전체공지</label></fieldset><textarea name="t" maxlength="200" rows="2" required aria-label="공지 내용" placeholder="공지할 내용(200자까지)"></textarea><div><label>마지막 날 <input type="date" name="u"></label><small>비워 두면 지울 때까지 나옵니다.</small><button type="submit" class="primary">등록</button></div></form><div class="st-err" role="status"></div><ul class="nw-l"></ul>';
     var say = function (t, ok) { var m = el.querySelector('.st-err'); m.textContent = t; m.classList.toggle('ok', !!ok); }, f = el.querySelector('form'), ul = el.querySelector('ul');
     var way = function () { var p = f.w.value === '1'; f.t.maxLength = p ? 1000 : 200; f.t.rows = p ? 5 : 2; f.t.placeholder = p ? '공지할 내용(1,000자까지, 줄을 바꿀 수 있습니다)' : '공지할 내용(200자까지)'; };
     f.addEventListener('change', function (e) { if (e.target.name === 'w') way(); });
-    var list = function () { ul.innerHTML = D.notes.map(function (x) { return '<li data-id="' + esc(x.id) + '"><div><p>' + esc(x.text) + '</p><small>' + esc([D.way ? x.pop ? '로그인 팝업' : '하단 공지' : '', x.by, x.at.slice(0, 16).replace('T', ' '), x.until ? x.until + '까지' : ''].filter(Boolean).join(', ')) + '</small></div>' + (x.lock ? '' : '<button type="button">지우기</button>') + '</li>'; }).join('') || '<li class="no">등록한 공지가 없습니다.</li>'; };
+    var list = function () { ul.innerHTML = D.notes.map(function (x) { return '<li data-id="' + esc(x.id) + '"><div><p>' + esc(x.text) + '</p><small>' + esc([D.way ? x.pop ? '전체공지' : '하단 공지' : '', x.by, x.at.slice(0, 16).replace('T', ' '), x.until ? x.until + '까지' : ''].filter(Boolean).join(', ')) + '</small></div>' + (x.lock ? '' : '<button type="button">지우기</button>') + '</li>'; }).join('') || '<li class="no">등록한 공지가 없습니다.</li>'; };
     f.addEventListener('submit', function (e) { e.preventDefault(); var b = f.querySelector('button'), p = f.w.value === '1'; if (!p && f.t.value.trim().length > 200) return say('하단에 흐르는 공지는 200자까지입니다.'); b.disabled = true; say('등록하는 중입니다.', true); call({ act: 'noteadd', text: f.t.value, until: f.u.value, pop: p }).then(function (d) { take(d); f.reset(); way(); list(); say('등록했습니다.', true); b.disabled = false; }, function (x) { say(x.message); b.disabled = false; }); });
     ul.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 지우기'; return; } b.disabled = true; call({ act: 'notedel', id: b.closest('li').dataset.id }).then(function (d) { take(d); list(); say('지웠습니다.', true); }, function (x) { say(x.message); b.disabled = false; }); });
     say('불러오는 중입니다.', true); call({ act: 'get' }).then(function (d) { take(d); f.querySelector('.nw-w').hidden = !d.way; list(); say(''); }, function (x) { say(why(x)); });
