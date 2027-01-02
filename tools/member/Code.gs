@@ -46,6 +46,7 @@ function doPost(e) {
   try { r = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (err) { return out_({ ok: false, error: '요청을 읽지 못했습니다.' }); }
   try {
     var bad = unset_(); if (bad) fail_(bad);
+    if (r.t !== 'info') ownerBack_();                          // 시스템 관리자 계정이 시트에서 지워졌거나 막혔으면 되살립니다
     switch (r.t) {
       case 'info': return out_({ ok: true, profile: true, birth: true, rank: 'auto' });   // 화면이 이메일·소속팀·생일 칸을 보일지 정하는 데 씁니다
       case 'join': return out_(join_(r));
@@ -117,7 +118,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', point: typeof point_ === 'function', qna: typeof qna_ === 'function', lv: typeof ptLv_ === 'function' ? ptLv_(m) : undefined, earn: typeof ptEarn_ === 'function' ? ptEarn_(m.no) : undefined, give: typeof ptGives_ === 'function' ? ptGives_() : undefined, profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { ownerKeep_(m.no); return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', point: typeof point_ === 'function', qna: typeof qna_ === 'function', lv: typeof ptLv_ === 'function' ? ptLv_(m) : undefined, earn: typeof ptEarn_ === 'function' ? ptEarn_(m.no) : undefined, give: typeof ptGives_ === 'function' ? ptGives_() : undefined, profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -131,7 +132,7 @@ function profile_(r) {
   if (r.agree !== true) fail_('이메일과 소속팀의 수집·이용에 동의해 주세요.');
   return locked_(function () {
     var n = byNo_(m.no).n; head_(); cell_({ n: n }, C.mail, txt_(f.mail)); cell_({ n: n }, C.team, txt_(f.team));
-    return { ok: true, profile: f };
+    ownerKeep_(m.no); return { ok: true, profile: f };
   });
 }
 // 이름에 맞는 직급(rank)과 직책(role). 표에 없는 이름은 '*' 줄을 따릅니다. labels 는 권한 이름을 화면에 적는 말
@@ -158,7 +159,7 @@ function birthOf_(r) {
 }
 function birth_(r) {
   var m = member_(r.token), b = birthOf_(r);
-  return locked_(function () { head_(); sheet_().getRange(byNo_(m.no).n, C.bd + 1, 1, 2).setValues([[b ? txt_(b.d) : '', b ? txt_(b.k) : '']]); return { ok: true, birth: b }; });
+  return locked_(function () { head_(); sheet_().getRange(byNo_(m.no).n, C.bd + 1, 1, 2).setValues([[b ? txt_(b.d) : '', b ? txt_(b.k) : '']]); ownerKeep_(m.no); return { ok: true, birth: b }; });
 }
 // 오늘(한국시간) 생일인 회원의 이름. 여기서 잘못되어도 로그인은 됩니다
 function bday_(m) {
@@ -195,13 +196,14 @@ function password_(r) {
   var m = member_(r.token); check_(m.id, derived_(r.p));
   var o = locked_(function () {
     var x = byNo_(m.no); setPw_(x, derived_(r.np));
-    m.gen = x.gen + 1; return { ok: true, token: token_(m) };  // 다른 기기의 로그인은 풀리고 이 브라우저만 이어집니다
+    m.gen = x.gen + 1; ownerKeep_(m.no); return { ok: true, token: token_(m) };  // 다른 기기의 로그인은 풀리고 이 브라우저만 이어집니다
   });
   chatEnd_(m, false); return o;
 }
 
 function leave_(r) {
   var m = member_(r.token); check_(m.id, derived_(r.p));
+  if (ownerSet_() && sys_(m)) fail_('이 계정은 탈퇴할 수 없습니다.');      // 시스템 관리자 본인에게만 나오는 말입니다
   var o = locked_(function () { sheet_().deleteRow(byNo_(m.no).n); return { ok: true }; });
   chatEnd_(m, true); return o;
 }
@@ -216,13 +218,60 @@ function ownerSet_() { var t = table_(); return !!ownerNo_() || Object.keys(t).s
 function sys_(m) {
   if (!ownerSet_()) return true;
   var no = ownerNo_(); if (no === m.no) return true;
-  if (no && byNo_(no)) return false;                                // 정해진 계정이 지워졌으면 다시 이름으로 찾습니다
+  if (no) return false;                                             // 한 번 정해지면 그 계정이 없어져도 같은 이름이 이어받지 못합니다(노무사님 요청, 2027. 1. 2.)
   if (!rankOf_(m.name).owner) return false;
   var k = function (s) { return String(s).replace(/\s/g, ''); };
   return m.st === '정상' || rows_().map(view_).filter(function (x) { return k(x.name) === k(m.name); }).length === 1;
 }
-// 계정을 잃어버렸을 때 Apps Script 편집기에서 직접 실행합니다. 고정된 계정이 풀리고, 표에 owner 로 적은 이름의 계정으로 다시 열면 그 계정으로 고정됩니다
-function resetOwner() { props_().deleteProperty('SYS_OWNER'); Logger.log('시스템 관리자 계정 고정을 풀었습니다. 새 계정으로 로그인해 「시스템 관리」를 여세요.'); }
+// 시스템 관리자의 줄을 스크립트 속성 SYS_COPY 에 적어 두었다가, 시트에서 지워지거나 정상이 아니게 되면 그대로 되살립니다(노무사님 요청, 2027. 1. 2.)
+// 비밀번호는 시트와 같이 암호화된 값뿐입니다. 여기서 잘못되어도 다른 회원의 이용은 막지 않습니다
+function ownerKeep_(no) {
+  try {
+    if (!no || no !== ownerNo_()) return;
+    var v = rows_().filter(function (x) { return String(x[C.no]) === no; })[0]; if (!v || String(v[C.st]).trim() !== '정상') return;
+    var s = JSON.stringify(v.map(function (x) { return x instanceof Date ? { d: x.getTime() } : x; })); if (props_().getProperty('SYS_COPY') !== s) props_().setProperty('SYS_COPY', s);
+  } catch (e) { console.error(e); }
+}
+function ownerBack_() {
+  try {
+    var no = ownerNo_(), s = no && props_().getProperty('SYS_COPY'); if (!s) return;
+    var fine = function () { var x = byNo_(no); return !!x && x.st === '정상'; }; if (fine()) return;
+    var v = JSON.parse(s).map(function (x) { return x && x.d ? new Date(x.d) : typeof x === 'string' && x ? txt_(x) : x; }); if (String(v[C.no]) !== txt_(no)) return;
+    locked_(function () { if (fine()) return; var x = byNo_(no); if (x) cell_(x, C.st, '정상'); else { head_(); sheet_().appendRow(v); } });
+  } catch (e) { console.error(e); }
+}
+// 비밀번호를 잊었을 때 Apps Script 편집기에서 직접 실행합니다. 실행 기록에 임시 비밀번호가 나오고, 전의 로그인은 모두 풀립니다. 사이트에서는 부를 수 없습니다
+function ownerRescue() {
+  var no = ownerNo_(); if (!no) { Logger.log('아직 고정된 시스템 관리자 계정이 없습니다.'); return; }
+  ownerBack_(); var m = byNo_(no); if (!m) { Logger.log('되살릴 사본이 없습니다. resetOwner 를 실행한 뒤 새 계정으로 다시 여세요.'); return; }
+  var pw = rand_().slice(0, 12); locked_(function () { setPw_(byNo_(no), pwKey_(m.id, pw)); ownerKeep_(no); });
+  CacheService.getScriptCache().remove('f:' + sha_(m.id)); Logger.log('아이디: ' + m.id + ' / 임시 비밀번호: ' + pw + ' (로그인한 뒤 「내 정보」에서 바로 바꾸세요)');
+}
+// 화면(member.js)이 비밀번호를 바꾸는 계산과 같은 PBKDF2(SHA-256, 250,000번)입니다. Utilities 를 25만 번 부르면 너무 느려 직접 셉니다
+function pwKey_(id, pw) {
+  var K = [], P = []; for (var n = 2; K.length < 64; n++) { for (var q = 2, ok = true; q * q <= n; q++) if (n % q === 0) { ok = false; break; } if (ok) { if (P.length < 8) P.push((Math.sqrt(n) % 1) * 4294967296 | 0); K.push((Math.cbrt(n) % 1) * 4294967296 | 0); } }
+  var w = new Int32Array(64), mix = function (h, b) {
+    for (var i = 0; i < 64; i++) {
+      if (i < 16) w[i] = b[i]; else { var x = w[i - 15], y = w[i - 2]; w[i] = w[i - 16] + w[i - 7] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ x >>> 3) + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ y >>> 10) | 0; }
+    }
+    var a = h[0], c = h[1], d = h[2], e = h[3], f = h[4], g = h[5], j = h[6], k = h[7];
+    for (i = 0; i < 64; i++) {
+      var t = k + ((f >>> 6 | f << 26) ^ (f >>> 11 | f << 21) ^ (f >>> 25 | f << 7)) + (f & g ^ ~f & j) + K[i] + w[i] | 0, u = ((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + (a & c ^ a & d ^ c & d) | 0;
+      k = j; j = g; g = f; f = e + t | 0; e = d; d = c; c = a; a = t + u | 0;
+    }
+    return [h[0] + a | 0, h[1] + c | 0, h[2] + d | 0, h[3] + e | 0, h[4] + f | 0, h[5] + g | 0, h[6] + j | 0, h[7] + k | 0];
+  };
+  var utf = function (s) { return unescape(encodeURIComponent(s)).split('').map(function (x) { return x.charCodeAt(0); }); };
+  var words = function (b) { var o = []; for (var i = 0; i < 16; i++) o.push((b[i * 4] || 0) << 24 | (b[i * 4 + 1] || 0) << 16 | (b[i * 4 + 2] || 0) << 8 | (b[i * 4 + 3] || 0)); return o; };
+  var end = function (b, len) { b.push(128); while (b.length % 64 !== 56) b.push(0); var z = len * 8; return b.concat(0, 0, 0, 0, z >>> 24 & 255, z >>> 16 & 255, z >>> 8 & 255, z & 255); };
+  var key = utf(pw), pad = function (v) { var b = []; for (var i = 0; i < 64; i++) b.push((key[i] || 0) ^ v); return mix(P, words(b)); }, A = pad(0x36), B = pad(0x5c);      // 임시 비밀번호는 64바이트보다 짧습니다
+  var tail = [-2147483648, 0, 0, 0, 0, 0, 0, 768], msg = utf('nlrc-member-v1:' + id).concat(0, 0, 0, 1), m = end(msg, 64 + msg.length), h = A;
+  for (var i = 0; i < m.length; i += 64) h = mix(h, words(m.slice(i, i + 64)));
+  var u = mix(B, h.concat(tail)), r = u.slice(); for (i = 1; i < 250000; i++) { u = mix(B, mix(A, u.concat(tail)).concat(tail)); for (var s = 0; s < 8; s++) r[s] ^= u[s]; }
+  return r.map(function (x) { return ('0000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+}
+// 시스템 관리자를 다른 계정으로 바꿀 때 Apps Script 편집기에서 직접 실행합니다. 고정된 계정이 풀리고, 표에 owner 로 적은 이름의 계정으로 다시 열면 그 계정으로 고정됩니다
+function resetOwner() { props_().deleteProperty('SYS_OWNER'); props_().deleteProperty('SYS_COPY'); Logger.log('시스템 관리자 계정 고정을 풀었습니다. 새 계정으로 로그인해 「시스템 관리」를 여세요.'); }
 
 /* ---------- 회원 관리 ---------- */
 function admin_(r) {
@@ -232,7 +281,8 @@ function admin_(r) {
   if (n >= FAIL_MAX) fail_('비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤 다시 해 주세요.', 'auth');
   if (String(r.pw || '') !== ADMIN_PASSWORD) { c.put('admin', String(n + 1), FAIL_SEC); fail_('회원 관리 비밀번호가 맞지 않습니다.', 'auth'); }
   c.remove('admin');
-  if (own && ownerNo_() !== m.no) props_().setProperty('SYS_OWNER', m.no);   // 처음 연 계정으로 고정
+  if (own && ownerNo_() !== m.no) { props_().setProperty('SYS_OWNER', m.no); }   // 처음 연 계정으로 고정
+  if (own) ownerKeep_(m.no);
   var hit = null;
   if (r.act && r.act !== 'list') locked_(function () {
     var x = hit = byNo_(String(r.no || '')); if (!x) fail_('회원을 찾을 수 없습니다.');
