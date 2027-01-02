@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="progress.css?v=20270103i">
 <link rel="stylesheet" href="qna.css?v=20270103b">
 <link rel="stylesheet" href="perm.css?v=20270104o">
-<link rel="stylesheet" href="main.css?v=20270104p">
+<link rel="stylesheet" href="main.css?v=20270104q">
 <style>
 :root{--bg:#f4f6f3;--card:#fff;--ink:#231f20;--muted:#6f706c;--line:#e2e6df;--dot:#c4cac0;--navy:#2a2627;--acc:#0b6a2d;--accbg:#e8f3ea;--brand:#076324;--brand2:#24a042;--red:#c62828;--redbg:#fdeceb;--green:#1b7f4b;--greenbg:#e6f4ec;--warn:#8a5a00;--warnbg:#fff4d6;--r:12px}
 *{box-sizing:border-box}
@@ -136,7 +136,7 @@ textarea{width:100%;height:110px;font:12px monospace}
 .src{font-size:11px;color:var(--muted)}
 a.lnk{color:var(--acc);cursor:pointer;text-decoration:underline;font-size:12px}
 #upd{font-size:12.5px;color:#3a4357}
-#loading{display:none;position:fixed;inset:0;background:rgba(244,246,243,.94);align-items:center;justify-content:center;z-index:99;font-size:16px;color:var(--navy)}
+#loading{display:none;position:fixed;inset:0;background:rgba(244,246,243,.94);left:58px;align-items:center;justify-content:center;z-index:99;font-size:16px;color:var(--navy)}@media (max-width:900px){#loading{left:0;bottom:58px}}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
 .opbox{display:flex;gap:16px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
 .opbox .opl{flex:0 0 190px;display:flex;flex-direction:column;gap:8px;justify-content:center}
@@ -160,7 +160,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 18px}
 </head>
 <body>
 <div id="lock"><div class="lb"><img src="logo-light.svg?v=20270101a" alt="홍익노무법인"><h2>자문업무 도우미</h2><p>홍익노무법인 구성원만 접속 가능합니다.<br>비밀번호를 입력해 주세요.</p><form id="lockForm" autocomplete="off"><input type="password" id="pw" placeholder="비밀번호"><button class="primary" type="submit" id="pwBtn">열기</button></form><div id="pwErr"></div><div class="tm-agree">「열기」를 누르면 <button type="button" class="tm-link" data-terms>이용약관</button>에 동의한 것으로 봅니다. 허락 없는 자동 수집과 AI를 통한 수집·반출·이용은 금지됩니다.</div></div></div>
-<div id="loading">판정 데이터를 여는 중입니다 (수십 초 걸릴 수 있습니다)</div>
+<div id="loading" role="status"></div>
 <header>
   <img class="logo" src="logo.svg?v=20270101a" width="184" height="44" alt="홍익노무법인">
   <div class="ttl"><div class="sub" id="modeGrp">업무관리</div><h1 id="modeName">노동위원회 판정례</h1></div>
@@ -478,9 +478,23 @@ async function loadData(){
   if(old)try{var h=await fetch('data.txt',{cache:'no-store',headers:{Range:'bytes=0-63'}});
     if(h.status===206&&+((h.headers.get('content-range')||'').split('/')[1])===old.length&&await h.text()===old.slice(0,64))return old}catch(e){}
   var r=await fetch('data.txt',{cache:box?'no-store':'no-cache',priority:'low'});if(!r.ok)throw new Error('data '+r.status);
-  var t=await r.text();if(box)box.put('data.txt',new Response(t)).catch(function(){});
+  var t=await r.text();if(box)box.put('data.txt',new Response(t)).then(function(){return box.put('data.head',new Response(t.slice(0,64)+t.length))}).catch(function(){});
   return t}
-var DATA_P=loadData();DATA_P.catch(function(){});var EMBED_SALT="c7hl/INroip8Lzq064OMHg==";var KEY=null;
+// 판정례 자료(20MB가 넘음)를 풀고 정리하는 동안 화면이 느려지므로, 「노동위원회 판정례」 탭을 열 때 처음 풉니다(2027. 1. 2.). 로그인하고 나면 화면이 한가할 때 받아만 두어 탭이 빨리 열리게 합니다
+var DATA_P=null,CASE=null;
+function getData(){if(!DATA_P){DATA_P=loadData();DATA_P.catch(function(){DATA_P=null})}return DATA_P}
+function caseOn(){var w=document.querySelector('body > .wrap:not([id])');return !!w&&w.style.display!=='none'}
+// 탭을 열거나(true) 떠날 때(false) laws.js 가 부릅니다
+window.NLRC_CASE=function(on){if(!KEY)return;if(!on){$('loading').style.display='none';return}
+  if(CASE==='ok')return;$('loading').textContent='판정례를 여는 중입니다. 잠시만 기다려 주세요.';$('loading').style.display='flex';if(CASE)return;
+  CASE=getData().then(function(t){return decText(t,KEY)}).then(function(s){DATA_P=null;store=Object.assign(store,JSON.parse(s));return start()}).then(function(){CASE='ok'},function(e){console.error(e);CASE=null;DATA_P=null;
+    $('loading').innerHTML='<span>판정례 자료를 열지 못했습니다. <button type="button" onclick="NLRC_CASE(true)">다시 열기</button></span>';$('loading').style.display=caseOn()?'flex':'none'})};
+async function warmData(){if(CASE||DATA_P||(navigator.connection||{}).saveData||(window.NLRC_PERM&&!NLRC_PERM.ok('case')))return;
+  try{var box=await caches.open('nlrc-data'),m=await box.match('data.head');if(m){var old=await m.text(),h=await fetch('data.txt',{cache:'no-store',headers:{Range:'bytes=0-63'}});
+    if(h.status===206&&await h.text()+((h.headers.get('content-range')||'').split('/')[1])===old)return}
+    if(CASE||DATA_P)return;var p=getData();await p;if(!CASE&&DATA_P===p)DATA_P=null}catch(e){}}
+document.addEventListener('nlrc-login',function(){setTimeout(function(){if(caseOn())NLRC_CASE(true)},0);setTimeout(function(){(window.requestIdleCallback||setTimeout)(warmData)},15000)});
+var EMBED_SALT="c7hl/INroip8Lzq064OMHg==";var KEY=null;
 var TOPS={'개별 노동분쟁':['징계','통상해고','합의퇴직','인사발령','기타'],'집단 노동분쟁':['부당노동행위','공정대표의무','집단 기타'],'차별':['기간제','단시간','파견','차별 기타']};
 var TOPN=Object.keys(TOPS);var CATS=[].concat.apply([],TOPN.map(function(k){return TOPS[k]}));
 function catLabel(c){return c==='집단 기타'||c==='차별 기타'?'기타':c}
@@ -701,7 +715,7 @@ function openCho(key){var r=BYKEY[key];if(!r||!r.cho)return;postForm('https://nl
 function plain(){return {fetchedAt:store.fetchedAt,yoji:store.yoji.map(function(x){var o={g:x.g,comm:x.comm,caseNo:x.caseNo,caseNm:x.caseNm,date:x.date,result:x.result,k:x.k,sahang:x.sahang,yoji:x.yoji};if(x.cho)o.cho=x.cho;return o}),main:[],overrides:store.overrides,cfg:{}}}
 var saveT;function saveStore(){if(!KEY)return;clearTimeout(saveT);saveT=setTimeout(async function(){try{var p=plain();idbSet('store-enc',{f:p.fetchedAt,salt:EMBED_SALT,d:await encText(JSON.stringify(p),KEY)})}catch(e){}},300)}
 async function start(){
-  $('loading').style.display='flex';
+  if(caseOn())$('loading').style.display='flex';
   var s=await idbGet('store-enc');if(s&&s.salt===EMBED_SALT&&s.f>store.fetchedAt){try{var e2=JSON.parse(await decText(s.d,KEY));var ov=store.overrides;store=Object.assign(store,e2);store.overrides=Object.assign({},ov,e2.overrides||{})}catch(err){}}
   store.yoji.forEach(function(x,i){x._i=i});store.main=[];idbSet('store',null);await NLRC_NEW.ready;
   var L=store.yoji.length>HEAD*3?headRows():null;
@@ -709,11 +723,12 @@ async function start(){
   $('loading').style.display='none';if(window.NLRC_CONFLICT)NLRC_CONFLICT.load().then(function(){render()});
   if(L)setTimeout(prepare,50);
 }
-// 자료를 여는 비밀번호로 사건 데이터를 풀고 화면을 엽니다. 회원 로그인(member.js)도 씁니다
+// 자료를 여는 비밀번호로 사건 데이터를 풀고 화면을 엽니다(회원 로그인이 없을 때)
 async function openWith(pw,say){
-  if(!EMBED_ENC){say('사건 데이터를 받는 중입니다');try{EMBED_ENC=await DATA_P}catch(e){var x=new Error('data');x.code='data';throw x}say('확인 중입니다')}
-  var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';say('');await start()}
-window.NLRC_OPEN=function(pw){return openWith(pw,function(){})};
+  if(!EMBED_ENC){say('사건 데이터를 받는 중입니다');try{EMBED_ENC=await getData()}catch(e){var x=new Error('data');x.code='data';throw x}say('확인 중입니다')}
+  var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';say('');CASE='ok';EMBED_ENC=DATA_P=null;await start()}
+// 회원은 구글이 맞는 비밀번호를 내주므로 열쇠만 만들고 바로 화면을 엽니다. 판정례는 그 탭을 열 때 풉니다
+window.NLRC_OPEN=async function(pw){KEY=await deriveKey(pw);$('pw').value='';$('lock').style.display='none'};
 $('lockForm').onsubmit=async function(ev){ev.preventDefault();var pw=$('pw').value;if(!pw)return;$('pwErr').textContent='확인 중입니다';$('pwBtn').disabled=true;
   try{await openWith(pw,function(t){$('pwErr').textContent=t})}
   catch(err){if(err.code==='data'){$('pwErr').textContent='사건 데이터를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요.';return}$('pwErr').textContent=(window.crypto&&crypto.subtle)?'비밀번호가 맞지 않습니다.':'이 브라우저에서는 암호를 풀 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.';$('pw').select()}
@@ -844,13 +859,13 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="office.js?v=20270103j"></script>
 <script src="history.js?v=20270101v"></script>
 <script src="brief.js?v=20270104n"></script>
-<script src="main.js?v=20270104p"></script>
-<script src="laws.js?v=20270104n"></script>
+<script src="main.js?v=20270104q"></script>
+<script src="laws.js?v=20270104q"></script>
 <script src="point.js?v=20270104n"></script>
 <script src="stats.js?v=20270104n"></script>
 <script src="news.js?v=20270104m"></script>
 <script src="member.js?v=20270104o"></script>
-<script src="login-scene.js?v=20270101g"></script>
+<script src="login-scene.js?v=20270104q"></script>
 <script src="updates.js?v=20270104g"></script>
 
 </body>
