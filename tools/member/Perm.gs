@@ -11,10 +11,11 @@ var PM_SHEET = { name: '기능 권한', head: ['회원번호', '아이디', '이
 // 기능 이름. docs/perm.js 의 목록과 같아야 합니다(opinion.see, opinion.dl 은 의견서 권한 시트에 있어 여기에 없음). 점 앞이 탭입니다
 var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', 'work.coedit', 'approve', 'chat', 'chat.room', 'chat.file',
   'interp', 'interp.send', 'case', 'case.gen', 'case.send', 'guide', 'guide.dl', 'guide.send', 'law', 'law.send', 'share', 'share.up', 'share.dl', 'share.send', 'forms', 'forms.up', 'forms.send', 'opinion', 'opinion.add', 'opinion.point', 'qna', 'qna.ask', 'qna.com', 'bully',
-  'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.ask', 'mgr.line'];
-// 관리자가 하는 일은 공지 등록, 열람 승인, 결재라인 셋뿐입니다(노무사님 결정, 2027. 1. 1.). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
+  'rules', 'rules.dl', 'rules.send', 'issue', 'issue.send', 'mgr', 'mgr.note', 'mgr.read', 'mgr.down', 'mgr.line'];
+// 관리자가 하는 일은 공지 등록, 의견서 열람 승인(mgr.read), 의견서 다운로드 승인(mgr.down), 결재라인뿐입니다(노무사님 결정, 2027. 1. 1., 승인은 2027. 1. 2.에 둘로 나눔). 관리자는 막지 않으면 되고, 그 밖의 회원은 시스템 관리자가 따로 열어야 됩니다
 // 직책 지정과 의견서 열람 기준은 시스템 관리자만 합니다. 전에 저장한 줄에 남은 그 이름(mgr.title, mgr.rate)은 읽을 때 버립니다
-var PM_MGR = ['mgr.note', 'mgr.ask', 'mgr.line'];
+// 나누기 전에 저장한 mgr.ask 는 둘 다 정한 것으로 읽습니다(pmList_)
+var PM_MGR = ['mgr.note', 'mgr.read', 'mgr.down', 'mgr.line'];
 function pmMgr_(m, badge, key) { if (PM_MGR.indexOf(key) < 0) return false; var p = pmOf_(m.no); return badge ? pmOk_(p.off, key) : p.on.indexOf('mgr') >= 0 && p.on.indexOf(key) >= 0; }
 var PM_ACT = {
   office: { submit: 'leave', outs: 'outing', rooms: 'outing', outadd: 'outing.add', outedit: 'outing.add', outdel: 'outing.add', docs: 'approve', decide: 'approve',
@@ -32,7 +33,7 @@ var PM_ACT = {
 // 쓰이는 값은 개인별로 정한 것, 직급·직책별로 정한 것, 처음 값 순서입니다. 의견서 소비 실적은 개인별, 그 의견서에 정한 값, 직급·직책별, 전에 정한 기준, 처음 값 순서입니다
 var PM_GROUPS = ['관리자', '준파트너 이상', '선임팀장', '팀장', '담당노무사'], PM_LEAD = ['팀장', '선임팀장'];
 var PM_GRP = { name: '직급·직책별 권한', head: ['직급·직책', '막은 기능', '따로 연 기능', '검색', '다운로드', '업무 조회 범위', '읽기 실적', '다운로드 실적', '바꾼 시각'] };
-function pmList_(s) { return String(s || '').split(' ').filter(function (k) { return PM_KEYS.indexOf(k) >= 0; }); }
+function pmList_(s) { return String(s || '').split(' ').reduce(function (a, k) { return a.concat(k === 'mgr.ask' ? ['mgr.read', 'mgr.down'] : k); }, []).filter(function (k, i, a) { return PM_KEYS.indexOf(k) >= 0 && a.indexOf(k) === i; }); }
 function pmNum_(v) { return v === '' || v === null || v === undefined || isNaN(Number(v)) ? '' : Number(v); }
 function pmGroups_() {
   return read_('직급·직책별 값', function () {
@@ -96,7 +97,7 @@ function pmAdmin_(r) {
   var P = {}, O = {}, W = wkPerms_(), line = {}, who = pmWho_();
   pmRows_().forEach(function (x) { P[x.no] = x; }); opPerms_().forEach(function (x) { O[x.no] = x; });
   ofLines_().forEach(function (x) { x.steps.forEach(function (s) { line[s.no] = 1; }); });
-  return { ok: true, grades: WK_GRADES, groups: pmShow_(typeof ptSet_ === 'function' ? ptSet_() : null), members: rows_().map(view_).map(function (x) {
+  return { ok: true, split: true, grades: WK_GRADES, groups: pmShow_(typeof ptSet_ === 'function' ? ptSet_() : null), members: rows_().map(view_).map(function (x) {
     var p = P[x.no] || {}, o = O[x.no] || { see: null, dl: null }, w = W[x.no];
     return { no: x.no, id: x.id, name: x.name, team: x.team, role: title_(x), st: x.st, grp: who[x.no].g, off: p.off || [], on: p.on || [], see: o.see, dl: o.dl, cost: p.cost || ['', ''], grade: w ? w.grade : '', wteam: w ? w.team : '', badge: x.st === '정상' && !!(typeof nwBadge_ === 'function' ? nwBadge_(x.no, x.name) : rankOf_(x.name).badge), line: !!line[x.no] };
   }) };
