@@ -1,8 +1,8 @@
-// 오늘 브리핑: 로그인하면 전체공지(있으면)와 본인의 오늘 일정, 휴가, 세부과제를 한 창에 보여 줍니다. news.js 가 로그인 뒤에 부릅니다.
+// 오늘 브리핑: 로그인하면 전체공지(있으면)와 본인의 오늘 일정, 휴가, 최근 1주일 결재, 세부과제를 한 창에 보여 줍니다. news.js 가 로그인 뒤에 부릅니다.
 // 닫은 뒤에는 화면 오른쪽 가장자리의 「오늘 브리핑」에 마우스를 올리거나 누르면 다시 나옵니다. 내용은 구글 쪽(Office.gs 의 ofBrief_)이 본인 것만 골라 보냅니다.
 (function () {
   'use strict';
-  var M = function () { return window.NLRC_MEMBER; }, B = null, NOTES = [], got = 0, bad = '', side = null, tab = null, dlg = null, job = null, line = Promise.resolve(), timer = 0, pin = false, KEEP = 60e3;
+  var M = function () { return window.NLRC_MEMBER; }, B = null, DOCS = null, NOTES = [], got = 0, bad = '', side = null, tab = null, dlg = null, job = null, line = Promise.resolve(), timer = 0, pin = false, KEEP = 60e3;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s || '').replace(/\s/g, ''); };
   function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
@@ -12,7 +12,9 @@
   /* ---------- 불러오기 ---------- */
   function load() {
     if (job) return job;
-    job = line.then(function () { return M().office({ act: 'brief' }); }).then(function (d) { B = d; got = Date.now(); bad = ''; }, function (e) { bad = /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message; throw e; });
+    // 결재 내역은 결재/승인 탭과 같은 요청으로 받습니다. 막힌 회원이거나 받지 못하면 그 칸만 나오지 않습니다
+    var docs = window.NLRC_PERM.ok('approve') ? M().office({ act: 'docs' }).catch(function () { return null; }) : Promise.resolve(null);
+    job = line.then(function () { return Promise.all([M().office({ act: 'brief' }), docs]); }).then(function (a) { B = a[0]; DOCS = a[1]; got = Date.now(); bad = ''; }, function (e) { bad = /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message; throw e; });
     var end = function () { job = null; notes(); draw(); }; job.then(end, end); return job;
   }
   function again() { if (window.NLRC_NEWS) window.NLRC_NEWS.again().then(function () { notes(); draw(); }, function () { }); var p = load(); draw(); p.catch(function () { }); }
@@ -31,6 +33,16 @@
     return '<h4>휴가</h4>' + (B.mine.length ? '<ul class="br-v">' + B.mine.map(function (d) { return '<li>' + (d.from <= B.day ? '<b>오늘 휴가입니다.</b> ' : '') + esc(span(d)) + ' ' + esc(d.kind) + ' <em class="' + (d.st === '승인' ? 'ok' : '') + '">' + (d.st === '승인' ? '승인' : '결재 중') + '</em></li>'; }).join('') + '</ul>' : '<p class="br-no">예정된 본인 휴가가 없습니다.</p>') +
       (B.off.length ? '<p class="br-off">오늘 휴가: ' + B.off.map(function (x) { return esc(x.name) + ' 님' + (x.half ? '(' + x.half + ')' : ''); }).join(', ') + '</p>' : '');
   }
+  // 최근 1주일 안에 올렸거나 결재된 본인 문서, 본인이 결재한 문서. 본인 차례인 문서는 오래된 것도 모두 셉니다
+  function appr() {
+    if (!DOCS) return '';
+    var cut = new Date(Date.parse(B.day) - 7 * 864e5).toISOString().slice(0, 10), late = function (t) { return !!t && t.slice(0, 10) >= cut; }, sd = function (s) { return +s.slice(5, 7) + '.\u00a0' + +s.slice(8, 10) + '.'; }, me = function (d) { return d.steps.filter(function (s) { return s.res && flat(s.name) === flat(B.name); }).pop(); };
+    var what = function (d) { return esc(d.kind) + ' ' + sd(d.from) + (d.to !== d.from ? '~' + sd(d.to) : ''); }, tag = function (t, c) { return '<em class="' + c + '">' + esc(t) + '</em>'; }, cls = { '승인': 'ok', '반려': 'no' };
+    var rows = function (t, L, f) { return L.length ? '<h5>' + t + ' ' + L.length + '건</h5><ul class="br-v br-a">' + L.slice(0, 5).map(function (d) { return '<li>' + f(d) + '</li>'; }).join('') + (L.length > 5 ? '<li class="more">외 ' + (L.length - 5) + '건</li>' : '') + '</ul>' : ''; };
+    var mine = DOCS.mine.filter(function (d) { return late(d.at) || d.steps.some(function (s) { return s.res && late(s.at); }); }), done = DOCS.done.filter(function (d) { var s = me(d); return !!s && late(s.at); });
+    return '<h4>결재 <small>최근 1주일</small><button type="button" data-br="docs">결재/승인 열기</button></h4>' + (DOCS.wait.length ? '<p class="br-wt">결재를 기다리는 문서가 <b>' + DOCS.wait.length + '건</b> 있습니다. ' + DOCS.wait.slice(0, 3).map(function (d) { return esc(d.name) + ' 님 ' + what(d); }).join(', ') + (DOCS.wait.length > 3 ? ' 등' : '') + '</p>' : '') +
+      (rows('올린 결재', mine, function (d) { var s = d.steps[d.cur]; return what(d) + ' ' + (d.st === '진행' ? tag('결재 중' + (s ? '(' + s.name + ' 님 차례)' : ''), '') : tag(d.st, cls[d.st] || '')); }) + rows('결재한 문서', done, function (d) { var s = me(d); return esc(d.name) + ' 님 ' + what(d) + ' ' + tag(sd(s.at) + ' ' + s.res, cls[s.res] || ''); }) || '<p class="br-no">최근 1주일 동안 올리거나 결재한 문서가 없습니다.</p>');
+  }
   function first(t) { return !!t.done || !!t.d && t.d <= B.day; }
   function group(pick) {
     return B.works.map(function (w) {
@@ -48,7 +60,7 @@
     var n = NOTES.length ? '<div class="br-n">' + NOTES.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('') + '</div>' : '';
     var top = '<div class="br-t"><span>' + (B ? esc(md(B.day)) + ', ' + esc(B.name) + ' 님' : '') + '</span><small role="status">' + (job ? '불러오는 중입니다.' : bad ? esc(bad) : B ? B.at.slice(11, 16) + ' 기준' : '') + '</small><button type="button" data-br="again"' + (job ? ' disabled' : '') + '>새로고침</button></div>';
     if (!B) return top + n;
-    var l = outs() + leave(), r = todo();
+    var l = outs() + leave(), r = todo() + appr();
     return top + n + '<div class="br-g' + (l && r ? '' : ' one') + '">' + (l ? '<section>' + l + '</section>' : '') + (r ? '<section>' + r + '</section>' : '') + '</div>';
   }
   function draw() {
@@ -67,7 +79,8 @@
   }
   function wire(el) {
     el.addEventListener('change', function (e) { if (e.target.dataset.bt) check(e.target); });
-    el.addEventListener('click', function (e) { if (e.target.closest('[data-br=again]')) again(); });
+    el.addEventListener('click', function (e) { if (e.target.closest('[data-br=again]')) again();
+      if (e.target.closest('[data-br=docs]')) { if (dlg && dlg.contains(e.target)) dlg.close(); else hide(); var b = document.querySelector('#sideNav [data-mode=approve]'); if (b) b.click(); } });
     el.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') OPEN = e.target.open; }, true);
   }
 
