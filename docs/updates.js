@@ -1,6 +1,6 @@
 // 로그인 화면 왼쪽의 「공지·업데이트」 칸(login-scene.js 의 NLRC_BOARD)에 넣을 최근 업데이트 (데이터: updates.json, 추가는 tools/add-update.mjs)
 // - 뉴스·판례·해석 건수는 갱신 도구가 적은 기록(issues/index.json 의 counts, prec/status.json·interp/status.json 의 added)에서 날마다 한 줄씩 만듭니다.
-// - 로그인하지 않은 사람도 봅니다. 로그인한 뒤 뜨던 「업데이트 안내」 팝업은 없앴습니다(노무사님 요청, 2027. 1. 2.). 그 자리에는 오늘 브리핑(brief.js)이 뜹니다.
+// - 로그인하지 않은 사람도 봅니다. 로그인한 뒤 뜨던 「업데이트 안내」 팝업은 없앴습니다(노무사님 요청, 2027. 1. 2.). 그 자리에는 메인화면(main.js)이 먼저 열립니다.
 (function () {
   'use strict';
   var DAYS = 7;

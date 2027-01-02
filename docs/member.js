@@ -239,7 +239,7 @@
       '<p class="mb-day">' + +b.day.slice(5, 7) + '월 ' + +b.day.slice(8, 10) + '일</p>' + (b.me ? '<p class="mb-who"><b>' + esc(me.name) + '</b> 님, 생일을 축하합니다!</p>' : '') + (who ? '<p class="mb-who">' + (b.me ? '' : '오늘은 ') + who + (b.me ? '도 오늘 생일입니다.' : '의 생일입니다.') + '</p>' : '') + (who && !b.me ? '<p>따뜻한 축하 인사를 전해 주세요.</p>' : '') + '<button type="button" class="primary mb-x2">닫기</button>');
     d.classList.add('mb-bday'); d.querySelector('.mb-x2').addEventListener('click', function () { d.close(); }); d.querySelector('.mb-x2').focus();
   }
-  function out() { keep(''); try { sessionStorage.removeItem('nlrcPop'); } catch (e) { } location.reload(); }
+  function out() { keep(''); try { sessionStorage.removeItem('nlrcPop'); } catch (e) { } history.replaceState(null, '', location.pathname + location.search); location.reload(); }   // 주소의 탭 표시를 지워, 다시 로그인하면 메인화면부터 엽니다
   function info() {
     var rk = !!me.profile && (me.profile.free !== undefined ? 'auto' : me.profile.rank !== undefined);
     var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')' + (rk === 'auto' && (me.profile.rank || me.profile.role) ? '<br>' + esc([me.profile.rank && '직급: ' + me.profile.rank, me.profile.role && '직책: ' + me.profile.role].filter(Boolean).join(', ')) : '') + '</p>' + (me.profile && !me.until ? '<p><button type="button" data-myperm>권한 안내</button></p>' : '') + (me.lv && window.NLRC_LEVEL ? window.NLRC_LEVEL.box(me.lv) : '') + (me.point ? '<div id="ptMine"></div>' : '') + (me.profile ? '<form data-f="profile"><h4>' + (rk === 'auto' ? '이메일·소속팀' : rk ? '이메일·직급·직책·소속팀' : '이메일·직책·소속팀') + '</h4><p class="mb-star">' + RQ + ' 표시는 필수 항목입니다.</p>' + profile(me.profile, rk) +

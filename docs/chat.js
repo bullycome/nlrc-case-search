@@ -115,7 +115,9 @@
   function shown() { return !!el && el.isConnected && el.offsetParent !== null && !document.hidden; }
   // 메뉴에 읽지 않은 메시지 수를 붙이고 깜빡입니다. 그 대화를 열어 보면 꺼집니다
   function many(n) { return n > 99 ? '99+' : String(n); }
+  function unread() { var L = S ? Object.keys(S.rooms).filter(function (r) { return fresh(r) && S.rooms[r].n; }).sort(function (x, y) { return S.rooms[y].last - S.rooms[x].last; }) : []; return { n: L.reduce(function (t, r) { return t + S.rooms[r].n; }, 0), rooms: L.map(function (r) { return { r: r, t: title(r), g: info(r).t === 'g' }; }) }; }
   function dot() {
+    document.dispatchEvent(new CustomEvent('nlrc-unread'));         // 메인화면의 편지봉투(main.js)
     var b = document.querySelector('#sideNav [data-mode=chat]'); if (!b) return;
     var n = S ? Object.keys(S.rooms).reduce(function (t, r) { return t + (fresh(r) ? S.rooms[r].n || 0 : 0); }, 0) : 0, t = n ? many(n) : '', old = b.querySelector('.ch-nb'); if (t === (old ? old.textContent : '')) return;
     b.classList.toggle('ch-new', !!n); b.querySelectorAll('.ch-nb').forEach(function (x) { x.remove(); });
@@ -135,6 +137,7 @@
   }
   // 새 메시지 팝업(오른쪽 위, 5초). 보고 있는 대화에는 뜨지 않습니다
   var ICON = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 4C6.9 4 3 7.1 3 11c0 2.4 1.5 4.5 3.9 5.8L6 20.5l4.2-2.7c.6.1 1.2.1 1.8.1 5.1 0 9-3.1 9-7S17.1 4 12 4z" fill="currentColor"/></svg>';
+  function goRoom(r) { if (!S || !info(r)) return; if ($('.ch')) return room(r); want = r; location.hash = '#chat'; }
   function popup(r, x, n) {
     var w = document.getElementById('chPops'); if (!w) { w = document.createElement('div'); w.id = 'chPops'; w.setAttribute('role', 'status'); document.body.appendChild(w); }
     var t = ((x.l ? '자료: ' + x.l.t + ' ' : '') + (x.x || '') || (x.f ? '파일: ' + x.f.n : '')).replace(/\s+/g, ' '), old = w.querySelector('[data-pop="' + r + '"]'), d = document.createElement('div'), left = 5000, at = 0, timer = 0;
@@ -146,7 +149,7 @@
     var vis = function () { if (document.hidden) wait(); else go(); }, off = function () { clearTimeout(timer); document.removeEventListener('visibilitychange', vis); d.remove(); };
     d.addEventListener('mouseenter', wait); d.addEventListener('mouseleave', go); document.addEventListener('visibilitychange', vis);
     d.querySelector('.ch-px').addEventListener('click', off);
-    d.querySelector('.ch-pg').addEventListener('click', function () { off(); if (!S || !info(r)) return; if ($('.ch')) return room(r); want = r; location.hash = '#chat'; });
+    d.querySelector('.ch-pg').addEventListener('click', function () { off(); goRoom(r); });
     w.appendChild(d); go();
   }
   document.addEventListener('visibilitychange', seen);
@@ -322,5 +325,5 @@
   }
   function onKey(e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229 && e.target.closest('#chSend') && e.target.tagName === 'TEXTAREA') { e.preventDefault(); e.target.form.requestSubmit(); } }   // 한글을 조합하는 중의 Enter 는 보내지 않음
   function onChange(e) { if (e.target.id === 'chFile' && e.target.files.length) { files(e.target.files); e.target.value = ''; } }
-  window.NLRC_CHAT = { targets: targets, pack: pack, deliver: deliver, why: why, open: open, hide: hide, stop: stop, start: start, bind: function (w) { w.addEventListener('click', onClick); w.addEventListener('submit', onSubmit); w.addEventListener('keydown', onKey); w.addEventListener('change', onChange); } };
+  window.NLRC_CHAT = { unread: unread, go: goRoom, targets: targets, pack: pack, deliver: deliver, why: why, open: open, hide: hide, stop: stop, start: start, bind: function (w) { w.addEventListener('click', onClick); w.addEventListener('submit', onSubmit); w.addEventListener('keydown', onKey); w.addEventListener('change', onChange); } };
 })();

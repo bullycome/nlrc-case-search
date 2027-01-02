@@ -1,8 +1,8 @@
-// 오늘 브리핑: 로그인하면 전체공지(있으면)와 본인의 오늘 일정, 휴가, 최근 1주일 결재, 세부과제를 한 창에 보여 줍니다. news.js 가 로그인 뒤에 부릅니다.
-// 닫은 뒤에는 화면 오른쪽 가장자리의 「오늘 브리핑」에 마우스를 올리거나 누르면 다시 나옵니다. 내용은 구글 쪽(Office.gs 의 ofBrief_)이 본인 것만 골라 보냅니다.
+// 오늘 브리핑: 화면 오른쪽 가장자리의 「오늘 브리핑」에 마우스를 올리거나 누르면 전체공지(있으면)와 본인의 오늘 일정, 휴가, 최근 1주일 결재, 세부과제가 나옵니다.
+// 로그인하면 뜨던 창은 없애고 메인화면(main.js)이 같은 내용을 더 자세히 보여 줍니다(노무사님 요청, 2027. 1. 2.). 내용은 구글 쪽(Office.gs 의 ofBrief_)이 본인 것만 골라 보냅니다.
 (function () {
   'use strict';
-  var M = function () { return window.NLRC_MEMBER; }, B = null, DOCS = null, NOTES = [], got = 0, bad = '', side = null, tab = null, dlg = null, job = null, line = Promise.resolve(), timer = 0, pin = false, KEEP = 60e3;
+  var M = function () { return window.NLRC_MEMBER; }, B = null, DOCS = null, NOTES = [], got = 0, bad = '', side = null, tab = null, job = null, line = Promise.resolve(), timer = 0, pin = false, KEEP = 60e3, WATCH = [];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s || '').replace(/\s/g, ''); };
   function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
@@ -17,7 +17,7 @@
     job = line.then(function () { return Promise.all([M().office({ act: 'brief' }), docs]); }).then(function (a) { B = a[0]; DOCS = a[1]; got = Date.now(); bad = ''; }, function (e) { bad = /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message; throw e; });
     var end = function () { job = null; notes(); draw(); }; job.then(end, end); return job;
   }
-  function again() { if (window.NLRC_NEWS) window.NLRC_NEWS.again().then(function () { notes(); draw(); }, function () { }); var p = load(); draw(); p.catch(function () { }); }
+  function again() { if (window.NLRC_NEWS) window.NLRC_NEWS.again().catch(function () { }); var p = load(); draw(); p.catch(function () { }); }
 
   /* ---------- 내용 ---------- */
   function outs() {
@@ -34,17 +34,20 @@
       (B.off.length ? '<p class="br-off">오늘 휴가: ' + B.off.map(function (x) { return esc(x.name) + ' 님' + (x.half ? '(' + x.half + ')' : ''); }).join(', ') + '</p>' : '');
   }
   // 최근 1주일 안에 올렸거나 결재된 본인 문서, 본인이 결재한 문서. 본인 차례인 문서는 오래된 것도 모두 셉니다
+  function docs() {
+    if (!DOCS || !B) return null;
+    var cut = new Date(Date.parse(B.day) - 7 * 864e5).toISOString().slice(0, 10), late = function (t) { return !!t && t.slice(0, 10) >= cut; }, me = function (d) { return d.steps.filter(function (s) { return s.res && flat(s.name) === flat(B.name); }).pop(); };
+    return { all: DOCS.mine, wait: DOCS.wait, me: me, mine: DOCS.mine.filter(function (d) { return late(d.at) || d.steps.some(function (s) { return s.res && late(s.at); }); }), done: DOCS.done.filter(function (d) { var s = me(d); return !!s && late(s.at); }) };
+  }
   function appr() {
-    if (!DOCS) return '';
-    var cut = new Date(Date.parse(B.day) - 7 * 864e5).toISOString().slice(0, 10), late = function (t) { return !!t && t.slice(0, 10) >= cut; }, sd = function (s) { return +s.slice(5, 7) + '.\u00a0' + +s.slice(8, 10) + '.'; }, me = function (d) { return d.steps.filter(function (s) { return s.res && flat(s.name) === flat(B.name); }).pop(); };
+    var X = docs(); if (!X) return ''; var mine = X.mine, done = X.done, me = X.me, sd = function (s) { return +s.slice(5, 7) + '.\u00a0' + +s.slice(8, 10) + '.'; };
     var what = function (d) { return esc(d.kind) + ' ' + sd(d.from) + (d.to !== d.from ? '~' + sd(d.to) : ''); }, tag = function (t, c) { return '<em class="' + c + '">' + esc(t) + '</em>'; }, cls = { '승인': 'ok', '반려': 'no' };
     var rows = function (t, L, f) { return L.length ? '<h5>' + t + ' ' + L.length + '건</h5><ul class="br-v br-a">' + L.slice(0, 5).map(function (d) { return '<li>' + f(d) + '</li>'; }).join('') + (L.length > 5 ? '<li class="more">외 ' + (L.length - 5) + '건</li>' : '') + '</ul>' : ''; };
-    var mine = DOCS.mine.filter(function (d) { return late(d.at) || d.steps.some(function (s) { return s.res && late(s.at); }); }), done = DOCS.done.filter(function (d) { var s = me(d); return !!s && late(s.at); });
-    var list = (DOCS.wait.length ? rows('결재를 기다리는 문서', DOCS.wait, function (d) { return esc(d.name) + ' 님 ' + what(d); }) : '') +
+    var list = (X.wait.length ? rows('결재를 기다리는 문서', X.wait, function (d) { return esc(d.name) + ' 님 ' + what(d); }) : '') +
       rows('올린 결재', mine, function (d) { var s = d.steps[d.cur]; return what(d) + ' ' + (d.st === '진행' ? tag('결재 중' + (s ? '(' + s.name + ' 님 차례)' : ''), '') : tag(d.st, cls[d.st] || '')); }) +
       rows('결재한 문서', done, function (d) { var s = me(d); return esc(d.name) + ' 님 ' + what(d) + ' ' + tag(sd(s.at) + ' ' + s.res, cls[s.res] || ''); });
     // 처음에는 건수만 보이고 「자세히」를 눌러야 문서가 나옵니다(노무사님 요청, 2027. 1. 2.)
-    var sum = [DOCS.wait.length ? '<b>기다리는 문서 ' + DOCS.wait.length + '건</b>' : '', mine.length ? '올린 결재 ' + mine.length + '건' : '', done.length ? '결재한 문서 ' + done.length + '건' : ''].filter(Boolean).join(', ');
+    var sum = [X.wait.length ? '<b>기다리는 문서 ' + X.wait.length + '건</b>' : '', mine.length ? '올린 결재 ' + mine.length + '건' : '', done.length ? '결재한 문서 ' + done.length + '건' : ''].filter(Boolean).join(', ');
     return '<h4>결재 <small>최근 1주일</small></h4>' + (list ? '<p class="br-sm">' + sum + '</p><details data-op="docs"' + (OPEN.docs ? ' open' : '') + '><summary data-br="sdocs">자세히</summary>' + list + '<button type="button" data-br="docs">결재/승인 열기</button></details>' : '<p class="br-no">올리거나 결재한 문서가 없습니다.</p>');
   }
   function first(t) { return !!t.done || !!t.d && t.d <= B.day; }
@@ -68,7 +71,8 @@
     return top + n + '<div class="br-g' + (l && r ? '' : ' one') + '">' + (l ? '<section>' + l + '</section>' : '') + (r ? '<section>' + r + '</section>' : '') + '</div>';
   }
   function draw() {
-    [dlg && dlg.querySelector('.br'), side && side.querySelector('.br')].forEach(function (el) {
+    WATCH.forEach(function (f) { f(); });
+    [side && side.querySelector('.br')].forEach(function (el) {
       if (!el) return; var f = document.activeElement, k = f && el.contains(f) ? f.dataset.bt ? '[data-bt="' + f.dataset.bt + '"]' : f.dataset.br ? '[data-br="' + f.dataset.br + '"]' : '' : '', y = el.scrollTop;
       el.innerHTML = html(); el.scrollTop = y; if (k && (f = el.querySelector(k))) f.focus();
     });
@@ -84,7 +88,7 @@
   function wire(el) {
     el.addEventListener('change', function (e) { if (e.target.dataset.bt) check(e.target); });
     el.addEventListener('click', function (e) { if (e.target.closest('[data-br=again]')) again();
-      if (e.target.closest('[data-br=docs]')) { if (dlg && dlg.contains(e.target)) dlg.close(); else hide(); var b = document.querySelector('#sideNav [data-mode=approve]'); if (b) b.click(); } });
+      if (e.target.closest('[data-br=docs]')) { hide(); var b = document.querySelector('#sideNav [data-mode=approve]'); if (b) b.click(); } });
     el.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') OPEN[e.target.dataset.op] = e.target.open; }, true);
   }
 
@@ -106,17 +110,10 @@
   function reveal() { if (!M().me()) return; side.hidden = false; tab.setAttribute('aria-expanded', 'true'); notes(); if (Date.now() - got > KEEP || B && B.day !== today()) load().catch(function () { }); draw(); }
   function hide() { clearTimeout(timer); pin = false; if (side.contains(document.activeElement)) tab.focus(); side.hidden = true; tab.setAttribute('aria-expanded', 'false'); }
 
-  /* ---------- 로그인 ---------- */
-  // unseen: 아직 못 본 전체공지. 「오늘 하루 보지 않기」를 골랐어도 새 공지가 있으면 띄웁니다. 구글 코드가 옛 버전이면 false 를 돌려주고, news.js 가 공지만 띄웁니다
-  function login(unseen, show, done) {
-    if (!show && !unseen.length) { edge(); return Promise.resolve(true); }
-    return load().then(function () {
-      edge(); dlg = M().dialog('오늘 브리핑', '<div class="br" data-private></div><div class="nw-pf"><label><input type="checkbox"> 오늘 하루 보지 않기</label><button type="button" class="primary">확인</button></div>');
-      dlg.classList.add('br-dlg'); wire(dlg); notes(); draw(); var b = dlg.querySelector('.nw-pf button'); b.addEventListener('click', function () { dlg.close(); }); b.focus();
-      dlg.addEventListener('close', function () { done(dlg.querySelector('.nw-pf input').checked); dlg = null; }); return true;
-    }, function (e) { if (!/알 수 없는 요청/.test(e.message)) edge(); return false; });
-  }
   // 업무 현황에서 세부과제를 바꾸면 다음에 열 때 새로 읽고, 열려 있으면 바로 새로 읽습니다
-  document.addEventListener('nlrc-todo', function (e) { if (e.detail && e.detail.from === 'brief') return; got = 0; if (side && !side.hidden) load().catch(function () { }); });
-  window.NLRC_BRIEF = { login: login };
+  document.addEventListener('nlrc-todo', function (e) { if (e.detail && e.detail.from === 'brief') return; got = 0; if (side && !side.hidden || window.NLRC_MAIN && window.NLRC_MAIN.shown()) load().catch(function () { }); });
+  document.addEventListener('nlrc-news', function () { notes(); draw(); }); document.addEventListener('nlrc-login', edge);
+  // 메인화면(main.js)이 같은 내용을 씁니다. load 는 1분 안에 받은 것이 있으면 다시 받지 않습니다
+  window.NLRC_BRIEF = { get: function () { return B; }, state: function () { return { job: !!job, bad: bad }; }, docs: docs, group: group, wire: wire, on: function (f) { WATCH.push(f); },
+    load: function (force) { return !job && !force && B && B.day === today() && Date.now() - got < KEEP ? Promise.resolve() : load(); } };
 })();
