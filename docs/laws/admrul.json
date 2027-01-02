@@ -1,6 +1,6 @@
 {
  "source": "국가법령정보센터(https://www.law.go.kr) 현행 행정규칙: 고용노동부 훈령·예규·고시·공고",
- "checkedAt": "2027-01-02T02:37:56+09:00",
+ "checkedAt": "2027-01-02T13:25:40+09:00",
  "group": "고용노동부 훈령·예규",
  "laws": [
   {
@@ -15,7 +15,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000267914",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 12278
   },
@@ -30,7 +30,7 @@
    "head": "[시행 2024. 3. 4.] [고용노동부예규 제225호, 2024. 3. 4., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000237172",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 34,
    "bytes": 24743,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -46,7 +46,7 @@
    "head": "[시행 2022. 5. 26.] [고용노동부훈령 제410호, 2022. 5. 26., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000211670",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 6205,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -62,7 +62,7 @@
    "head": "[시행 2024. 5. 28.] [고용노동부예규 제228호, 2024. 5. 28., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000241790",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 19002,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -78,7 +78,7 @@
    "head": "[시행 2024. 3. 5.] [고용노동부예규 제226호, 2024. 3. 5., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000237210",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 15078,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -94,7 +94,7 @@
    "head": "[시행 2015. 4. 13.] [고용노동부훈령 제151호, 2015. 4. 13., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000152251",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 10846,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -110,7 +110,7 @@
    "head": "[시행 2024. 3. 4.] [고용노동부훈령 제497호, 2024. 3. 4., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000237208",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 15303,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -126,7 +126,7 @@
    "head": "[시행 2026. 6. 15.] [고용노동부훈령 제596호, 2026. 6. 15., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280678",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 10157,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -143,7 +143,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000206255",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 19,
    "bytes": 12946
   },
@@ -160,7 +160,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290946",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1590
   },
@@ -175,7 +175,7 @@
    "head": "[시행 2015. 10. 14.] [고용노동부훈령 제171호, 2015. 10. 14., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000029602",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 4580,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -191,7 +191,7 @@
    "head": "[시행 2023. 5. 30.] [고용노동부훈령 제457호, 2023. 5. 30., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000223972",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 21380,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -210,7 +210,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000254576",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 73,
    "bytes": 50384
   },
@@ -228,7 +228,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000029461",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 10823
   },
@@ -246,7 +246,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185056",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 9693
   },
@@ -261,7 +261,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제209호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229714",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1550,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -280,7 +280,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186652",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2450
   },
@@ -297,7 +297,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283564",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T22:38:11+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 557
   },
@@ -314,7 +314,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291268",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 899
   },
@@ -330,7 +330,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186031",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 29,
    "bytes": 23441
   },
@@ -346,7 +346,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186062",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 7068
   },
@@ -362,7 +362,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186120",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 11047
   },
@@ -378,7 +378,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271056",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1248
   },
@@ -394,7 +394,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271042",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1511
   },
@@ -410,7 +410,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284960",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 566
   },
@@ -428,7 +428,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272270",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 24187
   },
@@ -446,7 +446,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000287058",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 2,
    "bytes": 1142
   },
@@ -462,7 +462,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243390",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 8505
   },
@@ -479,7 +479,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291230",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 993
   },
@@ -494,7 +494,7 @@
    "head": "[시행 2015. 8. 25.] [고용노동부훈령 제160호, 2015. 8. 25., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000025542",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 6577,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -513,7 +513,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290156",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 13993
   },
@@ -529,7 +529,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271538",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 9906
   },
@@ -545,7 +545,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000254546",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 21671
   },
@@ -561,7 +561,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186089",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2033
   },
@@ -577,7 +577,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000253016",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2972
   },
@@ -593,7 +593,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000228660",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 10279
   },
@@ -611,7 +611,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000213462",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 37,
    "bytes": 27401
   },
@@ -627,7 +627,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186106",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 13769
   },
@@ -643,7 +643,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279938",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 18395
   },
@@ -659,7 +659,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000018010",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1567
   },
@@ -675,7 +675,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216935",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 27,
    "bytes": 18118
   },
@@ -693,7 +693,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000211965",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 105200
   },
@@ -709,7 +709,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271560",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 2758
   },
@@ -726,7 +726,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291272",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 19991
   },
@@ -743,7 +743,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000225714",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 19993
   },
@@ -758,7 +758,7 @@
    "head": "[시행 2020. 10. 16.] [고용노동부훈령 제334호, 2020. 10. 16., 전부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000193867",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 25,
    "bytes": 19708,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -774,7 +774,7 @@
    "head": "[시행 2011. 10. 10.] [고용노동부예규 제2011-21호, 2011. 10. 10., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000017617",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 22,
    "bytes": 13372,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -790,7 +790,7 @@
    "head": "[시행 2025. 12. 22.] [고용노동부예규 제242호, 2025. 12. 22., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000270166",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 24891,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -806,7 +806,7 @@
    "head": "[시행 2022. 10. 31.] [고용노동부훈령 제421호, 2022. 10. 31., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000215557",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 5740,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -822,7 +822,7 @@
    "head": "[시행 2019. 10. 16.] [고용노동부훈령 제294호, 2019. 10. 16., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000182989",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 13540,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -838,7 +838,7 @@
    "head": "[시행 2025. 1. 3.] [고용노동부훈령 제533호, 2025. 1. 3., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252674",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 49,
    "bytes": 48471,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -854,7 +854,7 @@
    "head": "[시행 2024. 4. 22.] [고용노동부훈령 제506호, 2024. 4. 22., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000239678",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 69,
    "bytes": 70297,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -870,7 +870,7 @@
    "head": "[시행 2023. 5. 1.] [고용노동부훈령 제453호, 2023. 5. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000222744",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 10411,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -886,7 +886,7 @@
    "head": "[시행 2022. 4. 26.] [고용노동부훈령 제406호, 2022. 4. 26., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000211064",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 9361,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -904,7 +904,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290792",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 24617
   },
@@ -919,7 +919,7 @@
    "head": "[시행 2026. 12. 8.] [고용노동부훈령 제620호, 2026. 12. 8., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289304",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 42,
    "bytes": 41822,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -935,7 +935,7 @@
    "head": "[시행 2011. 10. 10.] [고용노동부훈령 제46호, 2011. 10. 10., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000017616",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 2955,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -951,7 +951,7 @@
    "head": "[시행 2026. 5. 19.] [고용노동부훈령 제589호, 2026. 5. 19., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279468",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 94,
    "bytes": 60607,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -967,7 +967,7 @@
    "head": "[시행 2023. 12. 29.] [고용노동부훈령 제488호, 2023. 12. 29., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000234738",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 19,
    "bytes": 15360,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -983,7 +983,7 @@
    "head": "[시행 2022. 5. 19.] [고용노동부예규 제196호, 2022. 5. 19., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000211590",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 19,
    "bytes": 12313,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1001,7 +1001,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291126",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 13338
   },
@@ -1016,7 +1016,7 @@
    "head": "[시행 2022. 12. 22.] [고용노동부훈령 제430호, 2022. 12. 22., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000217173",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 8308,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1032,7 +1032,7 @@
    "head": "[시행 2023. 7. 20.] [고용노동부훈령 제462호, 2023. 7. 20., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000227252",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 4329,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1048,7 +1048,7 @@
    "head": "[시행 2024. 5. 30.] [고용노동부훈령 제507호, 2024. 5. 30., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000241896",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 5708,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1064,7 +1064,7 @@
    "head": "[시행 2026. 4. 1.] [고용노동부훈령 제584호, 2026. 4. 1., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000276744",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 12988,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1080,7 +1080,7 @@
    "head": "[시행 2026. 5. 19.] [고용노동부훈령 제590호, 2026. 5. 19., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279470",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 38,
    "bytes": 27003,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1096,7 +1096,7 @@
    "head": "[시행 2010. 7. 13.] [고용노동부훈령 제8호, 2010. 7. 13., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000021646",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 44,
    "bytes": 25894,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1113,7 +1113,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216237",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 644
   },
@@ -1128,7 +1128,7 @@
    "head": "[시행 2026. 6. 1.] [고용노동부훈령 제595호, 2026. 6. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280196",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 30,
    "bytes": 24015,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1144,7 +1144,7 @@
    "head": "[시행 2022. 12. 21.] [고용노동부훈령 제429호, 2022. 12. 21., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000217266",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 15509,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1160,7 +1160,7 @@
    "head": "[시행 2026. 9. 1.] [고용노동부훈령 제605호, 2026. 9. 1., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284688",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 8002,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1178,7 +1178,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290816",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 4633
   },
@@ -1193,7 +1193,7 @@
    "head": "[시행 2024. 12. 30.] [고용노동부훈령 제531호, 2024. 12. 30., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000251900",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 11523,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1209,7 +1209,7 @@
    "head": "[시행 2023. 11. 30.] [고용노동부훈령 제479호, 2023. 11. 30., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000232016",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 32,
    "bytes": 30738,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1225,7 +1225,7 @@
    "head": "[시행 2024. 12. 30.] [고용노동부훈령 제532호, 2024. 12. 30., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000251936",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 45,
    "bytes": 31222,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1241,7 +1241,7 @@
    "head": "[시행 2025. 11. 17.] [고용노동부훈령 제567호, 2025. 11. 17., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000268144",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 64,
    "bytes": 55151,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1257,7 +1257,7 @@
    "head": "[시행 2026. 7. 8.] [고용노동부훈령 제602호, 2026. 7. 8., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000282148",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 27523,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1274,7 +1274,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272198",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 3052
   },
@@ -1289,7 +1289,7 @@
    "head": "[시행 2026. 1. 2.] [고용노동부훈령 제574호, 2025. 12. 26., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000270818",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 12741,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1306,7 +1306,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271980",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 830
   },
@@ -1321,7 +1321,7 @@
    "head": "[시행 2016. 4. 21.] [고용노동부훈령 제189호, 2016. 4. 21., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000045072",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 6967,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1337,7 +1337,7 @@
    "head": "[시행 2022. 6. 27.] [고용노동부예규 제198호, 2022. 6. 27., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000212504",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 39,
    "bytes": 34834,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1353,7 +1353,7 @@
    "head": "[시행 2026. 4. 1.] [고용노동부훈령 제583호, 2026. 4. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000276798",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 8166,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1371,7 +1371,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291244",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 112,
    "bytes": 118860
   },
@@ -1386,7 +1386,7 @@
    "head": "[시행 2023. 2. 28.] [고용노동부훈령 제444호, 2023. 2. 28., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000220134",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 7235,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1402,7 +1402,7 @@
    "head": "[시행 2023. 8. 8.] [고용노동부훈령 제466호, 2023. 8. 8., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000227718",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 16252,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1418,7 +1418,7 @@
    "head": "[시행 2024. 5. 22.] [고용노동부훈령 제509호, 2024. 5. 22., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000241468",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 5919,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1434,7 +1434,7 @@
    "head": "[시행 2025. 7. 24.] [고용노동부훈령 제550호, 2025. 7. 24., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262340",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 19,
    "bytes": 20565,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1450,7 +1450,7 @@
    "head": "[시행 2022. 2. 16.] [고용노동부훈령 제401호, 2022. 2. 16., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209151",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 24308,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1466,7 +1466,7 @@
    "head": "[시행 2020. 9. 16.] [고용노동부예규 제175호, 2020. 9. 16., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000192928",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 35,
    "bytes": 32848,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1482,7 +1482,7 @@
    "head": "[시행 2025. 10. 13.] [고용노동부훈령 제563호, 2025. 10. 13., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000266054",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 7579,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1498,7 +1498,7 @@
    "head": "[시행 2024. 5. 22.] [고용노동부훈령 제510호, 2024. 5. 22., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000241470",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 25,
    "bytes": 19814,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1514,7 +1514,7 @@
    "head": "[시행 2026. 1. 6.] [고용노동부훈령 제577호, 2026. 1. 6., 전부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272074",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 26,
    "bytes": 24910,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1530,7 +1530,7 @@
    "head": "[시행 2018. 10. 16.] [고용노동부훈령 제253호, 2018. 10. 16., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000161689",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 8743,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1546,7 +1546,7 @@
    "head": "[시행 2022. 4. 1.] [고용노동부훈령 제403호, 2022. 4. 1., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000210399",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 9657,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1562,7 +1562,7 @@
    "head": "[시행 2026. 1. 30.] [고용노동부예규 제255호, 2026. 1. 30., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000274060",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 29,
    "bytes": 18813,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1578,7 +1578,7 @@
    "head": "[시행 2015. 4. 13.] [고용노동부훈령 제149호, 2015. 4. 13., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000152249",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 7263,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1594,7 +1594,7 @@
    "head": "[시행 2026. 5. 29.] [고용노동부훈령 제594호, 2026. 5. 29., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280084",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 13837,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1610,7 +1610,7 @@
    "head": "[시행 2026. 12. 8.] [고용노동부훈령 제621호, 2026. 12. 8., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289296",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 21163,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1626,7 +1626,7 @@
    "head": "[시행 2025. 10. 23.] [고용노동부훈령 제565호, 2025. 10. 23., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000266762",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 22429,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1642,7 +1642,7 @@
    "head": "[시행 2026. 7. 6.] [고용노동부훈령 제601호, 2026. 7. 6., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281780",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 66,
    "bytes": 86326,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1658,7 +1658,7 @@
    "head": "[시행 2016. 12. 19.] [고용노동부훈령 제205호, 2016. 12. 19., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000069849",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 19,
    "bytes": 15518,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1674,7 +1674,7 @@
    "head": "[시행 2019. 3. 22.] [고용노동부훈령 제276호, 2019. 3. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000190782",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 10548,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1690,7 +1690,7 @@
    "head": "[시행 2018. 10. 16.] [고용노동부훈령 제252호, 2018. 10. 16., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000161249",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 8310,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1706,7 +1706,7 @@
    "head": "[시행 2012. 7. 3.] [고용노동부훈령 제75호, 2012. 7. 3., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000021626",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 5256,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1722,7 +1722,7 @@
    "head": "[시행 2014. 6. 23.] [고용노동부훈령 제124호, 2014. 6. 23., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2200000035241",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 11821,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1739,7 +1739,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000261092",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1913
   },
@@ -1755,7 +1755,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000217769",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1192
   },
@@ -1772,7 +1772,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290966",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 11449
   },
@@ -1787,7 +1787,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제211호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229688",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1784,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1803,7 +1803,7 @@
    "head": "[시행 2026. 10. 2.] [고용노동부훈령 제609호, 2026. 10. 2., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000285704",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 52,
    "bytes": 42690,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1819,7 +1819,7 @@
    "head": "[시행 2024. 1. 1.] [고용노동부훈령 제490호, 2024. 1. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000234334",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 44,
    "bytes": 27033,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1835,7 +1835,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부예규 제192호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209194",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 10497,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1851,7 +1851,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제212호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000230004",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1606,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1868,7 +1868,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000237218",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 22,
    "bytes": 15946
   },
@@ -1883,7 +1883,7 @@
    "head": "[시행 2026. 7. 1.] [고용노동부훈령 제600호, 2026. 7. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281642",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 48,
    "bytes": 39265,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1899,7 +1899,7 @@
    "head": "[시행 2025. 1. 1.] [고용노동부예규 제232호, 2025. 1. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252368",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 8725,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -1916,7 +1916,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000274310",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1883
   },
@@ -1932,7 +1932,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288484",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2952
   },
@@ -1948,7 +1948,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000282096",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2688
   },
@@ -1964,7 +1964,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278036",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 983
   },
@@ -1980,7 +1980,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000282098",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 989
   },
@@ -1996,7 +1996,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284282",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2920
   },
@@ -2012,7 +2012,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000274698",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 984
   },
@@ -2028,7 +2028,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284280",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 983
   },
@@ -2044,7 +2044,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283468",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 6614
   },
@@ -2060,7 +2060,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000234732",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 12173
   },
@@ -2076,7 +2076,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278624",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 14041
   },
@@ -2092,7 +2092,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216842",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 13242
   },
@@ -2108,7 +2108,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000202537",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 26,
    "bytes": 26516
   },
@@ -2124,7 +2124,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000258478",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 3970
   },
@@ -2140,7 +2140,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279010",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 25,
    "bytes": 31241
   },
@@ -2156,7 +2156,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000184151",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2584
   },
@@ -2171,7 +2171,7 @@
    "head": "[시행 2024. 11. 20.] [고용노동부예규 제229호, 2024. 11. 20., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000249572",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 34,
    "bytes": 29909,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2188,7 +2188,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281720",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 50,
    "bytes": 93792
   },
@@ -2203,7 +2203,7 @@
    "head": "[시행 2026. 12. 1.] [고용노동부훈령 제618호, 2026. 11. 25., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288698",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 19,
    "bytes": 15110,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2220,7 +2220,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000182609",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 13765
   },
@@ -2237,7 +2237,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279080",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1031
   },
@@ -2255,7 +2255,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000101929",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 6039
   },
@@ -2271,7 +2271,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000275474",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 12066
   },
@@ -2287,7 +2287,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000218037",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1042
   },
@@ -2303,7 +2303,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231384",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2633
   },
@@ -2319,7 +2319,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186153",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 2182
   },
@@ -2337,7 +2337,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272202",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 31513
   },
@@ -2353,7 +2353,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000276904",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 17715
   },
@@ -2369,7 +2369,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000249862",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 832
   },
@@ -2384,7 +2384,7 @@
    "head": "[시행 2015. 10. 14.] [고용노동부예규 제97호, 2015. 10. 14., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000029604",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 6033,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2401,7 +2401,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000205347",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1353
   },
@@ -2416,7 +2416,7 @@
    "head": "[시행 2024. 6. 1.] [고용노동부예규 제227호, 2024. 6. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000241452",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 6975,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2433,7 +2433,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186074",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 25,
    "bytes": 30167
   },
@@ -2449,7 +2449,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000259798",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 62,
    "bytes": 86937
   },
@@ -2467,7 +2467,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000208627",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 4244
   },
@@ -2483,7 +2483,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000210590",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3103
   },
@@ -2500,7 +2500,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291110",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 9029
   },
@@ -2516,7 +2516,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271072",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1051
   },
@@ -2532,7 +2532,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000249896",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 623
   },
@@ -2547,7 +2547,7 @@
    "head": "[시행 2023. 1. 1.] [고용노동부훈령 제427호, 2022. 12. 14., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216803",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 15794,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2564,7 +2564,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271052",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2172
   },
@@ -2580,7 +2580,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000080962",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 14449
   },
@@ -2597,7 +2597,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291108",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 13818
   },
@@ -2613,7 +2613,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000019259",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1378
   },
@@ -2631,7 +2631,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289694",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4285
   },
@@ -2647,7 +2647,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262392",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2855
   },
@@ -2663,7 +2663,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288620",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 28,
    "bytes": 39901
   },
@@ -2680,7 +2680,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290994",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 16283
   },
@@ -2697,7 +2697,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290974",
    "fetchedAt": "2026-12-31",
    "updatedAt": "2026-12-31T13:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 5256
   },
@@ -2715,7 +2715,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000246658",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1763
   },
@@ -2730,7 +2730,7 @@
    "head": "[시행 2016. 1. 12.] [고용노동부예규 제104호, 2016. 1. 12., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000036921",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 6768,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2747,7 +2747,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000081610",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4763
   },
@@ -2764,27 +2764,9 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291554",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 64,
    "bytes": 103379
-  },
-  {
-   "id": "A70330-2100000279150",
-   "name": "국민내일배움카드 운영규정",
-   "kind": "고시",
-   "org": "고용노동부",
-   "deleg": true,
-   "admRulSeq": "2100000279150",
-   "ancYd": "20260511",
-   "ancNo": "",
-   "efYd": "20260511",
-   "head": "[시행 2026. 5. 11.] [고용노동부고시 제2026-39호, 2026. 5. 11., 일부개정]",
-   "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279150",
-   "fetchedAt": "2027-01-02",
-   "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
-   "articles": 64,
-   "bytes": 102430
   },
   {
    "id": "A39812",
@@ -2798,7 +2780,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231072",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2941
   },
@@ -2815,7 +2797,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290728",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 16454
   },
@@ -2830,7 +2812,7 @@
    "head": "[시행 2021. 11. 15.] [고용노동부예규 제186호, 2021. 11. 15., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000206120",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 8464,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2847,7 +2829,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000039020",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1929
   },
@@ -2862,7 +2844,7 @@
    "head": "[시행 2017. 12. 19.] [고용노동부훈령 제228호, 2017. 12. 19., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000106752",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 5533,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2878,7 +2860,7 @@
    "head": "[시행 2021. 10. 12.] [고용노동부훈령 제372호, 2021. 10. 12., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000205162",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 6119,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2894,7 +2876,7 @@
    "head": "[시행 2019. 5. 20.] [고용노동부예규 제156호, 2019. 5. 20., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000178630",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 16577,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2911,7 +2893,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000226002",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 36,
    "bytes": 38559
   },
@@ -2927,7 +2909,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000207932",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1559
   },
@@ -2943,7 +2925,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185793",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 5523
   },
@@ -2958,7 +2940,7 @@
    "head": "[시행 2015. 10. 14.] [고용노동부훈령 제170호, 2015. 10. 14., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000029601",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 6340,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2974,7 +2956,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제213호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229722",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1751,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -2991,7 +2973,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283222",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 25,
    "bytes": 42533
   },
@@ -3007,7 +2989,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000094462",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1537
   },
@@ -3023,7 +3005,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000210460",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 12181
   },
@@ -3038,7 +3020,7 @@
    "head": "[시행 2020. 1. 16.] [고용노동부예규 제167호, 2020. 1. 15., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186105",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 11533,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3055,7 +3037,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271410",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 24,
    "bytes": 22446
   },
@@ -3071,7 +3053,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283182",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 23,
    "bytes": 21177
   },
@@ -3088,7 +3070,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291264",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1317
   },
@@ -3103,7 +3085,7 @@
    "head": "[시행 2015. 11. 6.] [고용노동부예규 제2015-99호, 2015. 11. 6., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000031704",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1643,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3119,7 +3101,7 @@
    "head": "[시행 2025. 1. 1.] [고용노동부훈령 제530호, 2025. 1. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252378",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 10656,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3138,7 +3120,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000178913",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 3125
   },
@@ -3154,7 +3136,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000022846",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1092
   },
@@ -3171,7 +3153,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291216",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 5111
   },
@@ -3186,7 +3168,7 @@
    "head": "[시행 2023. 9. 21.] [고용노동부예규 제214호, 2023. 9. 21., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229702",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2321,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3203,7 +3185,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209303",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 22,
    "bytes": 15736
   },
@@ -3220,7 +3202,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291208",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 12869
   },
@@ -3236,7 +3218,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271054",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1539
   },
@@ -3254,7 +3236,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000270360",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 8640
   },
@@ -3269,7 +3251,7 @@
    "head": "[시행 2023. 8. 17.] [고용노동부예규 제207호, 2023. 8. 17., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000228078",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 19535,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3285,7 +3267,7 @@
    "head": "[시행 2026. 10. 2.] [고용노동부훈령 제612호, 2026. 10. 2., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000286848",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 54,
    "bytes": 54987,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3301,7 +3283,7 @@
    "head": "[시행 2026. 12. 8.] [고용노동부훈령 제623호, 2026. 12. 8., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289538",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 77,
    "bytes": 108473,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3320,7 +3302,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290592",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 224,
    "bytes": 170966
   },
@@ -3335,7 +3317,7 @@
    "head": "[시행 2026. 9. 22.] [고용노동부훈령 제607호, 2026. 9. 22., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000285516",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 9913,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3351,7 +3333,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제215호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229726",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1933,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3368,7 +3350,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280688",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1311
   },
@@ -3384,7 +3366,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280710",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1151
   },
@@ -3400,7 +3382,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271070",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2009
   },
@@ -3415,7 +3397,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부훈령 제402호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209247",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 32,
    "bytes": 26990,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3432,7 +3414,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000234550",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2035
   },
@@ -3450,7 +3432,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283480",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4049
   },
@@ -3468,7 +3450,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000163029",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 7410
   },
@@ -3486,7 +3468,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000045011",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 7707
   },
@@ -3502,7 +3484,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000275360",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 8740
   },
@@ -3517,7 +3499,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부예규 제192호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209342",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 10022,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3533,7 +3515,7 @@
    "head": "[시행 2026. 2. 24.] [고용노동부훈령 제582호, 2026. 2. 24., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000275022",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 5101,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3550,7 +3532,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000208506",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 801
   },
@@ -3565,7 +3547,7 @@
    "head": "[시행 2026. 8. 20.] [고용노동부예규 제250호, 2026. 8. 20., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284284",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 32,
    "bytes": 30751,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3582,7 +3564,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000022849",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2425
   },
@@ -3597,7 +3579,7 @@
    "head": "[시행 2017. 8. 9.] [고용노동부예규 제127호, 2017. 8. 9., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000093592",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 6952,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3613,7 +3595,7 @@
    "head": "[시행 2026. 11. 30.] [고용노동부예규 제252호, 2026. 11. 27., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288826",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 10307,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3630,7 +3612,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231602",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 23,
    "bytes": 27669
   },
@@ -3645,7 +3627,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제210호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229718",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1558,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3662,7 +3644,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272392",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 27,
    "bytes": 16882
   },
@@ -3678,7 +3660,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000287134",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1773
   },
@@ -3694,7 +3676,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000226042",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 35,
    "bytes": 38436
   },
@@ -3710,7 +3692,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000199056",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 40,
    "bytes": 76086
   },
@@ -3726,7 +3708,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000214150",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 12000
   },
@@ -3742,7 +3724,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262610",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 24174
   },
@@ -3759,7 +3741,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291232",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 859
   },
@@ -3775,7 +3757,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000233602",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 36,
    "bytes": 25020
   },
@@ -3792,7 +3774,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291270",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 6560
   },
@@ -3808,7 +3790,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000232806",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:41:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 35,
    "bytes": 30803
   },
@@ -3824,7 +3806,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186078",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 4299
   },
@@ -3842,7 +3824,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291166",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 23523
   },
@@ -3857,7 +3839,7 @@
    "head": "[시행 2024. 3. 4.] [고용노동부훈령 제496호, 2024. 3. 4., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000237206",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 11332,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3874,7 +3856,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000022225",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 9080
   },
@@ -3889,7 +3871,7 @@
    "head": "[시행 2020. 2. 11.] [고용노동부예규 제169호, 2020. 2. 11., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186651",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 21609,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -3906,7 +3888,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186112",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 4410
   },
@@ -3922,7 +3904,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000256134",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1435
   },
@@ -3938,7 +3920,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288038",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 34,
    "bytes": 34734
   },
@@ -3954,7 +3936,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252270",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 73,
    "bytes": 75560
   },
@@ -3970,7 +3952,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000286850",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 32,
    "bytes": 69505
   },
@@ -3986,7 +3968,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000258120",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 7861
   },
@@ -4002,7 +3984,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000233848",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 2581
   },
@@ -4018,7 +4000,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000035852",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1907
   },
@@ -4034,7 +4016,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000035854",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 2,
    "bytes": 1601
   },
@@ -4049,7 +4031,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부예규 제192호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209275",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 13174,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4065,7 +4047,7 @@
    "head": "[시행 2020. 1. 16.] [고용노동부예규 제161호, 2020. 1. 6., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185794",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 2741,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4081,7 +4063,7 @@
    "head": "[시행 2024. 2. 27.] [고용노동부예규 제224호, 2024. 2. 27., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000237054",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 11881,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4097,7 +4079,7 @@
    "head": "[시행 2023. 5. 8.] [고용노동부훈령 제455호, 2023. 5. 8., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000225740",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 2865,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4114,7 +4096,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000275766",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 23,
    "bytes": 16515
   },
@@ -4129,7 +4111,7 @@
    "head": "[시행 2026. 12. 8.] [고용노동부훈령 제622호, 2026. 12. 8., 전부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289394",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 82,
    "bytes": 96190,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4146,7 +4128,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288592",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 5065
   },
@@ -4161,7 +4143,7 @@
    "head": "[시행 2026. 3. 3.] [고용노동부예규 제246호, 2026. 3. 3., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000275476",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 8360,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4178,7 +4160,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185854",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1745
   },
@@ -4193,7 +4175,7 @@
    "head": "[시행 2023. 9. 24.] [고용노동부예규 제208호, 2023. 9. 24., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229728",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2050,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4210,7 +4192,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271506",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 15698
   },
@@ -4226,7 +4208,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271404",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1463
   },
@@ -4242,7 +4224,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271468",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3044
   },
@@ -4258,7 +4240,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000286788",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 58,
    "bytes": 67499
   },
@@ -4273,7 +4255,7 @@
    "head": "[시행 2022. 5. 2.] [고용노동부예규 제194호, 2022. 5. 2., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000211191",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 4807,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4290,7 +4272,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000253172",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 3366
   },
@@ -4306,7 +4288,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000251962",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3865
   },
@@ -4322,7 +4304,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273412",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 23503
   },
@@ -4340,7 +4322,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216858",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 7727
   },
@@ -4358,7 +4340,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000269050",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 8338
   },
@@ -4373,7 +4355,7 @@
    "head": "[시행 2025. 10. 23.] [고용노동부예규 제240호, 2025. 10. 23., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000265884",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 12633,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4390,7 +4372,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000265886",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1315
   },
@@ -4408,7 +4390,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000022330",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 29055
   },
@@ -4426,7 +4408,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280806",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 77,
    "bytes": 134526
   },
@@ -4444,7 +4426,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278144",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 50,
    "bytes": 70670
   },
@@ -4462,7 +4444,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000226700",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 28230
   },
@@ -4480,7 +4462,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000201065",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 107,
    "bytes": 157426
   },
@@ -4496,7 +4478,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000208344",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 44,
    "bytes": 29906
   },
@@ -4512,7 +4494,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185797",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2417
   },
@@ -4528,7 +4510,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280690",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2110
   },
@@ -4546,7 +4528,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271274",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 550
   },
@@ -4564,7 +4546,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000250696",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 125,
    "bytes": 174847
   },
@@ -4582,7 +4564,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000227372",
    "fetchedAt": "2026-12-30",
    "updatedAt": "2026-12-30T02:36:53+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 6978
   },
@@ -4600,7 +4582,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185057",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 7747
   },
@@ -4618,7 +4600,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000014790",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1414
   },
@@ -4636,7 +4618,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271276",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 120,
    "bytes": 87881
   },
@@ -4652,7 +4634,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000199679",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 2,
    "bytes": 979
   },
@@ -4668,7 +4650,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278318",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 16591
   },
@@ -4686,7 +4668,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000183521",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 9656
   },
@@ -4701,7 +4683,7 @@
    "head": "[시행 2026. 9. 1.] [고용노동부예규 제249호, 2026. 9. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284126",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 24,
    "bytes": 39633,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4718,7 +4700,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000156809",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 27,
    "bytes": 18284
   },
@@ -4733,7 +4715,7 @@
    "head": "[시행 2025. 1. 1.] [고용노동부예규 제231호, 2024. 12. 27., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000251782",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 12050,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4750,7 +4732,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000235596",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 3576
   },
@@ -4766,7 +4748,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281066",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 33,
    "bytes": 43994
   },
@@ -4782,7 +4764,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281068",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 11143
   },
@@ -4798,7 +4780,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000269024",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 76,
    "bytes": 57982
   },
@@ -4814,7 +4796,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000214148",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 30,
    "bytes": 26902
   },
@@ -4830,7 +4812,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272184",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 11778
   },
@@ -4848,7 +4830,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290380",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 23120
   },
@@ -4866,7 +4848,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000245622",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 11066
   },
@@ -4884,7 +4866,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000260694",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 12743
   },
@@ -4902,7 +4884,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000201830",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 75,
    "bytes": 40274
   },
@@ -4918,7 +4900,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000218739",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 12784
   },
@@ -4933,7 +4915,7 @@
    "head": "[시행 2025. 12. 26.] [고용노동부훈령 제573호, 2025. 12. 26., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000270816",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 7293,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -4950,7 +4932,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000267750",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2828
   },
@@ -4968,7 +4950,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271272",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 544
   },
@@ -4984,7 +4966,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000253014",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 10,
    "bytes": 12705
   },
@@ -4999,7 +4981,7 @@
    "head": "[시행 2017. 12. 19.] [고용노동부예규 제133호, 2017. 12. 19., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000106753",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 36,
    "bytes": 16955,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5016,7 +4998,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185801",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 15084
   },
@@ -5033,7 +5015,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291266",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1065
   },
@@ -5049,7 +5031,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252104",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1354
   },
@@ -5066,7 +5048,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289658",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1031
   },
@@ -5082,7 +5064,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186054",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 2393
   },
@@ -5098,7 +5080,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000245254",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 18134
   },
@@ -5114,7 +5096,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000022678",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2367
   },
@@ -5129,7 +5111,7 @@
    "head": "[시행 2024. 6. 1.] [고용노동부훈령 제512호, 2024. 6. 1., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000242146",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 10702,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5146,7 +5128,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000206852",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1870
   },
@@ -5162,7 +5144,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000197515",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 999
   },
@@ -5178,7 +5160,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000016711",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1203
   },
@@ -5193,7 +5175,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제216호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229788",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1610,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5210,7 +5192,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000199671",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 12917
   },
@@ -5228,7 +5210,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288522",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 25457
   },
@@ -5244,7 +5226,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186124",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 77,
    "bytes": 53477
   },
@@ -5262,7 +5244,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000266546",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 3945
   },
@@ -5278,7 +5260,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186080",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 23,
    "bytes": 14047
   },
@@ -5294,7 +5276,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000228814",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 23,
    "bytes": 32266
   },
@@ -5310,7 +5292,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186079",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 26,
    "bytes": 23110
   },
@@ -5328,7 +5310,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280940",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 32,
    "bytes": 31085
   },
@@ -5346,7 +5328,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000285200",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 172,
    "bytes": 331900
   },
@@ -5364,7 +5346,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000174507",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 9610
   },
@@ -5380,7 +5362,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186090",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1192
   },
@@ -5397,7 +5379,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290796",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 2,
    "bytes": 1958
   },
@@ -5413,7 +5395,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271060",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1105
   },
@@ -5429,7 +5411,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000276484",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 53,
    "bytes": 41891
   },
@@ -5445,7 +5427,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000207741",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 28,
    "bytes": 24663
   },
@@ -5461,7 +5443,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272440",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1964
   },
@@ -5477,7 +5459,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000272052",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 45,
    "bytes": 45140
   },
@@ -5494,7 +5476,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291248",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 10546
   },
@@ -5510,7 +5492,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000262668",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 10676
   },
@@ -5526,7 +5508,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271522",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 937
   },
@@ -5542,7 +5524,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000133011",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3476
   },
@@ -5557,7 +5539,7 @@
    "head": "[시행 2015. 2. 27.] [고용노동부훈령 제142호, 2015. 2. 27., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000015166",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 9098,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5574,7 +5556,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000217964",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1211
   },
@@ -5591,7 +5573,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291450",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 5220
   },
@@ -5606,7 +5588,7 @@
    "head": "[시행 2026. 10. 8.] [고용노동부훈령 제610호, 2026. 10. 8., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000286406",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 4900,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5622,7 +5604,7 @@
    "head": "[시행 2026. 10. 15.] [고용노동부훈령 제611호, 2026. 10. 15., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000286408",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 4964,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5639,7 +5621,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243740",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1445
   },
@@ -5654,7 +5636,7 @@
    "head": "[시행 2023. 11. 10.] [고용노동부예규 제220호, 2023. 11. 10., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231342",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 5797,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5671,7 +5653,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280870",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1158
   },
@@ -5687,7 +5669,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186111",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 95,
    "bytes": 57960
   },
@@ -5704,7 +5686,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000290988",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1141
   },
@@ -5719,7 +5701,7 @@
    "head": "[시행 2026. 1. 1.] [고용노동부훈령 제566호, 2025. 11. 7., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000267216",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 15728,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5736,7 +5718,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000198809",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 8744
   },
@@ -5752,7 +5734,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284596",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 41,
    "bytes": 38173
   },
@@ -5768,7 +5750,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289612",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 20461
   },
@@ -5784,7 +5766,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000255588",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 19325
   },
@@ -5800,7 +5782,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000260378",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 7891
   },
@@ -5815,7 +5797,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제217호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229968",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1550,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -5832,7 +5814,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000180819",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1277
   },
@@ -5848,7 +5830,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280158",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 16410
   },
@@ -5864,7 +5846,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186125",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 44,
    "bytes": 25394
   },
@@ -5880,7 +5862,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000216224",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2302
   },
@@ -5896,7 +5878,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289540",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 6595
   },
@@ -5912,7 +5894,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186063",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 15572
   },
@@ -5928,7 +5910,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186126",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 77,
    "bytes": 38896
   },
@@ -5946,7 +5928,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243058",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 516
   },
@@ -5962,7 +5944,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000230218",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 15,
    "bytes": 19762
   },
@@ -5978,7 +5960,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000287094",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1265
   },
@@ -5996,7 +5978,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000197219",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 69,
    "bytes": 44292
   },
@@ -6014,7 +5996,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000191075",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 2,
    "bytes": 2749
   },
@@ -6032,7 +6014,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000219268",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 3465
   },
@@ -6048,7 +6030,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000081374",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3703
   },
@@ -6064,7 +6046,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000112608",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 776
   },
@@ -6079,7 +6061,7 @@
    "head": "[시행 2023. 4. 28.] [고용노동부예규 제204호, 2023. 4. 28., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000222646",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 17186,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6096,7 +6078,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281718",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 4992
   },
@@ -6112,7 +6094,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000236562",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 15433
   },
@@ -6129,7 +6111,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291408",
    "fetchedAt": "2027-01-01",
    "updatedAt": "2027-01-01T02:26:49+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 7738
   },
@@ -6147,7 +6129,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000249234",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1641
   },
@@ -6165,7 +6147,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271268",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 544
   },
@@ -6180,7 +6162,7 @@
    "head": "[시행 2026. 12. 8.] [고용노동부훈령 제625호, 2026. 12. 13., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289574",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 50,
    "bytes": 50539,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6196,7 +6178,7 @@
    "head": "[시행 2026. 12. 8.] [고용노동부훈령 제624호, 2026. 12. 8., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289572",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 55,
    "bytes": 63103,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6215,7 +6197,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000247914",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 193,
    "bytes": 217303
   },
@@ -6230,7 +6212,7 @@
    "head": "[시행 2026. 6. 10.] [고용노동부예규 제247호, 2026. 6. 10., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000280530",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 35902,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6249,7 +6231,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000033209",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1903
   },
@@ -6267,7 +6249,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000247916",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 193,
    "bytes": 213845
   },
@@ -6283,25 +6265,9 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000217805",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2198
-  },
-  {
-   "id": "A2035859",
-   "name": "지정직업훈련시설의 인력, 시설·장비 요건 등에 관한 규정",
-   "kind": "고시",
-   "admRulSeq": "2100000278288",
-   "ancYd": "20260501",
-   "ancNo": "제2026-22호",
-   "efYd": "20260501",
-   "head": "[시행 2026. 5. 1.] [고용노동부고시 제2026-22호, 2026. 5. 1., 일부개정]",
-   "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278288",
-   "fetchedAt": "2026-12-24",
-   "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
-   "articles": 8,
-   "bytes": 7860
   },
   {
    "id": "A2035859-2100000291560",
@@ -6316,7 +6282,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291560",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 8,
    "bytes": 8175
   },
@@ -6332,7 +6298,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271062",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1568
   },
@@ -6347,7 +6313,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부예규 제192호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209226",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 16949,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6364,7 +6330,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000283242",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 42,
    "bytes": 38031
   },
@@ -6380,7 +6346,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271046",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1399
   },
@@ -6396,7 +6362,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279096",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 14,
    "bytes": 10913
   },
@@ -6411,7 +6377,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부훈령 제402호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209224",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 9250,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6428,7 +6394,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278426",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 9310
   },
@@ -6444,7 +6410,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209217",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1155
   },
@@ -6460,7 +6426,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000276762",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1640
   },
@@ -6475,7 +6441,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제218호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229744",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2179,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6491,7 +6457,7 @@
    "head": "[시행 2026. 11. 11.] [고용노동부훈령 제616호, 2026. 11. 11., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000288106",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 29,
    "bytes": 28011,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6508,7 +6474,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000037800",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 4410
   },
@@ -6523,7 +6489,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부훈령 제402호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209200",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 16627,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6540,7 +6506,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271492",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1833
   },
@@ -6555,7 +6521,7 @@
    "head": "[시행 2009. 10. 16.] [고용노동부예규 제605호, 2009. 10. 16., 폐지제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000011376",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 9012,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6571,7 +6537,7 @@
    "head": "[시행 2019. 1. 1.] [고용노동부예규 제142호, 2018. 12. 3., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000169910",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 4300,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6587,7 +6553,7 @@
    "head": "[시행 2014. 10. 16.] [고용노동부훈령 , 2014. 10. 16., 폐지제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2200000022888",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 9435,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6604,7 +6570,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279098",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 20778
   },
@@ -6620,7 +6586,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252780",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 25,
    "bytes": 17128
   },
@@ -6635,7 +6601,7 @@
    "head": "[시행 2025. 9. 9.] [고용노동부예규 제236호, 2025. 9. 9., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000264056",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 80,
    "bytes": 72597,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6652,7 +6618,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000264060",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 7660
   },
@@ -6668,7 +6634,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000021546",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 666
   },
@@ -6684,7 +6650,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243786",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 30,
    "bytes": 19857
   },
@@ -6699,7 +6665,7 @@
    "head": "[시행 2026. 1. 1.] [고용노동부예규 제243호, 2025. 12. 31., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271412",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 4221,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6715,7 +6681,7 @@
    "head": "[시행 2019. 9. 16.] [고용노동부예규 제158호, 2019. 9. 16., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000182170",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 6584,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6731,7 +6697,7 @@
    "head": "[시행 2023. 9. 22.] [고용노동부예규 제219호, 2023. 9. 22., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000229974",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 1581,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6748,7 +6714,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186061",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 15310
   },
@@ -6764,7 +6730,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186037",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 17,
    "bytes": 26966
   },
@@ -6779,7 +6745,7 @@
    "head": "[시행 2016. 5. 17.] [고용노동부예규 제111호, 2016. 5. 17., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000055373",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 11,
    "bytes": 6900,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6795,7 +6761,7 @@
    "head": "[시행 2022. 2. 18.] [고용노동부예규 제192호, 2022. 2. 17., 타법개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000209269",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 6183,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6811,7 +6777,7 @@
    "head": "[시행 2025. 6. 5.] [고용노동부훈령 제546호, 2025. 6. 5., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000259936",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 12,
    "bytes": 9362,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6828,7 +6794,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000223830",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2198
   },
@@ -6844,7 +6810,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000205348",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1246
   },
@@ -6860,7 +6826,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000205344",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1534
   },
@@ -6875,26 +6841,10 @@
    "head": "[시행 2026. 8. 20.] [고용노동부예규 제251호, 2026. 8. 20., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000284238",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 20,
    "bytes": 15345,
    "updatedAt": "2026-12-21T18:19:19+09:00"
-  },
-  {
-   "id": "A22271",
-   "name": "최고·최저 보상기준 금액",
-   "kind": "고시",
-   "admRulSeq": "2100000271500",
-   "ancYd": "20251231",
-   "ancNo": "제2025-84호",
-   "efYd": "20260101",
-   "head": "[시행 2026. 1. 1.] [고용노동부고시 제2025-84호, 2025. 12. 31., 일부개정]",
-   "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271500",
-   "fetchedAt": "2026-12-24",
-   "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
-   "articles": 1,
-   "bytes": 797
   },
   {
    "id": "A62284",
@@ -6908,7 +6858,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000118064",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 925
   },
@@ -6924,7 +6874,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000177212",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 661
   },
@@ -6940,7 +6890,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186039",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 36,
    "bytes": 29242
   },
@@ -6955,7 +6905,7 @@
    "head": "[시행 2012. 9. 25.] [고용노동부예규 제48호, 2012. 9. 25., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000021030",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 7096,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -6972,7 +6922,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000268994",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 21,
    "bytes": 35067
   },
@@ -6988,7 +6938,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000234734",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 24754
   },
@@ -7004,7 +6954,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000226004",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 41,
    "bytes": 36897
   },
@@ -7020,7 +6970,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271504",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 777
   },
@@ -7036,7 +6986,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000232620",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 7,
    "bytes": 8021
   },
@@ -7054,7 +7004,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000231486",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 34,
    "bytes": 55249
   },
@@ -7070,7 +7020,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000238156",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 18,
    "bytes": 8153
   },
@@ -7086,7 +7036,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252850",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 38,
    "bytes": 36996
   },
@@ -7102,7 +7052,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000185374",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 17223
   },
@@ -7118,7 +7068,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000195808",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 5091
   },
@@ -7134,7 +7084,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000251042",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 2978
   },
@@ -7150,7 +7100,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000115838",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1797
   },
@@ -7165,7 +7115,7 @@
    "head": "[시행 2015. 11. 6.] [고용노동부예규 제2015-100호, 2015. 11. 6., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000031705",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2816,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7182,7 +7132,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278626",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 9,
    "bytes": 11317
   },
@@ -7198,7 +7148,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000257476",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3106
   },
@@ -7214,7 +7164,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186108",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 38,
    "bytes": 22531
   },
@@ -7230,7 +7180,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000212836",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1036
   },
@@ -7245,7 +7195,7 @@
    "head": "[시행 2015. 10. 14.] [고용노동부예규 제96호, 2015. 10. 14., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000029603",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2130,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7262,7 +7212,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000029605",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 6,
    "bytes": 4491
   },
@@ -7280,7 +7230,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000248066",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 191,
    "bytes": 221845
   },
@@ -7296,7 +7246,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252062",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4614
   },
@@ -7314,7 +7264,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000285758",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 3,
    "bytes": 2272
   },
@@ -7330,7 +7280,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252360",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1081
   },
@@ -7345,7 +7295,7 @@
    "head": "[시행 2015. 1. 1.] [고용노동부예규 제82호, 2014. 12. 29., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000009216",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 10366,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7362,7 +7312,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000250880",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1040
   },
@@ -7380,7 +7330,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000064658",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 928
   },
@@ -7398,7 +7348,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000064665",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 901
   },
@@ -7414,7 +7364,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000265422",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1339
   },
@@ -7430,7 +7380,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000267680",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4095
   },
@@ -7446,7 +7396,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000267678",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4127
   },
@@ -7462,7 +7412,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000175124",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 3984
   },
@@ -7478,7 +7428,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000176058",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1516
   },
@@ -7494,7 +7444,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000109529",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4053
   },
@@ -7510,7 +7460,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000267662",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 4133
   },
@@ -7528,7 +7478,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243048",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 509
   },
@@ -7543,7 +7493,7 @@
    "head": "[시행 2012. 3. 15.] [고용노동부예규 제22호, 2011. 11. 28., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2000000017591",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 16,
    "bytes": 10555,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7562,7 +7512,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000289828",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T21:57:16+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 643
   },
@@ -7578,7 +7528,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186047",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 26,
    "bytes": 24153
   },
@@ -7593,7 +7543,7 @@
    "head": "[시행 2024. 3. 1.] [고용노동부훈령 제486호, 2023. 12. 28., 제정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000234610",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 5254,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7611,27 +7561,9 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000291558",
    "fetchedAt": "2027-01-02",
    "updatedAt": "2027-01-02T02:37:56+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 31,
    "bytes": 39640
-  },
-  {
-   "id": "A72278-2100000279012",
-   "name": "현장 실무인재 양성을 위한 직업능력개발훈련 운영규정",
-   "kind": "고시",
-   "org": "고용노동부",
-   "deleg": true,
-   "admRulSeq": "2100000279012",
-   "ancYd": "20260511",
-   "ancNo": "",
-   "efYd": "20260511",
-   "head": "[시행 2026. 5. 11.] [고용노동부고시 제2026-32호, 2026. 5. 11., 일부개정]",
-   "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000279012",
-   "fetchedAt": "2027-01-02",
-   "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
-   "articles": 31,
-   "bytes": 38706
   },
   {
    "id": "A2077131",
@@ -7645,7 +7577,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000243830",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 4,
    "bytes": 3350
   },
@@ -7661,7 +7593,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000186058",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 13,
    "bytes": 9327
   },
@@ -7677,7 +7609,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000278320",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 22,
    "bytes": 29811
   },
@@ -7695,7 +7627,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000266454",
    "fetchedAt": "2026-12-29",
    "updatedAt": "2026-12-29T13:33:39+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 5,
    "bytes": 3416
   },
@@ -7710,7 +7642,7 @@
    "head": "[시행 2023. 1. 3.] [고용노동부예규 제203호, 2023. 1. 3., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000217673",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 26,
    "bytes": 20949,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7727,7 +7659,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000247580",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 1065
   },
@@ -7742,7 +7674,7 @@
    "head": "[시행 2021. 3. 10.] [고용노동부훈령 제357호, 2021. 3. 10., 일부개정]",
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000198951",
    "fetchedAt": "2026-12-21",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 29,
    "bytes": 18742,
    "updatedAt": "2026-12-21T18:19:19+09:00"
@@ -7759,7 +7691,7 @@
    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000271076",
    "fetchedAt": "2026-12-24",
    "updatedAt": "2026-12-24T13:29:29+09:00",
-   "checkedAt": "2027-01-02T02:37:56+09:00",
+   "checkedAt": "2027-01-02T13:25:40+09:00",
    "articles": 1,
    "bytes": 2147
   }
