@@ -1,9 +1,9 @@
-// 왼쪽 탭 「회원사 각종 서식 및 규정」(관리자 전용, 준비중). vault.js, share.js, rules-check.js 뒤, laws.js 보다 먼저 불러야 합니다.
+// 왼쪽 탭 「회원사 규정 및 서식」(관리자 전용, 준비중). vault.js, share.js, rules-check.js 뒤, laws.js 보다 먼저 불러야 합니다.
 // 서류 원본과 본문은 노무사님 구글 드라이브의 비공개 폴더에만 있습니다(tools/vault/Code.gs). 비밀번호를 넣은 뒤에만 받아 와 이 화면의 메모리에 둡니다.
 // 회사명과 서류 내용은 저장소, 브라우저 저장소, 이용 기록에 남기지 않고 다른 서비스로 보내지 않습니다. 본문 추출과 비교도 브라우저 안에서 합니다.
 (function () {
   'use strict';
-  var PUB = window.NLRC_PUB, SEG = 'mine';                    // SEG: 회원사 자료(mine) · 공공기관 자료(pub)
+  var LD = null, PUB = window.NLRC_PUB, SEG = window.NLRC_PUB ? 'pub' : 'mine';                    // SEG: 회원사 자료(mine) · 공공기관 자료(pub)
   var V = window.NLRC_VAULT, CHK = window.NLRC_RULES_CHECK, SHR = window.NLRC_SHARE;
   if (!V || !CHK) return;
   var KINDS = ['취업규칙', '단체협약', '근로계약서', '유연근무제 합의서', '보안서약서', '개인정보 수집·이용 동의서', '각종 동의서', '기타 서류'], ADDED = ['단체협약', '유연근무제 합의서'];      // ADDED: 구글 쪽 코드가 모르는 종류라 메모의 첫 줄에 적습니다
@@ -136,29 +136,31 @@
   function say(el, t, ok) { if (el) { el.textContent = t; el.className = 'sh-msg' + (ok ? ' ok' : ''); } }
 
   function wipe() {                                           // 잠기면 화면과 메모리의 서류 내용을 지웁니다
-    ITEMS = null; TEXT = {}; ARTS = {}; PICK = []; CMP = null; CKS = []; busy = false;
+    ITEMS = LD = null; TEXT = {}; ARTS = {}; PICK = []; CMP = null; CKS = []; busy = false;
     if (dlg.open) dlg.close();
-    dlg.innerHTML = ''; w.innerHTML = ''; if (PUB) PUB.wipe();
-    if (w.style.display === 'block') enter();
+    dlg.innerHTML = ''; if (!$('fmMine')) return;
+    $('fmMine').innerHTML = ''; if (SEG === 'mine') enter();
   }
   V.onLock(wipe);
-  function enter() { V.gate(w, '회원사 각종 서식 및 규정', frame); }
+  function enter() { if (!ITEMS) V.gate($('fmMine'), '회원사 자료', load); }      // 회원사 자료만 비밀번호로 잠급니다. 공공기관 자료는 공개 자료라 바로 엽니다
   function frame() {
     w.innerHTML = (PUB ? '<div class="fm-seg" role="group" aria-label="자료 구분"><button type="button" data-act="seg" data-v="mine">회원사 자료</button><button type="button" data-act="seg" data-v="pub">공공기관 자료</button></div>' : '') + '<div id="fmMine"></div><div id="fmPub"></div>';
-    seg(SEG); load();
+    seg(SEG);
   }
   function seg(v) {                                           // 회원사 서류와 공개된 공공기관 자료를 따로 보여 줍니다
     SEG = v; $('fmMine').hidden = v !== 'mine'; $('fmPub').hidden = v !== 'pub';
     w.querySelectorAll('[data-act="seg"]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v); });
+    if (v === 'mine' && w.style.display === 'block') enter();
     if (v === 'pub') PUB.mount($('fmPub'), dlg, { esc: esc, ko: ko, uniq: uniq, ymd: ymd, flat: flat, terms: terms, reOf: reOf, hl: hl, cut: cut, headOf: headOf, top: top, RE: RE, years: years, yearOf: yearOf });
   }
   function load() {
+    if (LD) return; var me = LD = {};                         // 불러오는 중에 자료 구분을 오가도 한 번만 부릅니다
     $('fmMine').innerHTML = '<div class="lw-card lw-empty">서류를 불러오는 중입니다.</div>';
     V.call({ t: 'list' }).then(function (d) {
       var u = bytes(d.z);
-      return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (!V.on()) return; ITEMS = d.items.map(dress); TEXT = T; ARTS = {}; draw(); });
+      return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json().then(function (T) { if (LD !== me) return; LD = null; ITEMS = d.items.map(dress); TEXT = T; ARTS = {}; draw(); });
     }).catch(function (e) {
-      if (!V.on()) return;
+      if (LD !== me) return; LD = null;
       $('fmMine').innerHTML = '<div class="lw-card lw-empty">' + esc(e.message) + ' <button type="button" data-act="reload">다시 불러오기</button></div>';
     });
   }
@@ -543,7 +545,7 @@
     var k = CMP.word || CMP.key, t = '각사별 비교: ' + k, c = pool().filter(function (x) { return !CMP.off[x.id]; }).map(function (x) { return [x, pick(x)]; }).filter(function (y) { return y[1][0].length; });
     var s = c.map(function (y) { var x = y[0]; return '■ ' + (x.tt.indexOf(x.nm) === 0 ? '' : x.nm + ' ') + x.tt + (x.day ? ' (' + ymd(x.day) + ')' : '') + (byOcr(x) ? ' (스캔본에서 읽은 글)' : '') + (y[1][1] ? '\n(제목이 같은 조항은 없고, 본문에 관련 문구가 있는 조항입니다.)' : '') + '\n' + y[1][0].map(function (a) { return headOf(a) + '\n' + a.text; }).join('\n'); }).join('\n\n');
     return { title: t, cite: [CMP.kind, c.length + '건'].filter(Boolean).join(', '), text: s, lock: true, name: ('각사별 비교_' + k).replace(/[\\/:*?"<>|]/g, ' ') + '.docx', file: function () { return window.NLRC_SEND.doc(t, s); },
-      warn: '회사명은 이니셜로 바꿔 보냅니다. 조문 안에 줄여 쓴 회사명이나 사람 이름이 남아 있을 수 있으니 보낼 내용을 확인해 주세요. 받는 사람은 관리자 전용인 이 탭은 열 수 없고 메시지와 파일만 봅니다.' };
+      warn: '회사명은 이니셜로 바꿔 보냅니다. 조문 안에 줄여 쓴 회사명이나 사람 이름이 남아 있을 수 있으니 보낼 내용을 확인해 주세요. 받는 사람은 비밀번호로 잠긴 회원사 자료는 열 수 없고 메시지와 파일만 봅니다.' };
   };
   function click(e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -565,5 +567,5 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
 
   // tools: 「법인 의견서」 탭(opinions.js)이 함께 쓰는 파일 읽기와 글자 표시
-  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, pictures: function () { return ocrjs().then(function () { return window.NLRC_PICTURES; }); }, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, key: key, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (window.NLRC_POINT) window.NLRC_POINT.rule(on, w); if (!on) { if (dlg.open) dlg.close(); return; } if (!ITEMS) enter(); } };
+  window.NLRC_FORMS = { tools: { esc: esc, ymd: ymd, size: size, reOf: reOf, hl: hl, bytes: bytes, b64: b64, extract: extract, firstTop: firstTop, scanned: scanned, ocr: ocr, pictures: function () { return ocrjs().then(function () { return window.NLRC_PICTURES; }); }, byOcr: function (g) { return !!g && String(g[0]).indexOf(MARK) === 0; } }, split: split, key: key, revised: revised, nick: nick, masker: masker, show: function (on) { w.style.display = on ? 'block' : 'none'; if (window.NLRC_POINT) window.NLRC_POINT.rule(on, w); if (!on) { if (dlg.open) dlg.close(); return; } if (!$('fmMine')) frame(); else if (SEG === 'mine') enter(); } };
 })();

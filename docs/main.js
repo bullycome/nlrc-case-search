@@ -4,8 +4,8 @@
   'use strict';
   var B = window.NLRC_BRIEF, M = function () { return window.NLRC_MEMBER; }, P = window.NLRC_PERM; if (!B) return;
   // ▼ 상단 문구(번갈아 나옵니다)와 초록색으로 쓸 낱말, 영상(main-bg/출처.md)
-  var WORDS = ['인간존중의 노사관계를 추구하는 홍익노무법인', '홍익노무법인은 여러분을 믿습니다'], GREEN = /^홍익노무법인/, GAP = 65, REST = 3600;
-  var SCENE = [['meet', '회의하는 모습'], ['room', '창가 회의실'], ['office', '사무실']], STAY = 6500;
+  var WORDS = ['인간존중의 노사관계를 추구하는 홍익노무법인', '국내 최고, 메이저 노동법률 전문가집단 홍익노무법인'], GREEN = /^홍익노무법인/, GAP = 65, REST = 3600;
+  var SCENE = [['meet', '회의하는 모습'], ['room', '창가 회의실'], ['office', '사무실']], STAY = 6500, LATE = 20000;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s || '').replace(/\s/g, ''); }, DAY = 864e5, plus = function (d, n) { return new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10); };
   var dow = function (d) { return (new Date(d).getUTCDay() + 6) % 7; }, sd = function (d) { return +d.slice(5, 7) + '월 ' + +d.slice(8, 10) + '일'; }, yo = function (d) { return '월화수목금토일'[dow(d)] + '요일'; };
@@ -24,7 +24,7 @@
   })();
 
   /* ---------- 상단 영상: 하얗게 밝아졌다가 다음 장면이 나옵니다 ---------- */
-  var S = [], cur = 0, t1 = 0, t2 = 0, stop = still;
+  var S = [], cur = 0, t1 = 0, t2 = 0, busy = false, stop = still;
   function hero() {
     var h = w.querySelector('.mn-h'), c = w.querySelector('.mn-c');
     h.insertAdjacentHTML('afterbegin', SCENE.map(function (s, i) { return '<div class="mn-s' + (i ? '' : ' on') + '" aria-hidden="true"><img alt="" src="main-bg/' + s[0] + '.jpg"></div>'; }).join('') + '<div class="mn-v"></div>'); S = [].slice.call(h.querySelectorAll('.mn-s'));
@@ -32,19 +32,27 @@
     c.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'p') { stop = !stop; run(); } else go(+b.dataset.i); });
     document.addEventListener('visibilitychange', run);
   }
+  // 영상은 되풀이하지 않습니다. 끝나기 조금 전에 하얗게 덮고, 다음 영상이 실제로 움직이기 시작한 뒤에 걷어 내서 멈칫하거나 처음으로 튀는 것이 보이지 않습니다
+  function clip(i) {
+    var s = S[i], v = s.querySelector('video'); if (v || light) return v;
+    v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = 'main-bg/' + SCENE[i][0] + '.mp4';
+    v.addEventListener('playing', function () { v.classList.add('on'); }); v.addEventListener('timeupdate', function () { if (i === cur && !busy && !stop && v.duration - v.currentTime < 1.3) go((cur + 1) % S.length); });
+    v.addEventListener('error', function () { v.bad = true; if (i === cur && !busy) run(); });
+    s.appendChild(v); return v;
+  }
   function run() {
     var on = shown && !document.hidden && me(); clearTimeout(t1); if (!S.length) return;
-    S.forEach(function (s, i) {
-      var v = s.querySelector('video');
-      if (on && i === cur && !light && !v) { v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = 'main-bg/' + SCENE[i][0] + '.mp4'; s.appendChild(v); }
-      if (v) { if (on && i === cur && !stop) { var p = v.play(); if (p) p.catch(function () { }); } else v.pause(); }
-    });
+    S.forEach(function (s, i) { var v = on && i === cur ? clip(i) : s.querySelector('video'); if (!v) return; if (on && i === cur && !stop) { var p = v.play(); if (p) p.catch(function () { }); } else v.pause(); });
     w.querySelectorAll('.mn-c button').forEach(function (b) { if (b.dataset.i !== 'p') return b.setAttribute('aria-pressed', +b.dataset.i === cur); b.title = stop ? '배경 영상 재생' : '배경 영상 멈춤'; b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' + (stop ? 'M4 2l10 6-10 6z' : 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z') + '"/></svg>'; });
-    if (on && !stop) t1 = setTimeout(function () { go((cur + 1) % S.length); }, STAY);
+    if (on && !stop) t1 = setTimeout(function () { go((cur + 1) % S.length); }, light || (S[cur].querySelector('video') || {}).bad ? STAY : LATE);              // 영상이 나오지 않으면 사진만이라도 넘깁니다
   }
   function go(i) {
-    clearTimeout(t1); clearTimeout(t2); var v = w.querySelector('.mn-v'); v.classList.add('on');
-    t2 = setTimeout(function () { S[cur].classList.remove('on'); cur = i; S[i].classList.add('on'); run(); v.classList.remove('on'); }, still ? 0 : 1050);
+    clearTimeout(t1); clearTimeout(t2); busy = true; var veil = w.querySelector('.mn-v'), v = clip(i); veil.classList.add('on');
+    t2 = setTimeout(function () {
+      S[cur].classList.remove('on'); cur = i; S[i].classList.add('on'); if (v) try { v.currentTime = 0; } catch (e) { } run();
+      var open = function () { clearTimeout(t2); if (v) v.removeEventListener('timeupdate', moved); busy = false; veil.classList.remove('on'); if (shown && !stop) clip((i + 1) % S.length); }, moved = function () { if (v.currentTime > .04) open(); };
+      if (v && !v.bad && !stop) { v.addEventListener('timeupdate', moved); t2 = setTimeout(open, 2500); } else open();
+    }, still ? 0 : 1050);
   }
 
   /* ---------- 이번 주 일정 ---------- */
@@ -111,7 +119,7 @@
     if (!w || !shown || !me()) return; var b = B.get(), s = B.state(), f = document.activeElement, box = w.querySelector('.mn-b'), q = f && w.contains(f) ? f.dataset.bt ? '[data-bt="' + f.dataset.bt + '"]' : f.dataset.mn ? '[data-mn="' + f.dataset.mn + '"]' : '' : '';
     w.querySelector('.mn-i').innerHTML = hi(); w.querySelector('.mn-r span').textContent = s.job ? '불러오는 중입니다.' : s.bad || (b ? b.at.slice(11, 16) + ' 기준' : ''); w.querySelector('.mn-r button').disabled = s.job;
     var n = window.NLRC_NEWS ? window.NLRC_NEWS.pops() : []; w.querySelector('.mn-n').innerHTML = n.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('');
-    if (b) { var r = [todo(), appr(), leave()].filter(Boolean); box.innerHTML = cal() + '<div class="mn-g" data-n="' + r.length + '">' + r.join('') + '</div>'; } mail(); if (q && (f = w.querySelector(q))) f.focus();
+    if (b) { var r = [todo(), appr(), leave()].filter(Boolean); box.innerHTML = cal() + '<div class="mn-g" data-n="' + r.length + '">' + r.join('') + '</div>'; } mail(); if (q && (f = w.querySelector(q))) f.focus({ preventScroll: true });
   }
   function me() { return M() && M().me(); }
   function fresh(force) { if (!me()) return; if (force) MON = {}; B.load(force).then(function () { months(force); draw(); }, draw); draw(); }
@@ -129,6 +137,8 @@
       var x = e.target.closest('button'); if (!x) return; if (x.dataset.go) tab(x.dataset.go); else if (x.dataset.mn) { week += +x.dataset.mn.slice(1); wbad = ''; months(); draw(); }
       else if (x.classList.contains('mn-m')) { if (x.dataset.room) window.NLRC_CHAT.go(x.dataset.room); else tab('chat'); } else if (x.closest('.mn-r')) { if (window.NLRC_NEWS) window.NLRC_NEWS.again().catch(function () { }); fresh(true); }
     });
+    // 왼쪽 「메인」 버튼의 높이를 상단 바와 똑같이 맞춥니다
+    var fit = function () { document.documentElement.style.setProperty('--hd', h.getBoundingClientRect().height + 'px'); }; fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(h, { box: 'border-box' });
     B.on(draw); document.addEventListener('nlrc-news', draw); document.addEventListener('nlrc-unread', function () { if (shown) mail(); });
   }
   function show(on) {

@@ -187,7 +187,7 @@
     var a = document.createElement('a'), url = URL.createObjectURL(new Blob([u], { type: 'application/octet-stream' })); a.href = url; a.download = d.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
 
-  /* ---------- 회원사 규정 올리기(「회원사 각종 서식 및 규정」 탭 위쪽) ---------- */
+  /* ---------- 회원사 규정 올리기(「회원사 규정 및 서식」 탭 위쪽) ---------- */
   var box = null, EXT = ['hwp', 'hwpx', 'docx', 'doc', 'pdf', 'txt', 'jpg', 'jpeg', 'png'];
   function rule(show, w) {
     if (!box && show && on()) {

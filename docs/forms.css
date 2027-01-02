@@ -1,4 +1,4 @@
-/* 왼쪽 탭 「회원사 각종 서식 및 규정」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다. */
+/* 왼쪽 탭 「회원사 규정 및 서식」. 공통 모양은 laws.css 의 lw-*, share.css 의 sh-* 를 같이 씁니다. */
 #formsWrap{display:none}
 #formsWrap .lw-top select{max-width:220px}
 .fm-seg{display:flex;gap:4px;margin-bottom:12px;border-bottom:2px solid var(--line)}
