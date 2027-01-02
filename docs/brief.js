@@ -45,7 +45,7 @@
   }
   var OPEN = false;
   function html() {
-    var T = window.NLRC_TERMS || [], n = NOTES.length || T.length ? '<div class="br-n">' + NOTES.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('') + (T.length ? '<div><b>약관 안내</b><p>' + T.map(esc).join('\n') + '\n<a href="terms.html" target="_blank" rel="noopener">이용약관 보기</a></p></div>' : '') + '</div>' : '';
+    var n = NOTES.length ? '<div class="br-n">' + NOTES.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('') + '</div>' : '';
     var top = '<div class="br-t"><span>' + (B ? esc(md(B.day)) + ', ' + esc(B.name) + ' 님' : '') + '</span><small role="status">' + (job ? '불러오는 중입니다.' : bad ? esc(bad) : B ? B.at.slice(11, 16) + ' 기준' : '') + '</small><button type="button" data-br="again"' + (job ? ' disabled' : '') + '>새로고침</button></div>';
     if (!B) return top + n;
     var l = outs() + leave(), r = todo();
