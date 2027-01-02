@@ -40,8 +40,12 @@
     var what = function (d) { return esc(d.kind) + ' ' + sd(d.from) + (d.to !== d.from ? '~' + sd(d.to) : ''); }, tag = function (t, c) { return '<em class="' + c + '">' + esc(t) + '</em>'; }, cls = { '승인': 'ok', '반려': 'no' };
     var rows = function (t, L, f) { return L.length ? '<h5>' + t + ' ' + L.length + '건</h5><ul class="br-v br-a">' + L.slice(0, 5).map(function (d) { return '<li>' + f(d) + '</li>'; }).join('') + (L.length > 5 ? '<li class="more">외 ' + (L.length - 5) + '건</li>' : '') + '</ul>' : ''; };
     var mine = DOCS.mine.filter(function (d) { return late(d.at) || d.steps.some(function (s) { return s.res && late(s.at); }); }), done = DOCS.done.filter(function (d) { var s = me(d); return !!s && late(s.at); });
-    return '<h4>결재 <small>최근 1주일</small><button type="button" data-br="docs">결재/승인 열기</button></h4>' + (DOCS.wait.length ? '<p class="br-wt">결재를 기다리는 문서가 <b>' + DOCS.wait.length + '건</b> 있습니다. ' + DOCS.wait.slice(0, 3).map(function (d) { return esc(d.name) + ' 님 ' + what(d); }).join(', ') + (DOCS.wait.length > 3 ? ' 등' : '') + '</p>' : '') +
-      (rows('올린 결재', mine, function (d) { var s = d.steps[d.cur]; return what(d) + ' ' + (d.st === '진행' ? tag('결재 중' + (s ? '(' + s.name + ' 님 차례)' : ''), '') : tag(d.st, cls[d.st] || '')); }) + rows('결재한 문서', done, function (d) { var s = me(d); return esc(d.name) + ' 님 ' + what(d) + ' ' + tag(sd(s.at) + ' ' + s.res, cls[s.res] || ''); }) || '<p class="br-no">최근 1주일 동안 올리거나 결재한 문서가 없습니다.</p>');
+    var list = (DOCS.wait.length ? rows('결재를 기다리는 문서', DOCS.wait, function (d) { return esc(d.name) + ' 님 ' + what(d); }) : '') +
+      rows('올린 결재', mine, function (d) { var s = d.steps[d.cur]; return what(d) + ' ' + (d.st === '진행' ? tag('결재 중' + (s ? '(' + s.name + ' 님 차례)' : ''), '') : tag(d.st, cls[d.st] || '')); }) +
+      rows('결재한 문서', done, function (d) { var s = me(d); return esc(d.name) + ' 님 ' + what(d) + ' ' + tag(sd(s.at) + ' ' + s.res, cls[s.res] || ''); });
+    // 처음에는 건수만 보이고 「자세히」를 눌러야 문서가 나옵니다(노무사님 요청, 2027. 1. 2.)
+    var sum = [DOCS.wait.length ? '<b>기다리는 문서 ' + DOCS.wait.length + '건</b>' : '', mine.length ? '올린 결재 ' + mine.length + '건' : '', done.length ? '결재한 문서 ' + done.length + '건' : ''].filter(Boolean).join(', ');
+    return '<h4>결재 <small>최근 1주일</small></h4>' + (list ? '<p class="br-sm">' + sum + '</p><details data-op="docs"' + (OPEN.docs ? ' open' : '') + '><summary data-br="sdocs">자세히</summary>' + list + '<button type="button" data-br="docs">결재/승인 열기</button></details>' : '<p class="br-no">올리거나 결재한 문서가 없습니다.</p>');
   }
   function first(t) { return !!t.done || !!t.d && t.d <= B.day; }
   function group(pick) {
@@ -53,9 +57,9 @@
   function todo() {
     if (!B.works) return ''; var all = [].concat.apply([], B.works.map(function (w) { return w.t; })), n = all.filter(function (t) { return !t.done && first(t); }).length, rest = all.filter(function (t) { return !first(t); }).length;
     return '<h4>세부과제 <small>' + (n ? '오늘까지 마칠 것 ' + n + '개' : all.some(first) ? '오늘 것을 모두 마쳤습니다' : '') + '</small></h4>' + (group(first) || '<p class="br-no">' + (rest ? '오늘까지 마칠 세부과제가 없습니다.' : '남은 세부과제가 없습니다. 업무 현황에서 업무마다 등록할 수 있습니다.') + '</p>') +
-      (rest ? '<details' + (OPEN ? ' open' : '') + '><summary>그 밖의 세부과제 ' + rest + '개</summary>' + group(function (t) { return !first(t); }) + '</details>' : '');
+      (rest ? '<details data-op="todo"' + (OPEN.todo ? ' open' : '') + '><summary data-br="stodo">그 밖의 세부과제 ' + rest + '개</summary>' + group(function (t) { return !first(t); }) + '</details>' : '');
   }
-  var OPEN = false;
+  var OPEN = {};                                               // 펼쳐 둔 곳
   function html() {
     var n = NOTES.length ? '<div class="br-n">' + NOTES.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('') + '</div>' : '';
     var top = '<div class="br-t"><span>' + (B ? esc(md(B.day)) + ', ' + esc(B.name) + ' 님' : '') + '</span><small role="status">' + (job ? '불러오는 중입니다.' : bad ? esc(bad) : B ? B.at.slice(11, 16) + ' 기준' : '') + '</small><button type="button" data-br="again"' + (job ? ' disabled' : '') + '>새로고침</button></div>';
@@ -65,7 +69,7 @@
   }
   function draw() {
     [dlg && dlg.querySelector('.br'), side && side.querySelector('.br')].forEach(function (el) {
-      if (!el) return; var f = document.activeElement, k = f && el.contains(f) ? f.dataset.bt ? '[data-bt="' + f.dataset.bt + '"]' : f.dataset.br ? '[data-br="' + f.dataset.br + '"]' : f.tagName === 'SUMMARY' ? 'summary' : '' : '', y = el.scrollTop;
+      if (!el) return; var f = document.activeElement, k = f && el.contains(f) ? f.dataset.bt ? '[data-bt="' + f.dataset.bt + '"]' : f.dataset.br ? '[data-br="' + f.dataset.br + '"]' : '' : '', y = el.scrollTop;
       el.innerHTML = html(); el.scrollTop = y; if (k && (f = el.querySelector(k))) f.focus();
     });
   }
@@ -81,7 +85,7 @@
     el.addEventListener('change', function (e) { if (e.target.dataset.bt) check(e.target); });
     el.addEventListener('click', function (e) { if (e.target.closest('[data-br=again]')) again();
       if (e.target.closest('[data-br=docs]')) { if (dlg && dlg.contains(e.target)) dlg.close(); else hide(); var b = document.querySelector('#sideNav [data-mode=approve]'); if (b) b.click(); } });
-    el.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') OPEN = e.target.open; }, true);
+    el.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS') OPEN[e.target.dataset.op] = e.target.open; }, true);
   }
 
   /* ---------- 오른쪽 가장자리 ---------- */
