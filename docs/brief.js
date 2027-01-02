@@ -74,7 +74,7 @@
     WATCH.forEach(function (f) { f(); });
     [side && side.querySelector('.br')].forEach(function (el) {
       if (!el) return; var f = document.activeElement, k = f && el.contains(f) ? f.dataset.bt ? '[data-bt="' + f.dataset.bt + '"]' : f.dataset.br ? '[data-br="' + f.dataset.br + '"]' : '' : '', y = el.scrollTop;
-      el.innerHTML = html(); el.scrollTop = y; if (k && (f = el.querySelector(k))) f.focus();
+      el.innerHTML = html(); el.scrollTop = y; if (k && (f = el.querySelector(k))) f.focus({ preventScroll: true });
     });
   }
 

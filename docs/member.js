@@ -31,7 +31,8 @@
       return t || '';
     } catch (e) { return ''; }
   }
-  function keep(t) { if (!t) hold(null); try { mark(!!t); if (t) localStorage.setItem(TOKEN, t); else localStorage.removeItem(TOKEN); } catch (e) { } }
+  function away() { try { sessionStorage.removeItem('nlrcCame'); } catch (e) { } }      // 다시 로그인하면 메인화면부터 열리게 합니다(laws.js)
+  function keep(t) { if (!t) { hold(null); away(); } try { mark(!!t); if (t) localStorage.setItem(TOKEN, t); else localStorage.removeItem(TOKEN); } catch (e) { } }
   // 한 탭에서 로그아웃하면 다른 탭도 잠급니다
   window.addEventListener('storage', function (e) { if (me && e.key === TOKEN && !e.newValue) location.reload(); });
 
@@ -143,7 +144,7 @@
   }
   function resume() {
     var t = token(), say = ''; try { say = sessionStorage.getItem(TAB + 'Say') || ''; sessionStorage.removeItem(TAB + 'Say'); } catch (e) { }
-    if (!t) { show('login'); if (say) msg(say); return; }
+    if (!t) { away(); show('login'); if (say) msg(say); return; }
     show('wait', '로그인 상태를 확인하는 중입니다.');
     var h = held(), ask = send({ t: 'me', token: t }); if (!h) return ask.then(enter, lost);
     // 로그인이 풀렸거나 이용이 정지되었으면 바로 잠그고, 확인하지 못하면 두 번 더 묻고 잠급니다
@@ -221,7 +222,7 @@
   // 오늘 브리핑의 인사말. 이름 앞의 그림은 관리자 왕관, 팀장·선임팀장 메달, 그 밖에는 업로드 실적 계급이고, 시스템 관리자는 없습니다
   function hello(name) {
     var p = me.profile || {}, t = [p.rank, p.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join('/');
-    return (me.badge ? sign(me.badge) : medal() ? sign(medal()) : lvMark()) + '<b>' + esc(name) + ' ' + esc(t) + '님!' + '</b>';
+    return (me.badge ? sign(me.badge) : medal() ? sign(medal()) : lvMark()) + '<b><span class="hn">' + esc(name) + '</span> ' + esc(t) + '님!' + '</b>';
   }
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
@@ -239,7 +240,7 @@
       '<p class="mb-day">' + +b.day.slice(5, 7) + '월 ' + +b.day.slice(8, 10) + '일</p>' + (b.me ? '<p class="mb-who"><b>' + esc(me.name) + '</b> 님, 생일을 축하합니다!</p>' : '') + (who ? '<p class="mb-who">' + (b.me ? '' : '오늘은 ') + who + (b.me ? '도 오늘 생일입니다.' : '의 생일입니다.') + '</p>' : '') + (who && !b.me ? '<p>따뜻한 축하 인사를 전해 주세요.</p>' : '') + '<button type="button" class="primary mb-x2">닫기</button>');
     d.classList.add('mb-bday'); d.querySelector('.mb-x2').addEventListener('click', function () { d.close(); }); d.querySelector('.mb-x2').focus();
   }
-  function out() { keep(''); try { sessionStorage.removeItem('nlrcPop'); } catch (e) { } history.replaceState(null, '', location.pathname + location.search); location.reload(); }   // 주소의 탭 표시를 지워, 다시 로그인하면 메인화면부터 엽니다
+  function out() { keep(''); try { sessionStorage.removeItem('nlrcPop'); } catch (e) { } location.reload(); }
   function info() {
     var rk = !!me.profile && (me.profile.free !== undefined ? 'auto' : me.profile.rank !== undefined);
     var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')' + (rk === 'auto' && (me.profile.rank || me.profile.role) ? '<br>' + esc([me.profile.rank && '직급: ' + me.profile.rank, me.profile.role && '직책: ' + me.profile.role].filter(Boolean).join(', ')) : '') + '</p>' + (me.profile && !me.until ? '<p><button type="button" data-myperm>권한 안내</button></p>' : '') + (me.lv && window.NLRC_LEVEL ? window.NLRC_LEVEL.box(me.lv) : '') + (me.point ? '<div id="ptMine"></div>' : '') + (me.profile ? '<form data-f="profile"><h4>' + (rk === 'auto' ? '이메일·소속팀' : rk ? '이메일·직급·직책·소속팀' : '이메일·직책·소속팀') + '</h4><p class="mb-star">' + RQ + ' 표시는 필수 항목입니다.</p>' + profile(me.profile, rk) +

@@ -90,11 +90,11 @@ try {
   // 괴롭힘 판례 탭: 정해 둔 회원에게만
   const bl = q => q.locator('#sideNav [data-mode=bully]').count();
   { const q = await (await ctx0()).newPage(); await q.goto(base + '#bully'); await q.waitForSelector('#mbForm'); ok(!await bl(q) && !await q.locator('#bullyWrap').isVisible(), '로그인 전에는 괴롭힘 판례 탭이 없음');
-    await login(q, 'hong', 'pw2'); await opened(q); await q.waitForFunction(() => !location.hash); await q.evaluate(() => { location.hash = '#bully'; }); await q.waitForTimeout(400);
+    await login(q, 'hong', 'pw2'); await opened(q); await q.waitForFunction(() => location.hash === '#main'); await q.evaluate(() => { location.hash = '#bully'; }); await q.waitForTimeout(400);
     ok(!await bl(q) && !await q.locator('#bullyWrap').isVisible() && !(await q.locator('body').innerText()).includes('괴롭힘 판례'), '다른 회원에게는 탭도, #bully 주소도, 이름도 안 나옴'); }
   // 관리
   await join(p3, 'hong2', '홍길동', APP); await said(p3, '가입했습니다');
-  { const q = await (await ctx0()).newPage(); await q.goto(base + '#bully'); await login(q, 'HONG2', 'pw1'); await opened(q); await q.waitForSelector('#sideNav [data-mode=bully].on');
+  { const q = await (await ctx0()).newPage(); await q.goto(base + '#bully'); await login(q, 'HONG2', 'pw1'); await opened(q); await q.waitForSelector('#sideNav [data-mode=bully]'); await q.evaluate(() => { location.hash = '#bully'; }); await q.waitForSelector('#sideNav [data-mode=bully].on');
     ok(await q.locator('#bullyWrap input[type=password]').isVisible(), '정해 둔 회원은 탭이 보이고 관리자 비밀번호를 물음'); await q.click('#sideNav [data-mode=case]'); await q.click('#sideNav [data-mode=bully]'); ok(await q.locator('#bullyWrap').isVisible(), '탭을 눌러 엶');
     await q.click('#mbMe [data-a=out]'); await q.waitForSelector('#mbForm'); ok(!await bl(q), '로그아웃하면 탭이 사라짐'); }
   await p3.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<div id="tst" class="st-box wide" style="position:fixed;inset:40px;z-index:999"></div>'); NLRC_MEMBER.mount(document.getElementById('tst')); });

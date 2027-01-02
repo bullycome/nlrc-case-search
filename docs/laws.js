@@ -92,9 +92,9 @@
   // 「취업규칙 검토 시스템」(beta)는 rules.js 가 화면을 만들고 window.NLRC_RULES 로 알려 줍니다.
   var RUL = window.NLRC_RULES || null;
   if (RUL) MODES.rules = { label: '취업규칙 검토 시스템', h1: '취업규칙 검토 시스템' };
-  // 관리자 전용 탭. 「회원사 각종 서식 및 규정」은 forms.js 가 화면을 만들고 window.NLRC_FORMS 로 알려 줍니다. 이름 뒤 (준비중)은 다 열리면 뺍니다.
+  // 「회원사 규정 및 서식」은 forms.js 가 화면을 만들고 window.NLRC_FORMS 로 알려 줍니다. 탭은 누구나 열고, 그 안의 회원사 자료만 비밀번호로 잠급니다.
   var FRM = window.NLRC_FORMS || null;
-  if (FRM) MODES.forms = { label: '회원사 각종 서식 및 규정 (준비중)', h1: '회원사 각종 서식 및 규정 (준비중)' };
+  if (FRM) MODES.forms = { label: '회원사 규정 및 서식', h1: '회원사 규정 및 서식' };
   // 「법인 의견서」 탭은 opinions.js 가 화면을 만들고 window.NLRC_OPINIONS 로 알려 줍니다. 회원이면 올릴 수 있고, 검색·다운로드는 허용된 회원만 됩니다.
   var OPN = window.NLRC_OPINIONS || null;
   if (OPN) MODES.opinion = { label: '법인 의견서', h1: '법인 의견서' };
@@ -133,7 +133,11 @@
     else v = later(STATUS && STATUS.cases && STATUS.cases.checkedAt, window.store && window.store.yoji && window.store.yoji.length ? window.store.fetchedAt : '');
     window.NLRC_HISTORY.show(el, MODE, v);                                    // 직접 올린 것까지 합친 최종 업데이트와 내역(history.js)
   }
+  // 처음 접속하면(새 탭, 새로 로그인) 주소에 다른 탭이 적혀 있어도 메인화면부터 엽니다(노무사님 요청, 2027. 1. 2.). 새로 고칠 때는 보던 탭 그대로입니다
+  var CAME = 'nlrcCame';
+  function came(v) { try { if (v) sessionStorage.setItem(CAME, '1'); return !!sessionStorage.getItem(CAME); } catch (e) { return true; } }
   function build() {
+    if (MAIN && location.hash && !came()) history.replaceState(null, '', location.pathname + location.search);
     // 왼쪽 탭(마우스를 올리면 펼쳐짐)
     var nav = document.createElement('nav');
     nav.id = 'sideNav';
@@ -157,7 +161,8 @@
     }, 800);
     H1 = $('modeName');
     document.addEventListener('nlrc-login', function (e) {                    // 로그인한 회원(member.js)
-      if (allow() && MAIN && !location.hash) setMode('main', true);
+      if (allow() && MAIN && (!came() || !location.hash)) setMode('main', true);
+      came(true);
       var B = window.NLRC_BULLY; if (!B || BUL) return;
       B.mine(e.detail.id).then(function (y) {
         y = P.ok('bully') && (y || P.on('bully'));                            // 관리자가 개인별 권한에서 따로 켜거나 끈 경우
