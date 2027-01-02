@@ -3,13 +3,13 @@
 (function () {
   'use strict';
   var B = window.NLRC_BRIEF, M = function () { return window.NLRC_MEMBER; }, P = window.NLRC_PERM; if (!B) return;
-  // ▼ 상단 문구(번갈아 나옵니다)와 초록색으로 쓸 낱말, 영상(main-bg/출처.md)
+  // ▼ 상단 문구(번갈아 나옵니다)와 초록색으로 쓸 낱말, 배경 사진(main-bg/출처.md)
   var WORDS = ['인간존중의 노사관계를 추구하는 홍익노무법인', '국내 최고, 메이저 노동법률 전문가집단 홍익노무법인'], GREEN = /^홍익노무법인/, GAP = 65, REST = 3600;
-  var SCENE = [['meet', '회의하는 모습'], ['room', '창가 회의실'], ['office', '사무실']], STAY = 6500, LATE = 20000;
+  var SCENE = [['hall', '넓은 사무실'], ['room', '창가 회의실'], ['office', '업무 공간']], STAY = 11000;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s || '').replace(/\s/g, ''); }, DAY = 864e5, plus = function (d, n) { return new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10); };
   var dow = function (d) { return (new Date(d).getUTCDay() + 6) % 7; }, sd = function (d) { return +d.slice(5, 7) + '월 ' + +d.slice(8, 10) + '일'; }, yo = function (d) { return '월화수목금토일'[dow(d)] + '요일'; };
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches, light = still || (navigator.connection || {}).saveData;
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var shown = false, w = null, line = null, MON = {}, week = 0, wbad = '';
   var HOUSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.6V20h13V9.6"/><path d="M10 20v-5.5h4V20"/></svg>';
 
@@ -23,36 +23,24 @@
     };
   })();
 
-  /* ---------- 상단 영상: 하얗게 밝아졌다가 다음 장면이 나옵니다 ---------- */
-  var S = [], cur = 0, t1 = 0, t2 = 0, busy = false, stop = still;
+  /* ---------- 상단 사진: 하얗게 밝아졌다가 다음 장면이 나옵니다 ---------- */
+  var S = [], cur = 0, t1 = 0, t2 = 0, stop = still;
   function hero() {
     var h = w.querySelector('.mn-h'), c = w.querySelector('.mn-c');
     h.insertAdjacentHTML('afterbegin', SCENE.map(function (s, i) { return '<div class="mn-s' + (i ? '' : ' on') + '" aria-hidden="true"><img alt="" src="main-bg/' + s[0] + '.jpg"></div>'; }).join('') + '<div class="mn-v"></div>'); S = [].slice.call(h.querySelectorAll('.mn-s'));
-    c.innerHTML = SCENE.map(function (s, i) { return '<button type="button" data-i="' + i + '" title="' + s[1] + '" aria-label="배경 영상: ' + s[1] + '"><i></i></button>'; }).join('') + '<button type="button" data-i="p"></button>';
+    c.innerHTML = SCENE.map(function (s, i) { return '<button type="button" data-i="' + i + '" title="' + s[1] + '" aria-label="배경 사진: ' + s[1] + '"><i></i></button>'; }).join('') + '<button type="button" data-i="p"></button>';
     c.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.i === 'p') { stop = !stop; run(); } else go(+b.dataset.i); });
     document.addEventListener('visibilitychange', run);
   }
-  // 영상은 되풀이하지 않습니다. 끝나기 조금 전에 하얗게 덮고, 다음 영상이 실제로 움직이기 시작한 뒤에 걷어 내서 멈칫하거나 처음으로 튀는 것이 보이지 않습니다
-  function clip(i) {
-    var s = S[i], v = s.querySelector('video'); if (v || light) return v;
-    v = document.createElement('video'); v.muted = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.src = 'main-bg/' + SCENE[i][0] + '.mp4';
-    v.addEventListener('playing', function () { v.classList.add('on'); }); v.addEventListener('timeupdate', function () { if (i === cur && !busy && !stop && v.duration - v.currentTime < 1.3) go((cur + 1) % S.length); });
-    v.addEventListener('error', function () { v.bad = true; if (i === cur && !busy) run(); });
-    s.appendChild(v); return v;
-  }
+  // 세 사진이 모두 같은 방향, 같은 속도로 아주 천천히 흐릅니다(main.css 의 mn-p). 하얗게 덮인 동안에만 다음 사진으로 바꿉니다
   function run() {
-    var on = shown && !document.hidden && me(); clearTimeout(t1); if (!S.length) return;
-    S.forEach(function (s, i) { var v = on && i === cur ? clip(i) : s.querySelector('video'); if (!v) return; if (on && i === cur && !stop) { var p = v.play(); if (p) p.catch(function () { }); } else v.pause(); });
-    w.querySelectorAll('.mn-c button').forEach(function (b) { if (b.dataset.i !== 'p') return b.setAttribute('aria-pressed', +b.dataset.i === cur); b.title = stop ? '배경 영상 재생' : '배경 영상 멈춤'; b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' + (stop ? 'M4 2l10 6-10 6z' : 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z') + '"/></svg>'; });
-    if (on && !stop) t1 = setTimeout(function () { go((cur + 1) % S.length); }, light || (S[cur].querySelector('video') || {}).bad ? STAY : LATE);              // 영상이 나오지 않으면 사진만이라도 넘깁니다
+    var on = shown && !document.hidden && me(); clearTimeout(t1); if (!S.length) return; w.querySelector('.mn-h').classList.toggle('hold', stop);
+    w.querySelectorAll('.mn-c button').forEach(function (b) { if (b.dataset.i !== 'p') return b.setAttribute('aria-pressed', +b.dataset.i === cur); b.title = stop ? '배경 사진 움직이기' : '배경 사진 멈춤'; b.setAttribute('aria-label', b.title); b.innerHTML = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' + (stop ? 'M4 2l10 6-10 6z' : 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z') + '"/></svg>'; });
+    if (on && !stop) t1 = setTimeout(function () { go((cur + 1) % S.length); }, STAY);
   }
   function go(i) {
-    clearTimeout(t1); clearTimeout(t2); busy = true; var veil = w.querySelector('.mn-v'), v = clip(i); veil.classList.add('on');
-    t2 = setTimeout(function () {
-      S[cur].classList.remove('on'); cur = i; S[i].classList.add('on'); if (v) try { v.currentTime = 0; } catch (e) { } run();
-      var open = function () { clearTimeout(t2); if (v) v.removeEventListener('timeupdate', moved); busy = false; veil.classList.remove('on'); if (shown && !stop) clip((i + 1) % S.length); }, moved = function () { if (v.currentTime > .04) open(); };
-      if (v && !v.bad && !stop) { v.addEventListener('timeupdate', moved); t2 = setTimeout(open, 2500); } else open();
-    }, still ? 0 : 1050);
+    clearTimeout(t1); clearTimeout(t2); var veil = w.querySelector('.mn-v'); veil.classList.add('on');
+    t2 = setTimeout(function () { S[cur].classList.remove('on'); cur = i; S[i].classList.add('on'); veil.classList.remove('on'); run(); }, still ? 0 : 1050);
   }
 
   /* ---------- 이번 주 일정 ---------- */
