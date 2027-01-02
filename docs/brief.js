@@ -2,7 +2,7 @@
 // 로그인하면 뜨던 창은 없애고 메인화면(main.js)이 같은 내용을 더 자세히 보여 줍니다(노무사님 요청, 2027. 1. 2.). 내용은 구글 쪽(Office.gs 의 ofBrief_)이 본인 것만 골라 보냅니다.
 (function () {
   'use strict';
-  var M = function () { return window.NLRC_MEMBER; }, B = null, DOCS = null, NOTES = [], got = 0, bad = '', side = null, tab = null, job = null, line = Promise.resolve(), timer = 0, pin = false, KEEP = 60e3, WATCH = [];
+  var M = function () { return window.NLRC_MEMBER; }, B = null, DOCS = null, OUTS = null, NOTES = [], got = 0, bad = '', side = null, tab = null, job = null, line = Promise.resolve(), timer = 0, pin = false, KEEP = 60e3, WATCH = [];
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s || '').replace(/\s/g, ''); };
   function today() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
@@ -13,8 +13,9 @@
   function load() {
     if (job) return job;
     // 결재 내역은 결재/승인 탭과 같은 요청으로 받습니다. 막힌 회원이거나 받지 못하면 그 칸만 나오지 않습니다
-    var docs = window.NLRC_PERM.ok('approve') ? M().office({ act: 'docs' }).catch(function () { return null; }) : Promise.resolve(null);
-    job = line.then(function () { return Promise.all([M().office({ act: 'brief' }), docs]); }).then(function (a) { B = a[0]; DOCS = a[1]; got = Date.now(); bad = ''; }, function (e) { bad = /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message; throw e; });
+    var ask = function () { var docs = window.NLRC_PERM.ok('approve') ? M().office({ act: 'docs' }).catch(function () { return null; }) : Promise.resolve(null); return line.then(function () { return Promise.all([M().office({ act: 'brief' }), docs]); }); };
+    var s = M().start && M().start();                          // 로그인 답에 함께 온 것이 있으면 그것을 씁니다
+    job = (s ? s.then(function (x) { if (!x) return ask(); OUTS = x.outs; return [x.brief, x.docs]; }) : ask()).then(function (a) { B = a[0]; DOCS = a[1]; got = Date.now(); bad = ''; }, function (e) { bad = /알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message; throw e; });
     var end = function () { job = null; notes(); draw(); }; job.then(end, end); return job;
   }
   function again() { if (window.NLRC_NEWS) window.NLRC_NEWS.again().catch(function () { }); var p = load(); draw(); p.catch(function () { }); }
@@ -114,6 +115,6 @@
   document.addEventListener('nlrc-todo', function (e) { if (e.detail && e.detail.from === 'brief') return; got = 0; if (side && !side.hidden || window.NLRC_MAIN && window.NLRC_MAIN.shown()) load().catch(function () { }); });
   document.addEventListener('nlrc-news', function () { notes(); draw(); }); document.addEventListener('nlrc-login', edge);
   // 메인화면(main.js)이 같은 내용을 씁니다. load 는 1분 안에 받은 것이 있으면 다시 받지 않습니다
-  window.NLRC_BRIEF = { get: function () { return B; }, state: function () { return { job: !!job, bad: bad }; }, docs: docs, group: group, wire: wire, on: function (f) { WATCH.push(f); },
+  window.NLRC_BRIEF = { get: function () { return B; }, outs: function () { var o = OUTS; OUTS = null; return o; }, state: function () { return { job: !!job, bad: bad }; }, docs: docs, group: group, wire: wire, on: function (f) { WATCH.push(f); },
     load: function (force) { return !job && !force && B && B.day === today() && Date.now() - got < KEEP ? Promise.resolve() : load(); } };
 })();

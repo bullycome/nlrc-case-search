@@ -44,6 +44,17 @@
       .then(function (d) { if (!d.ok) { var e = new Error(d.error || '처리하지 못했습니다.'); e.code = d.code; throw e; } return d; });
     return window.NLRC_BAR ? window.NLRC_BAR.watch(o, b.length, p) : p;      // 진행바(progress.js)
   }
+  // 로그인을 확인하는 답에 메인화면의 내용도 함께 받습니다(Office.gs 의 ofStart_). 이 내용은 브라우저에 저장하지 않고, brief.js 가 한 번만 가져다 씁니다. 구글 코드가 옛 버전이면 null 이라 전처럼 따로 묻습니다
+  var START = null;
+  function begin(o, main) {
+    var d = new Date(Date.now() + 9 * 3600e3), mon = d - (d.getUTCDay() + 6) % 7 * 864e5, ym = function (t) { return new Date(t).toISOString().slice(0, 7); };
+    if (main) o.start = [ym(mon), ym(mon + 6 * 864e5)].filter(function (m, i, a) { return a.indexOf(m) === i; });
+    var p = send(o), s = START = main ? p.then(function (d) { var x = d.start; delete d.start; s.at = Date.now(); return x && x.brief ? x : null; }, function () { return null; }) : null;
+    return s ? s.then(function () { return p; }) : p;
+  }
+  function start() { var s = START; START = null; return s && !(Date.now() - s.at > 60e3) ? s : null; }
+  // 구글 코드는 한동안 쓰지 않으면 첫 요청이 1초쯤 더 걸립니다. 아이디를 적기 시작하면 빈 요청을 보내 미리 깨워 둡니다
+  var woke = 0; function wake() { if (Date.now() - woke < 240e3) return; woke = Date.now(); fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"t":"info"}' }).catch(function () { }); }
   function normId(v) { return String(v).normalize('NFC').trim().slice(0, 40).toLowerCase(); }
   function derive(id, pw) {
     if (!window.crypto || !crypto.subtle) return Promise.reject(new Error('이 브라우저에서는 로그인할 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.'));
@@ -146,7 +157,7 @@
     var t = token(), say = ''; try { say = sessionStorage.getItem(TAB + 'Say') || ''; sessionStorage.removeItem(TAB + 'Say'); } catch (e) { }
     if (!t) { away(); show('login'); if (say) msg(say); return; }
     show('wait', '로그인 상태를 확인하는 중입니다.');
-    var h = held(), ask = send({ t: 'me', token: t }); if (!h) return ask.then(enter, lost);
+    var h = held(), ask = begin({ t: 'me', token: t }, !h || /^(#main)?$/.test(location.hash)); if (!h) return ask.then(enter, lost);
     // 로그인이 풀렸거나 이용이 정지되었으면 바로 잠그고, 확인하지 못하면 두 번 더 묻고 잠급니다
     enter(h, true).then(function () {
       if (!me) return ask.then(enter, lost); var n = 0;
@@ -161,6 +172,7 @@
     var b = e.target.closest('[data-mb]'); if (!b) return;
     if (b.dataset.mb === 'again') location.reload(); else show(b.dataset.mb);
   });
+  box.addEventListener('input', wake);
   box.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = function (id) { return box.querySelector('#' + id).value; }, b = box.querySelector('#mbForm [type=submit]'), join = !!box.querySelector('#mbName');
@@ -171,7 +183,7 @@
     var bd = {}; if (join && box.querySelector('#mbBM')) try { bd = birthIn(box); } catch (x) { return msg(x.message); }
     b.disabled = true; msg('확인하는 중입니다.', true);
     derive(id, pw).then(function (p) {
-      if (!join) return send({ t: 'login', id: id, p: p }).then(function (d) { keep(d.token); return enter(d); });
+      if (!join) return begin({ t: 'login', id: id, p: p }, true).then(function (d) { keep(d.token); return enter(d); });
       var o = { t: 'join', id: id, name: v('mbName'), p: p, app: v('mbApp'), agree: true };
       if (box.querySelector('#mbMail')) Object.assign(o, profIn(v, box));
       if (bd.birth) { o.birth = bd.birth; o.birthAgree = true; }
@@ -362,6 +374,6 @@
     }
     if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { sign: sign, hello: hello, mount: mount, news: news, point: point, qna: qna, form: form, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { start: start, sign: sign, hello: hello, mount: mount, news: news, point: point, qna: qna, form: form, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();

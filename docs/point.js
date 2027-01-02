@@ -191,8 +191,9 @@
   var box = null, EXT = ['hwp', 'hwpx', 'docx', 'doc', 'pdf', 'txt', 'jpg', 'jpeg', 'png'];
   function rule(show, w) {
     if (!box && show && on()) {
+      var give = (M().me().give || {})['규정'];                   // 시스템 코딩에서 정한 건수
       box = document.createElement('div'); box.className = 'wrap'; box.id = 'ruleWrap'; box.setAttribute('data-private', '');
-      box.innerHTML = '<div class="panel pt-rulebar"><button type="button" class="primary" aria-expanded="false">회원사 규정 올리기</button><span class="sh-meta">올린 규정은 관리자만 봅니다. ' + esc(said('wait', '규정')) + '</span>' + chip() + '</div>' +
+      box.innerHTML = '<div class="panel pt-rulebar"><button type="button" class="primary" aria-expanded="false">회원사 규정 올리기</button><span class="sh-meta">규정을 올리면 회사명은 익명처리 됩니다.' + (give ? ' 업로드시 <b class="pt-one">실적 ' + esc(give) + '건</b> 인정됩니다.' : '') + '</span>' + chip() + '</div>' +
         '<form class="lw-card sh-form" autocomplete="off" hidden><h2>회원사 규정 올리기</h2><div class="sh-row"><label>회사명<input name="co" maxlength="60" required></label><label>규정 이름<input name="title" maxlength="100" required placeholder="예) 취업규칙, 급여규정"></label></div><label>파일<input type="file" name="f" required accept="' + EXT.map(function (e) { return '.' + e; }).join(',') + '"><small>한글, 워드, PDF, 텍스트, 사진. 한 번에 한 개, 20MB까지</small></label><div class="sh-acts"><button type="submit" class="primary">올리기</button><button type="button" data-x>닫기</button><span class="sh-msg" role="status"></span></div></form>';
       w.parentNode.insertBefore(box, w); var f = box.querySelector('form'), b0 = box.querySelector('button'), m = f.querySelector('.sh-msg'), go = false;
       var say = function (t, ok) { m.textContent = t; m.className = 'sh-msg' + (ok ? ' ok' : ''); };

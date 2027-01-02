@@ -4,7 +4,7 @@
   'use strict';
   var B = window.NLRC_BRIEF, M = function () { return window.NLRC_MEMBER; }, P = window.NLRC_PERM; if (!B) return;
   // ▼ 상단 문구(번갈아 나옵니다)와 초록색으로 쓸 낱말, 배경 사진(main-bg/출처.md)
-  var WORDS = ['인간존중의 노사관계를 추구하는 홍익노무법인', '국내 최고, 메이저 노동법률 전문가집단 홍익노무법인'], GREEN = /^홍익노무법인/, GAP = 65, REST = 3600;
+  var WORDS = ['인간존중의 노사문화를 추구하는 홍익노무법인', '국내 최고, 메이저 노동법률 전문가집단 홍익노무법인'], GREEN = /^홍익노무법인/, GAP = 65, REST = 3600;
   var SCENE = [['hall', '넓은 사무실'], ['room', '창가 회의실'], ['office', '업무 공간']], STAY = 11000;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s || '').replace(/\s/g, ''); }, DAY = 864e5, plus = function (d, n) { return new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10); };
@@ -125,7 +125,7 @@
     if (b) { var r = [todo(), appr(), leave()].filter(Boolean); box.innerHTML = cal() + '<div class="mn-g" data-n="' + r.length + '">' + r.join('') + '</div>'; } mail(); if (q && (f = w.querySelector(q))) f.focus({ preventScroll: true });
   }
   function me() { return M() && M().me(); }
-  function fresh(force) { if (!me()) return; if (force) MON = {}; B.load(force).then(function () { months(force); draw(); }, draw); draw(); }
+  function fresh(force) { if (!me()) return; if (force) { MON = {}; months(); } B.load(force).then(function () { var o = B.outs(); Object.keys(o || {}).forEach(function (k) { MON[k] = { items: o[k], job: false }; }); months(); draw(); }, draw); draw(); }
 
   /* ---------- 탭 ---------- */
   function tab(m) { var b = document.querySelector('#sideNav [data-mode=' + m + ']'); if (b) b.click(); }
@@ -148,6 +148,8 @@
     if (!w) build(); if (on === shown) return; shown = on; w.style.display = on ? '' : 'none'; document.body.classList.toggle('main-on', on);
     if (on && !S.length) hero(); say(0); run(); if (on) { week = 0; fresh(); months(true); }
   }
+  // 로그인 화면이 다 뜨고 나면 첫 사진과 상단 글꼴을 미리 받아 두어, 로그인하자마자 보이게 합니다
+  window.addEventListener('load', function () { setTimeout(function () { new Image().src = 'main-bg/' + SCENE[0][0] + '.jpg'; if (document.fonts) document.fonts.load("32px 'East Sea Dokdo'", '홍익').catch(function () { }); }, 1200); });
   // 주소가 #main 이면 로그인하기 전에 이미 열려 있으므로 로그인한 뒤에 채웁니다
   document.addEventListener('nlrc-login', function () { if (shown) { run(); fresh(); } });
   // 다른 창에서 일하다 돌아오면 새로 읽습니다(1분이 지났을 때만)

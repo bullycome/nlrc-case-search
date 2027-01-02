@@ -51,7 +51,7 @@ function doPost(e) {
       case 'info': return out_({ ok: true, profile: true, birth: true, rank: 'auto' });   // 화면이 이메일·소속팀·생일 칸을 보일지 정하는 데 씁니다
       case 'join': return out_(join_(r));
       case 'login': return out_(login_(r));
-      case 'me': return out_(enter_(member_(r.token)));
+      case 'me': return out_(start_(member_(r.token), r));
       case 'profile': return out_(profile_(r));
       case 'birth': return out_(birth_(r));
       case 'pw': return out_(password_(r));
@@ -96,13 +96,20 @@ function login_(r) {
   var id = id_(r.id), m = check_(id, derived_(r.p));
   if (m.st === '대기' && !usable_(m)) fail_(WAIT, 'wait');
   if (!usable_(m)) fail_('이용이 정지된 아이디입니다. 관리자에게 문의해 주세요.', 'stop');
-  locked_(function () {
+  if (m.cells === m.rank + '|' + m.role) last_(m);
+  else locked_(function () {
     var x = byNo_(m.no); if (!x) return;
-    cell_(x, C.last, new Date());
-    if (x.cells !== x.rank + '|' + x.role) { head_(); cell_(x, C.role, txt_(x.role)); cell_(x, C.rank, txt_(x.rank)); }   // 시트에 적힌 직급·직책도 표에 맞춥니다
+    cell_(x, C.last, new Date()); head_(); cell_(x, C.role, txt_(x.role)); cell_(x, C.rank, txt_(x.rank));   // 시트에 적힌 직급·직책도 표에 맞춥니다
   });
-  var o = enter_(m); o.token = token_(m); return o;
+  var o = start_(m, r); o.token = token_(m); return o;
 }
+// 마지막 로그인 시각만 적습니다. locked_ 를 쓰면 읽어 둔 표를 버리고 모두 다시 읽느라 로그인이 느려지므로, 줄이 그대로인지만 보고 한 칸을 적습니다. 적지 못해도 로그인은 됩니다
+function last_(m) {
+  var l = LockService.getScriptLock(); try { l.waitLock(3000); } catch (e) { return; }
+  try { if (String(sheet_().getRange(m.n, C.no + 1, 1, 1).getValues()[0][0]) === m.no) { cell_(m, C.last, new Date()); SpreadsheetApp.flush(); } } catch (e) { console.error(e); } finally { l.releaseLock(); }
+}
+// 로그인 답에 메인화면의 내용(Office.gs 의 ofStart_)을 함께 보냅니다. 화면이 따로 두 번 더 묻고 기다리지 않게 합니다
+function start_(m, r) { var o = enter_(m); if (r.start && typeof ofStart_ === 'function') o.start = ofStart_(m, r.start); return o; }
 
 // 아이디와 비밀번호를 맞춰 봅니다. 아이디가 없는 경우와 비밀번호가 틀린 경우를 같은 말로 답합니다.
 function check_(id, p) {
