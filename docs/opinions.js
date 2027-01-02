@@ -1,8 +1,8 @@
 // 왼쪽 탭 「법인 의견서」. 법령별 목차 책에서 조문을 누르면 그 자리에 넣은 의견서를 팝업에서 탭으로 비교합니다.
 // share.js, forms.js, opinions-toc.js, opinions-laws.js, opinions-read.js, opinions-map.js 뒤, laws.js 보다 먼저 불러야 합니다.
 // 저장소는 회원 저장소와 같은 구글 프로젝트입니다(tools/member/Opinion.gs). 올리기는 로그인한 회원 누구나, 검색과 다운로드는 관리자가 아이디별로 허용한 회원만 됩니다.
-// 권한은 구글 쪽에서 확인합니다. 권한이 없으면 제목과 건수도 받지 못하므로, 이 파일을 고쳐도 볼 수 없습니다.
-// 다운로드 권한이 없는 회원은 업로드 실적으로 읽거나 받고, 관리자에게 읽기나 1회 다운로드를 요청합니다(Point.gs). 다운로드 범위가 「모든 회원」이면 검색 권한이 없는 회원에게도 회사명을 가린 제목이 옵니다(CAN.shop).
+// 권한은 구글 쪽에서 확인합니다. 권한이 없으면 회사명을 가린 제목과 목차만 오므로, 이 파일을 고쳐도 본문은 볼 수 없습니다(노무사님 결정, 2027. 1. 2.).
+// 다운로드 권한이 없는 회원은 업로드 실적으로 읽거나 받고, 관리자에게 읽기나 1회 다운로드를 요청합니다(Point.gs). 검색 권한이 없는 회원에게는 회사명을 가린 제목이 옵니다(CAN.shop).
 // 회사명과 의견서 내용은 저장소, 브라우저 저장소, 이용 기록에 남기지 않고 다른 서비스나 AI로 보내지 않습니다. 읽기와 추천도 브라우저 안에서 합니다.
 (function () {
   'use strict';
@@ -27,14 +27,14 @@
   var w = document.createElement('div'); w.className = 'wrap'; w.id = 'opWrap'; w.setAttribute('data-private', '');
   var foot = $('foot'); if (foot) foot.parentNode.insertBefore(w, foot); else document.body.appendChild(w);
   function dialog(id, t) { var d = document.createElement('dialog'); d.id = id; d.setAttribute('data-private', ''); d.setAttribute('aria-labelledby', t); document.body.appendChild(d); return d; }
-  var dlg = dialog('opDlg', 'opT'), pdl = dialog('opPick', 'opPT');
+  var dlg = dialog('opDlg', 'opT'), pdl = dialog('opPick', 'opPT'), wdl = dialog('opWarn', 'opWT'); wdl.className = 'op-warn';
   function opts(a, sel, first) { return (first === undefined ? '' : '<option value="">' + first + '</option>') + a.map(function (c) { return '<option' + (c === sel ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join(''); }
   function head(id, t, sub) { return '<div class="fm-top"><b id="' + id + '">' + t + '</b><span class="sh-meta">' + (sub || '') + '</span><button type="button" class="fm-x" data-act="close" aria-label="닫기">×</button></div>'; }
 
   function clear() {                                           // 화면과 메모리의 내용을 지웁니다
     gen++; wipe(); ITEMS = null; TEXT = {}; UP = []; busy = false; TYPE = ''; VIEW = PICK = null; CAN = {};
     [map, pmap].forEach(function (m) { if (m) m.off(); }); map = pmap = null;
-    [pdl, dlg, cdl].forEach(function (d) { if (!d) return; if (d.open) d.close(); d.innerHTML = ''; }); w.innerHTML = '';
+    [wdl, pdl, dlg, cdl].forEach(function (d) { if (!d) return; if (d.open) d.close(); d.innerHTML = ''; }); w.innerHTML = '';
   }
   function load() {
     clear(); var g = gen;
@@ -73,7 +73,7 @@
   function tell() {                                            // 건수가 바뀌면 목차 책, 고르기 칸, 찾은 결과를 함께 고칩니다
     if (!ITEMS || !map) return;
     $('opType').innerHTML = typeOpts(); map.refresh(); if ($('opBulk') && !BULK) { var nb = lacks().length; $('opBulk').hidden = !nb; $('opBulk').textContent = '서식 PDF 한 번에 만들기(' + nb + '건)'; }
-    $('opHint').textContent = CAN.shop ? '의견서 ' + ITEMS.length + '건. 회사명은 가려져 있습니다. 업로드 실적이 있거나 관리자가 승인하면 본문을 읽고 이름이 찍힌 PDF로 받을 수 있습니다.' : !CAN.see ? (window.NLRC_PERM.ok('opinion.add') ? '의견서는 누구나 올릴 수 있습니다. ' : '') + '지금은 관리자가 허용한 회원만 볼 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
+    $('opHint').textContent = CAN.shop ? '의견서 ' + ITEMS.length + '건. 회사명은 가려져 있습니다. 목차별 제목은 누구나 볼 수 있고, ' + (can() ? '본문을 읽거나 내려받을 때 업로드 실적이 차감됩니다.' : '본문 읽기와 다운로드는 관리자가 허용한 회원만 됩니다.') : !CAN.see ? (window.NLRC_PERM.ok('opinion.add') ? '의견서는 누구나 올릴 수 있습니다. ' : '') + '지금은 관리자가 허용한 회원만 볼 수 있습니다.' : ITEMS.length ? '의견서 ' + ITEMS.filter(fits).length + '건' + (TYPE ? '(회사 성격: ' + TYPE + ')' : '') : '아직 올린 의견서가 없습니다. 「의견서 올리기」로 등록하면 목차에 표시됩니다.';
     find();
   }
 
@@ -169,7 +169,7 @@
   function can() { return !!CAN.pt && CAN.pt.open && window.NLRC_PERM.ok('opinion.point'); }
   function cost(x) { return CAN.pt && CAN.pt.cost && CAN.pt.cost[x.id]; }
   function pts(t, n) { return t + (n ? ' <small>실적 ' + n + '건</small>' : ''); }
-  function free(x) { var c = cost(x); return CAN.shop && x.len && !TEXT[x.id] && CAN.pt.cost && (CAN.pt.rd[x.id] || (c && !c[0] && can())); }      // 실적을 더 쓰지 않아도 되면 열 때 바로 본문을 가져옵니다
+  function free(x) { var c = cost(x); return CAN.shop && x.len && !TEXT[x.id] && CAN.pt.cost && can() && (CAN.pt.rd[x.id] || (c && !c[0])); }      // 실적을 더 쓰지 않아도 되면 열 때 바로 본문을 가져옵니다
   function gate(x) {
     var p = CAN.pt, s = p && p.st[x.id], c = cost(x), b = function (a, t, k, d) { return '<button type="button" data-act="' + a + '"' + (k ? ' class="' + k + '"' : '') + (d ? ' disabled' : '') + '>' + t + '</button>'; }, note = function (t) { return '<span class="sh-meta">' + t + '</span>'; };
     if (CAN.dl) return b('down', '다운로드') + (CAN.raw === false ? note('이름이 찍힌 PDF로 받습니다') : ''); if (!p) return note('다운로드는 관리자가 허용한 회원만 됩니다');
@@ -178,10 +178,10 @@
     var rs = rd && p.rs ? p.rs[x.id] : '', tag = rs === 'wait' ? '<span class="pt-st w">읽기 승인 대기 중</span>' : rs === 'no' ? '<span class="pt-st r">읽기 요청 거부됨</span>' : '', rq = function () { return kinds(x).length ? b('ask', '요청하기') : ''; };
     if (s === 'own' || s === 'paid') return rd + b('down', '다운로드') + note((s === 'own' ? '본인이 올린 의견서' : '이미 받은 의견서') + ', 이름이 찍힌 PDF로 받습니다');
     if (s === 'ok') return rd + b('down', '다운로드(1회)', 'primary') + rq() + tag + note('관리자가 승인했습니다. 이름이 찍힌 PDF로 한 번만 받을 수 있습니다');
-    if (!go) return note(s === 'wait' ? '승인을 기다리는 중입니다' : !c ? '관리자가 공개하지 않은 의견서입니다' : '다운로드는 관리자가 허용한 회원만 됩니다');
+    if (!go) return note(s === 'wait' ? '승인을 기다리는 중입니다' : !c ? '관리자가 공개하지 않은 의견서입니다' : (CAN.shop ? '본문 읽기와 ' : '') + '다운로드는 관리자가 허용한 회원만 됩니다');
     return rd + b('use', pts('다운로드', c[1]), p.bal >= c[1] ? 'primary' : '', p.bal < c[1]) + rq() + tag + (s === 'wait' ? '<span class="pt-st w">다운로드 승인 대기 중</span>' : s === 'no' ? '<span class="pt-st r">다운로드 요청 거부됨</span>' : '') + note('내 업로드 실적 ' + p.bal + '건' + (p.bal < (rd ? Math.min(c[0], c[1]) : c[1]) ? ', 모자라면 관리자에게 요청해 주세요' : ''));
   }
-  function shop(x) { return '<div class="op-shop"><p>' + (free(x) ? '본문을 불러오는 중입니다.' : x.len ? '위의 「읽기」를 누르거나 읽기 요청이 승인되면 여기에 본문이 나옵니다.' : '글자를 읽지 못한 파일이라 내려받아 확인해야 합니다.') + '<br>' + esc(x.ext.toUpperCase() + ' ' + size(x.size)) + (x.len ? ', 본문 ' + x.len.toLocaleString('ko-KR') + '자' : '') + '</p><div class="sh-meta">목차: ' + esc(x.top.map(M.label).join(', ')) + '</div></div>'; }
+  function shop(x) { return '<div class="op-shop"><p>' + (free(x) ? '본문을 불러오는 중입니다.' : !can() ? '목차와 제목만 볼 수 있습니다.' : x.len ? '위의 「읽기」를 누르거나 읽기 요청이 승인되면 여기에 본문이 나옵니다.' : '글자를 읽지 못한 파일이라 내려받아 확인해야 합니다.') + '<br>' + esc(x.ext.toUpperCase() + ' ' + size(x.size)) + (x.len ? ', 본문 ' + x.len.toLocaleString('ko-KR') + '자' : '') + '</p><div class="sh-meta">목차: ' + esc(x.top.map(M.label).join(', ')) + '</div></div>'; }
   /* ---------- 원본 모양으로 보기 ---------- */
   // 서식 PDF를 받아 쪽마다 그림으로 보여 줍니다. 시스템 관리자가 아니면 보는 사람의 이름과 시각을 찍습니다. 창을 닫으면 그림을 지웁니다
   var LOOK = 'page', PICS = {}; try { if (localStorage.getItem('nlrcOpinionLook') === 'text') LOOK = 'text'; } catch (e) { }
@@ -207,17 +207,25 @@
   }
   dlg.addEventListener('close', wipe); dlg.addEventListener('contextmenu', function (e) { if (e.target.closest('.op-pgs')) e.preventDefault(); });
   function panes(x, f) { dlg.querySelectorAll('.op-pane').forEach(function (s) { if (s.dataset.id === x.id) f(s); }); }
-  function read(x) {                                           // 구글 쪽이 실적에서 빼고 본문을 보냅니다. 이미 읽거나 받았거나 승인받은 의견서는 빼지 않습니다
+  // 실적이 차감되는 보기와 다운로드는 먼저 알리고, 확인을 눌러야 진행합니다(노무사님 요청, 2027. 1. 2.). 차감이 없으면 묻지 않습니다. i: 0 읽기, 1 다운로드
+  function warn(x, i, go) {
+    var c = cost(x), n = c[i], have = CAN.pt.bal, g = gen, w = i ? '다운로드' : '보기'; if (!n) return go(n);
+    wdl.innerHTML = '<h3 id="opWT">업로드 실적이 차감됩니다</h3><p class="op-wt">' + esc(x.title) + '</p><dl><div><dt>' + w + ' 차감</dt><dd class="m">' + n + '건</dd></div><div><dt>지금 내 실적</dt><dd>' + have + '건</dd></div><div><dt>남는 실적</dt><dd>' + (have - n) + '건</dd></div></dl>' +
+      '<p class="sh-meta">' + (i ? '이름이 찍힌 PDF로 받습니다. 한 번 받은 의견서는 다시 보거나 받을 때 차감되지 않습니다.' : '한 번 본 의견서는 다시 볼 때 차감되지 않습니다.' + (c[1] && !CAN.pt.st[x.id] ? ' 다운로드는 ' + c[1] + '건이 따로 차감됩니다.' : '')) + '</p><div class="b"><button type="button" data-w="1" class="primary">확인하고 ' + w + '</button><button type="button" data-w="">취소</button></div>';
+    wdl.onclick = function (e) { var b = e.target.closest('[data-w]'); if (!b) return; wdl.close(); if (b.dataset.w && g === gen && dlg.open) go(n); }; wdl.showModal();
+  }
+  function read(x, price) {                                           // 구글 쪽이 실적에서 빼고 본문을 보냅니다. 이미 읽거나 받았거나 승인받은 의견서는 빼지 않습니다
     var g = gen, bad = function (t) { panes(x, function (s) { lockBtns(s.querySelector('.op-gate'), false); var e = s.querySelector('.op-gate'); e.innerHTML = gate(x); say(s.querySelector('.op-acts > .sh-msg'), t); var p = s.querySelector('.op-shop p'); if (p) p.textContent = t; }); };
     if (x.ing) return; x.ing = 1; panes(x, function (s) { lockBtns(s.querySelector('.op-gate'), true); say(s.querySelector('.op-acts > .sh-msg'), '본문을 불러오는 중입니다.', true); });
-    call({ act: 'read', id: x.id, price: (cost(x) || [0])[0] }).then(function (d) {
+    call({ act: 'read', id: x.id, price: price || (cost(x) || [0])[0] }).then(function (d) {
       x.ing = 0; if (g !== gen) return; TEXT[x.id] = d.pages; fresh(d.pt); panes(x, function (s) { say(s.querySelector('.op-acts > .sh-msg'), ''); s.querySelector('.op-doc').innerHTML = body(x); s.querySelector('.op-look').innerHTML = looks(x); }); look(x);
     }).catch(function (e) { x.ing = 0; if (g !== gen) return; if (e.code === 'price' || e.code === 'short') stale(e); else bad(e.message); });
   }
   function stale(e) { dlg.close(); load(); PT().toast(e.message); }
-  function use(b, x) {                                         // 누르면 구글 쪽이 실적에서 빼고, 이어서 내려받습니다
+  function use(x, price) {                                     // 확인을 누르면 구글 쪽이 실적에서 빼고, 이어서 내려받습니다
+    var b = dlg.querySelector('.op-pane[data-id="' + x.id + '"] [data-act=use]'); if (!b) return;      // 안내를 보는 사이에 승인 상태가 바뀌면 단추가 없습니다
     var m = b.closest('.op-acts').querySelector('.op-acts > .sh-msg'); lockBtns(b.parentNode, true); say(m, '내려받는 중입니다.', true);
-    call({ act: 'use', id: x.id, price: cost(x)[1] }).then(function (d) { if (!ITEMS) return; fresh(d.pt); var n = dlg.querySelector('.op-pane[data-id="' + x.id + '"] [data-act=down]'); if (n) down(n, x); }).catch(function (e) { if (e.code === 'price' || e.code === 'short') stale(e); else { lockBtns(b.parentNode, false); say(m, e.message); } });
+    call({ act: 'use', id: x.id, price: price }).then(function (d) { if (!ITEMS) return; fresh(d.pt); var n = dlg.querySelector('.op-pane[data-id="' + x.id + '"] [data-act=down]'); if (n) down(n, x); }).catch(function (e) { if (e.code === 'price' || e.code === 'short') stale(e); else { lockBtns(b.parentNode, false); say(m, e.message); } });
   }
   function kinds(x) {                                          // 지금 요청할 수 있는 것
     var p = CAN.pt, a = []; if (!can() || !cost(x)) return a;
@@ -347,7 +355,7 @@
   function form() {
     var f = $('opForm'), on = !f.innerHTML; if (!on && busy) return; $('opUp').setAttribute('aria-expanded', on);
     if (!on) { f.innerHTML = ''; UP = []; return; }
-    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>의견서 올리기</h2><p>제목, 회사명, 작성자, 날짜를 의견서에서 읽어 채우고 대분류를 선택하면 들어갈 목차를 추천합니다. 올리기 전에 확인해 주세요. 올리면 바로 올린 사람의 업로드 실적으로 인정되고, 의견서로 보이지 않는 파일은 올라가지 않습니다. 올린 의견서는 관리자가 검색을 허용한 회원에게만 보입니다.</p>' +
+    f.innerHTML = '<form class="lw-card sh-form" autocomplete="off"><h2>의견서 올리기</h2><p>제목, 회사명, 작성자, 날짜를 의견서에서 읽어 채우고 대분류를 선택하면 들어갈 목차를 추천합니다. 올리기 전에 확인해 주세요. 올리면 바로 올린 사람의 업로드 실적으로 인정되고, 의견서로 보이지 않는 파일은 올라가지 않습니다. 회사명을 가린 제목과 목차는 모든 회원에게 보이고, 본문은 관리자가 허용하거나 업로드 실적을 쓴 회원에게만 보입니다.</p>' +
       '<label class="op-drop" id="opDrop"><input type="file" id="opFile" multiple accept="' + EXTS.map(function (e) { return '.' + e; }).join(',') + '"><b>파일을 여기에 놓거나 눌러서 선택하세요</b><small>한글(hwp·hwpx), 워드(docx), PDF, 텍스트, 사진(jpg·png). 여러 개를 함께 선택할 수 있고 파일마다 20MB까지입니다. 스캔본은 이 컴퓨터 안에서 글자를 읽습니다. 옛 워드(doc)는 글자를 읽지 못해 직접 적어야 합니다. 본문의 표와 판례 상자는 칸 그대로 옮깁니다(사진으로 붙인 표는 제외).</small></label>' +
       '<div id="opList"></div><div class="sh-acts" style="margin-top:12px"><button type="submit" class="primary">올리기</button><button type="button" data-act="up">닫기</button><span class="sh-msg" id="opMsg" role="status"></span></div></form>';
     var d = $('opDrop'); $('opFile').addEventListener('change', function () { add(this.files); this.value = ''; });
@@ -445,6 +453,7 @@
       cards(); if (up) { if (up === 'done') lift(elOf(p)); else MB().gain('의견서', elOf(p)); up = null; }
     }
     BAR.over(bad && !n); busy = false; w.querySelector('#opForm [type=submit]').disabled = false; cards();
+    if (n && CAN.shop) await call({ act: 'list' }).then(function (d) { if (g !== gen || !d.items) return; ITEMS = d.items.map(dress); fresh(d.pt); }).catch(function () { });      // 방금 올린 것도 목록에 나오게
     say(m, n + '건을 올렸습니다.' + (bad ? ' ' + bad + '건은 올리지 못했습니다. 파일별 안내를 확인해 주세요.' : ''), !bad); tell();
   }
 
@@ -499,7 +508,7 @@
     }
     var x = p && get(p.dataset.id); if (!x) return;
     if (a === 'look') { LOOK = b.dataset.v; try { localStorage.setItem('nlrcOpinionLook', LOOK); } catch (err) { } return paint(); }
-    if (a === 'down') return down(b, x); if (a === 'use') return use(b, x); if (a === 'read') return read(x); if (a === 'ask') return ask(b, x);
+    if (a === 'down') return down(b, x); if (a === 'use') return warn(x, 1, function (n) { use(x, n); }); if (a === 'read') return warn(x, 0, function (n) { read(x, n); }); if (a === 'ask') return ask(b, x);
     if (a === 'edit') { VIEW.edit = VIEW.edit === x.id ? '' : x.id; VIEW.tops = null; return paint(); }
     if (a === 'retop') return choose(VIEW.tops || x.top, function (s) { VIEW.tops = s; p.querySelector('.op-now').textContent = s.map(M.label).join(', '); });
     if (a === 'cp') return copyAct(b.dataset.k, x, p);
@@ -535,6 +544,6 @@
   document.addEventListener('nlrc-login', function () { if (w.style.display === 'block') enter(); });
   window.NLRC_OPINIONS = { admin: admin, show: function (on) {
     var was = w.style.display === 'block'; w.style.display = on ? 'block' : 'none';
-    if (!on) { [pdl, dlg].forEach(function (d) { if (d.open) d.close(); }); return; } if (!was) enter();
+    if (!on) { [wdl, pdl, dlg].forEach(function (d) { if (d.open) d.close(); }); return; } if (!was) enter();
   } };
 })();

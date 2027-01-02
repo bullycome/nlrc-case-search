@@ -198,21 +198,21 @@
     });
   }
   function guide(d) {
-    var my = (d.groups || []).filter(function (g) { return g.name === d.grp; })[0] || bare('', null);      // 내가 따르는 기본값
     var can = function (k) { return /^mgr/.test(k) ? d.pow.indexOf(k) >= 0 : k === 'opinion.see' ? d.see && !no('opinion') : k === 'opinion.dl' ? d.dl && !no('opinion') : !no(k); }, no = function (k) { return need(k).some(function (x) { return d.off.indexOf(x) >= 0; }); };
-    var chip = function (k, t) { var on = can(k), base = k === 'opinion.see' ? !!my.see : k === 'opinion.dl' ? !!my.dl : my.off.indexOf(k) >= 0 || my.off.indexOf(k.split('.')[0]) >= 0 ? false : /^mgr/.test(k) ? !!(d.badge || d.own) || my.on.indexOf(k) >= 0 : true; return '<li class="' + (on ? 'y' : 'n') + '">' + t + '<em>' + (on ? '가능' : '안 됨') + '</em>' + (on !== base && !d.own ? '<i>개별 조정</i>' : '') + '</li>'; };
+    var chip = function (k, t) { var on = can(k); return '<li class="' + (on ? 'y' : 'n') + '">' + t + '<em>' + (on ? '가능' : '안 됨') + '</em>' + '</li>'; };
     var say = function (k) {
       if (k === 'work') return '조회 범위: ' + esc(d.grade || '일반') + (d.wteam && d.grade === '팀장' ? '(' + esc(d.wteam) + ')' : '') + '. ' + esc(GSAY[d.grade || '일반'] || '');
       if (k === 'approve') return d.lines.length ? '결재 순서에 들어 있는 팀: ' + esc(d.lines.join(', ')) : '';
-      if (k === 'opinion' && !d.see && d.cost && !no('opinion.point')) return '업로드 실적으로 읽기 ' + d.cost[0] + '건, 다운로드 ' + d.cost[1] + '건(기본 기준)';
+      if (k === 'opinion' && !d.see && no('opinion.point')) return '목차와 회사명을 가린 제목만 볼 수 있습니다.';
+      if (k === 'opinion' && !d.see && d.cost) return '목차와 제목은 차감 없이 볼 수 있습니다. 업로드 실적으로 읽기 ' + d.cost[0] + '건, 다운로드 ' + d.cost[1] + '건(기본 기준)';
       return k === 'forms' ? '회원사 자료는 읽기와 비교만 됩니다. 회사명은 이니셜로 나옵니다.' : '';
     };
     var M0 = window.NLRC_MEMBER, who = d.own ? '시스템 관리자' : [d.badge, d.rank, d.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / ') || '일반 회원', at = d.own ? -1 : d.groups ? d.groups.map(function (g) { return g.name; }).indexOf(d.grp) : d.badge ? 0 : d.role === '선임팀장' ? 2 : d.role === '팀장' ? 3 : ['준파트너', '파트너보', '파트너'].indexOf(d.rank) >= 0 ? 1 : 4;
-    return '<section><h4>내 권한</h4><p class="pg-me">지금 <b>' + esc(who) + '</b>입니다. ' + (d.own ? '회원 권한과 모든 기준을 「시스템 코딩」에서 정합니다.' : '「개별 조정」은 관리자가 기본값과 다르게 정한 것입니다.') + '</p>' +
+    return '<section><h4>내 권한</h4><p class="pg-me">지금 <b>' + esc(who) + '</b>입니다. ' + (d.own ? '회원 권한과 모든 기준을 「시스템 코딩」에서 정합니다.' : '') + '</p>' +
       (d.pow.length || d.badge ? '<h5>관리자 기능</h5><ul class="pg-c">' + MGR.map(function (x) { return chip(x[0], x[1]); }).join('') + '</ul>' : '') +
       LIST.filter(function (g) { return g[0] !== '관리자 권한'; }).map(function (g) {
         return '<h5>' + g[0] + '</h5>' + g[1].filter(function (t) { return t[0] !== 'bully' || d.bully; }).map(function (t) { var on = can(t[0]), m = on ? say(t[0]) : ''; return '<div class="pgm-t"><ul class="pg-c">' + chip(t[0], '<b>' + t[1] + '</b>') + (on ? t[3].map(function (f) { return f[0] === 'opinion.point' && d.see ? '' : chip(f[0], f[1]); }).join('') : '') + '</ul>' + (m ? '<p>' + m + '</p>' : '') + '</div>'; }).join('');
-      }).join('') + '</section><section><h4>직책별 권한</h4><p class="pg-me">직책에 따라 기본으로 달라지는 것만 적었습니다. 나머지는 모든 회원이 같고, 회원마다 따로 조정될 수 있습니다.</p><div class="pg-r">' +
+      }).join('') + '</section><section><h4>직책별 권한</h4><p class="pg-me">직책에 따라 기본으로 달라지는 것만 적었습니다. 나머지는 모든 회원이 같습니다.</p><div class="pg-r">' +
       roles(d).map(function (r, i) { var on = at === i; return '<article class="' + (i < 4 ? '' : 'all') + (on ? ' on' : '') + '"><b>' + M0.sign(r[0]) + r[0] + (i === 4 ? ' <small>책임노무사, 수석노무사 포함</small>' : '') + (on ? ' <em>내 직책</em>' : '') + '</b><ul>' + r[1].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (r[2] || '') + '</article>'; }).join('') + '</div></section>';
   }
   function mine() {

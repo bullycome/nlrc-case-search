@@ -89,7 +89,7 @@ function opRaw_(c) { return c.admin || !!c.m && typeof nwOwn_ === 'function' && 
 function opList_(c) {
   var o = { ok: true, see: c.see, dl: c.dl, admin: c.admin, copy: true, page: true, raw: opRaw_(c) }, D = opDocs_();
   if (c.m && !c.dl) o.pt = ptInfo_(c.m, c.see, D);
-  if (!c.see) { if (o.pt && o.pt.open) o.items = ptShop_(D, c.m); return o; }
+  if (!c.see) { o.items = ptShop_(D, c.m); return o; }        // 목차별로 어떤 의견서가 있는지는 로그인한 회원 누구나 봅니다(노무사님 결정, 2027. 1. 2.). 회사명은 가리고, 본문은 ptRead_ 에서 차감한 뒤에만 보냅니다
   o.items = D.reverse().map(function (x) { return opShow_(x, c); });
   o.z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(opTexts_()), 'application/json', 't.json')).getBytes());
   return o;

@@ -126,7 +126,7 @@
   }
 
   /* ---------- 시스템 관리자: 업로드 실적 ---------- */
-  var SELL = { all: '모든 회원(회사명을 가린 제목과 목차가 보임)', see: '의견서 검색이 허용된 회원만', off: '받지 않음' };
+  var SELL = { all: '모든 회원', see: '의견서 검색이 허용된 회원만', off: '받지 않음' };
   function admin(el) {
     el.setAttribute('data-private', ''); var L = null;
     var say = function (t, ok) { var m = el.querySelector('.st-err'); if (m) { m.textContent = t; m.classList.toggle('ok', !!ok); } };
