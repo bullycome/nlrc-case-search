@@ -28,8 +28,8 @@ function point_(r) {
     case 'share': pmNeed_(m, 'point', r); return ptShare_(m, r);
     case 'rule': pmNeed_(m, 'point', r); return ptRule_(m, r);
     case 'mine': return ptMine_(m);
-    case 'asks': ptMgr_(m, 'mgr.ask'); return ptAskAll_(m);
-    case 'decide': ptMgr_(m, 'mgr.ask'); return ptDecide_(m, r);
+    case 'asks': ptNeedAsk_(m); return ptAskAll_(m);
+    case 'decide': ptNeedAsk_(m); return ptDecide_(m, r);
     case 'rates': ptMgr_(m, 'mgr.rate'); return ptRates_(m);
     case 'rateset': ptMgr_(m, 'mgr.rate'); ptRateSet_(m, r); return ptRates_(m);
     default: fail_('알 수 없는 요청입니다.');
@@ -132,7 +132,7 @@ function ptLv_(m, R) {
 function ptEarn_(no, R) { return (R || ptRows_()).reduce(function (s, x) { return s + (x.no === no && ptIs_(x.kind) && x.st === '완료' ? x.pt : 0); }, 0); }
 function ptMe_(m) {
   var R = ptRows_();
-  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptCan_(m, 'mgr.ask'), log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_).map(function (x) { if (x.top) { x.by = ''; delete x.top; } return x; }) };
+  return { ok: true, lv: ptLv_(m, R), earn: ptEarn_(m.no, R), bal: ptBal_(m.no, R), cost: ptCost_(ptSet_(), '*', m), sell: ptSell_(), give: ptGives_(), day: ptActs_().day, mgr: ptKinds_(m).length > 0, log: R.filter(function (x) { return x.no === m.no; }).reverse().slice(0, 100).map(ptShow_), asks: ptAsks_().filter(function (x) { return x.no === m.no; }).reverse().slice(0, 50).map(ptAskShow_).map(function (x) { if (x.top) { x.by = ''; delete x.top; } return x; }) };
 }
 function ptLost_(m, R) { var L = []; ptSum_(ptGot_(R)[m.no] || {}, L); return L; }
 // 「내 정보」의 실적 집계와 최근 1달 취득내역. 경험치는 지금 기준으로 세고, 계급이 없는 회원(관리자, 팀장 등)에게는 주지 않습니다
@@ -341,19 +341,23 @@ function ptMgr_(m, key) { if (!ptCan_(m, key)) fail_('관리자만 할 수 있�
 function ptAsks_() { return ofRows_(PT_ASK).map(function (x, i) { return { n: i + 2, id: String(x[0]), at: x[1], no: String(x[2]), who: String(x[3]), doc: String(x[4]), what: String(x[5]), why: String(x[6]), st: String(x[7]), by: String(x[8]), done: x[9], used: x[10], top: x[11] === '예', kind: x[12] === '읽기' ? '읽기' : '다운로드' }; }); }
 function ptAskShow_(x) { return { id: x.id, at: iso_(x.at), who: x.who, what: x.what, why: x.why, st: x.st, by: x.by, done: iso_(x.done), used: iso_(x.used), top: x.top, kind: x.kind }; }
 function ptTop_(m) { return ownerSet_() && sys_(m); }
-function ptAskAll_(m) { var top = ptTop_(m); return { ok: true, top: top, asks: ptAskList_(top) }; }
+// 승인은 열람(읽기)과 다운로드로 나뉘고, 시스템 관리자가 사람마다 또는 직급·직책별로 켜고 끕니다(노무사님 요청, 2027. 1. 2.). 맡은 종류의 요청만 보내고, 처리도 그것만 받습니다
+function ptKinds_(m) { return [['읽기', 'mgr.read'], ['다운로드', 'mgr.down']].filter(function (x) { return ptCan_(m, x[1]); }).map(function (x) { return x[0]; }); }
+function ptNeedAsk_(m) { if (!ptKinds_(m).length) fail_('관리자만 할 수 있습니다.', 'perm'); }
+function ptAskAll_(m) { var top = ptTop_(m), K = ptKinds_(m); return { ok: true, top: top, kinds: K, asks: ptAskList_(top, K) }; }
 // 시스템 관리자가 처리한 요청은 다른 관리자의 창에 보내지 않습니다(노무사님 결정, 2027. 1. 1.)
-function ptAskList_(top) {
+function ptAskList_(top, K) {
   var T = {}; rows_().map(view_).forEach(function (x) { T[x.no] = [x.team, title_(x)].filter(String).join(', '); });
-  return ptAsks_().reverse().filter(function (x) { return top || !x.top; }).filter(function (x, i) { return x.st === '대기' || i < 300; }).map(function (x) { var o = ptAskShow_(x); o.team = T[x.no] || ''; return o; });
+  return ptAsks_().reverse().filter(function (x) { return (top || !x.top) && K.indexOf(x.kind) >= 0; }).filter(function (x, i) { return x.st === '대기' || i < 300; }).map(function (x) { var o = ptAskShow_(x); o.team = T[x.no] || ''; return o; });
 }
 // to: 승인 또는 거부. 대기 중인 요청에 더해, 잘못 누른 것을 바로잡게 거부한 요청의 승인과 아직 받지 않은 승인의 취소를 받습니다(from 은 화면에서 보고 있던 상태)
 // 관리자끼리는 먼저 처리한 것이 남고, 시스템 관리자의 결정은 늘 우선합니다(다른 관리자가 처리한 뒤에도 바꿀 수 있고, 다른 관리자는 되돌리지 못함)
 function ptDecide_(m, r) {
   var to = String(r.to || ''); if (to !== '승인' && to !== '거부') fail_('승인이나 거부를 선택해 주세요.');
-  var top = ptTop_(m);
+  var top = ptTop_(m), K = ptKinds_(m);
   locked_(function () {
     var A = ptAsks_(), x = A.filter(function (y) { return r.id && y.id === r.id; })[0]; if (!x) fail_('요청을 찾을 수 없습니다.');
+    if (K.indexOf(x.kind) < 0) fail_((x.kind === '읽기' ? '열람' : '다운로드') + ' 승인 권한이 없습니다.', 'perm');
     if (x.top && !top) fail_('이미 처리가 끝난 요청입니다.', 'done');
     var open = ['대기', '승인', '거부'].indexOf(x.st) >= 0;
     if (!(top && open) && x.st !== String(r.from || '대기')) fail_(x.st === '닫힘' ? '의견서가 지워졌거나 회원이 탈퇴해 닫힌 요청입니다.' : x.st === '사용' ? '이미 내려받은 요청입니다.' : '이미 ' + x.by + ' 님이 ' + x.st + '한 요청입니다.', 'done');

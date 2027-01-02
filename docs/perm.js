@@ -28,8 +28,10 @@
       ['issue', '최근 노동이슈', 's', [send('issue')]]]],
     // 관리자는 처음부터 켜져 있고, 그 밖의 회원(팀장, 선임팀장 포함)은 여기서 켜야 됩니다
     ['관리자 권한', [
-      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.ask', '의견서 열람 승인', ''], ['mgr.line', '결재권자 설정', '']]]]]
+      ['mgr', '관리자 창', 'g', [['mgr.note', '공지사항 등록', ''], ['mgr.read', '의견서 열람(읽기) 승인', ''], ['mgr.down', '의견서 다운로드 승인', ''], ['mgr.line', '결재권자 설정', '']]]]]
   ];
+  // 승인을 둘로 나누기 전의 mgr.ask 는 둘 다로 봅니다
+  function old(a) { return (a || []).reduce(function (b, k) { return b.concat(k === 'mgr.ask' ? ['mgr.read', 'mgr.down'] : k); }, []); }
   var TABS = [], HIDE = {}; LIST.forEach(function (g) { g[1].forEach(function (t) { TABS.push(t); t[3].forEach(function (f) { HIDE[f[0]] = f[2]; }); }); });
 
   /* ---------- 로그인한 회원에게 적용 ---------- */
@@ -82,7 +84,7 @@
       if (!v['opinion.see']) v['opinion.dl'] = false; return v;
     }
     function take(d) {
-      D = d; B = {};
+      D = d; B = {}; if (!d.split) d.members.concat(d.groups || []).forEach(function (x) { x.off = old(x.off); x.on = old(x.on); });
       // 괴롭힘 판례 탭은 정해 둔 아이디에게만 켜져 있는 것이 처음 상태입니다(bully.js)
       return Promise.all(D.members.map(function (x) { return window.NLRC_BULLY && x.bully === undefined ? window.NLRC_BULLY.mine(x.id).then(function (y) { x.bully = y; }) : 0; })).then(function () {
         (D.groups || []).forEach(function (g) { B['g:' + g.name] = gval(g); }); D.members.forEach(function (x) { B[x.no] = mval(x); });
@@ -134,6 +136,10 @@
       var bad = [].some.call(el.querySelectorAll('[data-c]'), function (i) { return !i.validity.valid; }); if (bad) return say('실적은 0건부터 1000건까지 0.5건 단위로 적어 주세요.');
       // 회원은 기본값과 다른 것만, 직급·직책은 처음 상태와 다른 것만 보냅니다
       keys(function (k) { if (/^opinion\.(see|dl)$/.test(k)) return; var b = g ? first(k, g.name === '관리자') : d[k]; if (!v[k] && b) off.push(k); else if (v[k] && !b) on.push(k); });
+      if (!D.split) {                                             // 구글 코드가 옛 버전이면 둘을 따로 저장할 수 없습니다
+        if (v['mgr.read'] !== v['mgr.down']) return say('구글 코드를 새 버전으로 배포하면 열람 승인과 다운로드 승인을 따로 정할 수 있습니다.');
+        [off, on].forEach(function (a) { var i = a.indexOf('mgr.read'); if (i >= 0) a[i] = 'mgr.ask'; i = a.indexOf('mgr.down'); if (i >= 0) a.splice(i, 1); });
+      }
       if (g) o = { act: 'adminPermGroup', g: g.name, off: off, on: on, see: v['opinion.see'], dl: v['opinion.dl'], grade: v.grade, cost: [0, 1].map(function (i) { return !g.set[i] && v['c' + i] === B[id]['c' + i] ? '' : v['c' + i]; }) };
       else {
         o = { act: 'adminPermSave', no: id, off: off, on: on, see: v['opinion.see'], dl: v['opinion.dl'], grade: v.grade, wteam: v.team };
@@ -174,7 +180,7 @@
 
   /* ---------- 내 정보의 「권한 안내」(member.js 가 부름) ---------- */
   // 내 권한과 직책별 설명 모두 구글 쪽의 지금 값으로 그립니다. 시스템 관리자가 「권한 조정」에서 기본값을 바꾸면 카드의 글도 따라 바뀝니다
-  var MGR = [['mgr.note', '공지사항 등록', '하단에 흐르는 공지와 로그인 팝업'], ['mgr.ask', '의견서 읽기·다운로드 요청 승인', '요청이 오면 승인하거나 거부'], ['mgr.line', '결재권자 설정', '팀별 결재 순서']];
+  var MGR = [['mgr.note', '공지사항 등록', '하단에 흐르는 공지와 로그인 팝업'], ['mgr.read', '의견서 열람(읽기) 승인', '본문을 읽겠다는 요청을 승인하거나 거부'], ['mgr.down', '의견서 다운로드 승인', '한 번 내려받겠다는 요청을 승인하거나 거부'], ['mgr.line', '결재권자 설정', '팀별 결재 순서']];
   function bare(n, c) { return { name: n, off: [], on: [], see: false, dl: false, grade: '', cost: c }; }
   function roles(d) {
     var R = d.rate, G = d.groups || (R ? [bare('관리자', R.base), bare('준파트너 이상', R.base), bare('선임팀장', R.lead), bare('팀장', R.lead), bare('담당노무사', R.base)] : ['관리자', '준파트너 이상', '선임팀장', '팀장', '담당노무사'].map(function (n) { return bare(n, null); }));
@@ -187,12 +193,13 @@
     };
     var can = function (g, k) { return g.name === '관리자' ? need(k).every(function (x) { return g.off.indexOf(x) < 0; }) : need(k).every(function (x) { return g.on.indexOf(x) >= 0; }); };
     var tail = function (g) { var L = g.off.filter(function (k) { return !/^mgr/.test(k) && (k.indexOf('.') < 0 || g.off.indexOf(k.split('.')[0]) < 0); }).map(function (k) { return name[k]; }).filter(Boolean); return L.length ? ['쓸 수 없는 기능<small>' + L.map(esc).join(', ') + '</small>'] : []; };
-    var work = function (g) { return g.grade && g.grade !== '일반' ? ['업무 현황 조회 범위: ' + esc(g.grade) + '<small>' + esc(GSAY[g.grade] || '') + '</small>'] : []; };
+    var work = function (g) { var n = g.grade || '일반'; return g.off.indexOf('work') >= 0 ? [] : ['업무 현황 조회 범위: ' + esc(n) + '<small>' + esc(GSAY[n] || '') + '. 따로 정한 범위가 있으면 위의 「내 권한」에 나옵니다.</small>']; };
+    G.forEach(function (g) { g.off = old(g.off); g.on = old(g.on); });
     return G.map(function (g) {
       var L = MGR.filter(function (x) { return can(g, x[0]); }).map(function (x) { return x[1] + '<small>' + x[2] + '</small>'; }), w = work(g), c = cost(g);
-      if (g.name === '관리자') return [g.name, L.concat(w, g.see ? c : [], tail(g))];
-      if (g.name === '준파트너 이상') return [g.name, L.concat(w.length ? w : '업무 현황에서 모두의 업무 보기<small>조회 범위를 준파트너, 파트너보, 파트너로 정한 경우입니다. 고치는 것은 본인 업무만 됩니다.</small>', g.see || (g.cost && base && g.cost.join() !== base.join()) ? c : '의견서를 업로드 실적 없이 읽기·다운로드<small>열람 권한을 따로 받은 경우입니다. 받지 않았으면 담당노무사와 같습니다.</small>', tail(g))];
-      if (g.name !== '담당노무사') return [g.name, L.concat(c, w.length ? w : '업무 현황의 조회 범위는 직책과 따로 정합니다<small>본인의 범위는 위의 「내 권한」에 나옵니다.</small>', tail(g))];
+      if (g.name === '관리자') return [g.name, L.concat(c, w, tail(g))];
+      if (g.name === '준파트너 이상') return [g.name, L.concat(w, c, tail(g))];
+      if (g.name !== '담당노무사') return [g.name, L.concat(c, w, tail(g))];
       // 마지막 칸은 아래에 넓게 두고, 업로드 실적 등급의 그림을 브론즈부터 챌린저까지 보여 줍니다. 등급별 경험치는 적지 않습니다
       return [g.name, L.concat(c, w, '사용 실적에 따라 등급이 올라갑니다<small>자료와 의견서를 올리고 질문에 답하면 브론즈부터 챌린저까지 오르고, 이름 앞의 그림이 바뀝니다.</small>', tail(g)), window.NLRC_LEVEL ? '<div class="pg-lv">' + window.NLRC_LEVEL.arts().slice(1).map(function (t) { return '<span>' + t[1] + t[0] + '</span>'; }).join('') + '</div>' : ''];
     });
@@ -217,12 +224,24 @@
   }
   function mine() {
     var M = window.NLRC_MEMBER, d = M.dialog('권한 안내', '<div class="pg" data-private><p class="pg-me" role="status">지금 권한을 불러오는 중입니다.</p></div>'), box = d.querySelector('.pg'); d.classList.add('pg-d');
-    return M.office({ act: 'myperm' }).then(function (r) {
-      return (r.off.indexOf('bully') >= 0 ? Promise.resolve(false) : r.on.indexOf('bully') >= 0 ? Promise.resolve(true) : window.NLRC_BULLY ? window.NLRC_BULLY.mine(M.me().id) : Promise.resolve(false)).then(function (b) {
-        r.bully = b; var key = function (a) { return a.slice().sort().join(); }, now = key(r.off) !== key(OFF.filter(function (k) { return k !== 'qna' || r.off.indexOf(k) >= 0; })) || key(r.on) !== key(ON);
-        box.innerHTML = (now ? '<p class="pg-w">방금 권한이 바뀌었습니다. 새로 고치면 화면에도 적용됩니다.</p>' : '') + guide(r);
-      });
-    }).catch(function (e) { box.innerHTML = '<p class="pg-me" role="alert">' + esc(/알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message) + '</p>'; });
+    // 창이 열려 있는 동안 20초마다, 그리고 이 창으로 돌아올 때 다시 읽어 바뀐 권한을 바로 보여 줍니다(노무사님 요청, 2027. 1. 2.)
+    var was = '', pow = '', busy = false, key = function (a) { return a.slice().sort().join(); };
+    function load() {
+      if (busy) return Promise.resolve(); busy = true;
+      return M.office({ act: 'myperm' }).then(function (r) {
+        r.pow = old(r.pow);
+        return (r.off.indexOf('bully') >= 0 ? Promise.resolve(false) : r.on.indexOf('bully') >= 0 ? Promise.resolve(true) : window.NLRC_BULLY ? window.NLRC_BULLY.mine(M.me().id) : Promise.resolve(false)).then(function (b) {
+          r.bully = b; var s = JSON.stringify(r); if (s === was) return; var first = !was; was = s;
+          var now = key(r.off) !== key(OFF.filter(function (k) { return k !== 'qna' || r.off.indexOf(k) >= 0; })) || key(r.on) !== key(ON), c = d.querySelector('.mb-c'), top = [d.scrollTop, c.scrollTop];
+          box.innerHTML = (now || !first ? '<p class="pg-w" role="status">권한이 바뀌었습니다. 아래는 지금 권한입니다.' + (now ? ' <button type="button" data-re>화면에도 적용하기</button>' : '') + '</p>' : '') + guide(r); d.scrollTop = top[0]; c.scrollTop = top[1];
+          if (pow !== key(r.pow)) { pow = key(r.pow); document.dispatchEvent(new CustomEvent('nlrc-pow', { detail: r.pow })); }      // 관리자 창의 메뉴와 승인 알림도 지금 권한을 따릅니다
+        });
+      }).catch(function (e) { if (!was) box.innerHTML = '<p class="pg-me" role="alert">' + esc(/알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message) + '</p>'; }).then(function () { busy = false; });
+    }
+    box.addEventListener('click', function (e) { if (e.target.closest('[data-re]')) location.reload(); });
+    var see = function () { if (!document.hidden) load(); }, t = setInterval(function () { if (d.isConnected && d.open) see(); else end(); }, 20000), end = function () { clearInterval(t); document.removeEventListener('visibilitychange', see); };
+    document.addEventListener('visibilitychange', see); d.addEventListener('close', end);
+    return load();
   }
-  window.NLRC_PERM = { mine: mine, set: set, ok: ok, on: function (k) { return ON.indexOf(k) >= 0; }, deny: deny, mount: mount, keys: function () { return TABS.reduce(function (a, t) { return a.concat(t[0], t[3].map(function (f) { return f[0]; })); }, []); } };
+  window.NLRC_PERM = { mine: mine, old: old, set: set, ok: ok, on: function (k) { return ON.indexOf(k) >= 0; }, deny: deny, mount: mount, keys: function () { return TABS.reduce(function (a, t) { return a.concat(t[0], t[3].map(function (f) { return f[0]; })); }, []); } };
 })();

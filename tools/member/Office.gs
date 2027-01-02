@@ -16,7 +16,7 @@ var OF_SITE = 'https://bullycome.github.io/nlrc-case-search/#approve';
 var OF_LINE = { book: 'leave', name: '결재라인', head: ['팀', '1차 회원번호', '1차 결재권자', '2차 회원번호', '2차 결재권자', '3차 회원번호', '3차 결재권자', '고정', '바꾼 사람', '바꾼 시각'] };
 var OF_DOC = { book: 'leave', name: '휴가 등 신청', head: ['문서번호', '상신 시각', '회원번호', '성명', '소속팀', '휴가 종류', '시작일', '종료일', '상태', '기타(사유 등)',
   '1차 회원번호', '1차 결재권자', '1차 결과', '1차 결재 시각', '1차 의견(반려 사유)', '2차 회원번호', '2차 결재권자', '2차 결과', '2차 결재 시각', '2차 의견(반려 사유)', '3차 회원번호', '3차 결재권자', '3차 결과', '3차 결재 시각', '3차 의견(반려 사유)'] };
-var OF_OUT = { book: 'plan', name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자', '회의실'] };
+var OF_OUT = { book: 'plan', name: '외근 등록', head: ['등록번호', '등록 시각', '회원번호', '날짜', '이름', '외근지', '소요시간', '비고', '동행자', '회의실', '다른 일정'] };      // 다른 일정: 같은 시간이지만 동일한 미팅이 아니라고 확인한 일정(ofPair_)
 // 드라이브 폴더. book 은 아래 표(t.book)가 들어갈 시트 파일을 가리킵니다. 한 건마다 파일을 만들지 않고 표에 한 줄씩 쌓습니다
 var OF_DIR = '내부관리 기록';
 var OF_BOOKS = { leave: ['1_휴가 신청과 결재', '휴가 신청과 결재 기록'], plan: ['2_업무 일정', '업무 일정 기록(외근, 회의실 예약)'], work: ['3_업무 현황', '업무 현황 기록'] };
@@ -40,6 +40,7 @@ function office_(r) {
     case 'rooms': return ofRooms_(m, r);
     case 'outadd': return ofOutAdd_(m, r);
     case 'outedit': return ofOutEdit_(m, r);
+    case 'outsame': return ofOutSame_(m, r);
     case 'outdel': return ofOutDel_(m, r);
     default: fail_('알 수 없는 요청입니다.');
   }
@@ -122,6 +123,7 @@ function ofBrief_(m) {
   var day = iso_(new Date()).slice(0, 10), off = pmOf_(m.no).off, can = function (k) { return pmOk_(off, k); }, me = wkTeam_(m.name), o = { ok: true, name: m.name, day: day, at: iso_(new Date()), outs: null, mine: null, off: [], works: null, crew: null };
   if (can('outing')) o.outs = ofRows_(OF_OUT).filter(function (x) { return String(x[3]) === day && [String(x[4])].concat(String(x[8] || '').split(',')).some(function (n) { return wkTeam_(n) === me; }); })
     .map(function (x) { return { name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || '') }; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+  if (o.outs) o.same = ofSame_(m);
   if (can('leave')) {
     var L = ofDocs_(), seen = {};
     o.mine = L.filter(function (d) { return d.no === m.no && d.to >= day && (d.st === '승인' || d.st === '진행'); }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).slice(0, 3).map(function (d) { return { kind: d.kind, from: d.from, to: d.to, st: d.st }; });
@@ -142,7 +144,7 @@ function ofStart_(m, yms) {
 /* ---------- 외근 등록 ---------- */
 function ofOuts_(m, r) {
   if (!/^\d{4}-\d{2}$/.test(r.ym || '')) fail_('달을 알 수 없습니다.');
-  return { ok: true, name: m.name, edit: true, rooms: OF_ROOMS, offs: pmOk_(pmOf_(m.no).off, 'leave') ? ofOffs_(m, r.ym + '-01', r.ym + '-31') : [], items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
+  return { ok: true, name: m.name, edit: true, rooms: OF_ROOMS, same: ofSame_(m), offs: pmOk_(pmOf_(m.no).off, 'leave') ? ofOffs_(m, r.ym + '-01', r.ym + '-31') : [], items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
     .map(function (x) { return { id: String(x[0]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || ''), mine: String(x[2]) === m.no }; }) };
 }
 // 그 기간에 걸친, 결재가 끝난 휴가. 달력에 따로 옮겨 적지 않고 결재 문서에서 바로 읽으므로 결재가 나면 나타나고 문서를 지우면 사라집니다. 다른 회원의 휴가 종류와 사유는 보내지 않습니다
@@ -188,8 +190,9 @@ function ofOutVals_(r) {
 function ofOutAdd_(m, r) {
   var v = ofOutVals_(r);
   return locked_(function () {
+    var t = ofAsk_(m, r, v, null); if (t.ask) return t.ask;
     ofRoomFree_(v, '');
-    ofOutSheet_().appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no)].concat(v));
+    ofOutSheet_().appendRow([txt_(rand_().slice(0, 16)), new Date(), txt_(m.no)].concat(v, txt_(t.keep)));
     return { ok: true };
   });
 }
@@ -197,8 +200,44 @@ function ofOutEdit_(m, r) {
   var v = ofOutVals_(r);
   return locked_(function () {
     var a = ofRows_(OF_OUT);
-    for (var i = 0; i < a.length; i++) if (r.id && String(a[i][0]) === r.id && String(a[i][2]) === m.no) { ofRoomFree_(v, r.id); ofOutSheet_().getRange(i + 2, 4, 1, v.length).setValues([v]); return { ok: true }; }
+    for (var i = 0; i < a.length; i++) if (r.id && String(a[i][0]) === r.id && String(a[i][2]) === m.no) {
+      var t = ofAsk_(m, r, v, a[i]); if (t.ask) return t.ask; v.push(txt_(t.keep));
+      ofRoomFree_(v, r.id); ofOutSheet_().getRange(i + 2, 4, 1, v.length).setValues([v]); return { ok: true };
+    }
     fail_('본인이 등록한 일정만 고칠 수 있습니다.');
+  });
+}
+/* 같은 시간에 겹치는 일정(노무사님 요청, 2027. 1. 2.): 다른 회원이 나를 이름이나 동행자(참석자)로 적어 등록한 일정과 내가 등록하는 일정이 겹치면 동일한 미팅인지 묻습니다 */
+// 동일한 미팅이면 내 일정은 두지 않고 그 일정으로 대신하고, 아니면 둘 다 둡니다. 다르다고 확인한 것은 「다른 일정」 칸에 적어 다시 묻지 않으며, 어느 쪽이든 날짜나 시각이 바뀌면 다시 묻습니다
+// 이름으로 가리므로 이름이 같은 회원이 둘이면 둘 다에게 묻습니다
+function ofPair_(x) { return [x[0], x[3], x[6]].join('|'); }
+function ofHas_(x, name) { var me = wkTeam_(name); return !!me && [String(x[4])].concat(String(x[8] || '').split(',')).some(function (n) { return wkTeam_(n) === me; }); }
+function ofOver_(a, b) { var s = String(a).split('~'), t = String(b).split('~'); return /^\d\d:\d\d~\d\d:\d\d$/.test(a) && /^\d\d:\d\d~\d\d:\d\d$/.test(b) && s[0] < t[1] && t[0] < s[1]; }
+// x: 내 일정 한 줄. 나를 적은 다른 회원의 일정 가운데 시간이 겹치고 아직 확인하지 않은 것
+function ofTwins_(m, x, A) {
+  if (!ofHas_(x, m.name)) return []; var seen = String(x[10] || '').split(' '), me = ofPair_(x);
+  return A.filter(function (y) { return String(y[2]) !== m.no && String(y[0]) !== String(x[0]) && String(y[3]) === String(x[3]) && ofOver_(y[6], x[6]) && ofHas_(y, m.name) && seen.indexOf(ofPair_(y)) < 0 && String(y[10] || '').split(' ').indexOf(me) < 0; });
+}
+function ofTwin_(x) { var b = byNo_(String(x[2])); return { id: String(x[0]), by: b ? b.name : String(x[4]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || '') }; }
+// 저장하기 전에 묻습니다. r.ask: 물을 줄 아는 화면인지, r.diff: 다른 일정이라고 답한 번호. 잠근 뒤에만 부릅니다
+function ofAsk_(m, r, v, old) {
+  var p = v.map(function (s) { return s.slice(1); }), still = old && String(old[3]) === p[0] && String(old[6]) === p[3], x = [old ? old[0] : '', '', m.no].concat(p, still ? String(old[10] || '') : ''), diff = Array.isArray(r.diff) ? r.diff : [], T = ofTwins_(m, x, ofRows_(OF_OUT)), no = T.filter(function (y) { return diff.indexOf(String(y[0])) >= 0; });
+  if (r.ask === true && no.length < T.length) return { ask: { ok: true, same: T.filter(function (y) { return no.indexOf(y) < 0; }).map(ofTwin_) } };
+  return { keep: String(x[10]).split(' ').concat(no.map(ofPair_)).filter(String).join(' ') };
+}
+// 내가 먼저 등록한 뒤에 다른 회원이 나를 적어 겹치는 일정을 올린 것. 오늘부터의 일정만 봅니다
+function ofSame_(m) {
+  if (!pmOk_(pmOf_(m.no).off, 'outing.add')) return []; var day = iso_(new Date()).slice(0, 10), A = ofRows_(OF_OUT).filter(function (x) { return String(x[3]) >= day; }), L = [];
+  A.forEach(function (x) { if (String(x[2]) === m.no) ofTwins_(m, x, A).forEach(function (y) { L.push({ mine: ofTwin_(x), other: ofTwin_(y) }); }); }); return L;
+}
+// 답을 받습니다. same 이면 내 일정을 지우고 그 일정만 남깁니다
+function ofOutSame_(m, r) {
+  return locked_(function () {
+    var A = ofRows_(OF_OUT), i = A.map(function (x) { return String(x[0]); }).indexOf(String(r.id || '')), y = A.filter(function (x) { return r.other && String(x[0]) === r.other; })[0];
+    if (i < 0 || String(A[i][2]) !== m.no || !y || String(y[2]) === m.no || !ofHas_(y, m.name)) fail_('그사이 일정이 바뀌었거나 지워졌습니다. 달력에서 확인해 주세요.', 'gone');
+    if (r.same === true) ofSheet_(OF_OUT).deleteRow(i + 2);
+    else { var k = String(A[i][10] || '').split(' ').filter(String); if (k.indexOf(ofPair_(y)) < 0) k.push(ofPair_(y)); ofOutSheet_().getRange(i + 2, 11).setValue(txt_(k.join(' '))); }
+    return { ok: true };
   });
 }
 // 동행자, 회의실 칸이 없던 때 만든 시트의 머리글을 채웁니다
