@@ -62,7 +62,7 @@
   var OPEN = {};                                               // 펼쳐 둔 곳
   function html() {
     var n = NOTES.length ? '<div class="br-n">' + NOTES.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('') + '</div>' : '';
-    var top = '<div class="br-t"><span>' + (B ? esc(md(B.day)) + ', ' + esc(B.name) + ' 님' : '') + '</span><small role="status">' + (job ? '불러오는 중입니다.' : bad ? esc(bad) : B ? B.at.slice(11, 16) + ' 기준' : '') + '</small><button type="button" data-br="again"' + (job ? ' disabled' : '') + '>새로고침</button></div>';
+    var top = '<div class="br-t"><span>' + (B && M().me() ? M().hello(B.name) + '<i>' + esc(md(B.day)) + '</i>' : '') + '</span><small role="status">' + (job ? '불러오는 중입니다.' : bad ? esc(bad) : B ? B.at.slice(11, 16) + ' 기준' : '') + '</small><button type="button" data-br="again"' + (job ? ' disabled' : '') + '>새로고침</button></div>';
     if (!B) return top + n;
     var l = outs() + leave(), r = todo() + appr();
     return top + n + '<div class="br-g' + (l && r ? '' : ' one') + '">' + (l ? '<section>' + l + '</section>' : '') + (r ? '<section>' + r + '</section>' : '') + '</div>';

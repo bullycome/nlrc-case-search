@@ -218,6 +218,11 @@
   }
   // 확인을 기다리는 활동(업무자료, 규정, 의견서). 인정된 뒤에 오를 경험치와 실적을 흐리게 띄웁니다
   function gain(kind, at) { var x = me && me.lv && me.lv.per && me.lv.per[kind], n = me && me.give && me.give[kind], t = '확인되면 인정됩니다'; if (window.NLRC_LEVEL) window.NLRC_LEVEL.pop(at, (x ? [['+EXP ' + x, t]] : []).concat(n ? [['+실적 ' + n + '건', t, 1]] : []), true); }
+  // 오늘 브리핑의 인사말. 이름 앞의 그림은 관리자 왕관, 팀장·선임팀장 메달, 그 밖에는 업로드 실적 계급이고, 시스템 관리자는 없습니다
+  function hello(name) {
+    var p = me.profile || {}, t = [p.rank, p.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join('/');
+    return (me.badge ? sign(me.badge) : medal() ? sign(medal()) : lvMark()) + '<b>' + esc(name) + ' ' + esc(t) + '님!' + '</b>';
+  }
   function pill() {
     var h = document.querySelector('header'); if (!h || document.getElementById('mbMe')) return;
     var s = document.createElement('div'); s.id = 'mbMe';
@@ -355,6 +360,6 @@
     }
     if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { sign: sign, mount: mount, news: news, point: point, qna: qna, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { sign: sign, hello: hello, mount: mount, news: news, point: point, qna: qna, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();
