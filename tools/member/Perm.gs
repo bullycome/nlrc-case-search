@@ -18,7 +18,7 @@ var PM_KEYS = ['leave', 'outing', 'outing.add', 'work', 'work.add', 'work.co', '
 var PM_MGR = ['mgr.note', 'mgr.read', 'mgr.down', 'mgr.line'];
 function pmMgr_(m, badge, key) { if (PM_MGR.indexOf(key) < 0) return false; var p = pmOf_(m.no); return badge ? pmOk_(p.off, key) : p.on.indexOf('mgr') >= 0 && p.on.indexOf(key) >= 0; }
 var PM_ACT = {
-  office: { submit: 'leave', outs: 'outing', rooms: 'outing', outadd: 'outing.add', outedit: 'outing.add', outdel: 'outing.add', docs: 'approve', decide: 'approve',
+  office: { submit: 'leave', outs: 'outing', rooms: 'outing', outadd: 'outing.add', outedit: 'outing.add', outdel: 'outing.add', outsame: 'outing.add', docs: 'approve', decide: 'approve',
     worklist: 'work', workadd: 'work.add', workedit: 'work.add', workdel: 'work.add', worktask: 'work.add', workco: 'work.co', workcoadd: 'work.coedit', workcoset: 'work.coedit', workcodel: 'work.coedit' },
   chat: { put: 'chat.file', invite: 'chat.room' },
   opinion: { add: 'opinion.add', use: 'opinion.point', read: 'opinion.point', ask: 'opinion.point' },

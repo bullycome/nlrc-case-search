@@ -110,6 +110,8 @@
   }
   function booked(room) { return (BOOK && BOOK.items || []).filter(function (x) { return x.room === room && x.id !== editing; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }); }
   function clash(room) { var E = $('#ofOut').elements, s = E.ts.value, e = E.te.value; return s && e ? booked(room).filter(function (x) { var t = x.time.split('~'); return s < t[1] && t[0] < e; })[0] : null; }
+  // 내가 적힌 예약과 겹치면 막지 않고 구글 쪽에 보내, 동일한 미팅인지 먼저 묻게 합니다
+  function knows(room) { var x = clash(room), me = nz(M().me().name); return !!x && OUTS.some(function (y) { return y.id === x.id && !y.mine && [y.name].concat(y.mates.split(',')).some(function (n) { return nz(n) === me; }); }); }
   function free(room) { var at = 540, out = []; booked(room).forEach(function (x) { var t = span(x.time); if (t[0] - at >= 30) out.push(hm(at) + '~' + hm(Math.min(t[0], 1080))); at = Math.max(at, t[1]); if (t[0] >= 1080) at = 1080; }); if (1080 - at >= 30) out.push(hm(at) + '~18:00'); return out; }
 
   /* 달력: 내 일정(위 주간, 아래 월간)과 전체 일정(달) */
@@ -128,7 +130,7 @@
     return Promise.all(yms.map(function (y) { return call({ act: 'outs', ym: y }); })).then(function (R) {
       if (g !== gen) return;
       var d = R[0], f = $('#ofOut'), me = nz(d.name); OUTS = [].concat.apply([], R.map(function (r) { return r.items; })); var had = {}; OFFS = [].concat.apply([], R.map(function (r) { return r.offs || []; })).filter(function (x) { var k = [x.name, x.from, x.to, x.half, x.mine].join('|'); return had[k] ? false : had[k] = true; }); EDIT = !!d.edit && window.NLRC_PERM.ok('outing.add'); $('#ofMate').hidden = !EDIT;     // 구글 코드가 옛 버전이면 동행자 칸, 회의실, 수정은 나오지 않습니다
-      if (d.rooms && !ROOMS.length) ROOMS = d.rooms; $('#ofCat').hidden = !ROOMS.length;
+      same(d.same); if (d.rooms && !ROOMS.length) ROOMS = d.rooms; $('#ofCat').hidden = !ROOMS.length;
       if (!f.elements.room.options.length) f.elements.room.innerHTML = ROOMS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
       OUTS.forEach(function (x) { x.t = span(x.time); }); OUTS.sort(function (a, b) { return (a.t ? a.t[0] : -1) - (b.t ? b.t[0] : -1); });
       // 내 일정: 이름이나 동행자(참석자)에 내가 있는 것
@@ -200,17 +202,61 @@
     E.withck.checked = !!(x && x.mates); E.mates.disabled = !E.withck.checked; E.mates.value = x ? x.mates : ''; slot();
     if (x) { say('#ofMsg', t ? '' : '전에 「' + x.time + '」으로 적은 일정입니다. 시작 시각과 종료 시각을 선택해 주세요.'); f.scrollIntoView({ block: 'center' }); (x.room ? E.memo : E.place).focus({ preventScroll: true }); }
   }
-  function outadd(f) {
-    var id = editing, E = f.elements, room = E.cat.value === 'room' ? E.room.value : '', b = f.querySelector('[type=submit]'), o = { act: id ? 'outedit' : 'outadd', id: id, day: E.day.value, name: E.name.value, place: room || E.place.value, room: room, time: E.ts.value + '~' + E.te.value, memo: E.memo.value, mates: E.withck.checked ? E.mates.value : '' };
+  /* 같은 시간에 겹치는 일정: 다른 회원이 나를 적어 등록한 것이면 동일한 미팅인지 묻습니다 */
+  // mine 내 일정, y 다른 회원이 올린 일정, kept 이미 저장된 내 일정인지. 답은 same, diff, 빈칸(닫음)
+  function twin(mine, y, kept) {
+    return new Promise(function (done) {
+      var d = document.createElement('dialog'), who = function (x) { return [x.name].concat(String(x.mates || '').split(',')).map(function (s) { return s.trim(); }).filter(Boolean); }, by = y.by || y.name, ans = '';
+      var lack = who(mine).filter(function (n) { return !who(y).some(function (k) { return nz(k) === nz(n); }); }), row = function (t, a, b) { return '<tr' + (nz(a) === nz(b) ? '' : ' class="d"') + '><th scope="row">' + t + '</th><td>' + esc(a || '-') + '</td><td>' + esc(b || '-') + '</td></tr>'; };
+      d.className = 'of-same'; d.setAttribute('data-private', ''); d.setAttribute('aria-labelledby', 'ofSameT');
+      d.innerHTML = '<h3 id="ofSameT">' + (kept ? '내 일정과 겹치는 일정이 올라왔습니다' : '같은 시간에 이미 등록된 일정이 있습니다') + '</h3><p><b>' + esc(by) + '</b> 님이 회원님을 포함해 등록한 일정과 시간이 겹칩니다. 동일한 미팅인가요?</p>' +
+        '<table><thead><tr><td></td><th>' + (kept ? '내가 등록한 일정' : '내가 올리려는 일정') + '</th><th>' + esc(by) + ' 님이 등록한 일정</th></tr></thead><tbody>' + row('일시', day(mine.day) + ' ' + mine.time, day(y.day) + ' ' + y.time) + row('장소', mine.place, y.place) + row('참석자', who(mine).join(', '), who(y).join(', ')) + row('비고', mine.memo, y.memo) + '</tbody></table>' +
+        (lack.length ? '<p class="w">내 일정에 적은 ' + esc(lack.join(', ')) + ' 님은 ' + esc(by) + ' 님의 일정에 없습니다. 동일한 미팅이면 ' + esc(by) + ' 님에게 추가해 달라고 알려 주세요.</p>' : '') +
+        '<div class="b"><button type="button" class="primary" data-y="same">동일한 미팅입니다<small>' + (kept ? '내 일정을 지우고 ' : '내 일정은 올리지 않고 ') + esc(by) + ' 님의 일정으로 대체</small></button><button type="button" data-y="diff">다른 일정입니다<small>' + (kept ? '두 일정을 모두 그대로 두기' : '내 일정을 따로 등록') + '</small></button><button type="button" data-y="">' + (kept ? '나중에' : '취소') + '</button></div>';
+      d.addEventListener('click', function (e) { var b = e.target.closest('[data-y]'); if (b) { ans = b.dataset.y; d.close(); } }); d.addEventListener('close', function () { d.remove(); done(ans); });
+      document.body.appendChild(d); d.showModal();
+    });
+  }
+  function toast(t) { if (window.NLRC_POINT) window.NLRC_POINT.toast(t); }
+  function moved() { document.dispatchEvent(new CustomEvent('nlrc-outs')); }      // 메인화면과 오늘 브리핑이 일정을 새로 읽게 합니다
+  // 내가 먼저 등록한 뒤에 겹치는 일정이 올라온 경우. 메인화면(로그인)이나 업무 일정을 열 때 하나씩 묻습니다. 「나중에」는 이 화면을 새로 열 때까지 다시 묻지 않습니다
+  var ASKED = {}, LINE = [], asking = false;
+  function same(L) {
+    (L || []).forEach(function (p) { var k = [p.mine.id, p.mine.day, p.mine.time, p.other.id, p.other.day, p.other.time].join('|'); if (!ASKED[k]) { ASKED[k] = 1; LINE.push(p); } }); step();
+  }
+  function step() {
+    if (asking || !LINE.length) return; if (!M().me()) { LINE = []; return; } if (document.hidden || document.querySelector('dialog[open],.st-modal.on')) return void setTimeout(step, 1000);      // 공지나 다른 창을 닫은 뒤에 묻습니다
+    asking = true; var p = LINE.shift();
+    twin(p.mine, p.other, true).then(function (a) {
+      if (!a) return; if (a === 'same') LINE = LINE.filter(function (x) { return x.mine.id !== p.mine.id; });
+      return call({ act: 'outsame', id: p.mine.id, other: p.other.id, same: a === 'same' }).then(function () { toast(a === 'same' ? '내 일정을 지우고 ' + (p.other.by || p.other.name) + ' 님의 일정으로 대체했습니다.' : '두 일정을 모두 그대로 두었습니다.'); }, function (e) { toast(why(e)); })
+        .then(function () { if (a === 'same') { if (editing === p.mine.id && $('#ofOut')) { outform(null); $('#ofOut').elements.name.value = M().me().name; } if (mode === 'outing' && $('#ofCal')) { BOOK = null; month(); } moved(); } });
+    }).then(function () { asking = false; step(); });
+  }
+  function outadd(f, diff) {
+    var id = editing, E = f.elements, room = E.cat.value === 'room' ? E.room.value : '', b = f.querySelector('[type=submit]'), o = { act: id ? 'outedit' : 'outadd', id: id, day: E.day.value, name: E.name.value, place: room || E.place.value, room: room, time: E.ts.value + '~' + E.te.value, memo: E.memo.value, mates: E.withck.checked ? E.mates.value : '', ask: true, diff: diff || [] };
     if (E.te.value <= E.ts.value) { say('#ofMsg', '종료 시각은 시작 시각보다 늦어야 합니다.'); return E.te.focus(); }
     if (E.withck.checked && !o.mates.trim()) { say('#ofMsg', (room ? '참석자' : '동행자') + ' 이름을 적어 주세요.'); return E.mates.focus(); }
-    if (room && clash(room)) { slot(); return say('#ofMsg', '이미 예약된 시간입니다. 다른 시간대를 선택해 주세요.'); }
+    if (room && clash(room) && !knows(room)) { slot(); return say('#ofMsg', '이미 예약된 시간입니다. 다른 시간대를 선택해 주세요.'); }
     b.disabled = true; say('#ofMsg', id ? '고치는 중입니다.' : '등록하는 중입니다.', true);
-    call(o).then(function () {
+    call(o).then(function (r) {
       if (!f.isConnected) return;
+      if (r.same && r.same.length) return ask(r.same[0]); over();
+    }, fail);
+    // 구글 쪽이 겹치는 일정을 돌려주면 아직 저장하지 않은 것입니다
+    function ask(y) {
+      say('#ofMsg', '');
+      twin(o, y, false).then(function (a) {
+        if (!f.isConnected) return; if (!a) { b.disabled = false; return say('#ofMsg', id ? '고치지 않았습니다.' : '등록하지 않았습니다.'); }
+        if (a === 'diff') return outadd(f, o.diff.concat(y.id));
+        (id ? call({ act: 'outsame', id: id, other: y.id, same: true }) : Promise.resolve()).then(function () { if (f.isConnected) { over(); say('#ofMsg', (y.by || y.name) + ' 님이 등록한 일정으로 대체했습니다.', true); } }, fail);
+      });
+    }
+    function over() {
       b.disabled = false; BOOK = null; if (editing === id) { outform(null); if (id) E.name.value = M().me().name; }
-      ym = o.day.slice(0, 7); wk = o.day; say('#ofMsg', day(o.day) + ' ' + (room ? room + ' 예약을 ' : '외근을 ') + (id ? '고쳤습니다.' : '등록했습니다.'), true); month();
-    }, function (e) { if (f.isConnected) { b.disabled = false; if (room) { BOOK = null; slot(); } say('#ofMsg', why(e)); } });
+      ym = o.day.slice(0, 7); wk = o.day; say('#ofMsg', day(o.day) + ' ' + (room ? room + ' 예약을 ' : '외근을 ') + (id ? '고쳤습니다.' : '등록했습니다.'), true); month(); moved();
+    }
+    function fail(e) { if (f.isConnected) { b.disabled = false; if (room) { BOOK = null; slot(); } say('#ofMsg', why(e)); } }
   }
 
   /* ---------- 결재/승인 ---------- */
@@ -262,7 +308,7 @@
     else if (a === 'calv') { if (calv !== b.dataset.v) { calv = b.dataset.v; month(); } }
     else if (a === 'outedit') { var ev = OUTS.filter(function (x) { return x.id === b.dataset.id; })[0]; if (ev) outform(ev); }
     else if (a === 'outcancel') { outform(null); $('#ofOut').elements.name.value = M().me().name; say('#ofMsg', ''); }
-    else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (!w.contains(b)) return; BOOK = null; if (editing === b.dataset.id) { outform(null); $('#ofOut').elements.name.value = M().me().name; } else slot(); say('#ofMsg', '지웠습니다.', true); month(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
+    else if (a === 'outdel') { if (sure(b, '지우기')) { b.disabled = true; call({ act: 'outdel', id: b.dataset.id }).then(function () { if (!w.contains(b)) return; BOOK = null; if (editing === b.dataset.id) { outform(null); $('#ofOut').elements.name.value = M().me().name; } else slot(); say('#ofMsg', '지웠습니다.', true); month(); moved(); }, function (x) { b.disabled = false; say('#ofCalMsg', why(x)); }); } }
     else if (a === 'docdel') { if (sure(b, '정말 삭제')) erase(b); }
     else if (a === 'yes' || a === 'no') { var y = a === 'yes', ph = y ? '의견(선택)' : '반려 사유(필수)'; b.closest('td').innerHTML = '<textarea rows="2" maxlength="300" aria-label="' + ph + '" placeholder="' + ph + '"></textarea><button type="button" class="primary" data-of="' + (y ? 'accept">승인' : 'reject">반려') + ' 확정</button> <button type="button" data-of="back">취소</button>'; tr.querySelector('textarea').focus(); }
     else if (a === 'back') docs();
@@ -322,5 +368,5 @@
   if (CH) CH.bind(w);
   // 모두에게 열면, 로그인하자마자 연결해 접속 표시와 「새 글」 표시가 나오게 합니다
   if (CH && ready('chat')) { var t = setInterval(function () { if (M() && M().me()) { clearInterval(t); if (window.NLRC_PERM.ok('chat')) CH.start().catch(function () { }); } }, 1000); }
-  window.NLRC_OFFICE = { tabs: TABS, ready: ready, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: lines };
+  window.NLRC_OFFICE = { tabs: TABS, ready: ready, show: function (m) { if (m === mode) return; mode = m; w.style.display = m ? 'block' : 'none'; open(); }, lines: lines, same: same };
 })();

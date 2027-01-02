@@ -157,7 +157,7 @@
     });
     // 왼쪽 「메인」 버튼의 높이를 상단 바와 똑같이 맞춥니다
     var fit = function () { document.documentElement.style.setProperty('--hd', h.getBoundingClientRect().height + 'px'); }; fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(h, { box: 'border-box' });
-    B.on(draw); document.addEventListener('nlrc-news', draw); document.addEventListener('nlrc-unread', function () { if (shown) mail(); });
+    B.on(draw); document.addEventListener('nlrc-outs', function () { MON = {}; if (shown) fresh(true); }); document.addEventListener('nlrc-news', draw); document.addEventListener('nlrc-unread', function () { if (shown) mail(); });
   }
   function show(on) {
     if (!w) build(); if (on === shown) return; shown = on; w.style.display = on ? '' : 'none'; document.body.classList.toggle('main-on', on);
