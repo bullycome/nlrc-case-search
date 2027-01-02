@@ -8,7 +8,7 @@
  *  - 잔액은 따로 저장하지 않고 「포인트 기록」의 「완료」 줄을 더해 셉니다. 같은 파일(내용의 SHA-256이 같은 파일)은 한 번만 적습니다.
  *  - 의견서를 읽거나 내려받으면 정한 포인트를 뺍니다. 기준과 의견서별 값, 공개 여부는 관리자와 시스템 관리자가 정하고 시스템 관리자가 정한 값이 늘 우선합니다(ptRate_).
  *  - 포인트를 써서 받은 의견서는 다시 받을 때 포인트를 쓰지 않습니다. 승인받은 요청은 한 번만 받을 수 있고, 받은 때를 적습니다.
- *  - 승인은 관리자와 시스템 관리자만 합니다(News.gs 의 nwCan_). 누구인지는 로그인 표로 확인하고, 잠근 채로 다시 읽어 먼저 처리한 것만 남깁니다.
+ *  - 열람 승인은 요청한 회원 팀의 팀장·선임팀장, 다운로드 승인은 관리자가 하고, 시스템 관리자는 모두 할 수 있습니다(ptSeen_). 누구인지는 로그인 표로 확인하고, 잠근 채로 다시 읽어 먼저 처리한 것만 남깁니다.
  *  - 적립 확인, 포인트를 쓸 수 있는 회원의 범위, 포인트 지급과 회수는 시스템 관리자만 합니다(회원 관리 비밀번호와 계정).
  */
 var PT_LOG = { name: '포인트 기록', head: ['기록번호', '시각', '회원번호', '이름', '구분', '포인트', '상태', '내용', '자료번호', '파일 확인값', '확장자', '크기(바이트)', '파일ID', '처리 시각', '인정 비율'] };
@@ -333,7 +333,7 @@ function ptSpend_(m, x) {
 /* ---------- 요청 승인(관리자와 시스템 관리자) ---------- */
 // 왕관 이름과 똑같은 이름으로 가입한 사람이 승인 상태로 둘 이상이면, 누구인지 가려질 때까지 시스템 관리자만 처리합니다
 function ptCan_(m, key) {
-  if (!nwCan_(m, key)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR || pmRaw_(m.no).on.indexOf(key) >= 0) return true;   // 시스템 관리자가 회원번호로 정한 관리자
+  if (!nwCan_(m, key)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR || PM_LEAD.indexOf(nwTops_()[m.no]) >= 0 || pmRaw_(m.no).on.indexOf(key) >= 0) return true;   // 시스템 관리자가 회원번호로 정한 관리자, 팀장, 선임팀장
   var k = function (s) { return String(s).replace(/\s/g, ''); };
   return rows_().map(view_).filter(function (x) { return x.st === '정상' && k(x.name) === k(m.name); }).length === 1;
 }
@@ -344,20 +344,34 @@ function ptTop_(m) { return ownerSet_() && sys_(m); }
 // 승인은 열람(읽기)과 다운로드로 나뉘고, 시스템 관리자가 사람마다 또는 직급·직책별로 켜고 끕니다(노무사님 요청, 2027. 1. 2.). 맡은 종류의 요청만 보내고, 처리도 그것만 받습니다
 function ptKinds_(m) { return [['읽기', 'mgr.read'], ['다운로드', 'mgr.down']].filter(function (x) { return ptCan_(m, x[1]); }).map(function (x) { return x[0]; }); }
 function ptNeedAsk_(m) { if (!ptKinds_(m).length) fail_('관리자만 할 수 있습니다.', 'perm'); }
-function ptAskAll_(m) { var top = ptTop_(m), K = ptKinds_(m); return { ok: true, top: top, kinds: K, asks: ptAskList_(top, K) }; }
+function ptAskAll_(m) { var top = ptTop_(m), K = ptKinds_(m); return { ok: true, top: top, kinds: K, asks: ptAskList_(m, top), team: !top && K.indexOf('읽기') >= 0 && PM_LEAD.indexOf((pmWho_()[m.no] || {}).g) >= 0 ? m.team : '' }; }
+// 열람 요청은 요청한 회원과 같은 팀의 팀장·선임팀장에게, 다운로드 요청은 팀과 관계없이 관리자에게 갑니다(노무사님 요청, 2027. 1. 2.)
+// 같은 팀에 본인 말고 승인할 팀장·선임팀장이 없으면 요청이 멈추지 않게 다운로드 승인을 맡은 관리자에게 갑니다. 시스템 관리자가 따로 연 다른 회원은 모든 팀의 열람 요청을 봅니다
+function ptTeam_(s) { return wkTeam_(s).replace(/^자문(?=\d)/, ''); }                         // 가입할 때 적은 「1팀」과 「자문 1팀」을 같은 팀으로 봅니다
+function ptSeen_(m) {
+  if (ptTop_(m)) return function () { return true; };
+  var who = pmWho_(), lead = function (no) { return PM_LEAD.indexOf((who[no] || {}).g) >= 0; }, team = function (no) { return ptTeam_((who[no] || {}).team); }, rd = ptCan_(m, 'mgr.read'), dn = ptCan_(m, 'mgr.down');
+  var L = rows_().map(view_).filter(function (x) { return lead(x.no) && ptCan_(x, 'mgr.read'); }).map(function (x) { return x.no; });
+  return function (x) {
+    if (x.kind !== '읽기') return dn;
+    if (x.no === m.no) return false;                                                         // 본인의 열람 요청은 스스로 승인하지 못합니다
+    var t = team(x.no); if (rd && (!lead(m.no) || (t && t === team(m.no)))) return true;
+    return dn && !L.some(function (no) { return no !== x.no && t && team(no) === t; });
+  };
+}
 // 시스템 관리자가 처리한 요청은 다른 관리자의 창에 보내지 않습니다(노무사님 결정, 2027. 1. 1.)
-function ptAskList_(top, K) {
-  var T = {}; rows_().map(view_).forEach(function (x) { T[x.no] = [x.team, title_(x)].filter(String).join(', '); });
-  return ptAsks_().reverse().filter(function (x) { return (top || !x.top) && K.indexOf(x.kind) >= 0; }).filter(function (x, i) { return x.st === '대기' || i < 300; }).map(function (x) { var o = ptAskShow_(x); o.team = T[x.no] || ''; return o; });
+function ptAskList_(m, top) {
+  var T = {}, see = ptSeen_(m); rows_().map(view_).forEach(function (x) { T[x.no] = [x.team, title_(x)].filter(String).join(', '); });
+  return ptAsks_().reverse().filter(function (x) { return (top || !x.top) && see(x); }).filter(function (x, i) { return x.st === '대기' || i < 300; }).map(function (x) { var o = ptAskShow_(x); o.team = T[x.no] || ''; return o; });
 }
 // to: 승인 또는 거부. 대기 중인 요청에 더해, 잘못 누른 것을 바로잡게 거부한 요청의 승인과 아직 받지 않은 승인의 취소를 받습니다(from 은 화면에서 보고 있던 상태)
 // 관리자끼리는 먼저 처리한 것이 남고, 시스템 관리자의 결정은 늘 우선합니다(다른 관리자가 처리한 뒤에도 바꿀 수 있고, 다른 관리자는 되돌리지 못함)
 function ptDecide_(m, r) {
   var to = String(r.to || ''); if (to !== '승인' && to !== '거부') fail_('승인이나 거부를 선택해 주세요.');
-  var top = ptTop_(m), K = ptKinds_(m);
+  var top = ptTop_(m), see = ptSeen_(m);                                                     // 표를 여러 번 읽으므로 잠그기 전에 정합니다
   locked_(function () {
     var A = ptAsks_(), x = A.filter(function (y) { return r.id && y.id === r.id; })[0]; if (!x) fail_('요청을 찾을 수 없습니다.');
-    if (K.indexOf(x.kind) < 0) fail_((x.kind === '읽기' ? '열람' : '다운로드') + ' 승인 권한이 없습니다.', 'perm');
+    if (!see(x)) fail_('이 요청의 ' + (x.kind === '읽기' ? '열람' : '다운로드') + ' 승인 권한이 없습니다.', 'perm');
     if (x.top && !top) fail_('이미 처리가 끝난 요청입니다.', 'done');
     var open = ['대기', '승인', '거부'].indexOf(x.st) >= 0;
     if (!(top && open) && x.st !== String(r.from || '대기')) fail_(x.st === '닫힘' ? '의견서가 지워졌거나 회원이 탈퇴해 닫힌 요청입니다.' : x.st === '사용' ? '이미 내려받은 요청입니다.' : '이미 ' + x.by + ' 님이 ' + x.st + '한 요청입니다.', 'done');

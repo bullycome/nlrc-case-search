@@ -126,7 +126,7 @@ function until_(m) { return new Date(m.at.getTime() + TRIAL_DAYS * 86400000); }
 // 승인된 회원이거나, 승인을 기다리는 회원이면 가입한 때부터 TRIAL_DAYS 가 지나지 않은 경우
 function usable_(m) { return m.st === '정상' || (m.st === '대기' && m.at instanceof Date && Date.now() < until_(m).getTime()); }
 
-function enter_(m) { ownerKeep_(m.no); return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', point: typeof point_ === 'function', qna: typeof qna_ === 'function', lv: typeof ptLv_ === 'function' ? ptLv_(m) : undefined, earn: typeof ptEarn_ === 'function' ? ptEarn_(m.no) : undefined, give: typeof ptGives_ === 'function' ? ptGives_() : undefined, profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
+function enter_(m) { ownerKeep_(m.no); return { ok: true, id: m.id, name: m.name, key: APP_PASSWORD, until: m.st === '대기' ? iso_(until_(m)) : '', sys: sys_(m), badge: m.st === '정상' ? (typeof nwBadge_ === 'function' ? nwBadge_(m.no, m.name) : rankOf_(m.name).badge) : '', news: typeof news_ === 'function', point: typeof point_ === 'function', qna: typeof qna_ === 'function', lv: typeof ptLv_ === 'function' ? ptLv_(m) : undefined, earn: typeof ptEarn_ === 'function' ? ptEarn_(m.no) : undefined, give: typeof ptGives_ === 'function' ? ptGives_() : undefined, profile: { mail: m.mail, rank: m.rank, role: m.role, team: m.team, tlock: teamLock_(m), free: free_(m.name), birth: m.bd ? { d: m.bd, k: m.bk } : null }, bday: bday_(m), perm: typeof pmOf_ === 'function' ? pmOf_(m.no) : undefined }; }   // perm: 관리자가 정한 기능 권한(Perm.gs)
 
 // 이메일·소속팀. 가입할 때 적고 「내 정보」에서 바꿉니다. 직급과 직책은 화면이 보내도 쓰지 않습니다
 function profileOf_(r, name) {
@@ -135,11 +135,13 @@ function profileOf_(r, name) {
   if (!f.team && !free_(name)) fail_('소속팀을 적어 주세요.');
   return f;
 }
+// 팀장과 선임팀장의 팀은 의견서 열람 승인과 구성원 휴가 현황의 범위가 되므로 본인이 바꾸지 못하고 시스템 관리자가 회원 관리에서 바꿉니다. 비어 있으면 한 번은 적을 수 있습니다
+function teamLock_(m) { return !!m.team && typeof PM_LEAD !== 'undefined' && PM_LEAD.indexOf(m.role) >= 0 && !sys_(m); }
 function profile_(r) {
   var m = member_(r.token), f = profileOf_(r, m.name);
   if (r.agree !== true) fail_('이메일과 소속팀의 수집·이용에 동의해 주세요.');
   return locked_(function () {
-    var n = byNo_(m.no).n; head_(); cell_({ n: n }, C.mail, txt_(f.mail)); cell_({ n: n }, C.team, txt_(f.team));
+    var y = byNo_(m.no), n = y.n; if (teamLock_(y)) f.team = y.team; head_(); cell_({ n: n }, C.mail, txt_(f.mail)); cell_({ n: n }, C.team, txt_(f.team));
     ownerKeep_(m.no); return { ok: true, profile: f };
   });
 }
@@ -297,12 +299,13 @@ function admin_(r) {
     if (own && x.no === m.no && (r.act === 'stop' || r.act === 'del')) fail_('시스템 관리자 본인의 계정은 정지하거나 삭제할 수 없습니다.');
     if (r.act === 'ok') cell_(x, C.st, '정상');
     else if (r.act === 'stop') cell_(x, C.st, '정지');
+    else if (r.act === 'team') { var tm = clean_(r.team, 40); if (!tm && !free_(x.name)) fail_('소속팀을 적어 주세요.'); head_(); cell_(x, C.team, txt_(tm)); }   // 팀장·선임팀장의 승인 범위도 이 팀을 따릅니다
     else if (r.act === 'del') sheet_().deleteRow(x.n);
     else if (r.act === 'reset') setPw_(x, derived_(r.np));
     else fail_('알 수 없는 요청입니다.');
   });
-  if (hit && r.act !== 'ok') chatEnd_(hit, r.act === 'del');
-  return { ok: true, approve: APPROVE, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: x.mail, role: title_(x), team: x.team, st: x.st, at: iso_(x.at), last: iso_(x.last), until: x.st === '대기' && x.at instanceof Date ? iso_(until_(x)) : '', over: x.st === '대기' && !usable_(x) }; }).reverse() };
+  if (hit && r.act !== 'ok' && r.act !== 'team') chatEnd_(hit, r.act === 'del');
+  return { ok: true, approve: APPROVE, teams: true, items: rows_().map(view_).map(function (x) { return { no: x.no, id: x.id, name: x.name, mail: x.mail, role: title_(x), team: x.team, st: x.st, at: iso_(x.at), last: iso_(x.last), until: x.st === '대기' && x.at instanceof Date ? iso_(until_(x)) : '', over: x.st === '대기' && !usable_(x) }; }).reverse() };
 }
 
 /* ---------- 로그인 표 ---------- */

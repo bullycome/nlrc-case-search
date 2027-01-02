@@ -177,7 +177,7 @@
     var go = can() && c, rd = CAN.shop && x.len && !TEXT[x.id] && go ? b('read', pts('읽기', c[0]), p.bal >= c[0] ? 'primary' : '', p.bal < c[0]) : '';
     var rs = rd && p.rs ? p.rs[x.id] : '', tag = rs === 'wait' ? '<span class="pt-st w">읽기 승인 대기 중</span>' : rs === 'no' ? '<span class="pt-st r">읽기 요청 거부됨</span>' : '', rq = function () { return kinds(x).length ? b('ask', '요청하기') : ''; };
     if (s === 'own' || s === 'paid') return rd + b('down', '다운로드') + note((s === 'own' ? '본인이 올린 의견서' : '이미 받은 의견서') + ', 이름이 찍힌 PDF로 받습니다');
-    if (s === 'ok') return rd + b('down', '다운로드(1회)', 'primary') + rq() + tag + note('관리자가 승인했습니다. 이름이 찍힌 PDF로 한 번만 받을 수 있습니다');
+    if (s === 'ok') return rd + b('down', '다운로드(1회)', 'primary') + rq() + tag + note('요청이 승인되었습니다. 이름이 찍힌 PDF로 한 번만 받을 수 있습니다');
     if (!go) return note(s === 'wait' ? '승인을 기다리는 중입니다' : !c ? '관리자가 공개하지 않은 의견서입니다' : (CAN.shop ? '본문 읽기와 ' : '') + '다운로드는 관리자가 허용한 회원만 됩니다');
     return rd + b('use', pts('다운로드', c[1]), p.bal >= c[1] ? 'primary' : '', p.bal < c[1]) + rq() + tag + (s === 'wait' ? '<span class="pt-st w">다운로드 승인 대기 중</span>' : s === 'no' ? '<span class="pt-st r">다운로드 요청 거부됨</span>' : '') + note('내 업로드 실적 ' + p.bal + '건' + (p.bal < (rd ? Math.min(c[0], c[1]) : c[1]) ? ', 모자라면 관리자에게 요청해 주세요' : ''));
   }
@@ -234,7 +234,7 @@
   function ask(b, x) {
     var h = b.closest('.op-hd'), o = h.querySelector('.op-why'); if (o) return o.remove();
     o = document.createElement('form'); o.className = 'op-why'; o.innerHTML = '<span class="op-kind" role="radiogroup" aria-label="요청할 것">' + kinds(x).map(function (k, i) { return '<label><input type="radio" name="k" value="' + k[0] + '"' + (i ? '' : ' checked') + '> ' + k[1] + '</label>'; }).join('') + '</span><input type="text" maxlength="200" placeholder="사유(선택): 어떤 업무에 쓰는지" aria-label="사유"><button type="submit" class="primary">요청 보내기</button><span class="sh-msg" role="status"></span>'; h.appendChild(o); o.querySelector('[type=text]').focus();
-    o.addEventListener('submit', function (e) { e.preventDefault(); var m = o.querySelector('.sh-msg'); lockBtns(o, true); say(m, '보내는 중입니다.', true); var kd = o.querySelector('[name=k]:checked').value; call({ act: 'ask', id: x.id, kind: kd, why: o.querySelector('[type=text]').value }).then(function (d) { if (!ITEMS) return; fresh(d.pt); PT().toast('요청했습니다. 관리자가 승인하면 ' + (kd === 'read' ? '본문을 읽을' : '한 번 내려받을') + ' 수 있습니다.'); wait(); }).catch(function (e) { lockBtns(o, false); say(m, e.message); }); });
+    o.addEventListener('submit', function (e) { e.preventDefault(); var m = o.querySelector('.sh-msg'); lockBtns(o, true); say(m, '보내는 중입니다.', true); var kd = o.querySelector('[name=k]:checked').value; call({ act: 'ask', id: x.id, kind: kd, why: o.querySelector('[type=text]').value }).then(function (d) { if (!ITEMS) return; fresh(d.pt); PT().toast('요청했습니다. 승인되면 ' + (kd === 'read' ? '본문을 읽을' : '한 번 내려받을') + ' 수 있습니다.'); wait(); }).catch(function (e) { lockBtns(o, false); say(m, e.message); }); });
   }
   function fresh(p) { if (!p) return; CAN.pt = p; document.querySelectorAll('[data-ptbal]').forEach(function (b) { b.textContent = p.bal + '건'; }); dlg.querySelectorAll('.op-pane').forEach(function (s) { var g = s.querySelector('.op-gate'); if (g) g.innerHTML = gate(get(s.dataset.id)); var q = s.querySelector('.op-why'); if (q) q.remove(); }); }
   // 승인을 기다리는 동안만 결과를 확인합니다
