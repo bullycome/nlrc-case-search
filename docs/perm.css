@@ -51,3 +51,12 @@
   .ad>div:last-child{flex-direction:column}.ad-n{flex:none;display:flex;gap:4px;margin-right:44px;padding:10px;background:none;border-right:0;border-bottom:1px solid var(--line)}.ad-n b,.ad-n span{display:none}.st-box .ad-n button{width:auto;white-space:nowrap}
   .ad-p{padding:14px 12px}.pm{flex-direction:column;height:auto}.pm-side{flex:none;border-right:0;border-bottom:1px solid var(--line)}.pm-l{max-height:170px}.pm-t{flex-direction:column;gap:6px}.pm-a{flex:none}.pm-f{padding-left:23px}.pm-b{overflow:visible}
 }
+/* 내 정보의 「권한 안내」 */
+.mb-dlg.pg-d{width:820px}
+.pg h4{margin:0 0 6px;font-size:16.5px}.pg h5{margin:16px 0 6px;color:var(--muted);font-size:12.5px}.pg section+section{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.pg-me{margin:0 0 10px;font-size:13.5px;color:var(--muted)}.pg-me b{color:var(--ink)}.pg-w{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:#fff6dd;font-size:13.5px}
+.pg .pg-t{display:block;padding:8px 0;border-top:1px solid #edf0ec}.pg-t p{margin:6px 0 0;color:var(--muted);font-size:12.5px}
+.pg-c{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}.pg-c li{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid #cfe0d3;border-radius:8px;background:#f5faf5;font-size:13px}
+.pg-c em{color:var(--brand);font-size:12px;font-style:normal;font-weight:700}.pg-c .n{border-color:var(--line);background:#f6f6f4;color:#6b6f69}.pg-c .n em{color:#a33}.pg-c i{padding:0 6px;border-radius:5px;background:#fff0d6;color:#8a4f00;font-size:11px;font-style:normal;line-height:18px}
+.pg-r{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pg-r article{padding:14px;border:1px solid var(--line);border-radius:12px}.pg-r .on{border:2px solid var(--brand);padding:13px}.pg-r article>b{font-size:15px}.pg-r b em{padding:1px 7px;border-radius:999px;background:var(--brand);color:#fff;font-size:11px;font-style:normal}.pg-r article>span{display:block;margin:2px 0 8px;color:var(--muted);font-size:12.5px}.pg-r ul{margin:0;padding-left:17px;font-size:13.5px;line-height:1.55}.pg-r li+li{margin-top:7px}.pg-r small{display:block;color:var(--muted);font-size:12px}
+@media (max-width:700px){.pg-r{grid-template-columns:1fr}}

@@ -41,6 +41,15 @@ function pmNeed_(m, part, r) {
 // 메신저를 막은 회원은 대화 상대 명단에서도 빠집니다
 function pmChat_() { var P = {}; pmRows_().forEach(function (x) { P[x.no] = x.off; }); return function (x) { return pmOk_(P[x.no] || [], 'chat'); }; }
 
+/* ---------- 내 권한 ---------- */
+// 「내 정보」의 권한 안내. 본인 것만 보냅니다. 볼 때마다 지금 값을 읽으므로 시스템 관리자가 개인별 권한이나 열람 기준을 바꾸면 그대로 나옵니다
+function pmMine_(m) {
+  var p = pmOf_(m.no), o = opPermOf_(m.no), w = wkPerms_()[m.no], own = nwOwn_(m), S = typeof ptSet_ === 'function' ? ptSet_() : null;
+  return { ok: true, off: p.off, on: p.on, see: o.see, dl: !!(o.see && o.dl), own: own, badge: nwBadge_(m.no, m.name), role: m.role, rank: m.rank, grade: w ? w.grade : '', wteam: w ? w.team : '',
+    pow: PM_MGR.filter(function (k) { return nwCan_(m, k); }), lines: ofLines_().filter(function (x) { return x.steps.some(function (s) { return s.no === m.no; }); }).map(function (x) { return x.team; }),
+    cost: S && ptCost_(S, '*', m), rate: S && { base: [ptRate_(S, '*', 1), ptRate_(S, '*', 2)], lead: [ptRate_(S, '*', 3), ptRate_(S, '*', 4)] } };
+}
+
 /* ---------- 관리자 ---------- */
 // Office.gs 의 ofAdmin_ 이 회원 관리 비밀번호를 확인한 뒤에 부릅니다
 function pmAdmin_(r) {
