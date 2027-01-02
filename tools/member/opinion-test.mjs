@@ -99,7 +99,7 @@ try {
   /* 관리자: 아이디별 권한 */
   const c = await open('boss', '최관리'); ok(!await c.locator('#opWrap [data-act=adm], #opWrap .op-key').count(), '탭 안에 관리자 단추와 아래 안내 문구가 없음'); await login(c, 'no'); await c.waitForFunction(() => /맞지 않습니다/.test(document.querySelector('#tst').textContent)); ok(!await c.locator('.pm').count(), '회원 관리 비밀번호가 틀리면 안 열림');
   await login(c, ADM); await c.waitForSelector('.pm-l button'); ok(!Object.keys(books).includes('의견서 권한') || books['의견서 권한'].length < 2, '모든 회원의 권한이 처음에는 꺼져 있음');
-  const tick = async (u, k) => { await c.click(`.pm-l button:has(small:text-matches("^${u}\\\\b"))`); await c.click(`.pm-m [data-k="${{ 검색: 'opinion.see', 다운로드: 'opinion.dl' }[k]}"]`); await c.click('[data-p=save]'); await c.waitForFunction(() => /권한을 저장했습니다/.test(document.querySelector('.pm-e .st-err').textContent)); };
+  const tick = async (u, k) => { if (await c.locator('[data-sub=m][aria-selected=false]').count()) await c.click('[data-sub=m]'); await c.click(`.pm-l button:has(small:text-matches("^${u}\\\\b"))`); await c.click(`.pm-m [data-k="${{ 검색: 'opinion.see', 다운로드: 'opinion.dl' }[k]}"]`); await c.click('[data-p=save]'); await c.waitForFunction(() => /권한을 저장했습니다/.test(document.querySelector('.pm-e .st-err').textContent)); };
   await tick('u2', '검색'); ok(op(tb, 'list').see === true && op(tb, 'list').dl === false && op(tb, 'list').items.length === 4 && !op(tb, 'get', { id }).ok && !op(ta, 'list').see, '검색만 허용하면 그 회원만 보고, 다운로드는 안 됨'); await shot(c, '4_권한_관리');
   await unbox(c); ok(/의견서 4건/.test(await c.textContent('#opHint')) && await c.isVisible('#opWrap [data-act=admoff]'), '「시스템 관리」 창에서 비밀번호를 넣으면 이 탭에서도 모두 봄');
   /* 검색 허용 회원 */

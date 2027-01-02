@@ -45,7 +45,7 @@ await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.
 
 let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
 const br = await chromium.launch();
-const ctx0 = async o => { const c = await br.newContext({ viewport: { width: 1280, height: 860 }, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); return c; };
+const ctx0 = async o => { const c = await br.newContext({ viewport: { width: 1280, height: 860 }, ...o }); c.setDefaultTimeout(8000); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort()); return c; };
 const locked = p => p.locator('#lock').isVisible(), opened = p => p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 });
 const said = (p, t) => p.waitForFunction(t => [...document.querySelectorAll('.mb-msg,.mb-wait')].some(e => e.textContent.includes(t)), t, { timeout: 15000 }).then(() => true, () => false);
 const shot = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + '.png') }); };

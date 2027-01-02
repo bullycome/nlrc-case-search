@@ -198,7 +198,7 @@
   function showAdmin(){
     var U = window.NLRC_USAGE, MB = window.NLRC_MEMBER, body0 = body;
     var S = [];
-    if(MB) S.push(['', '회원'], ['members', '회원 관리', function(p){ MB.mount(p, 'members'); }], ['perm', '개인별 권한', function(p){ MB.mount(p, 'perm'); }], ['lines', '결재라인', function(p){ MB.mount(p, 'lines'); }]);
+    if(MB) S.push(['', '회원'], ['members', '회원 관리', function(p){ MB.mount(p, 'members'); }], ['perm', '권한 조정', function(p){ MB.mount(p, 'perm'); }], ['lines', '결재라인', function(p){ MB.mount(p, 'lines'); }]);
     var NW = window.NLRC_NEWS, mine = MB && MB.me();
     if(NW && mine && mine.news) S.push(['', '소식'], ['notes', '공지사항', NW.notes], ['titles', '직책 지정', NW.titles]);
     var PT = window.NLRC_POINT;

@@ -23,7 +23,7 @@
 
   /* ---------- 왼쪽 공지·업데이트 칸 ---------- */
   // 내용은 updates.js 가 넘겨줍니다(updates.json 과 날마다의 건수). 로그인하지 않은 사람도 보므로 관리자만 보는 탭(괴롭힘 판례)은 걸러 냅니다.
-  // 약관 안내도 여기에는 넣지 않습니다(로그인 뒤의 「업데이트 안내」 창에는 나옴)
+  // 약관 안내도 여기에는 넣지 않습니다
   var SKIP = /괴롭힘\s*판례|약관/, NOTICE = 30;                                     // 공지(종류 「안내」)는 30일 동안 위에 둡니다
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function day(s) { var p = s.split('-'); return +p[1] + '. ' + +p[2] + '.'; }

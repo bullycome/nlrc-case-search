@@ -24,9 +24,9 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-t .of-act button{padding:5px 9px;font-size:13px}
 .wk-t .c2>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-t .c1,.wk-x .of-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.5}
-.wk-t .w{width:22%;min-width:180px;max-width:0}
-.wk-t .pp{min-width:84px;max-width:130px}
-.wk-t .mm{min-width:120px;max-width:200px;color:var(--muted);font-size:12.5px}
+.wk-t .w{width:22%;min-width:170px;max-width:0}
+.wk-t .pp{min-width:64px;max-width:130px}
+.wk-t .mm{min-width:80px;max-width:200px;color:var(--muted);font-size:12.5px}
 .wk-t .done{color:var(--green)}.wk-t .ing{color:var(--warn)}.wk-t .stop{color:var(--muted)}
 #officeWrap .wk-t .wk-st{width:84px;height:32px;padding:0 24px 0 9px;border:1px solid var(--line);border-radius:8px;background-position:right 8px center;font-size:13.5px;font-weight:700;line-height:normal;cursor:pointer}
 #officeWrap .wk-t .wk-st.done{background-color:#eef7ef}#officeWrap .wk-t .wk-st.ing{background-color:#fff8e8}#officeWrap .wk-t .wk-st.stop{background-color:#f2f2f0}
@@ -51,7 +51,21 @@ button.wk-b:hover{background:#f4f6f3}
 .wk-l button{width:100%;padding:3px 0;border:0;border-radius:6px;background:none;color:inherit;font:inherit}
 .wk-l button:hover{background:rgba(255,255,255,.6)}
 .wk-l button[aria-pressed=true]{outline:2px solid var(--acc)}
-.wk-t .ty{min-width:130px;max-width:180px}
+.wk-t .ty{min-width:112px;max-width:180px}
 .wk-x select{max-width:170px;padding:4px 6px;font-size:12.5px}
 @media (max-width:700px){.wk-b{grid-template-columns:1fr}}
 @media (forced-colors:active){.wk-bar{border:1px solid}.wk-bar i{background:Highlight;forced-color-adjust:none}}
+/* 세부과제: 업무 줄 아래에 펼치는 체크리스트 */
+.wk-t .tk{width:92px;text-align:center}.wk-t .tk>small{color:var(--muted)}
+.tk [data-wk=tk]{display:grid;grid-template-columns:1fr 14px;gap:3px 6px;align-items:center;box-sizing:border-box;width:88px;height:38px;padding:4px 8px;line-height:1.3;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.tk [data-wk=tk]:hover,.tk [data-wk=tk][aria-expanded=true]{border-color:var(--brand2);background:#f4faf5}.tk b.late{color:var(--red)}
+.tk svg{grid-area:1/2;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tk [aria-expanded=true] svg{transform:rotate(180deg)}.tk .wk-bar{grid-column:1/-1;height:5px}
+.wk-t .d small,.wk-t .d .c2{white-space:nowrap}.of-t.wk-t .wk-tk>td{height:auto;padding:0;background:#f8faf7}
+.tk-b{position:sticky;left:0;box-sizing:border-box;width:min(900px,calc(100vw - 150px));padding:10px 18px 16px;font-size:14px}.tk-b p{margin:6px 0;color:var(--muted)}
+.tk-b ul{margin:0;padding:0;list-style:none}.tk-b li{display:flex;align-items:center;gap:6px;border-bottom:1px solid #e6eae4}.tk-b li>button{padding:5px 9px;font-size:13px}
+.tk-c{display:flex;flex:1;min-width:0;align-items:center;gap:10px;min-height:44px;padding:4px;cursor:pointer}.tk-c:hover{background:#eef5ef}.tk-c input{flex:none;width:19px;height:19px;margin:0;accent-color:var(--green);cursor:pointer}
+.tk-c span{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal}.tk-c.on span{color:var(--muted);text-decoration:line-through}.tk-c small{color:var(--muted);white-space:nowrap}
+.tk-c em{flex:none;padding:2px 10px;border-radius:99px;background:#eceee9;color:#4b4d49;font-size:12.5px;font-style:normal;font-weight:700;white-space:nowrap}.tk-c em.ok{background:var(--greenbg);color:#14693d}.tk-c em.now{background:var(--warnbg);color:#7a4f00}.tk-c em.late{background:var(--redbg);color:#b3261e}
+.tk-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.tk-f input{box-sizing:border-box;height:38px;margin:0;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14px}.tk-f>input{flex:1 1 220px}.tk-f label{display:flex;gap:6px;align-items:center;white-space:nowrap}.tk-f [hidden]{display:none}
+.tk-end{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--greenbg)}.tk-end span{flex:1}
+@media (max-width:700px){.tk-b{width:calc(100vw - 60px);padding:8px 10px 14px}.tk-c{flex-wrap:wrap}.tk-c span{flex-basis:60%}}

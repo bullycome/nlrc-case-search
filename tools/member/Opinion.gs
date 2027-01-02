@@ -40,26 +40,31 @@ function opinion_(r) {
 }
 
 /* ---------- 권한 ---------- */
-function opPerms_() { return ofRows_(OP_PERM).map(function (x, i) { return { n: i + 2, no: String(x[0]), see: x[3] === 'O', dl: x[4] === 'O' }; }); }
-function opPermOf_(no) { return opPerms_().filter(function (x) { return x.no === no; })[0] || { see: false, dl: false }; }
+// 개인별로 정한 것: true 허용(O), false 막음(X), null 은 직급·직책별 기본값을 따름. 전에 적은 줄은 검색만 O 이고 다운로드가 빈칸이면 다운로드를 막은 것입니다(따르는 것은 - 로 적음)
+function opPerms_() { var f = function (v) { return v === 'O' ? true : v === 'X' ? false : null; }; return ofRows_(OP_PERM).map(function (x, i) { return { n: i + 2, no: String(x[0]), see: f(x[3]), dl: x[3] === 'O' && x[4] === '' ? false : f(x[4]) }; }); }
+// 지금 쓰이는 값(직급·직책별 기본값은 Perm.gs)
+function opPermOf_(no) { var p = opPerms_().filter(function (x) { return x.no === no; })[0] || { see: null, dl: null }, g = pmDef_(no), see = p.see === null ? g.see : p.see; return { see: see, dl: see && (p.dl === null ? g.dl : p.dl) }; }
 function opAdminOnly_(c) { if (!c.admin) fail_('관리자만 할 수 있습니다.', 'auth'); }
 function opMembers_(c) {
   opAdminOnly_(c);
-  var P = opPerms_();
   return { ok: true, members: rows_().map(view_).map(function (x) {
-    var p = P.filter(function (y) { return y.no === x.no; })[0] || {};
+    var p = opPermOf_(x.no);
     return { no: x.no, id: x.id, name: x.name, team: x.team, role: title_(x), st: x.st, see: !!p.see, dl: !!(p.see && p.dl) };
   }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }) };
 }
 // 다운로드를 허용하면 검색도 허용합니다(찾지 못하면 받을 수 없으므로). 검색을 끄면 다운로드도 꺼집니다
 function opSetPerm_(c, r) {
   opAdminOnly_(c);
-  return locked_(function () {
-    var m = byNo_(String(r.no || '')); if (!m) fail_('회원을 찾을 수 없습니다. 새로 고쳐 확인해 주세요.');
-    var see = r.see === true, dl = see && r.dl === true, old = opPerms_().filter(function (x) { return x.no === m.no; })[0], sh = ofSheet_(OP_PERM);
-    var v = [txt_(m.no), txt_(m.id), txt_(m.name), see ? 'O' : '', dl ? 'O' : '', new Date()];
+  var m = byNo_(String(r.no || '')); if (!m) fail_('회원을 찾을 수 없습니다. 새로 고쳐 확인해 주세요.');
+  var see = r.see === true, dl = see && r.dl === true; opPermPut_(m, see, dl); return { ok: true, no: m.no, see: see, dl: dl };
+}
+function opPermPut_(m, see, dl) {
+  var t = function (v, none) { return v === null ? none : v ? 'O' : 'X'; };
+  locked_(function () {
+    var old = opPerms_().filter(function (x) { return x.no === m.no; })[0], sh = ofSheet_(OP_PERM);
+    if (see === null && dl === null) { if (old) sh.deleteRow(old.n); return; }
+    var v = [txt_(m.no), txt_(m.id), txt_(m.name), t(see, '-'), t(dl, '-'), new Date()];
     if (old) sh.getRange(old.n, 1, 1, v.length).setValues([v]); else sh.appendRow(v);
-    return { ok: true, no: m.no, see: see, dl: dl };
   });
 }
 // 탈퇴하거나 삭제된 회원의 권한과 「올린 사람」 이름을 지웁니다. 의견서는 남습니다(Code.gs 가 부름)

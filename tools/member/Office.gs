@@ -33,6 +33,7 @@ function office_(r) {
     case 'teams': return { ok: true, name: m.name, team: m.team, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
     case 'submit': return ofSubmit_(m, r);
     case 'myperm': return pmMine_(m);                          // 「내 정보」의 권한 안내(Perm.gs)
+    case 'brief': return ofBrief_(m);                          // 로그인하면 띄우는 오늘 브리핑
     case 'docs': return ofMyDocs_(m);
     case 'decide': return ofDecide_(m, r);
     case 'outs': return ofOuts_(m, r);
@@ -112,6 +113,22 @@ function ofDocs_() {
 function ofShow_(d) {
   return { id: d.id, at: iso_(d.at), name: d.name, team: d.team, kind: d.kind, from: d.from, to: d.to, st: d.st, memo: d.memo, cur: d.st === '진행' ? d.cur : -1,
     steps: d.steps.map(function (s) { return { name: s.name, res: s.res, at: iso_(s.at), note: s.note }; }) };
+}
+
+/* ---------- 오늘 브리핑 ---------- */
+// 본인의 오늘 외근과 회의실 예약(동행자로 적힌 것 포함), 앞으로의 본인 휴가, 진행중인 본인 업무의 세부과제를 한 번에 보냅니다. 막힌 탭의 내용은 보내지 않습니다
+// 오늘 휴가인 다른 회원은 이름과 오전·오후만 보냅니다. 휴가 종류와 사유는 보내지 않습니다
+function ofBrief_(m) {
+  var day = iso_(new Date()).slice(0, 10), off = pmOf_(m.no).off, can = function (k) { return pmOk_(off, k); }, me = wkTeam_(m.name), o = { ok: true, name: m.name, day: day, at: iso_(new Date()), outs: null, mine: null, off: [], works: null };
+  if (can('outing')) o.outs = ofRows_(OF_OUT).filter(function (x) { return String(x[3]) === day && [String(x[4])].concat(String(x[8] || '').split(',')).some(function (n) { return wkTeam_(n) === me; }); })
+    .map(function (x) { return { name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || '') }; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+  if (can('leave')) {
+    var L = ofDocs_(), seen = {};
+    o.mine = L.filter(function (d) { return d.no === m.no && d.to >= day && (d.st === '승인' || d.st === '진행'); }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).slice(0, 3).map(function (d) { return { kind: d.kind, from: d.from, to: d.to, st: d.st }; });
+    L.forEach(function (d) { if (d.no !== m.no && d.st === '승인' && d.from <= day && d.to >= day && !seen[d.no]) { seen[d.no] = 1; o.off.push({ name: d.name, half: (/^반차\((오전|오후)\)$/.exec(d.kind) || [])[1] || '' }); } });
+  }
+  if (can('work')) o.works = wkBrief_(m, day);
+  return o;
 }
 
 /* ---------- 외근 등록 ---------- */

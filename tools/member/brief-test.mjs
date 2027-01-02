@@ -1,0 +1,96 @@
+// 오늘 브리핑 점검. 구글 기능을 흉내 낸 환경에서 지어낸 회원으로 서버가 보내는 것과 화면을 확인합니다.
+// 사용법: node tools/member/brief-test.mjs [화면을 저장할 폴더]   (playwright 필요. 바깥으로는 아무것도 보내지 않습니다)
+import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path'; import vm from 'node:vm'; import crypto from 'node:crypto'; import zlib from 'node:zlib';
+import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url), { chromium } = require('playwright');
+const here = path.dirname(fileURLToPath(import.meta.url)), docs = path.join(here, '../../docs'), shots = process.argv[2], APP = 'app-test', ADM = 'adm-test', VPW = 'vault-test', TOP = 'top-test';
+
+/* 구글 Apps Script 흉내 */
+const books = {}, props = { OF_BOOK_leave: 'S', OF_BOOK_plan: 'S', OF_BOOK_work: 'S' }, cache = {}, kicked = [], bytes = b => [...b].map(x => x > 127 ? x - 256 : x), strip = v => typeof v === 'string' && v[0] === "'" ? v.slice(1) : v; let lock = false;
+const mk = grid => ({ getLastRow: () => grid.length, appendRow: v => { grid.push([...v].map(strip)); }, deleteRow: n => { grid.splice(n - 1, 1); }, setFrozenRows() { }, getMaxColumns: () => 40, getMaxRows: () => 1000,
+  getRange: (r, c, nr = 1, nc = 1) => { const o = { getValues: () => grid.slice(r - 1, r - 1 + nr).map(x => Array.from({ length: nc }, (_, i) => x[c - 1 + i] ?? '')), setValue: v => { grid[r - 1][c - 1] = strip(v); return o; }, setValues: v => { v.forEach((x, i) => { grid[r - 1 + i] ||= []; x.forEach((y, j) => { grid[r - 1 + i][c - 1 + j] = strip(y); }); }); return o; }, setFontWeight: () => o }; return o; } });
+const ss = { getId: () => 'S', getUrl: () => 'S', getSheetByName: n => books[n] ? mk(books[n]) : null, insertSheet: n => { books[n] = []; return mk(books[n]); } };
+const g = { console, MailApp: { getRemainingDailyQuota: () => 100, sendEmail() { } }, Date, Logger: { log() { } }, SpreadsheetApp: { create: () => ss, openById: () => ss, flush() { } },
+  PropertiesService: { getScriptProperties: () => ({ getProperties: () => ({ ...props }), getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = v; }, deleteProperty: k => { delete props[k]; } }) },
+  CacheService: { getScriptCache: () => ({ get: k => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: k => { delete cache[k]; } }) },
+  LockService: { getScriptLock: () => ({ waitLock() { if (lock) throw new Error('nested lock'); lock = true; }, releaseLock() { lock = false; } }) }, ContentService: { MimeType: {}, createTextOutput: t => ({ setMimeType: () => t }) },
+  Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: {}, Charset: {}, base64Encode: b => Buffer.from(b).toString('base64'), gzip: b => ({ getBytes: () => zlib.gzipSync(Buffer.from(b.d)) }), newBlob: d => ({ d }), formatDate: d => new Date(+d + 9 * 3600e3).toISOString().slice(0, 19),
+    computeHmacSha256Signature: (v, k) => bytes(crypto.createHmac('sha256', k).update(v).digest()), computeDigest: (a, v) => bytes(crypto.createHash('sha256').update(v).digest()) } };
+vm.createContext(g); const src = f => fs.readFileSync(path.join(here, f + '.gs'), 'utf8');
+vm.runInContext(src('Code').replace('여기에_첫_화면_비밀번호', APP).replace('여기에_회원_관리_비밀번호', ADM) + ['Office', 'Chat', 'Opinion', 'Work', 'Perm', 'News', 'Point', 'Qna'].map(src).join('\n'), g); g.setup(); g.APPROVE = false;
+const unset = g.chUnset_; g.chUnset_ = () => false; g.chatOut_ = (m, gone) => { kicked.push(m.id + (gone ? '-' : '')); };
+const post = o => JSON.parse(g.doPost({ postData: { contents: JSON.stringify(o) } })), T = {}, as = (k, t, act, o = {}) => post({ t, token: T[k], act, ...o }), top = (act, o = {}) => as('choi', 'office', act, { pw: ADM, ...o }), adm = (act, o = {}) => post({ t: 'office', pw: ADM, act, ...o });
+let bad = 0; const ok = (c, t) => { console.log((c ? 'ok   ' : 'FAIL ') + t); if (!c) bad++; };
+const dv = id => crypto.pbkdf2Sync('p', 'nlrc-member-v1:' + id, 250000, 32, 'sha256').toString('hex');
+for (const [id, name, team] of [['kim', '김가상', '자문 1팀'], ['lee', '이가상', '자문 1팀'], ['park', '박가상', '자문 2팀'], ['choi', '최가상', '자문 2팀']]) { post({ t: 'join', id, name, p: dv(id), app: APP, agree: true, mail: id + '@example.com', team }); T[id] = post({ t: 'login', id, p: dv(id) }).token; }
+const list = () => adm('adminPerm').members, num = Object.fromEntries(list().map(x => [x.id, x.no])), one = id => list().find(x => x.id === id);
+const save = (id, o) => top('adminPermSave', { no: num[id], on: [], grade: '', wteam: '', ...o }), perm = r => r.code === 'perm';
+
+const rowOf = id => books['회원'].find(r => r[1] === id), news = (k, act, o = {}) => post({ t: 'news', token: T[k], act, ...o }), skip = s => { const k = 'NW_' + num[s]; if (cache[k]) cache[k] = String(Number(cache[k]) - 600e3); };
+const day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), plus = (d, n) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10), mon = plus(day, 7 - (new Date(day).getUTCDay() + 6) % 7);
+g.RANK_TABLE = { '박가상': { rank: '파트너', badge: '관리자' }, '최가상': { rank: '파트너', owner: true }, '표팀장': { rank: '책임가상', role: '팀장' }, '*': { rank: '담당노무사' } }; g.TABLE_ = null;
+const grade = () => JSON.stringify([books['업무현황 권한'], books['의견서 권한'], books['기능 권한'], books['결재라인']]);
+
+/* 서버 */
+const of = (k, act, o = {}) => as(k, 'office', act, o), W = (title, o) => ({ st: '진행중', from: day, title, co: '가상전자', con: [], per: [], ...o });
+of('kim', 'outadd', { day, name: '김가상', place: '가상전자', time: '14:00~16:00', memo: '면담', mates: '이가상' }); of('kim', 'outadd', { day, name: '김가상', room: g.OF_ROOMS[0], time: '10:00~11:00' }); of('park', 'outadd', { day, name: '박가상', place: '나가상', time: '09:00~10:00' }); of('kim', 'outadd', { day: plus(day, 1), name: '김가상', place: '내일가상', time: '09:00~10:00' });
+const doc = (k, name, kind, from, to, st) => g.ofSheet_(g.OF_DOC).appendRow(["'" + k + from, new Date(), "'" + num[k], "'" + name, '', kind, "'" + from, "'" + to, st, '숨길 사유']);
+doc('kim', '김가상', '연차휴가', plus(day, 3), plus(day, 4), '승인'); doc('kim', '김가상', '연차휴가', plus(day, -3), plus(day, -3), '승인'); doc('kim', '김가상', '경조휴가', plus(day, 9), plus(day, 9), '반려'); doc('park', '박가상', '반차(오전)', day, day, '승인'); doc('choi', '최가상', '경조휴가', plus(day, -1), plus(day, 1), '승인'); doc('lee', '이가상', '연차휴가', day, day, '진행');
+of('kim', 'workadd', { items: [W('구제신청'), W('끝난 업무', { st: '완료', to: day }), W('과제 없는 업무')] }); of('park', 'workadd', { items: [W('남의 업무', { per: ['김가상'] })] });
+const item = (k, t) => of(k, 'worklist').items.find(x => x.v.title === t).id, tk = (k, t, text, due) => of(k, 'worktask', { do: 'add', id: item(k, t), text, due }).task;
+const late = tk('kim', '구제신청', '비교표', plus(day, -1)); tk('kim', '구제신청', '초안', day); tk('kim', '구제신청', '나중 <b>일</b>', plus(day, 5)); tk('kim', '끝난 업무', '안 나옴', day); tk('park', '남의 업무', '못 보는 과제', day);
+{ const b = of('kim', 'brief'); ok(b.ok && b.outs.map(x => x.time).join() === '10:00~11:00,14:00~16:00' && of('lee', 'brief').outs.map(x => x.place).join() === '가상전자' && post({ t: 'office', act: 'brief' }).code === 'login', '오늘의 본인 일정만 시간 순서로, 동행자로 적힌 것도 나옴');
+  ok(b.mine.length === 1 && b.mine[0].st === '승인' && JSON.stringify(b.off) === '[{"name":"박가상","half":"오전"},{"name":"최가상","half":""}]' && !/경조|숨길/.test(JSON.stringify(b)) && of('lee', 'brief').mine[0].st === '진행', '앞으로의 본인 휴가와 오늘 휴가인 사람. 다른 회원의 휴가 종류와 사유는 보내지 않음');
+  ok(b.works.length === 1 && b.works[0].title === '구제신청' && b.works[0].t.length === 3, '진행중인 본인 업무의 세부과제만'); save('park', { off: ['work', 'leave', 'outing'] }); const p = of('park', 'brief'); ok(p.ok && p.works === null && p.mine === null && p.outs === null && !p.off.length, '막힌 탭의 내용은 보내지 않음'); save('park', { off: [] }); }
+
+/* 화면 */
+const html = fs.readFileSync(path.join(docs, 'index.html'), 'utf8'), key = crypto.pbkdf2Sync(APP, Buffer.from(html.match(/EMBED_SALT="([^"]+)"/)[1], 'base64'), 250000, 32, 'sha256'), iv = crypto.randomBytes(12), ci = crypto.createCipheriv('aes-256-gcm', key, iv);
+const data = Buffer.concat([iv, ci.update(zlib.gzipSync(JSON.stringify({ fetchedAt: '2099-01-01', yoji: [], main: [], overrides: {}, cfg: {} }))), ci.final(), ci.getAuthTag()]).toString('base64');
+const type = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml' }; let old = false;
+const srv = http.createServer((q, s) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), body = f => { let b = ''; q.on('data', d => b += d).on('end', () => s.end(f(b))); };
+  if (u === '/api') return body(b => old && /adminPerm/.test(b) ? '{"ok":false,"error":"알 수 없는 요청입니다."}' : g.doPost({ postData: { contents: b } }));
+  if (u === '/vault') return body(b => JSON.stringify(JSON.parse(b).pw === VPW ? { ok: true } : { ok: false, auth: true, error: '비밀번호가 맞지 않습니다.' }));
+  if (u === '/log') return body(b => JSON.stringify(/"t":"admin"/.test(b) ? { ok: true, live: [], sessions: [], people: [], terms: [], recent: [] } : /"t":"acl"/.test(b) ? { ok: true, mode: 'open', items: [] } : { ok: true }));
+  if (u === '/s/data.txt') return s.end(data);
+  const f = path.join(docs, u.replace(/^\/s\//, '') || 'index.html'); if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
+  s.setHeader('content-type', type[f.split('.').pop()] || 'application/octet-stream'); const t = () => fs.readFileSync(f, 'utf8');
+  if (/\/(member|vault)\.js$/.test(u)) return s.end(t().replace(/var API = '[^']*'/, `var API = '${u.includes('vault') ? '/vault' : '/api'}'`));
+  if (u === '/s/news.js') return s.end(t().replace('TICK = 15', 'TICK = 1').replace('SEND = 5 * 60e3', 'SEND = 3000'));
+  if (u === '/s/usage.js') return s.end(t().replace(/var LOG_URL = '[^']*'/, "var LOG_URL = '/log'"));
+  if (u === '/s/stats.js') return s.end(t().replace(/var HASH = '\w+'/, `var HASH = '${crypto.pbkdf2Sync(TOP, 'nlrc-admin-v1', 150000, 32, 'sha256').toString('hex')}'`));
+  if (u === '/s/bully.js') return s.end(t().replace(/var WHO = '\w+'/, `var WHO = '${crypto.pbkdf2Sync('choi', 'nlrc-bully-tab-v1', 250000, 32, 'sha256').toString('hex')}'`));
+  fs.createReadStream(f).pipe(s);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/s/`, br = await chromium.launch(), errs = [];
+const open = async (user, hash = '', o) => {
+  const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, ...o }); c.setDefaultTimeout(8000); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.goto(base + hash); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForFunction(() => document.getElementById('lock').style.display === 'none', null, { timeout: 20000 }); await p.waitForTimeout(700); return p;
+};
+const tabs = p => p.evaluate(() => [...document.querySelectorAll('#sideNav .sn-item')].filter(b => b.style.display !== 'none').map(b => b.dataset.mode).join()), vis = (p, q) => p.locator(q).first().isVisible();
+const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } };
+try {
+  const note = text => news('choi', 'noteadd', { text, pop: true }); note('전체 회의\n\n오후 4시'); news('kim', 'agree', { on: true });
+  const k = await open('kim'), D = k.locator('.br-dlg'), done = () => books['세부과제'].filter(x => x[6] && x[0] !== '과제번호').length, until = async f => { for (let i = 0; i < 60 && !f(); i++) await k.waitForTimeout(50); return f(); }, hid = () => k.locator('#brSide').isHidden();
+  await D.waitFor(); const t = await D.innerText(); ok(await D.locator('.br-n p').first().innerText() === '전체 회의\n\n오후 4시' && /가상전자 외근/.test(t) && /이가상 님 함께/.test(t) && /승인/.test(t) && /박가상 님\(오전\), 최가상 님/.test(t) && /오늘까지 마칠 것 2개/.test(t) && /그 밖의 세부과제 1개/.test(t) && !/undefined|null/.test(t) && !await k.locator('#updPop,.nw-pop').count(), '로그인하면 공지, 일정, 휴가, 세부과제가 한 창에'); await shot(k, '1_브리핑');
+  await D.locator('summary').click(); ok(await D.locator('.tk-c span', { hasText: '나중 <b>일</b>' }).isVisible() && !await D.locator('.tk-c b').count(), '그 밖의 과제 펼치기');
+  await D.locator('.tk-c', { hasText: '비교표' }).click(); ok(await D.locator('.tk-c.on span').innerText() === '비교표' && await until(() => done() === 1), '브리핑에서 체크하면 저장됨');
+  await D.locator('.nw-pf button').click(); await k.reload(); await k.waitForSelector('#brTab'); await k.waitForTimeout(400); ok(!await D.count() && await hid(), '확인하면 새로 고쳐도 다시 뜨지 않음');
+  await k.hover('#brTab'); await k.waitForSelector('#brSide:not([hidden])'); await k.locator('#brSide .tk-c', { hasText: '비교표' }).waitFor(); await shot(k, '2_오른쪽'); await k.mouse.move(500, 500); await k.waitForTimeout(700); ok(await hid(), '오른쪽에 마우스를 올리면 나오고 벗어나면 들어감');
+  await k.click('#brTab'); await k.mouse.move(500, 300); await k.waitForTimeout(700); ok(!await hid(), '누르면 마우스가 벗어나도 그대로'); of('kim', 'outadd', { day, name: '김가상', place: '다가상', time: '17:00~18:00' }); tk('kim', '구제신청', '새 과제', day); note('새 공지'); await k.click('#brSide [data-br=again]'); ok(await k.locator('#brSide', { hasText: '다가상' }).locator('.br-n', { hasText: '새 공지' }).waitFor().then(() => true) && await k.locator('#brSide .tk-c', { hasText: '새 과제' }).count() === 1, '새로고침하면 일정, 과제, 공지가 새로 나옴');
+  await k.keyboard.press('Escape'); ok(await hid(), 'Esc로 닫기');
+  // 업무 현황과 서로 따라감
+  await k.click('#sideNav [data-mode=work]'); await k.fill('#officeWrap .sh-login input', VPW); await k.click('#officeWrap .sh-login button'); const r = k.locator('.wk-t tr[data-id]', { hasText: '구제신청' }); await r.locator('[data-wk=tk]').click(); await k.click('#brTab'); await k.locator('#brSide .tk-c', { hasText: '초안' }).click(); await k.locator('.tk-l .tk-c.on', { hasText: '초안' }).waitFor(); ok(await r.locator('.tk b').innerText() === '2 / 4', '브리핑에서 체크하면 열려 있는 업무 현황도 바뀜');
+  await k.keyboard.press('Escape'); await k.locator('.tk-l .tk-c', { hasText: '새 과제' }).click(); await until(() => done() === 3); await k.click('#brTab'); await k.locator('#brSide .tk-c.on', { hasText: '새 과제' }).waitFor(); ok(true, '업무 현황에서 체크하면 브리핑도 바뀜'); await k.keyboard.press('Escape');
+  // 오늘 하루 보지 않기, 로그아웃
+  const login = async p => { await p.click('#mbMe [data-a=out]'); await p.waitForSelector('#mbId'); await p.fill('#mbId', 'kim'); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('#brTab, .br-dlg'); await p.waitForTimeout(500); };
+  await login(k); ok(await D.count() === 1, '다시 로그인하면 다시 뜸'); await D.locator('.nw-pf input').check(); await D.locator('.nw-pf button').click(); await login(k); ok(!await D.count() && await k.locator('#brTab').count() === 1, '「오늘 하루 보지 않기」. 오른쪽에서는 계속 열 수 있음'); note('급한 공지'); await login(k); ok(await D.count() === 1, '그래도 새 공지가 있으면 뜸'); await D.locator('.nw-pf button').click();
+  // 저장 실패
+  await k.click('#brTab'); await k.locator('#brSide .tk-c.on', { hasText: '초안' }).waitFor(); const was = g.wkTask_; g.wkTask_ = () => g.fail_('지어낸 오류'); await k.locator('#brSide .tk-c', { hasText: '초안' }).click(); await k.locator('#brSide .br-t', { hasText: '저장하지 못했습니다' }).waitFor(); ok(await k.locator('#brSide .tk-c', { hasText: '초안' }).locator('input').isChecked(), '저장하지 못하면 원래대로'); g.wkTask_ = was;
+  // 처음 로그인(동의 창이 먼저), 아무것도 없는 날, 휴대폰
+  const ph = await open('choi', '#interp', { viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }); await ph.waitForSelector('.nw-ask'); ok(!await ph.locator('.br-dlg').count(), '동의 창이 먼저'); await ph.click('.nw-ask [data-y=""]'); await ph.waitForSelector('.br-dlg'); ok(/오늘은 등록된 외근이나/.test(await ph.locator('.br-dlg').innerText()) && /남은 세부과제가 없습니다/.test(await ph.locator('.br-dlg').innerText()) && await ph.evaluate(() => { const r = document.querySelector('.br-dlg').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && document.querySelector('.br').scrollWidth <= document.querySelector('.br').clientWidth; }), '휴대폰, 아무것도 없는 날'); await shot(ph, '3_휴대폰'); await ph.click('.br-dlg .nw-pf button'); await ph.tap('#brTab'); ok(await ph.locator('#brSide').isVisible(), '휴대폰에서는 눌러서 열기'); await shot(ph, '4_휴대폰_오른쪽');
+  // 구글 코드가 옛 버전
+  g.ofBrief_ = () => g.fail_('알 수 없는 요청입니다.'); const o = await open('park'); await o.waitForSelector('.nw-ask'); await o.click('.nw-ask [data-y=""]'); await o.waitForSelector('.nw-pop'); ok(!await o.locator('#brTab,.br-dlg').count(), '구글 코드가 옛 버전이면 공지만 뜸');
+} catch (e) { ok(false, '도중에 멈춤: ' + (e.stack || e)); }
+ok(!errs.length, '화면 오류 없음 ' + errs.join(' / '));
+await br.close(); srv.close(); console.log(bad ? bad + '개 실패' : '모두 통과'); process.exit(bad ? 1 : 0);
