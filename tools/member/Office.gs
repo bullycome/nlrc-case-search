@@ -119,13 +119,14 @@ function ofShow_(d) {
 // 본인의 오늘 외근과 회의실 예약(동행자로 적힌 것 포함), 앞으로의 본인 휴가, 진행중인 본인 업무의 세부과제를 한 번에 보냅니다. 막힌 탭의 내용은 보내지 않습니다
 // 오늘 휴가인 다른 회원은 이름과 오전·오후만 보냅니다. 휴가 종류와 사유는 보내지 않습니다
 function ofBrief_(m) {
-  var day = iso_(new Date()).slice(0, 10), off = pmOf_(m.no).off, can = function (k) { return pmOk_(off, k); }, me = wkTeam_(m.name), o = { ok: true, name: m.name, day: day, at: iso_(new Date()), outs: null, mine: null, off: [], works: null };
+  var day = iso_(new Date()).slice(0, 10), off = pmOf_(m.no).off, can = function (k) { return pmOk_(off, k); }, me = wkTeam_(m.name), o = { ok: true, name: m.name, day: day, at: iso_(new Date()), outs: null, mine: null, off: [], works: null, crew: null };
   if (can('outing')) o.outs = ofRows_(OF_OUT).filter(function (x) { return String(x[3]) === day && [String(x[4])].concat(String(x[8] || '').split(',')).some(function (n) { return wkTeam_(n) === me; }); })
     .map(function (x) { return { name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || '') }; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
   if (can('leave')) {
     var L = ofDocs_(), seen = {};
     o.mine = L.filter(function (d) { return d.no === m.no && d.to >= day && (d.st === '승인' || d.st === '진행'); }).sort(function (a, b) { return a.from < b.from ? -1 : 1; }).slice(0, 3).map(function (d) { return { kind: d.kind, from: d.from, to: d.to, st: d.st }; });
-    L.forEach(function (d) { if (d.no !== m.no && d.st === '승인' && d.from <= day && d.to >= day && !seen[d.no]) { seen[d.no] = 1; o.off.push({ name: d.name, half: (/^반차\((오전|오후)\)$/.exec(d.kind) || [])[1] || '' }); } });
+    L.forEach(function (d) { if (d.no !== m.no && d.st === '승인' && d.from <= day && d.to >= day && !seen[d.no]) { seen[d.no] = 1; o.off.push({ name: d.name, half: ofHalf_(d.kind) }); } });
+    o.crew = ofCrew_(m, day);
   }
   if (can('work')) o.works = wkBrief_(m, day);
   return o;
@@ -141,8 +142,22 @@ function ofStart_(m, yms) {
 /* ---------- 외근 등록 ---------- */
 function ofOuts_(m, r) {
   if (!/^\d{4}-\d{2}$/.test(r.ym || '')) fail_('달을 알 수 없습니다.');
-  return { ok: true, name: m.name, edit: true, rooms: OF_ROOMS, items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
+  return { ok: true, name: m.name, edit: true, rooms: OF_ROOMS, offs: pmOk_(pmOf_(m.no).off, 'leave') ? ofOffs_(m, r.ym + '-01', r.ym + '-31') : [], items: ofRows_(OF_OUT).filter(function (x) { return String(x[3]).slice(0, 7) === r.ym; })
     .map(function (x) { return { id: String(x[0]), day: String(x[3]), name: String(x[4]), place: String(x[5]), time: String(x[6]), memo: String(x[7]), mates: String(x[8] || ''), room: String(x[9] || ''), mine: String(x[2]) === m.no }; }) };
+}
+// 그 기간에 걸친, 결재가 끝난 휴가. 달력에 따로 옮겨 적지 않고 결재 문서에서 바로 읽으므로 결재가 나면 나타나고 문서를 지우면 사라집니다. 다른 회원의 휴가 종류와 사유는 보내지 않습니다
+function ofOffs_(m, a, b) {
+  return ofDocs_().filter(function (d) { return d.st === '승인' && d.from <= b && d.to >= a; }).map(function (d) { var me = d.no === m.no; return { name: d.name, from: d.from, to: d.to, half: ofHalf_(d.kind), mine: me, kind: me ? d.kind : '' }; });
+}
+function ofHalf_(kind) { return (/^반차\((오전|오후)\)$/.exec(kind) || [])[1] || ''; }
+// 메인화면의 「구성원 휴가 현황」(노무사님 요청, 2027. 1. 2.). 관리자와 시스템 관리자에게는 모두의, 팀장과 선임팀장에게는 자기 팀의 승인된 휴가와 결재 중인 휴가를 이번 주 월요일부터 6주치 보냅니다. 그 밖의 회원에게는 null
+// 이름, 팀, 기간, 오전·오후와 결재 중인지만 보내고 휴가 종류와 사유는 보내지 않습니다
+function ofCrew_(m, day) {
+  var who = pmWho_(), g = (who[m.no] || {}).g, all = nwOwn_(m) || g === '관리자'; if (!all && PM_LEAD.indexOf(g) < 0) return null;
+  var w = wkOf_(wkPerms_(), m.no), team = (w.grade === '팀장' && w.team) || m.team, in_ = {}, from = nwMonday_(day), to = nwAdd_(from, 41); if (!all && !wkTeam_(team)) return null;
+  rows_().map(view_).forEach(function (x) { if (x.st === '정상' && (all || wkTeam_(x.team) === wkTeam_(team))) in_[x.no] = x; });
+  return { all: all, team: all ? '' : team, n: Object.keys(in_).length, from: from, items: ofDocs_().filter(function (d) { return in_[d.no] && (d.st === '승인' || d.st === '진행') && d.from <= to && d.to >= from; })
+    .map(function (d) { return { name: d.name, team: in_[d.no].team, from: d.from, to: d.to, half: ofHalf_(d.kind), st: d.st }; }) };
 }
 // 그날의 회의실 예약
 function ofRooms_(m, r) {

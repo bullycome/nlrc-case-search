@@ -10,7 +10,7 @@
     ['내부관리', [
       ['leave', '휴가 등 신청', 'g', []],
       ['outing', '업무 일정', 'g', [['outing.add', '일정 등록·수정·삭제', '#ofOut,#officeWrap [data-of=outdel]']]],
-      ['work', '업무 현황', 'g', [['work.add', '업무 등록·수정·삭제', '#wkRoot [data-wk=new],#wkRoot [data-wk=xl],#wkRoot [data-wk=edit],#wkRoot [data-wk=del]'], ['work.co', '회원사 관리 보기', '.wk-tab [data-k=co]'], ['work.coedit', '회원사 수정', '#wkRoot [data-co],#wkRoot .co-g']]],
+      ['work', '업무 현황', 'g', [['work.add', '업무 등록·수정·삭제', '#wkRoot [data-wk=new],#wkRoot [data-wk=edit],#wkRoot [data-wk=del]'], ['work.co', '회원사 관리 보기', '.wk-tab [data-k=co]'], ['work.coedit', '회원사 수정', '#wkRoot [data-co],#wkRoot .co-g']]],
       ['approve', '결재/승인', 'g', []],
       ['chat', '메신저', 'g', [['chat.room', '단체방 만들기·초대', '#officeWrap [data-ch=new],#officeWrap [data-ch=invite]'], ['chat.file', '파일 보내기', '#officeWrap [data-ch=file]']]]]],
     ['업무관리', [

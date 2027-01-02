@@ -1,18 +1,18 @@
-// 내부관리의 「업무현황」: 업무 등록·고치기, 엑셀 올리기, 사람별 진척도. office.js 보다 먼저 불러야 합니다.
+// 내부관리의 「업무현황」: 업무 등록·고치기, 사람별 진척도. office.js 보다 먼저 불러야 합니다.
 // 누가 무엇을 보고 고치는지는 구글 쪽(tools/member/Work.gs)이 가립니다. 여기서는 받은 것만 그립니다.
-// 업무 내용과 올린 엑셀은 이 저장소와 브라우저 저장소에 남기지 않습니다. 엑셀은 브라우저 안에서 읽고, 고른 줄만 구글 시트로 보냅니다.
+// 업무 내용은 이 저장소와 브라우저 저장소에 남기지 않습니다.
 (function () {
   'use strict';
   // 유형과 그 유형에서 고르는 세분류(노무사님이 정함, 2027. 1. 1.). 유형은 tools/member/Work.gs 의 WK_TYPES 와 같아야 합니다
   var SUBS = { '노동위원회 사건': ['해고', '징계', '차별', '부당노동행위', '교섭창구단일화'], '노동부 사건': ['진정', '고소'], '컨설팅': ['일터혁신', '인사제도(임금,직급,승진)', '도급진단', '근로감독 대응', '기타'], '규정 검토': ['취업규칙 검토', '제규정 검토'], '조사': ['성희롱', '괴롭힘', '징계'], '강의': ['집단', '개별', '성희롱/괴롭힘', '기타'], '팀업무': ['공통업무', '개별분장'], '기타': [] };
   var TYPES = Object.keys(SUBS), NONE = '유형 없음';
-  // 업무내역 엑셀에는 유형 칸이 없어, 업무분류1과 2로 분명한 것만 미리 고릅니다. 나머지는 사람이 고릅니다
+  // 전에 엑셀로 올린 업무에는 유형 칸이 없어, 업무분류1과 2로 분명한 것만 미리 고릅니다. 나머지는 사람이 고릅니다
   var AUTO = { '사건/노동위': '노동위원회 사건', '사건/노동청': '노동부 사건', '컨설팅': '컨설팅', '조사': '조사', '강의': '강의' };
   var AUTO2 = { '조사/성희롱': '성희롱', '조사/괴롭힘': '괴롭힘', '강의/개별법': '개별', '강의/집단법': '집단', '강의/성희롱 등': '성희롱/괴롭힘', '강의/기타': '기타', '컨설팅/기타': '기타' };
   var SEES = { '팀장': '본인 업무와 소속팀원의 업무를 보고 고칠 수 있습니다.' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s == null ? '' : s).replace(/\s/g, '').toLowerCase(); };
-  var A, w, D, F, EDIT, XL, MAX, OPEN, tline = Promise.resolve(), busy, TAB = 'my', VIEW = 'my', MANY = 1000, STEP = 100;
+  var A, w, D, F, EDIT, MAX, OPEN, tline = Promise.resolve(), busy, TAB = 'my', VIEW = 'my', STEP = 100;
 
   function day(s) { return s ? +s.slice(0, 4) + '. ' + +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '.' : ''; }
   function fee(x) { return x === '' || x == null ? '' : x > 0 && x < 1 ? Math.round(x * 10000) / 100 + '%' : Number(x).toLocaleString('ko-KR') + '원'; }
@@ -24,17 +24,17 @@
   /* ---------- 화면 ---------- */
   function head(k) { return '<div class="lw-seg wk-tab" role="group" aria-label="업무 현황 나누기">' + [['my', '개별 업무'], ['co', '회원사 관리(자문)']].map(function (t) { return '<button type="button" data-wk="tab" data-k="' + t[0] + '" class="' + (t[0] === k ? 'on' : '') + '" aria-pressed="' + (t[0] === k) + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
   function open(el, api) {
-    w = el; A = api; D = null; F = { y: '', c: '', k: '', st: '', t: '', s: '', q: '' }; EDIT = null; XL = null; OPEN = ''; MAX = STEP; busy = false;
+    w = el; A = api; D = null; F = { y: '', c: '', k: '', st: '', t: '', s: '', q: '' }; EDIT = null; OPEN = ''; MAX = STEP; busy = false;
     w.innerHTML = '<div class="lw-card lw-empty">불러오는 중입니다.</div>'; if (TAB === 'co') co(); else get();
   }
   // 세분류. 세분류 칸이 생기기 전에 올린 업무는 업무분류로 분명한 것만 보입니다
   function sub(v) { return v.sub || (AUTO[v.c1] === v.type && AUTO2[v.c1 + '/' + v.c2]) || ''; }
   function get(msg) {
     return A.load({ act: 'worklist' }, function (d) {
-      D = d; D.items.forEach(function (x) { x.v.sub = sub(x.v); }); EDIT = null; XL = null; busy = false;
+      D = d; D.items.forEach(function (x) { x.v.sub = sub(x.v); }); EDIT = null; busy = false;
       if (F.k && !D.people.some(function (p) { return p.k === F.k; })) F.k = '';
       D.items.sort(function (a, b) { return a.v.from < b.v.from ? 1 : a.v.from > b.v.from ? -1 : 0; });
-      w.innerHTML = '<div id="wkRoot">' + head('my') + '<div class="lw-card wk-h"><h2>개별 업무</h2>' + (split() ? '<div class="of-v" role="group" aria-label="업무 보기">' + [['my', '내 업무'], ['all', '전체 업무']].map(function (v) { return '<button type="button" data-wk="view" data-k="' + v[0] + '" aria-pressed="' + (VIEW === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>' : '') + '<span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button><button type="button" data-wk="xl">엑셀 올리기</button><input type="file" id="wkFile" accept=".xlsx" hidden>' +
+      w.innerHTML = '<div id="wkRoot">' + head('my') + '<div class="lw-card wk-h"><h2>개별 업무</h2>' + (split() ? '<div class="of-v" role="group" aria-label="업무 보기">' + [['my', '내 업무'], ['all', '전체 업무']].map(function (v) { return '<button type="button" data-wk="view" data-k="' + v[0] + '" aria-pressed="' + (VIEW === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>' : '') + '<span class="sp"></span><button type="button" class="primary" data-wk="new">업무 등록</button>' +
         // 권한 안내는 팀장과 파트너보 이상에게만 보입니다(노무사님 요청)
         (D.grade === '일반' ? '' : '<p>내 권한은 「' + esc(D.grade) + '」' + (D.team ? '(' + esc(D.team) + ')' : '') + '입니다. ' + (SEES[D.grade] || '모두의 업무를 볼 수 있고, 고치는 것은 본인이 올린 업무만 됩니다.') + '</p>') + (D.v ? '' : '<p class="wk-old">구글 코드를 새 버전으로 배포해야 바뀐 유형과 세분류로 등록할 수 있습니다.</p>') + '<span class="sh-msg" id="wkMsg" role="status"></span></div>' +
         '<div id="wkBox"></div><div class="lw-card wk-sec"><div id="wkBars"></div><div id="wkLoad"></div></div><div class="lw-card wk-sec" id="wkList"></div></div>';
@@ -182,7 +182,7 @@
 
   /* ---------- 등록·고치기 ---------- */
   function form(x) {
-    EDIT = x; XL = null;
+    EDIT = x;
     var v = x ? x.v : { st: '진행중', from: today(), to: '', sub: '', title: '', co: '', org: '', fee1: '', fee2: '', type: '', con: [], per: [me().name], memo: '' };
     var inp = function (t, n, val, more) { return '<label>' + t + '<input name="' + n + '" value="' + esc(val) + '"' + (more || '') + '></label>'; };
     var four = function (t, n, a) { return '<div class="sh-row of-row">' + [0, 1, 2, 3].map(function (i) { return inp(t + (i + 1), n, a[i] || '', ' maxlength="40"'); }).join('') + '</div>'; };
@@ -224,111 +224,19 @@
     if (a === 'tk') { OPEN = OPEN === x.id ? '' : x.id; rows(); var tb = w.querySelector('tr[data-id="' + x.id + '"] [data-wk=tk]'); if (tb) tb.focus(); return; }
     if (/^tk/.test(a)) return tkClick(a, b);
     if (a === 'new') return form(null); if (a === 'edit') return form(x);
-    if (a === 'close') { EDIT = XL = null; $('#wkBox').innerHTML = ''; return; }
-    if (a === 'xl') return $('#wkFile').click();
+    if (a === 'close') { EDIT = null; $('#wkBox').innerHTML = ''; return; }
     if (a === 'who') { F.k = b.dataset.k; MAX = STEP; bars(); return rows(); }
     if (a === 'cell') { var off = b.getAttribute('aria-pressed') === 'true'; F.k = off ? '' : b.dataset.k; F.t = off ? '' : b.dataset.t; F.s = ''; F.st = off ? '' : '진행중'; MAX = STEP; return paint(); }
     if (a === 'more') { MAX += STEP; return rows(); }
     if (a === 'del') { if (A.sure(b, '정말 지우기')) send({ act: 'workdel', id: x.id }, b, '#wkMsg', function () { return '지웠습니다.'; }); return; }
-    if (a === 'xall' || a === 'xmine' || a === 'xnone') { XL.rows.forEach(function (r) { r.on = a === 'xall' || a === 'xmine' && r.mine; }); return preview(); }
-    if (a === 'xsend') upload(b);
   }
   function change(e) {
     var t = e.target;
-    if (t.id === 'wkFile') { var f = t.files[0]; t.value = ''; if (f) read(f); return; }
     if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; MAX = STEP; if (t.dataset.f === 't') { F.s = ''; $('[data-f=s]').innerHTML = subs(); } bars(); return rows(); }
     if (t.dataset.tc) return tkCheck(t);
     if (t.hasAttribute('data-st')) return turn(t, item(t.closest('tr').dataset.id), t.value);
     if (t.id === 'wkSame') return same(t);
     if (t.name === 'type') { $('#wkForm [name=sub]').outerHTML = subSel(t.value, ''); return; }
-    if (t.dataset.xt) { var r = XL.rows[+t.dataset.xt].v; r.type = t.value; r.sub = ''; t.closest('tr').querySelector('[data-xs]').innerHTML = opts(SUBS[r.type] || [], '', '세분류 없음'); return; }
-    if (t.dataset.xs) { XL.rows[+t.dataset.xs].v.sub = t.value; return; }
-    if (t.dataset.x) { XL.rows[+t.dataset.x].on = t.checked; return count(); }
-    if (t.id === 'wkSheet') { XL.at = +t.value; XL.rows = XL.sheets[XL.at].rows; preview(); }
-  }
-
-  /* ---------- 엑셀 올리기 ---------- */
-  var HEAD = { '진행상황': 'st', '착수일자': 'from', '완료일자': 'to', '업무분류1': 'c1', '업무분류2': 'c2', '세부업무내용': 'title', '회사명': 'co', '관련기관': 'org', '착수금': 'fee1', '완료금': 'fee2', '총금액': 'sum', '비고': 'memo', '유형': 'type', '세분류': 'sub' };
-  function reader() {
-    if (window.NLRC_TEXT && window.NLRC_TEXT.unzip) return Promise.resolve(window.NLRC_TEXT);
-    return new Promise(function (y, n) { var s = document.createElement('script'); s.src = 'share-text.js?v=20270103o'; s.onload = function () { y(window.NLRC_TEXT); }; s.onerror = function () { n(new Error('엑셀을 읽는 기능을 불러오지 못했습니다.')); }; document.head.appendChild(s); });
-  }
-  function read(f) {
-    var root = $('#wkRoot'); say('엑셀을 읽는 중입니다.', true);
-    var bad = function (t) { if (root === $('#wkRoot')) say(t); };
-    if (!/\.xlsx$/i.test(f.name)) return bad('.xlsx 파일만 읽을 수 있습니다. 옛 .xls 파일은 엑셀에서 「다른 이름으로 저장」으로 .xlsx 로 바꿔 주세요.');
-    Promise.all([reader(), f.arrayBuffer()]).then(function (r) { return sheets(r[0].unzip(new Uint8Array(r[1]))); }).then(function (S) {
-      if (root !== $('#wkRoot')) return;
-      if (!S.length) return bad('「진행상황」과 「세부 업무 내용」 제목이 있는 시트를 찾지 못했습니다.');
-      EDIT = null; XL = { sheets: S, at: 0, rows: S[0].rows }; say(''); preview();
-    }).catch(function () { bad('엑셀을 읽지 못했습니다. 암호가 걸린 파일이면 암호를 풀고 다시 올려 주세요.'); });
-  }
-  async function sheets(z) {
-    var X = function (s) { return new DOMParser().parseFromString(s, 'application/xml'); }, tags = function (n, t) { return Array.prototype.slice.call(n.getElementsByTagNameNS('*', t)); };
-    // 글자 조각을 잇습니다. 윗주(rPh)는 뺍니다
-    var str = function (n) { return tags(n, 't').filter(function (t) { return t.parentNode.localName !== 'rPh'; }).map(function (t) { return t.textContent; }).join(''); };
-    var wb = X(await z.text('xl/workbook.xml')), rel = {}, SS = tags(X(await z.text('xl/sharedStrings.xml') || '<a/>'), 'si').map(str), out = [], d04 = tags(wb, 'workbookPr').some(function (p) { return /^(1|true)$/.test(p.getAttribute('date1904') || ''); }) ? 1462 : 0;
-    tags(X(await z.text('xl/_rels/workbook.xml.rels')), 'Relationship').forEach(function (r) { rel[r.getAttribute('Id')] = r.getAttribute('Target').replace(/^\/?(xl\/)?/, 'xl/'); });
-    for (var s of tags(wb, 'sheet')) {
-      var id = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), H = null, R = [];
-      tags(X(await z.text(rel[id]) || '<a/>'), 'row').forEach(function (row) {
-        var c = {};
-        tags(row, 'c').forEach(function (e) {
-          var t = e.getAttribute('t'), v = tags(e, 'v')[0], val = t === 'inlineStr' ? str(e) : !v ? '' : t === 's' ? SS[+v.textContent] || '' : t === 'e' ? '' : t === 'str' || t === 'b' ? v.textContent : v.textContent === '' ? '' : +v.textContent;
-          c[(e.getAttribute('r') || '').replace(/\d/g, '')] = val;
-        });
-        if (!H) {
-          var h = {}; Object.keys(c).forEach(function (k) { var n = String(c[k]).replace(/\s/g, ''), m = /^(계약자|수행자)([1-4])$/.exec(n); if (m) h[k] = (m[1] === '계약자' ? 'con' : 'per') + m[2]; else if (HEAD[n]) h[k] = HEAD[n]; });
-          var names = Object.keys(h).map(function (k) { return h[k]; }); if (names.indexOf('st') >= 0 && names.indexOf('title') >= 0) H = h; return;
-        }
-        var o = {}; Object.keys(H).forEach(function (k) { if (o[H[k]] == null || o[H[k]] === '') o[H[k]] = c[k] == null ? '' : c[k]; }); var y = one(o, d04, +row.getAttribute('r')); if (y) R.push(y);
-      });
-      if (H && R.length) out.push({ name: s.getAttribute('name'), rows: R });
-    }
-    return out;
-  }
-  // 엑셀 한 줄을 업무 하나로. 날짜나 금액으로 읽히지 않는 글은 버리지 않고 비고에 옮깁니다
-  function one(o, d04, n) {
-    var t = function (k) { return String(o[k] == null ? '' : o[k]).trim(); }, extra = [], v = { title: t('title').slice(0, 200), co: t('co'), org: t('org'), c1: t('c1'), c2: t('c2'), con: [], per: [] }; if (!v.title && !v.co) return null;
-    if (!v.title) v.title = v.co;
-    var date = function (k, label) {
-      var x = o[k]; if (x === '' || x == null) return '';
-      if (typeof x === 'number' && x > 20000 && x < 80000) return new Date(Math.round((Math.floor(x) + d04 - 25569) * 864e5)).toISOString().slice(0, 10);
-      var m = /^(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D*$/.exec(String(x).trim());
-      if (m) { var s = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2), d = new Date(s + 'T00:00:00Z'); if (!isNaN(d) && d.toISOString().slice(0, 10) === s) return s; }
-      extra.push(label + ': ' + x); return '';
-    };
-    var money = function (k, label) { var x = o[k]; if (x === '' || x == null) return ''; var y = typeof x === 'number' ? x : /^[\d,.]*\d[\d,.]*원?$/.test(String(x).trim()) ? +String(x).replace(/[,원\s]/g, '') : NaN; if (y >= 0 && y <= 1e12) return y; if (/[0-9A-Za-z가-힣]/.test(x)) extra.push(label + ': ' + x); return ''; };
-    v.from = date('from', '착수일자'); v.to = date('to', '완료일자'); v.fee1 = money('fee1', '착수금'); v.fee2 = money('fee2', '완료금');
-    var sum = (v.fee1 >= 1 ? +v.fee1 : 0) + (v.fee2 >= 1 ? +v.fee2 : 0), xs = money('sum', '총금액'); if (xs !== '' && Math.abs(xs - sum) >= 1) extra.push('엑셀의 총금액: ' + xs.toLocaleString('ko-KR'));
-    [1, 2, 3, 4].forEach(function (i) { if (t('con' + i)) v.con.push(t('con' + i)); if (t('per' + i)) v.per.push(t('per' + i)); });
-    var st = t('st').replace(/\s/g, ''); v.st = states().indexOf(st) >= 0 ? st : v.to ? '완료' : '진행중'; if (st && st !== v.st) extra.push('진행상황: ' + st);
-    var ty = t('type'), ts = t('sub'); v.type = TYPES.filter(function (x) { return flat(x) === flat(ty); })[0] || AUTO[v.c1 + '/' + v.c2] || AUTO[v.c1] || ''; v.sub = (SUBS[v.type] || []).filter(function (x) { return flat(x) === flat(ts); })[0] || sub(v); if (ts && flat(v.sub) !== flat(ts)) extra.push('세분류: ' + ts); if (ty && flat(v.type) !== flat(ty)) extra.push('유형: ' + ty);
-    v.memo = [t('memo')].concat(extra).filter(Boolean).join(' / ').slice(0, 500);
-    var is = mine({ v: v });
-    return { v: v, n: n, mine: is, on: is, moved: extra.length > 0 };
-  }
-  function preview() {
-    var R = XL.rows, mine = R.filter(function (r) { return r.mine; }).length;
-    $('#wkBox').innerHTML = '<div class="lw-card"><div class="wk-f"><h2 style="margin:0;font-size:17px">엑셀에서 올릴 업무 선택</h2>' + (XL.sheets.length > 1 ? '<select id="wkSheet" aria-label="시트">' + XL.sheets.map(function (s, i) { return '<option value="' + i + '"' + (i === XL.at ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.rows.length + '건)</option>'; }).join('') + '</select>' : '') + '</div>' +
-      '<div class="sh-guide">선택한 업무는 모두 내 업무로 올라갑니다. ' + (mine ? '수행자에 내 이름이 있는 ' + mine + '건을 미리 선택했습니다.' : '수행자에 내 이름이 있는 업무가 없어 아무것도 선택하지 않았습니다.') + ' 이미 올린 것과 착수일자, 분류, 세부 내용, 회사명, 관련기관이 모두 같으면 건너뜁니다. 유형과 세분류는 엑셀의 업무분류로 분명한 것만 미리 선택했습니다. 비어 있는 줄은 선택해 주세요. 비워 두면 「유형 없음」으로 올라가고 나중에 고칠 수 있습니다.' + (R.some(function (r) { return r.moved; }) ? ' 날짜나 금액으로 읽히지 않는 글, 합계와 다른 총금액은 비고에 옮겨 적었습니다.' : '') + '</div>' +
-      '<div class="wk-f"><button type="button" data-wk="xmine">내 이름만</button><button type="button" data-wk="xall">모두 선택</button><button type="button" data-wk="xnone">모두 빼기</button></div>' +
-      '<div class="wk-x"><table class="of-t"><thead><tr><th></th><th>엑셀 줄</th><th>진행상황</th><th>착수일자</th><th>유형</th><th>세분류</th><th>세부 업무 내용</th><th>회사명</th><th>총금액</th><th>수행자</th><th>비고</th></tr></thead><tbody>' + R.map(function (r, i) {
-        var v = r.v; return '<tr><td><input type="checkbox" data-x="' + i + '"' + (r.on ? ' checked' : '') + ' aria-label="' + r.n + '번째 줄 선택"></td><td>' + r.n + '</td><td class="of-s">' + esc(v.st) + '</td><td class="of-s">' + day(v.from) + '</td><td><select data-xt="' + i + '" aria-label="' + r.n + '번째 줄 유형">' + opts(TYPES, v.type, NONE) + '</select></td><td><select data-xs="' + i + '" aria-label="' + r.n + '번째 줄 세분류">' + opts(SUBS[v.type] || [], v.sub, '세분류 없음') + '</select></td><td>' + esc(v.title) + '</td><td>' + esc(v.co) + '</td><td class="of-s">' + (v.fee1 === '' && v.fee2 === '' ? '' : fee([v.fee1, v.fee2].reduce(function (s, x) { return s + (x >= 1 ? +x : 0); }, 0))) + '</td><td>' + esc(v.per.join(', ')) + '</td><td><div class="of-note">' + esc(v.memo) + '</div></td></tr>';
-      }).join('') + '</tbody></table></div><div class="sh-acts"><button type="button" class="primary" data-wk="xsend"></button><button type="button" data-wk="close">닫기</button><span class="sh-msg" id="wkXm" role="status"></span></div></div>';
-    count(); $('#wkBox').scrollIntoView({ block: 'nearest' });
-  }
-  function count() { var n = XL.rows.filter(function (r) { return r.on; }).length, b = $('[data-wk=xsend]'); b.textContent = '선택한 ' + n + '건 올리기'; b.disabled = !n; }
-  function upload(b) {
-    var L = XL.rows.filter(function (r) { return r.on; }).map(function (r) { return r.v; }), root = $('#wkRoot'), add = 0, skip = 0; if (!L.length) return;
-    busy = true; b.disabled = true; $('#wkBox').querySelectorAll('input,select').forEach(function (i) { i.disabled = true; });
-    (function next(i) {
-      if (i >= L.length) { if (root === $('#wkRoot')) get(add + '건을 올렸습니다.' + (skip ? ' 이미 있는 ' + skip + '건은 건너뛰었습니다.' : '')); return; }
-      say('올리는 중입니다. (' + i + '/' + L.length + ')', true, '#wkXm');
-      A.call({ act: 'workadd', items: L.slice(i, i + MANY), skip: true }).then(function (d) { add += d.added; skip += d.skipped; if (root === $('#wkRoot')) next(i + MANY); }, function (e) {
-        if (root !== $('#wkRoot')) return; busy = false; b.disabled = false; $('#wkBox').querySelectorAll('input,select').forEach(function (x) { x.disabled = false; }); say((add ? add + '건은 올렸습니다. ' : '') + A.why(e), false, '#wkXm');
-      });
-    })(0);
   }
 
   /* ---------- 회원사 관리(자문) ---------- */

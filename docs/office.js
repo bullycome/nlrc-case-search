@@ -76,7 +76,7 @@
   }
 
   /* ---------- 업무 일정: 외근과 회의실 예약 ---------- */
-  var OUTS = [], EDIT = false, editing = '', ROOMS = [], BOOK = null, calv = 'mine', wk = '', WD = '일월화수목금토';
+  var OUTS = [], OFFS = [], EDIT = false, editing = '', ROOMS = [], BOOK = null, calv = 'mine', wk = '', WD = '일월화수목금토';
   var hm = function (n) { return two(Math.floor(n / 60)) + ':' + two(n % 60); };
   function add(d, n) { return new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10); }
   // 「14:00~16:00」을 분으로. 시각을 고르지 않던 때 적은 「2시간」 같은 글은 null
@@ -119,7 +119,7 @@
     var g = ++gen, c = $('#ofCal'), mine = calv === 'mine', s0 = weekOf(wk), e0 = add(s0, 6), m = +ym.slice(0, 4) + '년 ' + +ym.slice(5) + '월', none = '<div class="lw-empty">불러오는 중입니다.</div>';
     var tabs = '<div class="of-v" role="group" aria-label="일정 보기">' + [['mine', '내 일정'], ['all', '전체 일정']].map(function (v) { return '<button type="button" data-of="calv" data-v="' + v[0] + '" aria-pressed="' + (calv === v[0]) + '">' + v[1] + '</button>'; }).join('') + '</div>', msg = '<span class="sh-msg" id="ofCalMsg" role="status"></span>';
     var show = function (a, b) {
-      c.innerHTML = mine ? '<div class="of-calh">' + tabs + '<span class="of-keys"><span class="of-key">외근</span><span class="of-key room">회의실</span></span>' + msg + '</div><div class="of-calh">' + navi('week', day(s0) + ' ~ ' + (s0.slice(0, 4) === e0.slice(0, 4) ? +e0.slice(5, 7) + '. ' + +e0.slice(8) + '.' : day(e0)), '주간') + '</div>' + a + '<div class="of-calh of-2nd">' + navi('mon', m, '월간') + '</div>' + b
+      c.innerHTML = mine ? '<div class="of-calh">' + tabs + '<span class="of-keys"><span class="of-key">외근</span><span class="of-key room">회의실</span><span class="of-key off">휴가</span></span>' + msg + '</div><div class="of-calh">' + navi('week', day(s0) + ' ~ ' + (s0.slice(0, 4) === e0.slice(0, 4) ? +e0.slice(5, 7) + '. ' + +e0.slice(8) + '.' : day(e0)), '주간') + '</div>' + a + '<div class="of-calh of-2nd">' + navi('mon', m, '월간') + '</div>' + b
         : '<div class="of-calh">' + tabs + navi('mon', m) + msg + '</div>' + a;
     };
     // 이미 그린 달력이 있으면 새 자료가 올 때까지 그대로 둡니다(깜빡임 방지)
@@ -127,7 +127,7 @@
     var yms = (mine ? [s0.slice(0, 7), e0.slice(0, 7), ym] : [ym]).filter(function (x, i, a) { return a.indexOf(x) === i; });
     return Promise.all(yms.map(function (y) { return call({ act: 'outs', ym: y }); })).then(function (R) {
       if (g !== gen) return;
-      var d = R[0], f = $('#ofOut'), me = nz(d.name); OUTS = [].concat.apply([], R.map(function (r) { return r.items; })); EDIT = !!d.edit && window.NLRC_PERM.ok('outing.add'); $('#ofMate').hidden = !EDIT;     // 구글 코드가 옛 버전이면 동행자 칸, 회의실, 수정은 나오지 않습니다
+      var d = R[0], f = $('#ofOut'), me = nz(d.name); OUTS = [].concat.apply([], R.map(function (r) { return r.items; })); var had = {}; OFFS = [].concat.apply([], R.map(function (r) { return r.offs || []; })).filter(function (x) { var k = [x.name, x.from, x.to, x.half, x.mine].join('|'); return had[k] ? false : had[k] = true; }); EDIT = !!d.edit && window.NLRC_PERM.ok('outing.add'); $('#ofMate').hidden = !EDIT;     // 구글 코드가 옛 버전이면 동행자 칸, 회의실, 수정은 나오지 않습니다
       if (d.rooms && !ROOMS.length) ROOMS = d.rooms; $('#ofCat').hidden = !ROOMS.length;
       if (!f.elements.room.options.length) f.elements.room.innerHTML = ROOMS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
       OUTS.forEach(function (x) { x.t = span(x.time); }); OUTS.sort(function (a, b) { return (a.t ? a.t[0] : -1) - (b.t ? b.t[0] : -1); });
@@ -136,23 +136,27 @@
       if (mine) show(personal(L.filter(function (x) { return x.day >= s0 && x.day <= e0; }), s0, me), personal(L.filter(function (x) { return x.day.slice(0, 7) === ym; }), '', me)); else show(everyone());
     }, function (e) { if (g === gen) { delete c.dataset.v; var t = '<div class="lw-empty">' + esc(why(e)) + '</div>'; show(t, ''); } });
   }
+  // 결재가 끝난 휴가. 구글 쪽이 결재 문서에서 바로 읽어 보냅니다. 주말은 건너뜁니다
+  function away(k, me) { var d = new Date(k + 'T00:00:00Z').getUTCDay(); return d === 0 || d === 6 ? [] : OFFS.filter(function (x) { return x.from <= k && x.to >= k && (!me || x.mine); }); }
+  function offs(k, me) { return away(k, me).map(function (x) { var t = me ? x.kind : '휴가' + (x.half ? '(' + x.half + ')' : ''); return '<div class="of-off" title="' + esc((me ? '' : x.name + ' ') + t + ', ' + day(x.from) + (x.to === x.from ? '' : ' ~ ' + day(x.to))) + '">' + (me ? '' : '<b>' + esc(x.name) + '</b> ') + esc(t) + '</div>'; }).join(''); }
   function nz(s) { return String(s || '').replace(/\s/g, ''); }
   function tip(x) { return [x.name, x.mates && (x.room ? '참석 ' : '동행 ') + x.mates, x.place, x.time, x.memo].filter(Boolean).join(' / ') + (EDIT && x.mine ? ' (눌러서 수정)' : ''); }
   function can(x) { return EDIT && x.mine ? ' can" role="button" tabindex="0" data-of="outedit" data-id="' + esc(x.id) : ''; }
   function days() { return '<div class="of-g of-w">' + WD.split('').map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div>'; }
   // 그 달의 칸을 차례로 만듭니다. draw(날짜, 일, 요일)은 칸 안의 내용
-  function cells(L, draw) {
+  function cells(L, draw, me) {
     var y = +ym.slice(0, 4), m = +ym.slice(5), first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), last = new Date(Date.UTC(y, m, 0)).getUTCDate(), h = '', t = today();
     for (var i = 0; i < Math.ceil((first + last) / 7) * 7; i++) {
       var n = i - first + 1, k = ym + '-' + two(n), wd = i % 7, a = L.filter(function (x) { return x.day === k; });
-      h += n < 1 || n > last ? '<div class="of-d no"></div>' : '<div class="of-d' + (a.length ? '' : ' empty') + (k === t ? ' today' : '') + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + '"><span class="n">' + n + '<i> (' + WD[wd] + ')</i></span>' + draw(a) + '</div>';
+      h += n < 1 || n > last ? '<div class="of-d no"></div>' : '<div class="of-d' + (a.length || away(k, me).length ? '' : ' empty') + (k === t ? ' today' : '') + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') + '"><span class="n">' + n + '<i> (' + WD[wd] + ')</i></span>' + offs(k, me) + draw(a) + '</div>';
     }
     return h;
   }
   function everyone() {
-    return days() + '<div class="of-g">' + cells(OUTS, function (a) { return a.map(function (x) {
+    var c = cells(OUTS, function (a) { return a.map(function (x) {
       return '<div class="of-ev' + (x.room ? ' room' : '') + can(x) + '" title="' + esc(tip(x)) + '"><b>' + esc([x.name, x.mates].filter(Boolean).join(', ')) + '</b> ' + esc(x.place) + '<small>' + esc(x.time) + (x.memo ? ', ' + esc(x.memo) : '') + '</small>' + (x.mine ? '<button type="button" data-of="outdel" data-id="' + esc(x.id) + '" aria-label="' + esc(x.name + ' ' + x.place) + ' 일정 지우기">×</button>' : '') + '</div>';
-    }).join(''); }) + '</div>' + (OUTS.length ? '' : '<p class="sh-meta of-none">이 달에 등록된 일정이 없습니다.</p>');
+    }).join(''); });
+    return days() + '<div class="of-g">' + c + '</div>' + (OUTS.length || /of-off/.test(c) ? '' : '<p class="sh-meta of-none">이 달에 등록된 일정이 없습니다.</p>');
   }
   // 내 일정의 주간(s0 은 그 주의 일요일)과 월간(s0 없음). 칸의 위가 이른 시각, 아래가 늦은 시각이라 자리만 봐도 오전·오후를 압니다
   function personal(L, s0, me) {
@@ -179,9 +183,9 @@
       return '<div class="of-tl" style="height:' + H + 'px">' + T.map(function (o) { var x = o.x; return '<div class="of-bk' + (x.room ? ' room' : '') + (low(o) ? ' low' : '') + can(x) + '" title="' + esc(tip(x)) + '" style="top:' + o.top.toFixed(1) + 'px;height:' + (o.h - 1).toFixed(1) + 'px;left:' + (100 * o.lane / o.n).toFixed(2) + '%;width:' + (100 / o.n).toFixed(2) + '%"><div style="max-height:' + Math.max(1, Math.floor((o.h - 2) / 16.2)) * 16.2 + 'px"><b>' + esc(!x.t ? x.time + ' (시각 없음)' : week ? x.time : x.time.slice(0, 5)) + '</b> ' + esc(x.place) + (week && !low(o) && (x.memo || x.mates) ? '<small>' + esc([x.memo, nz(x.name) === me ? x.mates : [x.name].concat(x.mates.split(/, */).filter(function (s) { return nz(s) !== me; })).join(', ')].filter(Boolean).join(' / ')) + '</small>' : '') + '</div></div>'; }).join('') + '</div>';
     };
     var note = L.length ? '' : '<p class="sh-meta">이 ' + (week ? '주' : '달') + '에 내 일정이 없습니다.</p>';
-    if (!week) return note + '<div class="of-px"><div class="of-pm">' + days() + '<div class="of-g">' + cells(L, line) + '</div></div></div>';
+    if (!week) return note + '<div class="of-px"><div class="of-pm">' + days() + '<div class="of-g">' + cells(L, line, true) + '</div></div></div>';
     var h = '', ax = ''; for (var i = from; i <= to; i += 120) ax += '<span' + (i === to ? ' class="end"' : '') + ' style="top:' + (i - from) * k + 'px">' + hm(i) + '</span>';
-    for (i = 0; i < 7; i++) { var dd = add(s0, i); h += '<div class="of-wd' + (dd === today() ? ' today' : '') + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '"><div class="h">' + +dd.slice(8) + '일 (' + WD[i] + ')</div>' + line(L.filter(function (x) { return x.day === dd; })) + '</div>'; }
+    for (i = 0; i < 7; i++) { var dd = add(s0, i); h += '<div class="of-wd' + (dd === today() ? ' today' : '') + (i === 0 ? ' sun' : i === 6 ? ' sat' : '') + '"><div class="h">' + +dd.slice(8) + '일 (' + WD[i] + ')</div>' + offs(dd, true) + line(L.filter(function (x) { return x.day === dd; })) + '</div>'; }
     return note + '<div class="of-px"><div class="of-pw" style="--hour:' + 60 * k + 'px"><div class="of-ax"><div style="height:' + H + 'px">' + ax + '</div></div>' + h + '</div></div>';
   }
   function shift(u, n) { if (u === 'week') wk = add(wk, 7 * n); else ym = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1)).toISOString().slice(0, 7); month(); }
