@@ -131,6 +131,13 @@ function ofBrief_(m) {
   return o;
 }
 
+// 로그인 답에 함께 보내는 메인화면의 내용: 브리핑, 결재 문서, 이번 주가 든 달(yms)의 업무 일정. 따로 물을 때와 같은 권한을 확인하고, 못 읽으면 보내지 않아 화면이 전처럼 따로 묻습니다
+function ofStart_(m, yms) {
+  var f = function (act, fn) { try { pmNeed_(m, 'office', { act: act }); return fn(); } catch (e) { if (!e.user) console.error(e && e.stack || e); return null; } };
+  if (!Array.isArray(yms) || ofLeft_().length) return null;
+  return { brief: f('brief', function () { return ofBrief_(m); }), docs: f('docs', function () { return ofMyDocs_(m); }), outs: f('outs', function () { var o = {}; yms.slice(0, 2).forEach(function (ym) { o[ym] = ofOuts_(m, { ym: ym }).items; }); return o; }) };
+}
+
 /* ---------- 외근 등록 ---------- */
 function ofOuts_(m, r) {
   if (!/^\d{4}-\d{2}$/.test(r.ym || '')) fail_('달을 알 수 없습니다.');

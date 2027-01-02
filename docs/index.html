@@ -11,6 +11,8 @@
 <!-- 자료 보호 표시(이용약관 제3조부터 제5조까지): 검색결과 미리보기와 구글 AI 답변에 본문을 쓰지 말 것(nosnippet), 텍스트·데이터 마이닝 권리 유보(tdm-reservation) -->
 <meta name="robots" content="nosnippet, noai, noimageai">
 <meta name="tdm-reservation" content="1">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -31,7 +33,7 @@
 <link rel="stylesheet" href="chat.css?v=20270102b">
 <link rel="stylesheet" href="send.css?v=20270102a">
 <link rel="stylesheet" href="news.css?v=20270103n">
-<link rel="stylesheet" href="point.css?v=20270104r">
+<link rel="stylesheet" href="point.css?v=20270104s">
 <link rel="stylesheet" href="level.css?v=20270103l">
 <link rel="stylesheet" href="progress.css?v=20270103i">
 <link rel="stylesheet" href="qna.css?v=20270103b">
@@ -485,7 +487,8 @@ var DATA_P=null,CASE=null;
 function getData(){if(!DATA_P){DATA_P=loadData();DATA_P.catch(function(){DATA_P=null})}return DATA_P}
 function caseOn(){var w=document.querySelector('body > .wrap:not([id])');return !!w&&w.style.display!=='none'}
 // 탭을 열거나(true) 떠날 때(false) laws.js 가 부릅니다
-window.NLRC_CASE=function(on){if(!KEY)return;if(!on){$('loading').style.display='none';return}
+var KEYP=null;
+window.NLRC_CASE=function(on){if(!KEY){if(on&&KEYP)KEYP.then(function(){if(caseOn())NLRC_CASE(true)});return}if(!on){$('loading').style.display='none';return}
   if(CASE==='ok')return;$('loading').textContent='판정례를 여는 중입니다. 잠시만 기다려 주세요.';$('loading').style.display='flex';if(CASE)return;
   CASE=getData().then(function(t){return decText(t,KEY)}).then(function(s){DATA_P=null;store=Object.assign(store,JSON.parse(s));return start()}).then(function(){CASE='ok'},function(e){console.error(e);CASE=null;DATA_P=null;
     $('loading').innerHTML='<span>판정례 자료를 열지 못했습니다. <button type="button" onclick="NLRC_CASE(true)">다시 열기</button></span>';$('loading').style.display=caseOn()?'flex':'none'})};
@@ -728,7 +731,7 @@ async function openWith(pw,say){
   if(!EMBED_ENC){say('사건 데이터를 받는 중입니다');try{EMBED_ENC=await getData()}catch(e){var x=new Error('data');x.code='data';throw x}say('확인 중입니다')}
   var key=await deriveKey(pw);var data=JSON.parse(await decText(EMBED_ENC,key));KEY=key;$('pw').value='';store=Object.assign(store,data);$('lock').style.display='none';say('');CASE='ok';EMBED_ENC=DATA_P=null;await start()}
 // 회원은 구글이 맞는 비밀번호를 내주므로 열쇠만 만들고 바로 화면을 엽니다. 판정례는 그 탭을 열 때 풉니다
-window.NLRC_OPEN=async function(pw){KEY=await deriveKey(pw);$('pw').value='';$('lock').style.display='none'};
+window.NLRC_OPEN=async function(pw){KEYP=deriveKey(pw).then(function(k){KEY=k});if(document.readyState==='loading')await new Promise(function(f){document.addEventListener('DOMContentLoaded',f)});$('pw').value='';$('lock').style.display='none'};
 $('lockForm').onsubmit=async function(ev){ev.preventDefault();var pw=$('pw').value;if(!pw)return;$('pwErr').textContent='확인 중입니다';$('pwBtn').disabled=true;
   try{await openWith(pw,function(t){$('pwErr').textContent=t})}
   catch(err){if(err.code==='data'){$('pwErr').textContent='사건 데이터를 받지 못했습니다. 새로고침(F5) 후 다시 해 주세요.';return}$('pwErr').textContent=(window.crypto&&crypto.subtle)?'비밀번호가 맞지 않습니다.':'이 브라우저에서는 암호를 풀 수 없습니다. 크롬, 엣지, 사파리 최신 버전에서 열어 주세요.';$('pw').select()}
@@ -858,13 +861,13 @@ $('clearSel').onclick=function(){SEL={};render()};
 <script src="work.js?v=20270104c"></script>
 <script src="office.js?v=20270103j"></script>
 <script src="history.js?v=20270101v"></script>
-<script src="brief.js?v=20270104n"></script>
-<script src="main.js?v=20270104q"></script>
+<script src="brief.js?v=20270104s"></script>
+<script src="main.js?v=20270104s"></script>
 <script src="laws.js?v=20270104q"></script>
-<script src="point.js?v=20270104r"></script>
+<script src="point.js?v=20270104s"></script>
 <script src="stats.js?v=20270104n"></script>
 <script src="news.js?v=20270104m"></script>
-<script src="member.js?v=20270104o"></script>
+<script src="member.js?v=20270104s"></script>
 <script src="login-scene.js?v=20270104q"></script>
 <script src="updates.js?v=20270104g"></script>
 
