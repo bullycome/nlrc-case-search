@@ -35,9 +35,5 @@
     var all = ((r[0] && r[0].items) || []).concat(counted(r[1], r[2], r[3]));
     var cut = new Date(Date.parse(kstToday()) - (DAYS - 1) * 864e5).toISOString().slice(0, 10);
     if (window.NLRC_BOARD) window.NLRC_BOARD(all, cut);
-    // 시행일이 아직 지나지 않은 약관 개정은 로그인 뒤 오늘 브리핑에 계속 보여 줍니다(약관 제10조의 사전 안내). 로그인 화면의 칸에는 약관 안내가 나오지 않습니다
-    var terms = all.filter(function (x) { return x.type === '안내' && /약관/.test(x.text || ''); }), on = {};
-    terms.forEach(function (x) { var m = /(\d{4})\. (\d+)\. (\d+)\. 시행/.exec(x.text); if (m && new Date(Date.UTC(m[1], m[2] - 1, m[3])).toISOString().slice(0, 10) > kstToday()) on[x.date] = 1; });
-    window.NLRC_TERMS = terms.filter(function (x) { return on[x.date]; }).map(function (x) { return x.text; });
   }).catch(function () { });
 })();
