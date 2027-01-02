@@ -32,6 +32,7 @@ function office_(r) {
   switch (r.act) {
     case 'teams': return { ok: true, name: m.name, team: m.team, teams: ofLines_().map(function (x) { return { team: x.team, steps: x.steps.map(function (s) { return s.name; }) }; }) };
     case 'submit': return ofSubmit_(m, r);
+    case 'myperm': return pmMine_(m);                          // 「내 정보」의 권한 안내(Perm.gs)
     case 'docs': return ofMyDocs_(m);
     case 'decide': return ofDecide_(m, r);
     case 'outs': return ofOuts_(m, r);

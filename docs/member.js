@@ -235,7 +235,7 @@
   function out() { keep(''); try { sessionStorage.removeItem('nlrcPop'); } catch (e) { } location.reload(); }
   function info() {
     var rk = !!me.profile && (me.profile.free !== undefined ? 'auto' : me.profile.rank !== undefined);
-    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')' + (rk === 'auto' && (me.profile.rank || me.profile.role) ? '<br>' + esc([me.profile.rank && '직급: ' + me.profile.rank, me.profile.role && '직책: ' + me.profile.role].filter(Boolean).join(', ')) : '') + '</p>' + (me.lv && window.NLRC_LEVEL ? window.NLRC_LEVEL.box(me.lv) : '') + (me.point ? '<div id="ptMine"></div>' : '') + (me.profile ? '<form data-f="profile"><h4>' + (rk === 'auto' ? '이메일·소속팀' : rk ? '이메일·직급·직책·소속팀' : '이메일·직책·소속팀') + '</h4><p class="mb-star">' + RQ + ' 표시는 필수 항목입니다.</p>' + profile(me.profile, rk) +
+    var d = dialog('내 정보', '<p>' + esc(me.name) + ' (' + esc(me.id) + ')' + (rk === 'auto' && (me.profile.rank || me.profile.role) ? '<br>' + esc([me.profile.rank && '직급: ' + me.profile.rank, me.profile.role && '직책: ' + me.profile.role].filter(Boolean).join(', ')) : '') + '</p>' + (me.profile && !me.until ? '<p><button type="button" data-myperm>권한 안내</button></p>' : '') + (me.lv && window.NLRC_LEVEL ? window.NLRC_LEVEL.box(me.lv) : '') + (me.point ? '<div id="ptMine"></div>' : '') + (me.profile ? '<form data-f="profile"><h4>' + (rk === 'auto' ? '이메일·소속팀' : rk ? '이메일·직급·직책·소속팀' : '이메일·직책·소속팀') + '</h4><p class="mb-star">' + RQ + ' 표시는 필수 항목입니다.</p>' + profile(me.profile, rk) +
       '<div class="mb-ck"><input type="checkbox" id="mbPA" required' + (me.profile.mail && (rk === 'auto' || me.profile.rank !== '') ? ' checked' : '') + '><label for="mbPA">위 항목의 수집·이용에 동의합니다.' + RQ + '</label></div><p class="mb-note">목적: ' + PROFWHY + ' / 보유 기간: 탈퇴할 때까지. 동의하지 않을 수 있으며, 그 경우 결재 알림을 받지 못합니다.</p>' +
       '<button type="submit" class="primary">저장</button><div class="mb-msg" role="status"></div></form>' : '') +
       (me.profile && me.profile.birth !== undefined ? '<form data-f="birth"><h4>생일</h4>' + birth(me.profile.birth) + '<button type="submit" class="primary">저장</button><p class="mb-note">지우려면 월과 일을 비우고 저장하세요.</p><div class="mb-msg" role="status"></div></form>' : '') + (me.news ? '<div id="nwPref"></div>' : '') + '<form data-f="pw"><h4>비밀번호 바꾸기</h4>' +
@@ -248,6 +248,7 @@
     if (me.point && window.NLRC_POINT) window.NLRC_POINT.mine(d.querySelector('#ptMine'));
     if (me.news && window.NLRC_NEWS) window.NLRC_NEWS.pref(d.querySelector('#nwPref'));
     if (me.profile) office({ act: 'teams' }).then(function (r) { d.querySelector('#mbTeams').innerHTML = r.teams.map(function (t) { return '<option value="' + esc(t.team) + '">'; }).join(''); }, function () { });   // 등록된 팀 이름을 골라 적을 수 있게
+    d.addEventListener('click', function (e) { if (e.target.closest('[data-myperm]')) window.NLRC_PERM.mine(); });
     d.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, m = f.querySelector('.mb-msg'), b = f.querySelector('[type=submit]'), v = function (i) { return d.querySelector('#' + i).value; }, say = function (t, ok) { m.textContent = t; m.classList.toggle('ok', !!ok); };

@@ -135,5 +135,39 @@
     };
     api({ act: 'adminPerm' }).then(take).then(function () { if (el.isConnected) frame(); }, function (e) { el.innerHTML = '<h4>개인별 권한</h4><div class="st-err" role="status">' + esc(why(e)) + '</div>'; });
   }
-  window.NLRC_PERM = { set: set, ok: ok, on: function (k) { return ON.indexOf(k) >= 0; }, deny: deny, mount: mount, keys: function () { return TABS.reduce(function (a, t) { return a.concat(t[0], t[3].map(function (f) { return f[0]; })); }, []); } };
+
+  /* ---------- 내 정보의 「권한 안내」(member.js 가 부름) ---------- */
+  // 내 권한은 구글 쪽의 지금 값으로 그립니다. 직책별 설명 가운데 실적 수치도 지금 기준입니다. 기능을 바꾸면 ROLE 의 글도 고칩니다
+  var MGR = [['mgr.note', '공지사항 등록', '하단에 흐르는 공지와 로그인 팝업'], ['mgr.ask', '의견서 읽기·다운로드 요청 승인', '요청이 오면 승인하거나 거부'], ['mgr.line', '결재권자 설정', '팀별 결재 순서']];
+  function roles(d) {
+    var n = function (a) { return '의견서 읽기 ' + (a[0] ? '업로드 실적 ' + a[0] + '건' : '업로드 실적 없이 가능') + ', 다운로드 ' + (a[1] ? '업로드 실적 ' + a[1] + '건' : '업로드 실적 없이 가능'); }, r = d.rate, lead = (r ? [n(r.lead) + '<small>일반 회원은 읽기 ' + r.base[0] + '건, 다운로드 ' + r.base[1] + '건입니다. 의견서마다 다르게 정해질 수 있습니다.</small>'] : []).concat('업무 현황의 조회 범위는 직책과 따로 정합니다<small>본인의 범위는 위의 「내 권한」에 나옵니다.</small>');
+    return [['관리자', '이름 앞에 왕관', MGR.map(function (x) { return x[1] + '<small>' + x[2] + '</small>'; })], ['선임팀장', '이름 앞에 동메달', lead], ['팀장', '이름 앞에 은메달', lead]];
+  }
+  function guide(d) {
+    var can = function (k) { return /^mgr/.test(k) ? d.pow.indexOf(k) >= 0 : k === 'opinion.see' ? d.see && !no('opinion') : k === 'opinion.dl' ? d.dl && !no('opinion') : !no(k); }, no = function (k) { return need(k).some(function (x) { return d.off.indexOf(x) >= 0; }); };
+    var chip = function (k, t) { var on = can(k), base = /^opinion\.(see|dl)$/.test(k) ? false : /^mgr/.test(k) ? !!(d.badge || d.own) : true; return '<li class="' + (on ? 'y' : 'n') + '">' + t + '<em>' + (on ? '가능' : '안 됨') + '</em>' + (on !== base && !d.own ? '<i>개별 조정</i>' : '') + '</li>'; };
+    var say = function (k) {
+      if (k === 'work') return '조회 범위: ' + esc(d.grade || '일반') + (d.wteam && d.grade === '팀장' ? '(' + esc(d.wteam) + ')' : '') + '. ' + esc(GSAY[d.grade || '일반'] || '');
+      if (k === 'approve') return d.lines.length ? '결재 순서에 들어 있는 팀: ' + esc(d.lines.join(', ')) : '';
+      if (k === 'opinion' && !d.see && d.cost && !no('opinion.point')) return '업로드 실적으로 읽기 ' + d.cost[0] + '건, 다운로드 ' + d.cost[1] + '건(기본 기준)';
+      return k === 'forms' ? '회원사 자료를 열려면 따로 정한 비밀번호가 필요합니다.' : '';
+    };
+    var who = d.own ? '시스템 관리자' : [d.badge, d.rank, d.role].filter(function (s, i, a) { return s && a.indexOf(s) === i; }).join(' / ') || '일반 회원', mark = d.own ? '' : d.badge || d.role;
+    return '<section><h4>내 권한</h4><p class="pg-me">지금 <b>' + esc(who) + '</b>입니다. ' + (d.own ? '회원 권한과 모든 기준을 「시스템 코딩」에서 정합니다.' : '「개별 조정」은 관리자가 기본값과 다르게 정한 것입니다.') + '</p>' +
+      (d.pow.length || d.badge ? '<h5>관리자 기능</h5><ul class="pg-c">' + MGR.map(function (x) { return chip(x[0], x[1]); }).join('') + '</ul>' : '') +
+      LIST.filter(function (g) { return g[0] !== '관리자 권한'; }).map(function (g) {
+        return '<h5>' + g[0] + '</h5>' + g[1].filter(function (t) { return t[0] !== 'bully' || d.bully; }).map(function (t) { var on = can(t[0]), m = on ? say(t[0]) : ''; return '<div class="pg-t"><ul class="pg-c">' + chip(t[0], '<b>' + t[1] + '</b>') + (on ? t[3].map(function (f) { return f[0] === 'opinion.point' && d.see ? '' : chip(f[0], f[0] === 'opinion.see' ? '실적 없이 검색·본문 보기' : f[0] === 'opinion.dl' ? '실적 없이 다운로드' : f[1]); }).join('') : '') + '</ul>' + (m ? '<p>' + m + '</p>' : '') + '</div>'; }).join('');
+      }).join('') + '</section><section><h4>직책별 권한</h4><p class="pg-me">직책에 따라 기본으로 달라지는 것만 적었습니다. 나머지는 모든 회원이 같고, 회원마다 따로 조정될 수 있습니다.</p><div class="pg-r">' +
+      roles(d).map(function (r) { var on = mark === r[0]; return '<article' + (on ? ' class="on"' : '') + '><b>' + r[0] + (on ? ' <em>내 직책</em>' : '') + '</b><span>' + r[1] + '</span><ul>' + r[2].map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></article>'; }).join('') + '</div></section>';
+  }
+  function mine() {
+    var M = window.NLRC_MEMBER, d = M.dialog('권한 안내', '<div class="pg" data-private><p class="pg-me" role="status">지금 권한을 불러오는 중입니다.</p></div>'), box = d.querySelector('.pg'); d.classList.add('pg-d');
+    return M.office({ act: 'myperm' }).then(function (r) {
+      return (r.off.indexOf('bully') >= 0 ? Promise.resolve(false) : r.on.indexOf('bully') >= 0 ? Promise.resolve(true) : window.NLRC_BULLY ? window.NLRC_BULLY.mine(M.me().id) : Promise.resolve(false)).then(function (b) {
+        r.bully = b; var key = function (a) { return a.slice().sort().join(); }, now = key(r.off) !== key(OFF.filter(function (k) { return k !== 'qna' || r.off.indexOf(k) >= 0; })) || key(r.on) !== key(ON);
+        box.innerHTML = (now ? '<p class="pg-w">방금 권한이 바뀌었습니다. 새로 고치면 화면에도 적용됩니다.</p>' : '') + guide(r);
+      });
+    }).catch(function (e) { box.innerHTML = '<p class="pg-me" role="alert">' + esc(/알 수 없는 요청/.test(e.message) ? '구글 코드를 새 버전으로 배포하면 볼 수 있습니다.' : e.message) + '</p>'; });
+  }
+  window.NLRC_PERM = { mine: mine, set: set, ok: ok, on: function (k) { return ON.indexOf(k) >= 0; }, deny: deny, mount: mount, keys: function () { return TABS.reduce(function (a, t) { return a.concat(t[0], t[3].map(function (f) { return f[0]; })); }, []); } };
 })();
