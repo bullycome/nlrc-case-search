@@ -102,8 +102,22 @@
   }
   function leave() {
     var b = B.get(); if (!b.mine) return ''; var span = function (d) { return sd(d.from) + (d.to !== d.from ? '부터 ' + sd(d.to) + '까지' : ' ' + yo(d.from)); };
-    return '<section>' + head('휴가', '', P.ok('leave') ? ['leave', '휴가 등 신청'] : null) + '<ul class="ls lv">' + (b.mine.map(function (d) { return '<li><span>' + (d.from <= b.day ? '<b>오늘 휴가입니다.</b> ' : '') + esc(span(d) + ' ' + d.kind) + '</span><em class="' + (d.st === '승인' ? 'ok' : 'now') + '">' + (d.st === '승인' ? '승인' : '결재 중') + '</em></li>'; }).join('') || '<li class="no">예정된 본인 휴가가 없습니다.</li>') + '</ul>' +
-      (b.off.length ? '<p class="off"><b>오늘 휴가</b>' + b.off.map(function (x) { return esc(x.name) + ' 님' + (x.half ? '(' + x.half + ')' : ''); }).join(', ') + '</p>' : '') + '</section>';
+    return '<section>' + head(b.crew ? '내 휴가' : '휴가', '', P.ok('leave') ? ['leave', '휴가 등 신청'] : null) + '<ul class="ls lv">' + (b.mine.map(function (d) { return '<li><span>' + (d.from <= b.day ? '<b>오늘 휴가입니다.</b> ' : '') + esc(span(d) + ' ' + d.kind) + '</span><em class="' + (d.st === '승인' ? 'ok' : 'now') + '">' + (d.st === '승인' ? '승인' : '결재 중') + '</em></li>'; }).join('') || '<li class="no">예정된 본인 휴가가 없습니다.</li>') + '</ul>' +
+      (b.off.length && !(b.crew && b.crew.all) ? '<p class="off"><b>오늘 휴가</b>' + b.off.map(function (x) { return esc(x.name) + ' 님' + (x.half ? '(' + x.half + ')' : ''); }).join(', ') + '</p>' : '') + '</section>';
+  }
+  // 구성원 휴가 현황: 팀장·선임팀장은 자기 팀, 관리자는 모두. 이번 주부터 2주를 평일만 그리고, 그 뒤 4주는 글로 적습니다
+  function crew() {
+    var b = B.get(), c = b.crew; if (!c) return ''; var D = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11].map(function (n) { return plus(c.from, n); }), end = plus(c.from, 13), on = function (x, d) { return x.from <= d && x.to >= d; }, half = function (x) { return x.half ? '(' + x.half + ')' : ''; };
+    var near = c.items.filter(function (x) { return D.some(function (d) { return on(x, d); }); }), later = c.items.filter(function (x) { return x.from > end; }).sort(function (a, e) { return a.from < e.from ? -1 : 1; }), who = {};
+    near.forEach(function (x) { var k = x.team + '|' + x.name; (who[k] = who[k] || { name: x.name, team: x.team, L: [] }).L.push(x); });
+    var P1 = Object.keys(who).sort(function (a, e) { return a.localeCompare(e, 'ko'); }).map(function (k) { return who[k]; }), cnt = function (f) { var o = {}; c.items.filter(f).forEach(function (x) { o[x.team + '|' + x.name] = 1; }); return Object.keys(o).length; };
+    var now = cnt(function (x) { return x.st === '승인' && on(x, b.day); }), wk = cnt(function (x) { return x.st === '승인' && D.slice(0, 5).some(function (d) { return on(x, d); }); }), job = c.items.filter(function (x) { return x.st === '진행'; }).length;
+    var span = function (x) { return sd(x.from) + (x.to !== x.from ? '부터 ' + sd(x.to) + '까지' : ''); };
+    var cell = function (p, d, i) { var L = p.L.filter(function (x) { return on(x, d); }), x = L.filter(function (y) { return y.st === '승인'; })[0] || L[0]; return '<td class="' + (d === b.day ? 'now' : '') + (i === 5 ? ' nx' : '') + '">' + (x ? '<span class="' + (x.st === '승인' ? 'ok' : 'wait') + '" title="' + esc(p.name + ' 님 ' + span(x) + half(x) + (x.st === '승인' ? '' : ', 결재 중')) + '">' + (x.half || (x.st === '승인' ? '휴가' : '결재 중')) + '</span>' : '') + '</td>'; };
+    return '<section class="cw">' + head('구성원 휴가 현황', esc(c.all ? '전체 ' + c.n + '명' : c.team + ' ' + c.n + '명')) + '<div class="cw-n"><span>오늘 휴가 <b>' + now + '명</b></span><span>이번 주 휴가 <b>' + wk + '명</b></span><span>결재 중 <b>' + job + '건</b></span></div>' +
+      (P1.length ? '<div class="cw-s" tabindex="0" role="group" aria-label="구성원 휴가 표"><table><thead><tr><th rowspan="2">이름</th><th colspan="5">이번 주</th><th colspan="5" class="nx">다음 주</th></tr><tr>' + D.map(function (d, i) { return '<th class="' + (d === b.day ? 'now' : '') + (i === 5 ? ' nx' : '') + '">' + +d.slice(5, 7) + '. ' + +d.slice(8, 10) + '. ' + '월화수목금토일'[dow(d)] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        P1.map(function (p) { return '<tr><th scope="row">' + esc(p.name) + (c.all && p.team ? ' <small>' + esc(p.team) + '</small>' : '') + '</th>' + D.map(function (d, i) { return cell(p, d, i); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' : '<p class="no">이번 주와 다음 주에 휴가인 구성원이 없습니다.</p>') +
+      (later.length ? '<p class="cw-l"><b>그 뒤 4주</b>' + later.slice(0, 12).map(function (x) { return '<span>' + esc(x.name) + ' 님 ' + span(x) + half(x) + (x.st === '승인' ? '' : ' <em class="now">결재 중</em>') + '</span>'; }).join('') + (later.length > 12 ? '<span>외 ' + (later.length - 12) + '건</span>' : '') + '</p>' : '') + '</section>';
   }
   function hi() {
     var b = B.get(), me = M().me(), L = [], n; if (!me) return ''; var d = B.docs(), day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
@@ -122,7 +136,7 @@
     if (!w || !shown || !me()) return; var b = B.get(), s = B.state(), f = document.activeElement, box = w.querySelector('.mn-b'), q = f && w.contains(f) ? f.dataset.bt ? '[data-bt="' + f.dataset.bt + '"]' : f.dataset.mn ? '[data-mn="' + f.dataset.mn + '"]' : '' : '';
     w.querySelector('.mn-i').innerHTML = hi(); w.querySelector('.mn-r span').textContent = s.job ? '불러오는 중입니다.' : s.bad || (b ? b.at.slice(11, 16) + ' 기준' : ''); w.querySelector('.mn-r button').disabled = s.job;
     var n = window.NLRC_NEWS ? window.NLRC_NEWS.pops() : []; w.querySelector('.mn-n').innerHTML = n.map(function (x) { return '<div><b>전체공지</b><p>' + esc(x.text) + '</p></div>'; }).join('');
-    if (b) { var r = [todo(), appr(), leave()].filter(Boolean); box.innerHTML = cal() + '<div class="mn-g" data-n="' + r.length + '">' + r.join('') + '</div>'; } mail(); if (q && (f = w.querySelector(q))) f.focus({ preventScroll: true });
+    if (b) { var r = [todo(), appr(), leave()].filter(Boolean); box.innerHTML = cal() + crew() + '<div class="mn-g" data-n="' + r.length + '">' + r.join('') + '</div>'; } mail(); if (q && (f = w.querySelector(q))) f.focus({ preventScroll: true });
   }
   function me() { return M() && M().me(); }
   function fresh(force) { if (!me()) return; if (force) { MON = {}; months(); } B.load(force).then(function () { var o = B.outs(); Object.keys(o || {}).forEach(function (k) { MON[k] = { items: o[k], job: false }; }); months(); draw(); }, draw); draw(); }

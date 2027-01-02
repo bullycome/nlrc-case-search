@@ -130,3 +130,5 @@
   .of-d{min-height:0}
   .of-d .n i{display:inline}
 }
+/* 결재가 끝난 휴가 */
+.of-off{margin-bottom:4px;padding:3px 7px;border-left:3px solid #8a5a00;border-radius:5px;background:#fdf3dc;color:#5c3d00;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}.of-pm .of-off,.of-wd .of-off{margin:0 2px 3px;padding:1px 5px;font-size:12px;font-weight:700}.of-key.off{border-color:#8a5a00}
