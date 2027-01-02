@@ -43,11 +43,23 @@
     }).catch(function () { });
   }
 
-  /* ---------- 팝업 공지 ---------- */
+  /* ---------- 팝업 공지와 오늘 브리핑 ---------- */
+  // 전체공지는 오늘 브리핑(brief.js) 맨 위에 나옵니다
   // 로그인하면 한 번 띄웁니다. 새로 고칠 때는 아직 못 본 것만 띄우고(member.js 의 out 이 로그아웃할 때 비움), 「오늘 하루 보지 않기」는 이 브라우저에 회원별로 적습니다
   var SEEN = 'nlrcPop';
   function popup() {
-    var me = M().me(), key = SEEN + ':' + me.id, get = function (s, k) { try { return JSON.parse(s.getItem(k)) || {}; } catch (e) { return {}; } }, put = function (s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { } };
+    if (!window.NLRC_BRIEF) return plain();
+    var key = SEEN + ':' + M().me().id, S = box(sessionStorage, SEEN), T = box(localStorage, key), L = D.notes.filter(function (x) { return x.pop && !S[x.id] && T[x.id] !== D.day; });
+    window.NLRC_BRIEF.login(L, S.brief !== D.day && T.brief !== D.day, function (on) {
+      S.brief = D.day; L.forEach(function (x) { S[x.id] = 1; }); keep(sessionStorage, SEEN, S); if (!on) return;
+      var t = { brief: D.day }; D.notes.forEach(function (x) { if (x.pop && S[x.id]) t[x.id] = D.day; }); keep(localStorage, key, t);
+    }).then(function (ok) { if (!ok) plain(); });
+  }
+  function box(s, k) { try { return JSON.parse(s.getItem(k)) || {}; } catch (e) { return {}; } }
+  function keep(s, k, v) { try { s.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  // 브리핑을 불러오지 못했을 때(구글 코드가 옛 버전일 때 포함)는 공지만 띄웁니다
+  function plain() {
+    var me = M().me(), key = SEEN + ':' + me.id, get = box, put = keep;
     var S = get(sessionStorage, SEEN), T = get(localStorage, key), L = D.notes.filter(function (x) { return x.pop && !S[x.id] && T[x.id] !== D.day; }); if (!L.length) return;
     var d = M().dialog('공지사항', '<div class="nw-ps">' + L.map(function (x) { return '<article><p>' + esc(x.text) + '</p><small>' + esc(x.at.slice(0, 10)) + '</small></article>'; }).join('') + '</div><div class="nw-pf"><label><input type="checkbox"> 오늘 하루 보지 않기</label><button type="button" class="primary">확인</button></div>');
     d.classList.add('nw-pop'); d.querySelector('.nw-pf button').addEventListener('click', function () { d.close(); }); d.querySelector('.nw-pf button').focus();
@@ -73,6 +85,7 @@
   function ask() {
     var d = M().dialog('법인 소식 표시 동의(선택)', ASK + '<div class="nw-yn"><button type="button" data-y="">동의하지 않음</button><button type="button" data-y="1" class="primary">동의</button></div><div class="mb-msg" role="status"></div>'); d.classList.add('nw-ask');
     d.addEventListener('click', function (e) { var b = e.target.closest('[data-y]'); if (!b) return; call({ act: 'agree', on: !!b.dataset.y }).then(function (r) { take(r); d.close(); }, function (x) { d.querySelector('.mb-msg').textContent = x.message; }); });
+    return d;
   }
   // 「내 정보」 안의 동의 칸(member.js 가 부름)
   function pref(el) {
@@ -116,7 +129,7 @@
 
   document.addEventListener('nlrc-login', function () {
     var me = M().me(); if (!me || !me.news) return;              // 구글 코드가 옛 버전이면 아무것도 하지 않습니다
-    call({ act: 'get' }).then(function (d) { take(d); start(); articles(); if (!d.agree) ask(); popup(); }, function () { });
+    call({ act: 'get' }).then(function (d) { take(d); start(); articles(); if (!d.agree) ask().addEventListener('close', popup); else popup(); }, function () { });
   });
-  window.NLRC_NEWS = { open: open, pref: pref, notes: notes, titles: titles, mgr: function () { return !!D && D.mgr; } };
+  window.NLRC_NEWS = { pops: function () { return D ? D.notes.filter(function (x) { return x.pop; }) : []; }, again: function () { return call({ act: 'get' }).then(take); }, open: open, pref: pref, notes: notes, titles: titles, mgr: function () { return !!D && D.mgr; } };
 })();

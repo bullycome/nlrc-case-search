@@ -1,4 +1,4 @@
-// 「업데이트 안내」 팝업(docs/updates.json)에 한 줄을 더합니다. 같은 날짜·같은 내용은 한 번만 들어갑니다.
+// 로그인 화면의 「공지·업데이트」(docs/updates.json)에 한 줄을 더합니다. 같은 날짜·같은 내용은 한 번만 들어갑니다.
 // 사용법: node tools/add-update.mjs <기능|자료|안내> "내용" [YYYY-MM-DD, 기본: 오늘(한국시간)]
 // 예: node tools/add-update.mjs 자료 "노동위원회 사례 12건 추가"
 // 90일이 지난 항목은 지웁니다.

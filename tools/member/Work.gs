@@ -7,6 +7,7 @@
  *  - 팀장: 본인 업무와, 같은 팀 「일반」 회원의 업무를 보고 고칩니다.
  *  - 파트너보, 준파트너, 파트너: 모두의 업무를 봅니다. 고치는 것은 본인 업무만 됩니다.
  *  - 지우기는 누구나 본인이 올린 것만 됩니다.
+ *  - 세부과제: 업무를 볼 수 있으면 봅니다. 등록하고 체크하는 것은 그 업무를 고칠 수 있는 사람과, 수행자에 이름이 있는 사람만 됩니다.
  *  - 권한과 팀은 관리자가 정한 「업무현황 권한」 시트만 봅니다. 회원이 「내 정보」에서 적는 직책·소속팀으로는 권한이 바뀌지 않습니다. 정하지 않은 회원은 「일반」입니다.
  *  - 회원사 관리(자문): 로그인한 회원이면 누구나 회원사, 담당자, 계약기간, 비고를 보고 고칩니다. 칸마다 마지막에 저장한 내용이 남습니다.
  */
@@ -20,6 +21,9 @@ var WK_TYPES = ['노동위원회 사건', '노동부 사건', '컨설팅', '규�
 var WK_WAS = { '컨설팅(인사제도)': '컨설팅', '괴롭힘/성희롱/징계조사': '조사' };
 // 회원사 관리(자문). 지운 회원사도 줄은 남기고 「지운 시각」만 적습니다
 var WK_CO = { book: 'work', name: '회원사 관리', head: ['등록번호', '등록 시각', '고친 시각', '고친 사람', '회원사', '담당자1', '담당자2', '담당자3', '담당자4', '담당자5', '계약기간', '비고', '지운 시각'] };
+// 업무마다 딸린 세부과제. 마친 시각이 있으면 마친 것입니다
+var WK_TASK = { book: 'work', name: '세부과제', head: ['과제번호', '등록 시각', '업무번호', '등록한 사람', '세부과제', '기한', '마친 시각', '마친 사람'] };
+var WK_TASKS = 50;                                             // 업무 하나에 넣는 세부과제 수
 // 처음 한 번 넣는 회원사 명단. 회사 이름이 있으므로 이 저장소에는 적지 않습니다. 비공개 파일에서 채워 붙여 넣습니다(한 줄에 회원사|담당자,담당자|계약기간|비고)
 var WK_CO_SEED = '';
 // 담당자로 고를 수 있는 사람. 처음 한 번 아래 이름을 시트에 넣고, 그 뒤에는 시트에서 이름을 더하거나 지우면 화면에 바로 나옵니다. 이름은 비공개 파일에서 채웁니다
@@ -33,6 +37,7 @@ function work_(m, r) {
     case 'workadd': return wkAdd_(m, r);
     case 'workedit': return wkEdit_(m, r);
     case 'workdel': return wkDel_(m, r);
+    case 'worktask': return wkTask_(m, r);
     case 'workco': return wkCo_(m);
     case 'workcoadd': return wkCoAdd_(m, r);
     case 'workcoset': return wkCoSet_(m, r);
@@ -43,14 +48,19 @@ function work_(m, r) {
 
 /* ---------- 권한 ---------- */
 function wkPerms_() { var o = {}; ofRows_(WK_PERM).forEach(function (x, i) { o[String(x[0])] = { n: i + 2, grade: WK_GRADES.indexOf(String(x[3])) >= 0 ? String(x[3]) : '일반', team: String(x[4]) }; }); return o; }
-function wkOf_(P, no) { return P[no] || { grade: '일반', team: '' }; }
+// 개인별로 정하지 않았으면 직급·직책별 기본값(Perm.gs)을 씁니다. 그때의 팀은 회원 정보에 적힌 팀입니다(def)
+function wkOf_(P, no) {
+  if (P[no]) return P[no];
+  var W = P[''] || (P[''] = { who: pmWho_(), g: pmGroups_() }), w = W.who[no], g = (w && w.g && W.g[w.g].grade) || '';
+  return g && g !== '일반' ? { grade: g, team: w.team, def: true } : { grade: '일반', team: '', own: w ? w.team : '' };
+}
 function wkTeam_(s) { return String(s || '').replace(/\s/g, ''); }
 // 회원 m 이 회원번호 no 의 업무에 할 수 있는 일
 function wkCan_(P, m, no) {
   if (no === m.no) return { see: true, edit: true };
   var a = wkOf_(P, m.no), b = wkOf_(P, no);
   if (WK_GRADES.indexOf(a.grade) >= 2) return { see: true, edit: false };
-  var mate = a.grade === '팀장' && b.grade === '일반' && !!wkTeam_(a.team) && wkTeam_(a.team) === wkTeam_(b.team);
+  var mate = a.grade === '팀장' && b.grade === '일반' && !!wkTeam_(a.team) && wkTeam_(a.team) === wkTeam_(b.team || (a.def ? b.own : ''));
   return { see: mate, edit: mate };
 }
 function wkKey_(no) { return sign_('work:' + no).slice(0, 16); }  // 회원번호 대신 화면에 보내는 번호
@@ -66,7 +76,7 @@ function wkSheet_(more) {
   return sh;
 }
 function wkList_(m) {
-  var P = wkPerms_(), me = wkOf_(P, m.no), who = {}, items = [];
+  var P = wkPerms_(), me = wkOf_(P, m.no), who = {}, items = [], K = wkTasks_();
   var add = function (no, name, gone) {
     if (who[no]) return who[no].can;
     var c = wkCan_(P, m, no), g = wkOf_(P, no);
@@ -76,11 +86,11 @@ function wkList_(m) {
   rows_().map(view_).filter(usable_).forEach(function (x) { add(x.no, x.name, false); });
   wkRows_().forEach(function (x) {
     var no = String(x[4]), c = add(no, String(x[5]), true);
-    if (c.see) items.push({ id: String(x[0]), k: wkKey_(no), edit: c.edit, own: no === m.no, up: iso_(x[2]), by: String(x[3]), v: wkShow_(x) });
+    if (c.see) items.push({ id: String(x[0]), k: wkKey_(no), edit: c.edit, own: no === m.no, todo: c.edit || wkPer_(x, m), t: K[String(x[0])] || [], up: iso_(x[2]), by: String(x[3]), v: wkShow_(x) });
   });
   var people = Object.keys(who).filter(function (no) { return who[no].can.see; }).map(function (no) { return who[no].v; });
   var used = {}; items.forEach(function (x) { used[x.k] = 1; });
-  return { ok: true, grade: rankOf_(m.name).labels[me.grade] || me.grade, team: me.team, v: 3, people: people.filter(function (p) { return !p.gone || used[p.k]; }), items: items };
+  return { ok: true, grade: rankOf_(m.name).labels[me.grade] || me.grade, team: me.team, v: 4, people: people.filter(function (p) { return !p.gone || used[p.k]; }), items: items };
 }
 // 세분류 칸이 없는 옛 시트도 읽습니다(있는 칸까지만 읽음)
 function wkRows_() {
@@ -136,10 +146,50 @@ function wkEdit_(m, r) {
 function wkDel_(m, r) {
   return locked_(function () {
     var x = wkFind_(r.id); if (!x || x.no !== m.no) fail_('본인이 올린 업무만 지울 수 있습니다.');
-    ofSheet_(WK_DOC).deleteRow(x.n); return { ok: true };
+    ofSheet_(WK_DOC).deleteRow(x.n);
+    for (var a = ofRows_(WK_TASK), i = a.length - 1; i >= 0; i--) if (String(a[i][2]) === String(r.id)) ofSheet_(WK_TASK).deleteRow(i + 2);   // 딸린 세부과제도 지웁니다
+    return { ok: true };
   });
 }
 function wkFind_(id) { var a = wkRows_(); for (var i = 0; i < a.length; i++) if (id && String(a[i][0]) === String(id)) return { n: i + 2, no: String(a[i][4]), row: a[i] }; return null; }
+
+/* ---------- 세부과제 ---------- */
+function wkPer_(x, m) { return x.slice(21, 25).some(function (n) { return wkTeam_(n) === wkTeam_(m.name); }); }   // 수행자 1~4
+function wkTaskShow_(x) { var d = x[5] instanceof Date ? iso_(x[5]).slice(0, 10) : String(x[5] || ''); return { id: String(x[0]), t: String(x[4]), d: d, done: x[6] ? iso_(x[6]) : '', by: String(x[7] || ''), who: String(x[3]) }; }
+function wkTasks_() { var o = {}; ofRows_(WK_TASK).forEach(function (x) { var k = String(x[2]); (o[k] = o[k] || []).push(wkTaskShow_(x)); }); return o; }
+// 오늘 브리핑에 넣을 것: 본인이 올렸거나 수행자에 이름이 있는 진행중 업무의, 남은 세부과제와 오늘 마친 세부과제
+function wkBrief_(m, day) {
+  var P = wkPerms_(), K = wkTasks_(), L = [];
+  wkRows_().forEach(function (x) {
+    var no = String(x[4]), c = wkCan_(P, m, no), per = wkPer_(x, m), t = (K[String(x[0])] || []).filter(function (y) { return !y.done || y.done.slice(0, 10) === day; });
+    if (t.length && String(x[6]) === '진행중' && (no === m.no || c.see && per)) { var v = wkShow_(x); L.push({ id: String(x[0]), title: v.title, co: v.co, todo: c.edit || per, t: t }); }
+  });
+  return L;
+}
+// 등록(add), 고치기(edit), 체크와 되돌리기(check), 지우기(del). 체크는 누를 때의 상태가 아니라 바꿀 상태(on)를 받아, 두 번 보내도 뒤집히지 않습니다
+function wkTask_(m, r) {
+  var put = r.do === 'add' || r.do === 'edit', t = put ? clean_(r.text, 200) : '', d = put && r.due ? ofDay_(r.due) : '';
+  if (['add', 'edit', 'check', 'del'].indexOf(r.do) < 0) fail_('알 수 없는 요청입니다.');
+  if (put && !t) fail_('세부과제를 적어 주세요.');
+  if (put && r.due && !d) fail_('기한을 확인해 주세요.');
+  return locked_(function () {
+    var a = ofRows_(WK_TASK), n = -1, now = new Date();
+    if (r.do !== 'add') { a.forEach(function (x, i) { if (r.task && String(x[0]) === String(r.task)) n = i; }); if (n < 0) fail_('세부과제를 찾을 수 없습니다. 새로 고쳐 확인해 주세요.'); }
+    var id = String(r.do === 'add' ? r.id : a[n][2]), w = wkFind_(id);
+    if (!w || !(wkCan_(wkPerms_(), m, w.no).edit || wkCan_(wkPerms_(), m, w.no).see && wkPer_(w.row, m))) fail_('세부과제를 바꿀 수 있는 업무가 아닙니다. 새로 고쳐 확인해 주세요.');
+    var sh = ofSheet_(WK_TASK), x;
+    if (r.do === 'add') {
+      if (a.filter(function (y) { return String(y[2]) === id; }).length >= WK_TASKS) fail_('세부과제는 업무마다 ' + WK_TASKS + '개까지 등록할 수 있습니다.');
+      x = [txt_(rand_().slice(0, 16)), now, txt_(id), txt_(m.name), txt_(t), d ? txt_(d) : '', '', '']; sh.appendRow(x); x = x.map(function (s) { return typeof s === 'string' ? s.replace(/^'/, '') : s; });
+      return { ok: true, task: wkTaskShow_(x) };
+    }
+    if (r.do === 'del') { sh.deleteRow(n + 2); return { ok: true }; }
+    x = a[n];
+    if (r.do === 'edit') { sh.getRange(n + 2, 5, 1, 2).setValues([[txt_(t), d ? txt_(d) : '']]); x[4] = t; x[5] = d; }
+    else if (!!x[6] !== (r.on === true)) { x[6] = r.on === true ? now : ''; x[7] = r.on === true ? m.name : ''; sh.getRange(n + 2, 7, 1, 2).setValues([[x[6], x[7] ? txt_(x[7]) : '']]); }
+    return { ok: true, task: wkTaskShow_(x) };
+  });
+}
 
 /* ---------- 회원사 관리(자문) ---------- */
 function wkCo_(m) {

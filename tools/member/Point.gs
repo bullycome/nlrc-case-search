@@ -223,8 +223,8 @@ function ptStates_(m, D) {
 function ptOpen_(m, see) { var s = ptSell_(); return (s === 'all' || (s === 'see' && see)) && pmOk_(pmOf_(m.no).off, 'opinion.point'); }
 // cost: 의견서마다 [읽기, 다운로드] 포인트. 비공개로 정한 의견서는 들어가지 않습니다. rd: 이미 읽었거나 읽기를 승인받아 실적을 더 빼지 않고 읽는 의견서, rs: 읽기 요청의 상태
 function ptInfo_(m, see, D) {
-  var S = ptSet_(), st = ptStates_(m, D), cost = {}, rd = ptReads_(m), rs = ptAsked_(m, '읽기');
-  D.forEach(function (x) { if (ptPub_(S, x.id)) cost[x.id] = ptCost_(S, x.id, m); else { if (st[x.id] !== 'own') delete st[x.id]; delete rd[x.id]; delete rs[x.id]; } });
+  var S = ptSet_(), st = ptStates_(m, D), cost = {}, rd = ptReads_(m), rs = ptAsked_(m, '읽기'), price = ptCostOf_(S, m);
+  D.forEach(function (x) { if (ptPub_(S, x.id)) cost[x.id] = price(x.id); else { if (st[x.id] !== 'own') delete st[x.id]; delete rd[x.id]; delete rs[x.id]; } });
   Object.keys(st).forEach(function (k) { if (st[k] === 'own' || st[k] === 'paid') rd[k] = 1; });
   return { bal: ptBal_(m.no), cost: cost, rd: rd, rs: rs, open: ptOpen_(m, see), st: st };
 }
@@ -239,18 +239,25 @@ function ptRate_(S, id, i, skip) {
   return PT_RATE[i];
 }
 function ptPub_(S, id) { return ptRate_(S, id, 0) !== 'N'; }
-function ptCost_(S, id, m) { var k = PT_LEAD.indexOf(m.role) >= 0 ? 3 : 1; return [ptRate_(S, id, k), ptRate_(S, id, k + 1)]; }
+// 개인별로 정한 값, 그 의견서에 정한 값, 직급·직책별 값(Perm.gs), 전에 정한 기준, 처음 값 순서입니다. 의견서마다 부르므로 권한 표는 한 번만 읽습니다
+function ptCostOf_(S, m) {
+  var k = PT_LEAD.indexOf(m.role) >= 0 ? 3 : 1, me = pmRaw_(m.no).cost, g = pmDef_(m.no).cost;
+  return function (id) { return [0, 1].map(function (i) { var d = id === '*' ? '' : ptOne_(S, id, k + i); return me[i] !== '' ? me[i] : d !== '' ? d : g[i] !== '' ? g[i] : ptRate_(S, '*', k + i); }); };
+}
+function ptOne_(S, id, i) { var d = S[id] || {}; return d.top && d.top.v[i] !== '' ? d.top.v[i] : d.mgr ? d.mgr.v[i] : ''; }
+function ptCost_(S, id, m) { return ptCostOf_(S, m)(id); }
 // own: 내가 정한 값, lock: 시스템 관리자가 정해 바꿀 수 없는 칸, base: 내가 정하지 않으면 쓰이는 값
 function ptRates_(m) {
-  var S = ptSet_(), top = ptTop_(m), see = top || opPermOf_(m.no).see, one = function (id) {
+  var S = ptSet_(), top = ptTop_(m), see = top || opPermOf_(m.no).see, G = pmGroups_(), one = function (id) {
     var d = S[id] || {}, me = top ? d.top : d.mgr, o = { id: id, own: [], lock: [], base: [] };
     PT_RATE.forEach(function (x, i) {
       o.own.push(me ? me.v[i] : ''); o.lock.push(!top && !!d.top && d.top.v[i] !== '');
-      o.base.push(ptRate_(S, id, i, top ? 'top' : 'mgr'));
+      var w = d[top ? 'mgr' : 'top'], g = i && id !== '*' && !(w && w.v[i] !== '') ? G[i > 2 ? '팀장' : '담당노무사'].cost[(i - 1) % 2] : '';      // 직급·직책별로 정한 값이 있으면 그것이 기준입니다
+      o.base.push(g !== '' ? g : ptRate_(S, id, i, top ? 'top' : 'mgr'));
     });
     return o;
   };
-  return { ok: true, top: top, all: one('*'), docs: opDocs_().reverse().map(function (x) { var o = one(x.id); o.title = see ? x.title : ptMask_(x.title, x.co); o.day = x.day; o.top = x.top; return o; }) };
+  return { ok: true, top: top, grp: pmShow_(S).map(function (g) { return { name: g.name, cost: g.cost }; }), all: one('*'), docs: opDocs_().reverse().map(function (x) { var o = one(x.id); o.title = see ? x.title : ptMask_(x.title, x.co); o.day = x.day; o.top = x.top; return o; }) };
 }
 function ptRateSet_(m, r) {
   var id = String(r.id || ''), v = Array.isArray(r.v) ? r.v : [], top = ptTop_(m), who = top ? '시스템 관리자' : '관리자';
@@ -326,7 +333,7 @@ function ptSpend_(m, x) {
 /* ---------- 요청 승인(관리자와 시스템 관리자) ---------- */
 // 왕관 이름과 똑같은 이름으로 가입한 사람이 승인 상태로 둘 이상이면, 누구인지 가려질 때까지 시스템 관리자만 처리합니다
 function ptCan_(m, key) {
-  if (!nwCan_(m, key)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR || pmOf_(m.no).on.indexOf(key) >= 0) return true;   // 시스템 관리자가 회원번호로 정한 관리자
+  if (!nwCan_(m, key)) return false; if (ownerSet_() && sys_(m)) return true; if (nwTops_()[m.no] === NW_MGR || pmRaw_(m.no).on.indexOf(key) >= 0) return true;   // 시스템 관리자가 회원번호로 정한 관리자
   var k = function (s) { return String(s).replace(/\s/g, ''); };
   return rows_().map(view_).filter(function (x) { return x.st === '정상' && k(x.name) === k(m.name); }).length === 1;
 }

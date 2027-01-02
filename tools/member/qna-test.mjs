@@ -103,7 +103,7 @@ const srv = http.createServer((q, s) => {
 });
 await new Promise(r => srv.listen(0, '127.0.0.1', r)); const br = await chromium.launch({ env: { ...process.env, LC_ALL: 'C.UTF-8' } }), errs = [];
 const open = async (user, hash, o) => {
-  const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, acceptDownloads: true, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(() => localStorage.setItem('nlrc-updates-hide-until', '9999999999999')); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
+  const c = await br.newContext({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: shots ? 2 : 1, acceptDownloads: true, ...o }); c.setDefaultTimeout(8000); await c.addInitScript(k => localStorage[k] ||= JSON.stringify({ brief: new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) }), 'nlrcPop:' + user); await c.route(u => u.hostname !== '127.0.0.1', r => r.abort());
   const p = await c.newPage(); p.on('pageerror', e => errs.push(user + ': ' + e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/s/#${hash}`); await p.fill('#mbId', user); await p.fill('#mbPw', 'p'); await p.click('#mbForm [type=submit]'); await p.waitForSelector('#mbMe', { timeout: 20000 }); await p.waitForTimeout(400); return p;
 };
 const shot = async (p, n) => { if (shots) { await p.waitForTimeout(400); await p.screenshot({ path: path.join(shots, n + '.png') }); } };try {

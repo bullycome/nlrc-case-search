@@ -12,7 +12,7 @@
   var SEES = { '팀장': '본인 업무와 소속팀원의 업무를 보고 고칠 수 있습니다.' };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var flat = function (s) { return String(s == null ? '' : s).replace(/\s/g, '').toLowerCase(); };
-  var A, w, D, F, EDIT, XL, MAX, busy, TAB = 'my', VIEW = 'my', MANY = 1000, STEP = 100;
+  var A, w, D, F, EDIT, XL, MAX, OPEN, tline = Promise.resolve(), busy, TAB = 'my', VIEW = 'my', MANY = 1000, STEP = 100;
 
   function day(s) { return s ? +s.slice(0, 4) + '. ' + +s.slice(5, 7) + '. ' + +s.slice(8, 10) + '.' : ''; }
   function fee(x) { return x === '' || x == null ? '' : x > 0 && x < 1 ? Math.round(x * 10000) / 100 + '%' : Number(x).toLocaleString('ko-KR') + '원'; }
@@ -24,7 +24,7 @@
   /* ---------- 화면 ---------- */
   function head(k) { return '<div class="lw-seg wk-tab" role="group" aria-label="업무 현황 나누기">' + [['my', '개별 업무'], ['co', '회원사 관리(자문)']].map(function (t) { return '<button type="button" data-wk="tab" data-k="' + t[0] + '" class="' + (t[0] === k ? 'on' : '') + '" aria-pressed="' + (t[0] === k) + '">' + t[1] + '</button>'; }).join('') + '</div>'; }
   function open(el, api) {
-    w = el; A = api; D = null; F = { y: '', c: '', k: '', st: '', t: '', s: '', q: '' }; EDIT = null; XL = null; MAX = STEP; busy = false;
+    w = el; A = api; D = null; F = { y: '', c: '', k: '', st: '', t: '', s: '', q: '' }; EDIT = null; XL = null; OPEN = ''; MAX = STEP; busy = false;
     w.innerHTML = '<div class="lw-card lw-empty">불러오는 중입니다.</div>'; if (TAB === 'co') co(); else get();
   }
   // 세분류. 세분류 칸이 생기기 전에 올린 업무는 업무분류로 분명한 것만 보입니다
@@ -87,32 +87,98 @@
   function subs() { return opts(F.t ? SUBS[F.t] || [] : uniq(TYPES.reduce(function (a, t) { return a.concat(SUBS[t]); }, [])), F.s, '전체 세분류'); }
   var ST = { '진행중': 'ing', '완료': 'done', '중단': 'stop' };
   // 목록에서 진행상황만 바로 바꿉니다. 완료로 바꾸면 비어 있는 완료일자에 오늘을 넣고, 완료에서 다른 것으로 바꾸면 완료일자를 비웁니다
-  function turn(t) {
-    var root = $('#wkRoot'), id = t.closest('tr').dataset.id, x = D.items.filter(function (i) { return i.id === id; })[0], v = {}, d = today(), f = EDIT === x && $('#wkForm');
-    Object.keys(x.v).forEach(function (k) { if (k !== 'c1' && k !== 'c2' && k !== 'sum') v[k] = x.v[k]; }); v.st = t.value;
+  function item(id) { return D.items.filter(function (i) { return i.id === id; })[0]; }
+  function turn(t, x, st) {
+    var root = $('#wkRoot'), id = x.id, v = {}, d = today(), f = EDIT === x && $('#wkForm');
+    Object.keys(x.v).forEach(function (k) { if (k !== 'c1' && k !== 'c2' && k !== 'sum') v[k] = x.v[k]; }); v.st = st;
     if (v.st === '완료' && !v.to) v.to = v.from > d ? v.from : d; else if (v.st === '진행중' || x.v.st === '완료' && v.st === '중단') v.to = '';
     t.disabled = true; say('저장하는 중입니다.', true, '#wkLm');
     A.call({ act: 'workedit', id: id, v: v }).then(function () {
-      x.v.st = v.st; x.v.to = v.to; if (root !== $('#wkRoot')) return; if (f && f.isConnected) { f.elements.st.value = v.st; f.elements.to.value = v.to; }
+      x.v.st = v.st; x.v.to = v.to; if (D.v >= 4) tkTell(); if (root !== $('#wkRoot')) return; if (f && f.isConnected) { f.elements.st.value = v.st; f.elements.to.value = v.to; }
       bars(); rows(); say('「' + x.v.title + '」을(를) ' + v.st + '(으)로 바꿨습니다.' + (v.st === '완료' ? ' 완료일자는 ' + day(v.to) + '입니다.' : ''), true, '#wkLm');
-    }, function (e) { if (root !== $('#wkRoot')) return; t.disabled = false; t.value = x.v.st; say(A.why(e), false, '#wkLm'); });
+    }, function (e) { if (root !== $('#wkRoot')) return; t.disabled = false; if (t.tagName === 'SELECT') t.value = x.v.st; say(A.why(e), false, '#wkLm'); });
   }
   function rows() {
     var q = flat(F.q), many = split(), all = pool(), name = {}; D.people.forEach(function (p) { name[p.k] = p.name; });
     var L = all.filter(function (x) { return inYear(x) && (!F.k || own() || x.k === F.k) && (!F.st || x.v.st === F.st) && (!F.t || (x.v.type || NONE) === F.t) && (!F.s || x.v.sub === F.s) && (!q || flat([x.v.title, x.v.co, x.v.org, x.v.con.join(' '), x.v.per.join(' '), x.v.memo, x.v.type, x.v.sub, name[x.k]].join(' ')).indexOf(q) >= 0); });
     $('#wkRows').innerHTML = !L.length ? '<div class="lw-empty">' + (all.length ? '조건에 맞는 업무가 없습니다.' : '아직 등록한 업무가 없습니다.') + '</div>' :
-      '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>유형, 세분류</th><th>세부 업무 내용</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th>관리</th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
+      '<small>' + L.length + '건</small><div class="of-scroll"><table class="of-t wk-t"><thead><tr><th>진행상황</th><th>착수, 완료</th><th>유형, 세분류</th><th>세부 업무 내용</th><th>세부과제</th><th>착수금</th><th>완료금</th><th>총금액</th><th>계약자</th><th>수행자</th><th>비고</th>' + (many ? '<th>올린 사람</th>' : '') + '<th>관리</th></tr></thead><tbody>' + L.slice(0, MAX).map(function (x) {
         var v = x.v;
-        return '<tr data-id="' + esc(x.id) + '"><td class="d">' + (x.edit && window.NLRC_PERM.ok('work.add') ? '<select data-st class="wk-st ' + ST[v.st] + '" aria-label="' + esc(v.title) + ' 진행상황">' + opts(states(), v.st) + '</select>' : '<b class="' + ST[v.st] + '">' + esc(v.st) + '</b>') + '</td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td>' +
+        return '<tr data-id="' + esc(x.id) + '"><td class="d">' + (x.edit && window.NLRC_PERM.ok('work.add') ? '<select data-st class="wk-st ' + ST[v.st] + '" aria-label="' + esc(v.title) + ' 진행상황">' + opts(states(), v.st) + '</select>' : '<b class="' + ST[v.st] + '">' + esc(v.st) + '</b>') + '</td><td class="d">' + pair(day(v.from) || '-', day(v.to)) + '</td><td class="ty">' + pair(v.type || NONE, v.sub) + '</td><td class="w">' + pair(v.title, [v.co, v.org].filter(Boolean).join(', '), true) + '</td><td class="tk">' + tkCell(x) + '</td>' +
           '<td class="m">' + fee(v.fee1) + '</td><td class="m">' + fee(v.fee2) + '</td><td class="m">' + fee(v.sum) + '</td><td class="pp">' + clip(v.con.join(', ')) + '</td><td class="pp">' + clip(v.per.join(', ')) + '</td><td class="mm">' + clip(v.memo) + '</td>' +
           (many ? '<td class="d">' + pair(name[x.k], x.by && x.by !== name[x.k] ? x.by + ' 고침' : '') + '</td>' : '') +
-          '<td class="of-act">' + (x.edit ? '<button type="button" data-wk="edit">고치기</button>' : '') + (x.own ? ' <button type="button" class="of-del" data-wk="del">지우기</button>' : '') + '</td></tr>';
+          '<td class="of-act">' + (x.edit ? '<button type="button" data-wk="edit">고치기</button>' : '') + (x.own ? ' <button type="button" class="of-del" data-wk="del">지우기</button>' : '') + '</td></tr>' + (OPEN === x.id ? '<tr class="wk-tk" data-tk="' + esc(x.id) + '"><td colspan="' + (many ? 13 : 12) + '">' + tkBox(x) + '</td></tr>' : '');
       }).join('') + '</tbody></table></div>' + (L.length > MAX ? '<button type="button" class="wk-more" data-wk="more">' + Math.min(STEP, L.length - MAX) + '건 더 보기</button>' : '');
   }
 
   // 줄 높이가 들쭉날쭉하지 않게 칸마다 두 줄까지만 보이고, 잘린 글은 마우스를 올리면 모두 나옵니다
   function pair(a, b, bold) { return '<div class="c2" title="' + esc([a, b].filter(Boolean).join(' / ')) + '"><span>' + (bold ? '<b>' + esc(a) + '</b>' : esc(a)) + '</span>' + (b ? '<small>' + esc(b) + '</small>' : '') + '</div>'; }
   function clip(t) { return '<div class="c1" title="' + esc(t) + '">' + esc(t) + '</div>'; }
+
+  /* ---------- 세부과제 ---------- */
+  // 업무 줄에서 「세부과제」를 누르면 그 아래에 체크리스트가 펼쳐집니다. 체크하면 먼저 화면에 줄을 긋고, 저장하지 못하면 되돌립니다
+  function tks(x) { return x.t || []; }
+  function canT(x) { return !!x.todo && window.NLRC_PERM.ok('work.add'); }
+  function left(x) { return tks(x).filter(function (t) { return !t.done; }); }
+  function tkCell(x) {
+    var n = tks(x).length, f = n - left(x).length, late = x.v.st === '진행중' && left(x).some(function (t) { return t.d && t.d < today(); }); if (!n && !canT(x) && D.v >= 4) return '<small>없음</small>';
+    return '<button type="button" data-wk="tk" aria-expanded="' + (OPEN === x.id) + '" aria-label="' + esc(x.v.title) + ' 세부과제' + (n ? ' ' + n + '개 중 ' + f + '개 마침' : '') + '">' + (n ? '<b' + (late ? ' class="late" title="기한이 지난 세부과제가 있습니다"' : '') + '>' + f + ' / ' + n + '</b><span class="wk-bar" aria-hidden="true"><i style="width:' + Math.round(f / n * 100) + '%"></i></span>' : '<span>등록</span>') + '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 7l5 5 5-5"/></svg></button>';
+  }
+  function due(t) {
+    if (t.done) return ['ok', +t.done.slice(5, 7) + '. ' + +t.done.slice(8, 10) + '. ' + t.done.slice(11, 16) + ' 완료'];
+    if (!t.d) return ['', '기한 없음']; var s = (t.d.slice(0, 4) === today().slice(0, 4) ? '' : t.d.slice(0, 4) + '. ') + +t.d.slice(5, 7) + '. ' + +t.d.slice(8, 10) + '.';
+    return t.d < today() ? ['late', s + ' 지남'] : t.d === today() ? ['now', '오늘까지'] : ['', s + '까지'];
+  }
+  // 체크하는 줄 하나. 로그인 브리핑(brief.js)도 같이 씁니다
+  function tkLine(t, can) {
+    var d = due(t), me0 = flat(D && me().name), by = t.done ? t.by : t.who;
+    return '<label class="tk-c' + (t.done ? ' on' : '') + '"><input type="checkbox" data-tc="' + esc(t.id) + '"' + (t.done ? ' checked' : '') + (can && t.id ? '' : ' disabled') + '><span>' + esc(t.t) + '</span>' + (by && me0 && flat(by) !== me0 ? '<small>' + esc(by) + (t.done ? ' 완료' : ' 등록') + '</small>' : '') + '<em class="' + d[0] + '">' + d[1] + '</em></label>';
+  }
+  function tkList(x) {
+    var c = canT(x), L = tks(x).slice().sort(function (a, b) { return !a.done === !b.done ? (a.d || '9') < (b.d || '9') ? -1 : (a.d || '9') > (b.d || '9') ? 1 : 0 : a.done ? 1 : -1; });
+    return (L.length ? '<ul>' + L.map(function (t) { return '<li>' + tkLine(t, c) + (c ? '<button type="button" data-wk="tke" data-id="' + esc(t.id) + '">고치기</button><button type="button" class="of-del" data-wk="tkd" data-id="' + esc(t.id) + '">지우기</button>' : '') + '</li>'; }).join('') + '</ul>' : '<p>아직 등록한 세부과제가 없습니다.</p>') +
+      (L.length && !left(x).length && x.v.st === '진행중' && x.edit && c ? '<div class="tk-end"><span>세부과제를 모두 마쳤습니다. 업무도 완료로 바꿀까요?</span><button type="button" class="primary" data-wk="tkfin">완료로 바꾸기</button></div>' : '');
+  }
+  function tkBox(x) {
+    if (!(D.v >= 4)) return '<div class="tk-b"><p>구글 코드를 새 버전으로 배포하면 세부과제를 등록할 수 있습니다.</p></div>';
+    return '<div class="tk-b"><div class="tk-l">' + tkList(x) + '</div>' + (canT(x) ? '<form class="tk-f" data-tf><input name="t" maxlength="200" placeholder="새 세부과제" aria-label="새 세부과제" autocomplete="off" required><label>기한 <input name="d" type="date"></label><button type="submit" class="primary">추가</button><button type="button" data-wk="tkx" hidden>그만두기</button></form>' : '') + '<span class="sh-msg" id="tkMsg" role="status"></span></div>';
+  }
+  // 적던 새 과제가 지워지지 않게 목록과 진척도 칸만 다시 그립니다
+  function tkDraw(x) {
+    var tr = w.querySelector('.wk-t tr[data-id="' + x.id + '"]'), b = w.querySelector('.wk-t tr[data-tk="' + x.id + '"] .tk-l'); if (!tr) return;
+    var f = document.activeElement, k = f && b && b.contains(f) && f.dataset.tc; tr.querySelector('.tk').innerHTML = tkCell(x);
+    if (b) { b.innerHTML = tkList(x); if (k) { f = b.querySelector('[data-tc="' + k + '"]'); if (f) f.focus(); } }
+  }
+  function tkSend(o) { var p = tline.then(function () { return A.call(o); }); tline = p.catch(function () { }); return p; }   // 누른 차례대로 하나씩 보냅니다
+  function tkFail(x, root) { return function (e) { if (root !== $('#wkRoot')) return; tkDraw(x); say(A.why(e), false, '#tkMsg'); }; }
+  function tkCheck(c) {
+    var x = item(c.closest('[data-tk]').dataset.tk), t = tks(x).filter(function (y) { return y.id === c.dataset.tc; })[0], on = c.checked, was = t.done, by = t.by, root = $('#wkRoot');
+    t.done = on ? new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 19) : ''; t.by = on ? me().name : ''; say('', true, '#tkMsg'); tkDraw(x);
+    tkSend({ act: 'worktask', do: 'check', task: t.id, on: on }).then(function (d) { if (!!t.done === on) { t.done = d.task.done; t.by = d.task.by; } tkTell(); }, function (e) { if (!!t.done === on) { t.done = was; t.by = by; } tkFail(x, root)(e); });
+  }
+  function tkPut(f) {
+    var x = item(f.closest('[data-tk]').dataset.tk), root = $('#wkRoot'), b = f.querySelector('[type=submit]'), id = f.dataset.id || '', o = { act: 'worktask', do: id ? 'edit' : 'add', text: f.elements.t.value.trim(), due: f.elements.d.value }; if (!o.text || b.disabled) return;
+    if (id) o.task = id; else o.id = x.id; b.disabled = true; say('저장하는 중입니다.', true, '#tkMsg');
+    tkSend(o).then(function (d) {
+      if (id) tks(x).forEach(function (t) { if (t.id === id) { t.t = d.task.t; t.d = d.task.d; } }); else x.t = tks(x).concat(d.task);
+      tkTell();
+      if (root !== $('#wkRoot')) return; b.disabled = false; if (f.isConnected) { tkForm(f); f.elements.t.focus(); } tkDraw(x); say('', true, '#tkMsg');
+    }, function (e) { b.disabled = false; tkFail(x, root)(e); });
+  }
+  // 업무 현황에서 바꾼 것은 브리핑에, 브리핑에서 바꾼 것은 업무 현황에 알립니다
+  function tkTell() { document.dispatchEvent(new CustomEvent('nlrc-todo', { detail: { from: 'work' } })); }
+  document.addEventListener('nlrc-todo', function (e) {
+    var d = e.detail || {}, x = d.from === 'brief' && D && D.items && w && $('#wkRoot') && item(d.work); if (!x) return;
+    tks(x).forEach(function (t) { if (t.id === d.task.id) { t.done = d.task.done; t.by = d.task.by; } }); tkDraw(x);
+  });
+  function tkForm(f, t) { f.reset(); f.dataset.id = t ? t.id : ''; if (t) { f.elements.t.value = t.t; f.elements.d.value = t.d; f.elements.t.focus(); } f.querySelector('[type=submit]').textContent = t ? '저장' : '추가'; f.querySelector('[data-wk=tkx]').hidden = !t; }
+  function tkClick(a, b) {
+    var x = item(b.closest('[data-tk]').dataset.tk), f = b.closest('.tk-b').querySelector('.tk-f'), id = b.dataset.id, root = $('#wkRoot');
+    if (a === 'tkfin') return turn(b, x, '완료'); if (a === 'tkx') return tkForm(f);
+    if (a === 'tke') return tkForm(f, tks(x).filter(function (t) { return t.id === id; })[0]);
+    if (!A.sure(b, '정말 지우기')) return; b.disabled = true;
+    tkSend({ act: 'worktask', do: 'del', task: id }).then(function () { x.t = tks(x).filter(function (t) { return t.id !== id; }); tkTell(); if (root !== $('#wkRoot')) return; if (f.dataset.id === id) tkForm(f); tkDraw(x); }, tkFail(x, root));
+  }
 
   /* ---------- 등록·고치기 ---------- */
   function form(x) {
@@ -138,7 +204,7 @@
   }
   function total() { var f = $('#wkForm'); if (!f) return; var a = [f.elements.fee1.value, f.elements.fee2.value]; $('#wkSum').value = a[0] === '' && a[1] === '' ? '' : fee(a.reduce(function (s, x) { return s + (+x >= 1 ? +x : 0); }, 0)); }
   function submit(e) {
-    e.preventDefault(); if (busy) return;
+    e.preventDefault(); if (e.target.hasAttribute('data-tf')) return tkPut(e.target); if (busy) return;
     var f = e.target, v = {}, b = f.querySelector('[type=submit]'); ['st', 'from', 'to', 'sub', 'title', 'co', 'org', 'fee1', 'fee2', 'memo', 'type'].forEach(function (n) { v[n] = f.elements[n].value; });
     ['con', 'per'].forEach(function (n) { v[n] = Array.prototype.map.call(f.querySelectorAll('[name=' + n + ']'), function (i) { return i.value.trim(); }).filter(Boolean); });
     if (v.from && v.to && v.to < v.from) return say('완료일자가 착수일자보다 빠릅니다.', false, '#wkFm');
@@ -155,6 +221,8 @@
     var a = b.dataset.wk, tr = b.closest('tr[data-id]'), x = tr && D.items.filter(function (i) { return i.id === tr.dataset.id; })[0];
     if (a === 'tab') { if (b.dataset.k !== TAB) { if (b.dataset.k !== 'again') TAB = b.dataset.k; open(w, A); } return; }
     if (a === 'view') { VIEW = b.dataset.k; F.k = ''; MAX = STEP; w.querySelectorAll('[data-wk=view]').forEach(function (i) { i.setAttribute('aria-pressed', i === b); }); return paint(); }
+    if (a === 'tk') { OPEN = OPEN === x.id ? '' : x.id; rows(); var tb = w.querySelector('tr[data-id="' + x.id + '"] [data-wk=tk]'); if (tb) tb.focus(); return; }
+    if (/^tk/.test(a)) return tkClick(a, b);
     if (a === 'new') return form(null); if (a === 'edit') return form(x);
     if (a === 'close') { EDIT = XL = null; $('#wkBox').innerHTML = ''; return; }
     if (a === 'xl') return $('#wkFile').click();
@@ -169,7 +237,8 @@
     var t = e.target;
     if (t.id === 'wkFile') { var f = t.files[0]; t.value = ''; if (f) read(f); return; }
     if (t.dataset.f && t.dataset.f !== 'q') { F[t.dataset.f] = t.value; MAX = STEP; if (t.dataset.f === 't') { F.s = ''; $('[data-f=s]').innerHTML = subs(); } bars(); return rows(); }
-    if (t.hasAttribute('data-st')) return turn(t);
+    if (t.dataset.tc) return tkCheck(t);
+    if (t.hasAttribute('data-st')) return turn(t, item(t.closest('tr').dataset.id), t.value);
     if (t.id === 'wkSame') return same(t);
     if (t.name === 'type') { $('#wkForm [name=sub]').outerHTML = subSel(t.value, ''); return; }
     if (t.dataset.xt) { var r = XL.rows[+t.dataset.xt].v; r.type = t.value; r.sub = ''; t.closest('tr').querySelector('[data-xs]').innerHTML = opts(SUBS[r.type] || [], '', '세분류 없음'); return; }
@@ -321,5 +390,5 @@
       if (/^who/.test(f)) x.who[+f.slice(3)] = d.v; else x[f] = d.v; if (r !== $('#wkRoot') || no !== t.no) return; t.classList.remove('bad'); say('「' + x.co + '」을(를) 저장했습니다.', true, '#coMsg');
     }, function (e) { if (r !== $('#wkRoot') || no !== t.no) return; t.classList.add('bad'); say('「' + x.co + '」을(를) 저장하지 못했습니다. ' + A.why(e), false, '#coMsg'); });
   }
-  window.NLRC_WORK = { open: open };
+  window.NLRC_WORK = { open: open, due: due };
 })();

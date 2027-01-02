@@ -201,6 +201,8 @@
   var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M2.6 7.6l4.9 4.1L12 4.2l4.5 7.5 4.9-4.1-1.9 10.2h-15zM4.5 19.2h15v2h-15z"/><circle cx="2.6" cy="6.6" r="1.5"/><circle cx="12" cy="3.2" r="1.6"/><circle cx="21.4" cy="6.6" r="1.5"/></svg>';
   // 팀장·선임팀장은 메달. 직책은 법인이 정한 표에서 오고, 승인 전에는 붙이지 않습니다
   function medal() { var r = (me.profile || {}).role; return !me.badge && !me.until && (r === '팀장' || r === '선임팀장') ? r : ''; }
+  // 직책의 그림만(권한 안내에서 씀)
+  function sign(t) { return t === '관리자' ? '<i class="mb-sg ad">' + CROWN + '</i>' : t === '선임팀장' || t === '팀장' ? '<i class="mb-sg md' + (t === '팀장' ? '' : ' two') + '">' + MEDAL(t !== '팀장') + '</i>' : t === '준파트너 이상' ? '<i class="mb-sg pt"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1.5l9 3.2v6.6c0 5.4-3.7 9.4-9 11.2-5.3-1.8-9-5.8-9-11.2V4.7z"/><path fill="#fff" d="M12 6.2l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z"/></svg></i>' : ''; }
   var MEDAL = function (two) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5.5 2h4.6l3 7H8.6zM18.5 2h-4.6l-3 7h4.5z"/><circle cx="12" cy="15" r="7" fill="currentColor"/>' + (two ? '<circle cx="12" cy="15" r="5.2" fill="none" stroke="#fff" stroke-width="1.1"/>' : '') + '<path fill="#fff" d="M12 11.2l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z"/></svg>'; };
   // 이름 앞의 레벨 계급장(level.js). 레벨은 구글이 알려 준 값입니다
   function lvMark() { return me.lv && window.NLRC_LEVEL ? window.NLRC_LEVEL.mark(me.lv.n) : ''; }
@@ -312,15 +314,15 @@
     o.t = 'office'; o.token = token(); o.pw = p;
     return send(o).then(function (d) { apw = p; return d; }, function (e) { if (e.code === 'auth') apw = ''; throw e; });
   }
-  // part: 시스템 관리 창의 메뉴(members 회원 관리, perm 개인별 권한, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
+  // part: 시스템 관리 창의 메뉴(members 회원 관리, perm 권한 조정, lines 결재라인). 적지 않으면 셋을 이어서 보여 줍니다
   function mount(parent, part) {
     var w = document.createElement('div'); w.className = 'st-detail'; parent.appendChild(w);
     var lines = document.createElement('div'); lines.className = 'st-detail'; lines.hidden = true;   // 결재라인(office.js)
-    var perms = document.createElement('div'); perms.className = 'st-detail'; perms.hidden = true; parent.appendChild(perms); parent.appendChild(lines);   // 개인별 권한(perm.js)
+    var perms = document.createElement('div'); perms.className = 'st-detail'; perms.hidden = true; parent.appendChild(perms); parent.appendChild(lines);   // 권한 조정(perm.js)
     var want = function (k) { return !part || part === k; };
     function login(t) {
       lines.hidden = perms.hidden = true; lines.innerHTML = perms.innerHTML = '';
-      w.hidden = false; w.innerHTML = '<h4>' + ({ perm: '개인별 권한', lines: '결재라인' }[part] || '회원 관리') + '</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
+      w.hidden = false; w.innerHTML = '<h4>' + ({ perm: '권한 조정', lines: '결재라인' }[part] || '회원 관리') + '</h4><form class="mb-al"><input type="password" autocomplete="off" aria-label="회원 관리 비밀번호" placeholder="회원 관리 비밀번호"><button type="submit">열기</button></form><div class="st-err" role="status">' + esc(t) + '</div>';
       w.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); apw = w.querySelector('input').value; act({}); });
     }
     function act(o) {
@@ -353,6 +355,6 @@
     }
     if (apw) { w.innerHTML = '<div class="st-err">불러오는 중입니다.</div>'; act({}); } else login('');
   }
-  window.NLRC_MEMBER = { mount: mount, news: news, point: point, qna: qna, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
+  window.NLRC_MEMBER = { sign: sign, mount: mount, news: news, point: point, qna: qna, grow: grow, gain: gain, beacon: beacon, dialog: dialog, info: info, me: function () { return me; }, office: office, chat: chat, opinion: opinion, officeAdmin: officeAdmin, forget: function () { apw = ''; } };
   resume();
 })();

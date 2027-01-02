@@ -63,5 +63,5 @@
     document.body.appendChild(e); if (e.showPopover) { e.popover = 'manual'; try { e.showPopover(); } catch (x) { } }      // 열려 있는 창보다 위에
     setTimeout(function () { e.remove(); }, 2400);
   }
-  window.NLRC_LEVEL = { names: NAMES, pop: pop, up: up, tiers: TIER.map(function (t) { return [t[0], t[1]]; }), mark: mark, name: name, box: box, max: LIST.length };
+  window.NLRC_LEVEL = { arts: function () { return TIER.map(function (t, i) { return [t[0], ART[i]]; }); }, names: NAMES, pop: pop, up: up, tiers: TIER.map(function (t) { return [t[0], t[1]]; }), mark: mark, name: name, box: box, max: LIST.length };
 })();
