@@ -4,6 +4,7 @@
   'use strict';
   var B = window.NLRC_BRIEF, M = function () { return window.NLRC_MEMBER; }, P = window.NLRC_PERM; if (!B) return;
   // ▼ 상단 문구(번갈아 나옵니다)와 초록색으로 쓸 낱말, 배경 사진(main-bg/출처.md)
+  // 문구에 새 글자를 넣으면 글꼴 파일(vendor/eastsea, 쓰는 글자만 담음)에도 그 글자를 넣어야 합니다. brief-test.mjs 가 확인합니다
   var WORDS = ['인간존중의 노사문화를 추구하는 홍익노무법인', '국내 최고, 메이저 노동법률 전문가집단 홍익노무법인'], GREEN = /^홍익노무법인/, GAP = 65, REST = 3600;
   var SCENE = [['hall', '넓은 사무실'], ['room', '창가 회의실'], ['office', '업무 공간']], STAY = 11000;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };

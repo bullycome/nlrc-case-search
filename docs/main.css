@@ -7,7 +7,7 @@
 /* 상단 */
 @media (min-width:901px){body.has-sidenav>header{box-sizing:border-box;min-height:86px}}
 #homeBtn{flex:none;display:grid;place-items:center;width:46px;height:46px;margin:0;padding:0;border:1px solid #b9d6c1;border-radius:12px;background:#eaf5ed;color:var(--brand);cursor:pointer}#homeBtn svg{width:26px;height:26px}#homeBtn:hover{background:var(--brand);color:#fff}header .logo{cursor:pointer}
-@font-face{font-family:'East Sea Dokdo';src:url(vendor/eastsea/eastsea.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'East Sea Dokdo';src:url(vendor/eastsea/eastsea.woff2?v=2) format('woff2');font-display:swap}
 #mnLine{display:none;flex:1;min-width:0;align-items:center;min-height:48px;padding-left:18px;border-left:1px solid var(--line);font:400 clamp(25px,2.4vw,32px)/1.15 'East Sea Dokdo',Pretendard,sans-serif}
 .main-on #homeBtn,.main-on header .ttl,.main-on #asofTop{display:none}.main-on #mnLine{display:flex}
 #mnLine .wd{display:inline-block;white-space:nowrap}#mnLine .g{color:var(--brand);font-size:1.125em}#mnLine .ln{position:relative;display:block;overflow:hidden;padding:.2em .15em;margin:0 -.15em}#mnLine .ln::after{content:"";position:absolute;top:0;bottom:0;left:-110px;right:0;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 110px);animation:mn-in var(--t,2s) linear both}#mnLine .x::after{left:0;right:-110px;background:linear-gradient(270deg,rgba(255,255,255,0),#fff 110px);animation-name:mn-out}
