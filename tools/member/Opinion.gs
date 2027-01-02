@@ -160,7 +160,8 @@ function opCopy_(c, r) {
 // 화면에 원본 모양으로 보여 줄 서식 PDF. 검색이 허용된 회원, 또는 이 의견서를 읽거나 받은 회원에게만 보냅니다. 이름 무늬는 화면(docs/opinions.js)이 쪽마다 찍습니다
 function opPage_(c, r) {
   var x = c.see ? opFind_(r.id) : ptFind_(c, r.id), s = c.see ? 'own' : ptStates_(c.m, [x])[x.id];
-  if (s !== 'own' && s !== 'paid' && !ptReads_(c.m)[x.id]) fail_('먼저 「읽기」를 눌러 주세요.', 'perm'); if (!x.copy) fail_('서식 PDF가 없는 의견서입니다.');
+  // 읽기가 0건이면 읽어도 기록이 남지 않으므로 기록이 없어도 보냅니다
+  if (s !== 'own' && s !== 'paid' && !ptReads_(c.m)[x.id] && ptCost_(ptSet_(), x.id, c.m)[0] !== 0) fail_('먼저 「읽기」를 눌러 주세요.', 'perm'); if (!x.copy) fail_('서식 PDF가 없는 의견서입니다.');
   var o = { ok: true, data: Utilities.base64Encode(opFile_({ file: x.copy }).getBlob().getBytes()) };
   if (!opRaw_(c)) o.stamp = opWho_(c.m); return o;
 }
